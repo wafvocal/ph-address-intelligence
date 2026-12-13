@@ -1,0 +1,218 @@
+"""Step 2: decide what gets written, and in which form. Content noise is applied here.
+
+The result is a list of components plus `Written`, a record of which facts made it into the
+text. Expectations are computed from that record instead of the final string, so the labels
+can't depend on how a particular parser reads the string.
+"""
+
+from __future__ import annotations
+
+import random
+import re
+from dataclasses import dataclass, field
+
+from ph_address.synth import vocab
+from ph_address.synth.config import Suite, SynthConfig
+from ph_address.synth.sampler import Truth
+from ph_address.text import key, town_key
+
+STYLE_ADMIN = {  # probability that each admin part is written, by layout style
+    "formal": {
+        "barangay": 0.92,
+        "town": 1.0,
+        "zip": 0.4,
+        "province": 0.9,
+        "ncr": 0.7,
+        "country": 0.6,
+    },
+    "form_export": {
+        "barangay": 0.85,
+        "town": 0.98,
+        "zip": 0.5,
+        "province": 0.9,
+        "ncr": 0.5,
+        "country": 0.8,
+    },
+    "minimal": {
+        "barangay": 0.5,
+        "town": 0.85,
+        "zip": 0.1,
+        "province": 0.35,
+        "ncr": 0.3,
+        "country": 0.1,
+    },
+}
+SITE_ORDER = [
+    "unit",
+    "floor",
+    "building",
+    "establishment",
+    "street",
+    "block_lot",
+    "phase",
+    "subdivision",
+    "purok",
+    "sitio",
+]
+_ROMAN_TOKEN = re.compile(r"\b(VIII|VII|VI|IV|IX|V|III|II|I)\b")
+_PAREN = re.compile(r"\s*\([^)]*\)")
+
+
+def barangay_key(name: str) -> str:
+    """Key of a barangay name without its bracketed part: 'San Agustin (Pob.)' -> SAN AGUSTIN."""
+    return key(_PAREN.sub("", name))
+
+
+@dataclass(slots=True)
+class Written:
+    """What the text says, as facts (not as characters)."""
+
+    style: str
+    components: list[tuple[str, str]] = field(default_factory=list)  # (slot, text), in order
+    town_status: str = "none"  # exact | typo | none
+    town_key: str = ""
+    town_city_form: bool = False
+    barangay_status: str = "none"  # exact | typo | none
+    barangay_key: str = ""
+    province: str | None = None
+    ncr_written: bool = False
+    zip_code: str | None = None
+    wrong_metro_manila: bool = False
+    ops: list[str] = field(default_factory=list)
+
+
+def typo(word: str, rng: random.Random) -> str:
+    """One-character mistake (drop, double, vowel swap) in a word of 6+ letters, after letter 1."""
+    letters = [idx for idx, char in enumerate(word) if char.isalpha() and idx > 0]
+    if len(word) < 6 or not letters:
+        return word
+    idx = rng.choice(letters)
+    kind = rng.choice(["drop", "double", "swap"])
+    if kind == "drop":
+        return word[:idx] + word[idx + 1 :]
+    if kind == "double":
+        return word[:idx] + word[idx] + word[idx:]
+    vowels = [vowel for vowel in "AEIOU" if vowel != word[idx].upper()]
+    return word[:idx] + rng.choice(vowels) + word[idx + 1 :]
+
+
+def _saint(name: str, rng: random.Random, config: SynthConfig, ops: list[str]) -> str:
+    if re.search(r"\bSANT[AO]\b", name) and rng.random() < config.content.saint_abbreviation:
+        ops.append("saint_abbreviation")
+        return re.sub(r"\bSANTA\b", "STA.", re.sub(r"\bSANTO\b", "STO.", name))
+    return name
+
+
+def _reduplication(name: str, rng: random.Random, config: SynthConfig, ops: list[str]) -> str:
+    match = re.search(r"\b([A-Z]+)-\1\b", name)
+    if match and rng.random() < config.content.reduplication_variant:
+        ops.append("reduplication_variant")
+        joiner = rng.choice([" ", ""])
+        return name.replace(match.group(0), f"{match.group(1)}{joiner}{match.group(1)}")
+    return name
+
+
+def _town_text(truth: Truth, rng: random.Random, written: Written) -> str:
+    town = truth.town
+    base = town.base.upper()
+    if town.is_manila_district:
+        form = rng.choice(["{d}, MANILA", "{d}, CITY OF MANILA", "MANILA", "CITY OF MANILA"])
+        written.town_key = "MANILA"
+        return form.format(d=base)
+    if town.is_city:
+        form = rng.choice(["CITY OF {b}", "{b} CITY", "{b}"])
+        written.town_city_form = form != "{b}"
+    else:
+        form = "MUNICIPALITY OF {b}" if rng.random() < 0.05 else "{b}"
+    written.town_key = town_key(base)
+    return form.format(b=base)
+
+
+def _barangay_text(truth: Truth, rng: random.Random, config: SynthConfig, written: Written) -> str:
+    name = truth.barangay.name.upper()
+    if rng.random() < 0.5:
+        name = _PAREN.sub("", name)  # "(POB.)" is often left out
+    written.barangay_status = "exact"
+    if _ROMAN_TOKEN.search(name) and rng.random() < config.content.numeral_style:
+        if rng.random() < 0.8:  # II -> 2 : same barangay, other style
+            name = _ROMAN_TOKEN.sub(lambda m: str(vocab.ROMAN[m.group(1)]), name)
+            written.ops.append("numeral_digits")
+        else:  # II -> 11 : an OCR-style misreading
+            name = _ROMAN_TOKEN.sub(lambda m: m.group(1).replace("I", "1"), name)
+            written.ops.append("numeral_ocr")
+            written.barangay_status = "typo"
+    name = _saint(name, rng, config, written.ops)
+    name = _reduplication(name, rng, config, written.ops)
+    if rng.random() < config.content.typo_barangay:
+        typed = typo(name, rng)
+        if typed != name:
+            name, written.barangay_status = typed, "typo"
+            written.ops.append("typo_barangay")
+    written.barangay_key = barangay_key(name)
+    if not name.startswith(("BARANGAY", "BRGY", "BGY")) and rng.random() < 0.35:
+        name = f"{rng.choice(vocab.BARANGAY_LABELS)} {name}"
+    return name
+
+
+def compose(truth: Truth, rng: random.Random, config: SynthConfig, suite: Suite) -> Written:
+    weights = config.style.weights
+    style = rng.choices(list(weights), weights=list(weights.values()))[0]
+    probs = STYLE_ADMIN[style]
+    written = Written(style=style)
+    parts = written.components
+
+    site = {slot: getattr(truth, slot) for slot in SITE_ORDER}
+    if site["street"] and truth.house_no:
+        site["street"] = f"{truth.house_no} {site['street']}"
+    elif truth.house_no:
+        parts.append(("house_no", truth.house_no))
+    parts.extend((slot, text) for slot, text in site.items() if text)
+
+    if rng.random() < probs["barangay"]:
+        parts.append(("barangay", _barangay_text(truth, rng, config, written)))
+
+    drop_town = rng.random() < config.content.drop_town
+    if drop_town:
+        written.ops.append("drop_town")
+    elif rng.random() < probs["town"]:
+        text = _town_text(truth, rng, written)
+        text = _reduplication(_saint(text, rng, config, written.ops), rng, config, written.ops)
+        written.town_status = "exact"
+        if rng.random() < config.content.typo_town and not truth.town.is_manila_district:
+            typed = typo(text, rng)
+            if typed != text:
+                text, written.town_status = typed, "typo"
+                written.town_key = town_key(typed)
+                written.ops.append("typo_town")
+        parts.append(("town", text))
+
+    tail: list[tuple[str, str]] = []
+    if truth.zip_code and rng.random() < probs["zip"]:
+        written.zip_code = truth.zip_code
+        tail.append(("zip", truth.zip_code))
+    drop_province = rng.random() < (
+        config.adversarial_drop_province
+        if suite == "adversarial"
+        else config.content.drop_province
+    )
+    if truth.province and not drop_province and rng.random() < probs["province"]:
+        province = truth.province.upper()
+        if rng.random() < 0.03:
+            province = f"PROVINCE OF {province}"
+        written.province = truth.province
+        tail.append(("province", province))
+    elif truth.province and drop_province:
+        written.ops.append("drop_province")
+    if truth.town.is_ncr and rng.random() < probs["ncr"]:
+        written.ncr_written = True
+        tail.append(("region", rng.choice(vocab.NCR_FORMS)))
+    elif not truth.town.is_ncr and rng.random() < config.content.wrong_metro_manila:
+        written.wrong_metro_manila = True
+        written.ops.append("wrong_metro_manila")
+        tail.append(("region", "METRO MANILA"))
+    if rng.random() < 0.5:  # zip before or after the province: both are common
+        tail.sort(key=lambda item: item[0] != "zip")
+    parts.extend(tail)
+    if rng.random() < probs["country"]:
+        parts.append(("country", rng.choice(vocab.COUNTRY_FORMS)))
+    return written
