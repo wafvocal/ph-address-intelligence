@@ -1,6 +1,131 @@
 # ph-address-intelligence
 
-Resolve free-text Philippine addresses to PSGC-coded barangay, town, province and region, and
-leave a field blank when the text doesn't settle it.
+[![CI](https://github.com/wafvocal/ph-address-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/wafvocal/ph-address-intelligence/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+![PSGC](https://img.shields.io/badge/PSGC-2026--04--13-orange)
 
-Work in progress.
+Resolve free-text Philippine addresses to PSGC-coded barangay, town, province and region. When
+the text doesn't settle a field, leave it blank and say why.
+
+```
+"PRK 2, BRGY TAGUMPAY, MUNICIPALITY OF GABALDON, 3131, NUEVA ECIJA, PHILIPPINES,"
+        ↓   (target output of the resolver, in progress)
+barangay: Tagumpay (PSGC 03…)   town: Gabaldon   province: Nueva Ecija   region: III
+evidence: town written + its province + its ZIP        expectation: fill
+```
+
+> Status: v0.1, alpha. The benchmark, evaluation and baseline work today; the resolver is being
+> built over the week of 14 December 2026. See the [project plan](docs/PROJECT_PLAN.md).
+
+## Who this is for
+
+Couriers, online sellers, installers, banks and field sales teams all collect addresses as free
+text and then need to know which barangay and town each one is in, to route a visit, assign a
+territory or count demand by area. A wrong barangay sends someone to the wrong place. A blank
+costs one manual lookup. This project is built around that asymmetry.
+
+## Why it's hard
+
+Typos are the easy part. Most wrong answers come from names shared by more than one place:
+
+| Trap | Example | What goes wrong |
+|---|---|---|
+| Province named like a town | `…, BALAGTAS, BULACAN` | Bulacan is also a town in Bulacan, so the province part matches as a town |
+| Shared town names | `PUROK 2, SAN ISIDRO` | Many towns are named San Isidro. Without a province, any answer is a guess |
+| Towns named like provinces | `…, QUEZON` | Quezon City, Quezon province, and towns named Quezon in several provinces |
+| Barangays named like towns | `BAYBAY, …` | A barangay in many towns, and a city in Leyte |
+| Formatting | `Sampaguita_Ave,_Prk-5,_…` · `ParaÃ±aque` · `BARANGAY 11` (for II) | Separators, encoding damage, OCR |
+| Text that isn't an address | `… \| CONTACT PERSON: … 0917…` · map links · survey notes | Personal data and notes typed into the address field |
+
+## Results so far
+
+The first resolver is B0, an exact-match baseline: it accepts a town when one comma-separated
+part is exactly a town name in the written province. 5,000 synthetic addresses per suite, seed 7,
+95% Wilson intervals:
+
+| Suite | Field | Precision | False-fill rate | Recall | Abstention |
+|---|---|---|---|---|---|
+| realistic | town | 81.8% [80.6, 82.9] | 18.2% [17.0, 19.4] | 73.2% | 20.0% |
+| realistic | barangay | 97.6% [96.9, 98.2] | 2.4% [1.8, 3.1] | 64.1% | 54.8% |
+| realistic | province | 98.4% [98.0, 98.8] | 1.6% [1.2, 2.0] | 79.9% | 23.2% |
+| adversarial | town | 80.3% [78.8, 81.7] | 19.5% [18.1, 21.1] | 54.2% | 44.0% |
+
+![B0 town false-fill rate by kind of town name](reports/figures/b0_false_fill_by_name_kind.png)
+
+On the realistic suite, 92% of B0's wrong towns are a province read as the town of the same
+name. Towns in such provinces are filled wrongly about 56% of the time. The full analysis is in
+[technical report 01](reports/01_baseline_benchmark.ipynb). The target for the resolver is a town
+false-fill rate below 2% without losing recall.
+
+## Quick start
+
+```bash
+git clone https://github.com/wafvocal/ph-address-intelligence && cd ph-address-intelligence
+uv sync --all-groups --all-extras
+
+uv run ph-address synth --n 5000 --seed 7 --out data/synthetic/realistic
+uv run ph-address synth --n 5000 --seed 7 --suite adversarial --out data/synthetic/adversarial
+uv run ph-address baseline data/synthetic/realistic/cases.parquet --out data/predictions/b0_realistic.parquet
+uv run ph-address evaluate data/synthetic/realistic/cases.parquet data/predictions/b0_realistic.parquet
+```
+
+`make demo` runs the same steps. Open `reports/01_baseline_benchmark.ipynb` in VS Code or
+Jupyter to rerun the analysis.
+
+## How the benchmark works
+
+```
+GoldSampler ──► compose ──► render ──► surface noise ──► Oracle ──► StaffSimulator
+true PSGC       what gets   text +      format only       fill /     typed values
+place + site    written     spans       (case, commas,    either /   with a known error
+(pop-weighted)  (content    (gold       PII, mojibake)    abstain    (verdict scoring)
+                noise)      segments)
+```
+
+Each synthetic address starts from a real PSGC barangay. The generator records which facts end
+up in the text, and an oracle uses those facts to decide whether each field should be filled
+(`fill`), may be filled (`either`) or should stay blank (`abstain`). That way a resolver gets
+credit for staying blank on an ambiguous address, and a correct guess still counts as a guess.
+Details: [docs/SYNTHETIC_DATA.md](docs/SYNTHETIC_DATA.md).
+
+## Repository layout
+
+```
+src/ph_address/
+  reference/    PSGC gazetteer (pinned), ZIP index, homonym index, curated facts (CSV)
+  synth/        sampler → compose → render → noise → oracle → staff simulator
+  eval/         intervals, outcome metrics, report charts
+  baselines/    B0 exact match
+  cli.py        ph-address synth | baseline | evaluate
+config/         generator settings (YAML, validated by pydantic)
+reports/        technical reports (notebooks with outputs) and their figures
+docs/           project plan, architecture, evaluation protocol, data sources, decisions
+tests/          unit · property-based (Hypothesis) · integration (CLI)
+```
+
+## Documentation
+
+- [Project plan](docs/PROJECT_PLAN.md): problem, users, success criteria, delivery plan, risks
+- [Architecture](docs/ARCHITECTURE.md): pipeline stages, data contracts, module boundaries
+- [Synthetic data](docs/SYNTHETIC_DATA.md): how the generator and its labels work
+- [Evaluation protocol](docs/EVALUATION.md): metrics, splits, adoption bar, human gold set
+- [Data sources](docs/DATA_SOURCES.md): each reference dataset with its version and licence
+- [Decision records](docs/adr/): the reasoning behind design choices
+
+## Development
+
+Python 3.11+ and [uv](https://docs.astral.sh/uv/). `uv sync --all-groups --all-extras`, then
+`uv run pre-commit install`. `make lint`, `make typecheck` and `make test` run the same checks as
+CI. Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
+
+## Data and privacy
+
+The repository has no real addresses or personal data. The synthetic contact lines use
+placeholder names and phone numbers that are mostly zeros. If you run the resolver on real
+data, you need the authority to process it under the Philippine Data Privacy Act (RA 10173).
+
+## License
+
+The code is [MIT](LICENSE). PSGC data comes through the `psgc` package (MIT), built from PSA
+data; see [DATA_SOURCES.md](docs/DATA_SOURCES.md).
