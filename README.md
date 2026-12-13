@@ -52,7 +52,7 @@ settle that still got a town.
 | realistic | province | 98.4% [98.0, 98.8] | 1.6% [1.2, 2.0] | 92.2% | 1.2% | 23.2% |
 | adversarial | town | 80.3% [78.8, 81.7] | 19.5% [18.1, 21.1] | 54.2% | 6.9% [5.2, 9.3] | 44.0% |
 
-![B0 town false-fill rate by kind of town name](reports/figures/b0_false_fill_by_name_kind.png)
+![Most wrong towns come from provinces that share a town's name](reports/figures/b0_false_fill_by_name_kind.png)
 
 On the realistic suite, 92% of B0's wrong towns are a province read as the town of the same
 name. Towns in such provinces are filled wrongly about 56% of the time. Most of that is one
@@ -98,7 +98,8 @@ Details: [docs/SYNTHETIC_DATA.md](docs/SYNTHETIC_DATA.md).
 src/ph_address/
   reference/    PSGC gazetteer (pinned), ZIP index, homonym index, curated facts (CSV)
   synth/        sampler → compose → render → noise → oracle → staff simulator
-  eval/         intervals, outcome metrics, report charts
+  eval/         intervals, outcome metrics, tidy aggregations
+  viz/          house chart theme, chart catalogue (plotnine, Altair), results tables
   baselines/    B0 exact match
   cli.py        ph-address synth | baseline | evaluate
 config/         generator settings (YAML, validated by pydantic)
@@ -113,6 +114,7 @@ tests/          unit · property-based (Hypothesis) · integration (CLI)
 - [Synthetic data](docs/SYNTHETIC_DATA.md): how the generator and its labels work
 - [Evaluation protocol](docs/EVALUATION.md): metrics, success criteria, hold-out policy, adoption bar
 - [Data sources](docs/DATA_SOURCES.md): each reference dataset with its version and licence
+- [Visual style](docs/VISUAL_STYLE.md): chart rules, chart catalogue and colours
 - [Decision records](docs/adr/): the reasoning behind design choices
 - [Design reviews](docs/reviews/): independent reviews and what was done about each finding
 
