@@ -1,0 +1,91 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ph-address-intelligence"
+version = "0.1.0"
+description = "Resolve messy Philippine addresses to PSGC barangay, town and province, and abstain when the text is ambiguous."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "wafvocal" }]
+keywords = ["address-parsing", "geocoding", "philippines", "psgc", "data-quality", "entity-resolution"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: GIS",
+    "Typing :: Typed",
+]
+dependencies = [
+    "pandas>=2.2",
+    "pyarrow>=16",
+    "pydantic>=2.7",
+    "pyyaml>=6.0",
+    "rapidfuzz>=3.9",
+    "typer>=0.12",
+    "psgc==2026.4.13.0", # pinned: the PSGC edition is part of every result
+]
+
+[project.optional-dependencies]
+report = ["matplotlib>=3.9"]
+
+[project.urls]
+Repository = "https://github.com/wafvocal/ph-address-intelligence"
+Issues = "https://github.com/wafvocal/ph-address-intelligence/issues"
+
+[project.scripts]
+ph-address = "ph_address.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.2",
+    "pytest-cov>=5.0",
+    "hypothesis>=6.100",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pandas-stubs>=2.2",
+    "types-pyyaml>=6.0",
+    "pre-commit>=3.7",
+    "matplotlib>=3.9",
+    "ipykernel>=6.29",
+    "nbconvert>=7.16",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ph_address"]
+
+[tool.ruff]
+line-length = 99
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RUF", "N", "PL", "PT"]
+ignore = ["PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR2004"]  # lazy imports keep the CLI fast
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004", "S101"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["ph_address"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["psgc.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["slow: loads the full PSGC reference (about 2 s)"]
+
+[tool.coverage.run]
+source = ["ph_address"]
+branch = true
