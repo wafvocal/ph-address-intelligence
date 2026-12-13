@@ -3,17 +3,20 @@
 For each case and field the prediction is compared with the truth and the expectation
 (fill / either / abstain, see `ph_address.synth.expectations`):
 
-| predicted | truth matches | expectation        | outcome          |
-|-----------|---------------|--------------------|------------------|
-| a value   | yes           | fill / either      | right            |
-| a value   | yes           | abstain            | lucky_guess      |
-| a value   | no            | any                | wrong            |
-| blank     | -             | fill               | missed           |
-| blank     | -             | either             | acceptable_blank |
-| blank     | -             | abstain            | right_blank      |
+| predicted | truth                  | expectation   | outcome          |
+|-----------|------------------------|---------------|------------------|
+| a value   | equal                  | fill / either | right            |
+| a value   | equal                  | abstain       | lucky_guess      |
+| a value   | different or no value  | any           | wrong            |
+| blank     | no value (e.g. NCR province) | any     | right_empty      |
+| blank     | a value                | fill          | missed           |
+| blank     | a value                | either        | acceptable_blank |
+| blank     | a value                | abstain       | right_blank      |
 
-Headline metrics: precision = right / filled; false-fill rate = wrong / filled;
-guess rate = lucky_guess / filled; recall = right / expected fills; abstention = blank / all.
+Metrics: precision = right / filled; false-fill rate = wrong / filled; recall = (right +
+right_empty) on `fill` cases / `fill` cases; either coverage = right on `either` / `either`;
+guess rate = filled `abstain` cases / `abstain` cases (any fill where the text settles nothing
+is a guess, right or wrong); abstention = blank / all.
 """
 
 from __future__ import annotations
@@ -37,6 +40,8 @@ def _blank(value: object) -> bool:
 
 def outcome(predicted: object, truth: object, expectation: str) -> str:
     if _blank(predicted):
+        if _blank(truth):
+            return "right_empty"
         return {"fill": "missed", "either": "acceptable_blank"}.get(expectation, "right_blank")
     if _blank(truth) or predicted != truth:
         return "wrong"
@@ -78,10 +83,12 @@ def summarize(table: pd.DataFrame, by: Iterable[str] = ("field",)) -> pd.DataFra
             int(counts.get(name, 0)) for name in ("right", "wrong", "lucky_guess")
         )
         filled = right + wrong + lucky
-        expected = int((group["expectation"] == "fill").sum())
-        right_on_fill = int(
-            ((group["outcome"] == "right") & (group["expectation"] == "fill")).sum()
-        )
+        on_fill = group[group["expectation"] == "fill"]
+        on_either = group[group["expectation"] == "either"]
+        on_abstain = group[group["expectation"] == "abstain"]
+        recalled = int(on_fill["outcome"].isin(["right", "right_empty"]).sum())
+        either_right = int((on_either["outcome"] == "right").sum())
+        guessed = int(on_abstain["outcome"].isin(["wrong", "lucky_guess"]).sum())
         blanks = len(group) - filled
         key_values = keys if isinstance(keys, tuple) else (keys,)
         rows.append(
@@ -91,8 +98,9 @@ def summarize(table: pd.DataFrame, by: Iterable[str] = ("field",)) -> pd.DataFra
                 "filled": filled,
                 "precision": str(wilson(right, filled)),
                 "false_fill_rate": str(wilson(wrong, filled)),
-                "guess_rate": str(wilson(lucky, filled)),
-                "recall": str(wilson(right_on_fill, expected)),
+                "recall": str(wilson(recalled, len(on_fill))),
+                "either_coverage": str(wilson(either_right, len(on_either))),
+                "guess_rate": str(wilson(guessed, len(on_abstain))),
                 "abstention": str(wilson(blanks, len(group))),
                 "wrong": wrong,
                 "missed": int(counts.get("missed", 0)),

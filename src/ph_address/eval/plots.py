@@ -24,7 +24,7 @@ BLUE, AQUA, YELLOW, RED = "#257de0", "#00b894", "#f2a600", "#ec4647"
 # Outcome groups in reading order: what the resolver got right first, its errors last.
 OUTCOME_GROUPS = {
     "Correct fill": ["right"],
-    "Correct blank": ["right_blank", "acceptable_blank"],
+    "Correct blank": ["right_blank", "acceptable_blank", "right_empty"],
     "Missed": ["missed"],
     "Wrong or guessed": ["wrong", "lucky_guess"],
 }
