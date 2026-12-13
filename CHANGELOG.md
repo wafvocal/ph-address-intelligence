@@ -4,6 +4,16 @@ Notable changes go here, in the [Keep a Changelog](https://keepachangelog.com/en
 format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Fixed
+- A blank prediction where the truth has no value (Metro Manila province) is now scored as
+  correct; it was scored as missed.
+- `make demo` now runs the published benchmark.
+
+### Changed
+- The guess rate is now the share of ambiguous (`abstain`) cases that got any value; added
+  either coverage.
+- Report 01 regenerates its data when the manifest doesn't match the published settings.
+- Revised the project plan after a design review (`docs/reviews/2026-12-14-design-review.md`).
 
 ## [0.1.0] - 2026-12-14
 ### Added
