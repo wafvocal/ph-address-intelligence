@@ -1,0 +1,54 @@
+# Architecture
+
+## Target pipeline
+
+```
+raw file ─► ingest ─► extract_extras ─► normalize ─► parse ─► resolve (evidence gate) ─► verdicts ─► write
+            record_id   PII, URLs,       encoding,    parts:    town / barangay /           check typed   resolved +
+            run_id      notes, old       labels,      unit…     province + evidence +       values        exceptions +
+                        address          glued words  street    reason codes                              run report
+```
+
+Each stage hands its output to the next through a fixed schema. These are planned as pandera
+schemas in `contracts.py`:
+
+| Zone | Contents | Rule |
+|---|---|---|
+| raw | the input as read, every column as text | never modified; recoverable byte for byte |
+| standardized | cleaned address text + extracted extras | extras never reach the parser or any geocoder |
+| resolved | PSGC codes and names, `evidence`, `rule_id`, `confidence`, versions | one row per `record_id` per `run_id` |
+| exceptions | rows routed to people: conflicts, unsettled, master gaps | with a reason code |
+
+Every output row will carry `run_id`, `code_version` (the git SHA), `psgc_edition` and
+`reference_versions`. With those, any value can be traced back to the code and data behind it.
+
+## Module map
+
+| Package | Status | Responsibility |
+|---|---|---|
+| `ph_address.text` | done | folding and comparison keys (never written to output) |
+| `ph_address.reference` | done | PSGC gazetteer (pinned), ZIP index, homonym index, curated facts as CSV |
+| `ph_address.synth` | done | synthetic benchmark (see [SYNTHETIC_DATA.md](SYNTHETIC_DATA.md)) |
+| `ph_address.eval` | done | intervals, outcome table, metrics |
+| `ph_address.baselines` | B0 done | baselines the resolver must beat |
+| `ph_address.extract` | planned | separate PII, links, notes, old address from the address |
+| `ph_address.normalize` | planned | mojibake, form labels, glued words, line breaks |
+| `ph_address.parse` | planned | tail-first admin read, head parsing into parts |
+| `ph_address.resolve` | planned | candidates, evidence levels, rivals, settle; barangay ladder |
+| `ph_address.verdicts` | planned | check typed values: keep / respell / fill / correct / flag |
+| `ph_address.io` | planned | readers (csv/xlsx/parquet, cp1252), writers, run report |
+
+## Engineering choices
+
+Configuration is an explicit object validated by pydantic and passed to the functions that need
+it. No code reads module-level globals at run time.
+
+Runs are deterministic. Random seeds are set per record, and anything learned from data is
+saved as a versioned artifact instead of being refitted on whatever file is being processed.
+
+Everything runs on one machine for now. A few hundred thousand rows fit comfortably in pandas
+or DuckDB, so a distributed engine would only be added behind an adapter, and only after a
+benchmark shows it's needed.
+
+Geocoders sit behind an interface that also has a cached, offline backend, so the tests never
+call the network.
