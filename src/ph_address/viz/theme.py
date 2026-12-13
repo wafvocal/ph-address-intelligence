@@ -73,6 +73,7 @@ def theme_ph(height: float = 3.8) -> Any:
         axis_text_y=element_text(color=INK, size=BODY_SIZE),
         axis_title=element_text(color=INK_MUTED, size=NOTE_SIZE + 0.5),
         legend_position="top",
+        legend_justification_top="left",
         legend_title=element_blank(),
         legend_text=element_text(color=INK, size=NOTE_SIZE + 0.5),
         strip_text=element_text(color=INK, size=BODY_SIZE, weight="bold", ha="left"),
