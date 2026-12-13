@@ -89,6 +89,11 @@ mypy_path = "src"
 module = ["psgc.*", "plotnine.*", "great_tables.*", "vl_convert.*"]
 ignore_missing_imports = true
 
+[[tool.mypy.overrides]]
+# plotnine's public API has no type annotations
+module = ["ph_address.viz.*"]
+disallow_untyped_calls = false
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
