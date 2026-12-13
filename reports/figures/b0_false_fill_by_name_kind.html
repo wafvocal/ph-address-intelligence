@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    #vis.vega-embed {
+      width: 100%;
+      display: flex;
+    }
+
+    #vis.vega-embed details,
+    #vis.vega-embed details summary {
+      position: relative;
+    }
+  </style>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vega@6"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vega-lite@6.4.1"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vega-embed@7"></script>
+</head>
+<body>
+  <div id="vis"></div>
+  <script>
+    (function(vegaEmbed) {
+      var spec = {"config": {"font": "Segoe UI", "view": {"stroke": null}, "background": "#ffffff", "title": {"anchor": "start", "fontSize": 16, "color": "#191919", "subtitleColor": "#666666", "subtitleFontSize": 12, "offset": 12}, "axis": {"labelColor": "#666666", "titleColor": "#666666", "gridColor": "#e7e7e7", "domain": false, "ticks": false, "labelFontSize": 11}, "axisY": {"labelColor": "#191919", "labelLimit": 300}, "legend": {"orient": "top", "title": null, "labelColor": "#191919"}, "range": {"category": ["#1b64be", "#f47230"]}}, "layer": [{"mark": {"type": "bar", "height": 22}, "encoding": {"color": {"condition": {"test": "(datum['name_kind'] === 'Province name is also a town')", "value": "#1b64be"}, "value": "#b8b8b8"}, "tooltip": [{"field": "name_kind", "title": "Group", "type": "nominal"}, {"field": "rate", "format": ".1%", "title": "Rate", "type": "quantitative"}, {"field": "low", "format": ".1%", "title": "95% low", "type": "quantitative"}, {"field": "high", "format": ".1%", "title": "95% high", "type": "quantitative"}, {"field": "n", "format": ",", "title": "Cases", "type": "quantitative"}], "x": {"axis": {"format": "%"}, "field": "rate", "title": null, "type": "quantitative"}, "y": {"field": "name_kind", "sort": ["Province name is also a town", "Town named like another province", "Town name shared with another town", "None of these", "Town is a tautonym itself"], "title": null, "type": "nominal"}}}, {"mark": {"type": "errorbar", "color": "#666666", "ticks": true}, "encoding": {"x": {"field": "low", "type": "quantitative"}, "x2": {"field": "high"}, "y": {"field": "name_kind", "sort": ["Province name is also a town", "Town named like another province", "Town name shared with another town", "None of these", "Town is a tautonym itself"], "title": null, "type": "nominal"}}}], "data": {"name": "data-3c35df09c22aa92e1e7fce7b3424eeaf"}, "height": 200, "title": {"text": "Most wrong towns come from provinces that share a town's name", "subtitle": ["Hover a bar for its interval and count"]}, "width": 480, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json", "datasets": {"data-3c35df09c22aa92e1e7fce7b3424eeaf": [{"name_kind": "Province name is also a town", "count": 1124, "n": 1988, "rate": 0.5653923541247485, "low": 0.5434965788732795, "high": 0.5870358984223472}, {"name_kind": "Town named like another province", "count": 59, "n": 120, "rate": 0.49166666666666664, "low": 0.4038757172769723, "high": 0.5799746021633394}, {"name_kind": "Town name shared with another town", "count": 54, "n": 1060, "rate": 0.0509433962264151, "low": 0.03925283811363746, "high": 0.06587697976794268}, {"name_kind": "None of these", "count": 37, "n": 3230, "rate": 0.011455108359133126, "low": 0.00832217867309739, "high": 0.015748716518246057}, {"name_kind": "Town is a tautonym itself", "count": 1, "n": 402, "rate": 0.0024875621890547263, "low": 0.000439250853505567, "high": 0.013954199331865846}]}};
+      var embedOpt = {"mode": "vega-lite"};
+
+      function showError(el, error){
+          el.innerHTML = ('<div style="color:red;">'
+                          + '<p>JavaScript Error: ' + error.message + '</p>'
+                          + "<p>This usually means there's a typo in your chart specification. "
+                          + "See the javascript console for the full traceback.</p>"
+                          + '</div>');
+          throw error;
+      }
+      const el = document.getElementById('vis');
+      vegaEmbed("#vis", spec, embedOpt)
+        .catch(error => showError(el, error));
+    })(vegaEmbed);
+
+  </script>
+</body>
+</html>
