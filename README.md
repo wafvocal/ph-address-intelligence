@@ -42,21 +42,24 @@ Typos are the easy part. Most wrong answers come from names shared by more than 
 
 The first resolver is B0, an exact-match baseline: it accepts a town when one comma-separated
 part is exactly a town name in the written province. 5,000 synthetic addresses per suite, seed 7,
-95% Wilson intervals:
+95% Wilson intervals. The guess rate is the share of addresses whose town the text doesn't
+settle that still got a town.
 
-| Suite | Field | Precision | False-fill rate | Recall | Abstention |
-|---|---|---|---|---|---|
-| realistic | town | 81.8% [80.6, 82.9] | 18.2% [17.0, 19.4] | 73.2% | 20.0% |
-| realistic | barangay | 97.6% [96.9, 98.2] | 2.4% [1.8, 3.1] | 64.1% | 54.8% |
-| realistic | province | 98.4% [98.0, 98.8] | 1.6% [1.2, 2.0] | 79.9% | 23.2% |
-| adversarial | town | 80.3% [78.8, 81.7] | 19.5% [18.1, 21.1] | 54.2% | 44.0% |
+| Suite | Field | Precision | False-fill rate | Recall | Guess rate | Abstention |
+|---|---|---|---|---|---|---|
+| realistic | town | 81.8% [80.6, 82.9] | 18.2% [17.0, 19.4] | 73.2% | 9.2% [6.2, 13.6] | 20.0% |
+| realistic | barangay | 97.6% [96.9, 98.2] | 2.4% [1.8, 3.1] | 64.1% | 0.5% | 54.8% |
+| realistic | province | 98.4% [98.0, 98.8] | 1.6% [1.2, 2.0] | 92.2% | 1.2% | 23.2% |
+| adversarial | town | 80.3% [78.8, 81.7] | 19.5% [18.1, 21.1] | 54.2% | 6.9% [5.2, 9.3] | 44.0% |
 
 ![B0 town false-fill rate by kind of town name](reports/figures/b0_false_fill_by_name_kind.png)
 
 On the realistic suite, 92% of B0's wrong towns are a province read as the town of the same
-name. Towns in such provinces are filled wrongly about 56% of the time. The full analysis is in
-[technical report 01](reports/01_baseline_benchmark.ipynb). The target for the resolver is a town
-false-fill rate below 2% without losing recall.
+name. Towns in such provinces are filled wrongly about 56% of the time. Most of that is one
+flaw in B0 itself, so the resolver will also be compared with B0′ (B0 without that flaw) and
+an external tool, not just B0. The full analysis is in
+[technical report 01](reports/01_baseline_benchmark.ipynb), and the targets are in the
+[project plan](docs/PROJECT_PLAN.md#3-goal-and-success-criteria).
 
 ## Quick start
 
@@ -70,7 +73,7 @@ uv run ph-address baseline data/synthetic/realistic/cases.parquet --out data/pre
 uv run ph-address evaluate data/synthetic/realistic/cases.parquet data/predictions/b0_realistic.parquet
 ```
 
-`make demo` runs the same steps. Open `reports/01_baseline_benchmark.ipynb` in VS Code or
+`make demo` runs the published benchmark: both suites, 5,000 cases each, seed 7. Open `reports/01_baseline_benchmark.ipynb` in VS Code or
 Jupyter to rerun the analysis.
 
 ## How the benchmark works
