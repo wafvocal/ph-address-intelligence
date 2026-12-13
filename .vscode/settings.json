@@ -1,0 +1,14 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+  "python.testing.pytestEnabled": true,
+  "python.testing.pytestArgs": ["tests"],
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": { "source.organizeImports.ruff": "explicit" }
+  },
+  "editor.rulers": [99],
+  "files.eol": "\n",
+  "mypy-type-checker.args": ["--config-file=pyproject.toml"],
+  "jupyter.notebookFileRoot": "${workspaceFolder}"
+}
