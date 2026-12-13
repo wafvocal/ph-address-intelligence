@@ -41,7 +41,7 @@ jobs:
       - run: uv run pytest --cov --cov-report=xml
 
   benchmark:
-    # The synthetic benchmark runs on every push so a rule change that raises false fills is seen.
+    # Runs the published benchmark and uploads the predictions. It doesn't gate on thresholds yet.
     runs-on: ubuntu-latest
     needs: test
     steps:

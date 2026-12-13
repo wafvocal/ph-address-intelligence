@@ -1,8 +1,11 @@
 # Synthetic address generator: logic and structure
 
 The generator makes Philippine addresses whose correct answers are known, so the resolver can
-be measured without real customer data. The labels are computed independently of the
-resolver, so they can't inherit its assumptions.
+be measured without real customer data. The labels come from the facts written into each
+address, not from the resolver's rules. They aren't fully independent of it, though: the
+oracle uses the same name keys as the resolver (`ph_address.text`), and it knows which written
+part is the town, province or barangay, which a resolver has to work out. The limits section
+says what that means for the scores.
 
 ## 1. Pipeline per case
 
@@ -22,7 +25,7 @@ resolver, so they can't inherit its assumptions.
 | 1. Sample truth | `synth/sampler.py` | seed → `Truth` | Draws a barangay weighted by population (the PSA census figures in the PSGC data), so Metro Manila and CALABARZON come up about as often as they would in a customer base. `population_power: 0` makes the draw uniform. The site details (unit, building, street, block/lot, purok, sitio) follow a commercial, residential or rural profile picked from the barangay's urban/rural class. |
 | 2. Compose | `synth/compose.py` | `Truth` → `Written` | Chooses what gets written and how: the layout style (formal, form export, minimal), which admin parts appear, the town form (`CITY OF X`, `X CITY`, `X`), barangay labels, numerals (`II` as `2`, or the OCR misreading `11`), `STA.`, reduplicated spellings, typos, a dropped town or province, and a wrongly added `METRO MANILA`. `Written` keeps a record of each fact that made it into the text. |
 | 3. Render | `synth/render.py` | `Written` → `clean_text`, `spans` | Joins the parts. In form-export style, empty slots are filled with `N/A`, `-` or `.`. The spans give the character range of each part, which can later serve as gold segmentation for a sequence tagger. |
-| 4. Surface noise | `synth/render.py` | `clean_text` → `text` | Changes formatting only: case, dropped commas, newlines, underscores, extra spaces, trailing commas, mojibake (`Ã‘`), `?` in place of `Ñ`, landmark text, fake contact lines with placeholder phone numbers, map links and survey notes. The address still says the same thing afterwards. |
+| 4. Surface noise | `synth/render.py` | `clean_text` → `text` | Changes formatting only: case, dropped commas, newlines, underscores, extra spaces, trailing commas, mojibake (`Ã‘`), `?` in place of `Ñ`, landmark text, fake contact lines with placeholder phone numbers, map links and survey notes. The intent is that the address says the same thing afterwards; dropped commas and mojibake can still change how a parser splits it, which a metamorphic test has yet to check. |
 | 5. Oracle | `synth/expectations.py` | `Truth`, `Written` → expectation per field | See §2. |
 | 6. Staff values | `synth/staff.py` | `Truth`, expectation → `staff_*` | See §3. |
 
@@ -125,3 +128,11 @@ expectations and staff errors.
 - The ZIP index matches about 75% of PHLPost entries to a single town. It drops the other 25%
   instead of picking a town for them.
 - In v0.1, Manila's districts are scored as the City of Manila.
+- The oracle reads roles, not text. In `…, SANTA MARIA, 2443, PANGASINAN` (true town Umingan,
+  no town written) it knows SANTA MARIA is the barangay and settles the town from the ZIP. But
+  Santa Maria is also a town in Pangasinan, so a careful reader sees two readings. Such cases
+  can be labelled `fill` or `either` when `abstain` would be fairer.
+- A typo'd town is labelled `either` even when the corrected name would still be ambiguous,
+  and typos aren't checked against real place names.
+- The oracle and the resolver share the name keys in `ph_address.text`, so a wrong equivalence
+  there would be invisible to the benchmark.
