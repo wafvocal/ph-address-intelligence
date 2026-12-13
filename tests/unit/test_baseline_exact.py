@@ -1,0 +1,39 @@
+import pytest
+
+from ph_address.baselines.exact import ExactResolver
+from ph_address.reference.gazetteer import Gazetteer
+
+pytestmark = pytest.mark.slow
+
+
+@pytest.fixture(scope="module")
+def resolver(gaz: Gazetteer) -> ExactResolver:
+    return ExactResolver(gaz)
+
+
+def _name(gaz: Gazetteer, code: str | None) -> str | None:
+    return gaz.towns[code].name if code else None
+
+
+def test_town_and_province(resolver: ExactResolver, gaz: Gazetteer) -> None:
+    got = resolver.resolve("12 NARRA ST., LITTLE BAGUIO, MALITA, DAVAO OCCIDENTAL")
+    assert _name(gaz, got["pred_city_code"]) == "Malita"
+    assert got["pred_province"] == "Davao Occidental"
+    assert got["pred_barangay_code"] is not None
+
+
+def test_shared_town_name_without_province_is_left_blank(resolver: ExactResolver) -> None:
+    assert resolver.resolve("PUROK 2, SAN ISIDRO")["pred_city_code"] is None
+
+
+def test_tautonym_trap_is_a_known_b0_weakness(resolver: ExactResolver, gaz: Gazetteer) -> None:
+    # B0 reads the province part "BULACAN" as the town Bulacan, Bulacan. The real resolver
+    # must not; this test pins the baseline's documented behaviour.
+    got = resolver.resolve("PANGINAY, BALAGTAS, BULACAN")
+    assert _name(gaz, got["pred_city_code"]) == "Bulacan"
+
+
+def test_metamorphic_case_and_country_do_not_change_the_answer(resolver: ExactResolver) -> None:
+    base = resolver.resolve("Little Baguio, Malita, Davao Occidental")
+    assert base["pred_city_code"] is not None
+    assert resolver.resolve("LITTLE BAGUIO, MALITA, DAVAO OCCIDENTAL, PHILIPPINES") == base
