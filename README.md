@@ -59,7 +59,7 @@ name. Towns in such provinces are filled wrongly about 56% of the time. Most of 
 flaw in B0 itself, so the resolver will also be compared with B0′ (B0 without that flaw) and
 an external tool, not just B0. The full analysis is in
 [technical report 01](reports/01_baseline_benchmark.ipynb), and the targets are in the
-[project plan](docs/PROJECT_PLAN.md#3-goal-and-success-criteria).
+[project plan](docs/PROJECT_PLAN.md#3-success-criteria).
 
 ## Quick start
 
