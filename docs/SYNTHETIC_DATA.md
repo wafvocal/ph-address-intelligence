@@ -122,7 +122,7 @@ expectations and staff errors.
   real-world accuracy, which needs a blind, human-labeled sample
   ([EVALUATION.md](EVALUATION.md)).
 - Street and building names are fictional. Taking real street names from OpenStreetMap inside
-  each barangay is on the roadmap.
+  each barangay is planned.
 - The default noise rates are reasonable starting values, not measurements. Set them from a
   data-quality profile of your own data, copying the rates and never the content.
 - The ZIP index matches about 75% of PHLPost entries to a single town. It drops the other 25%

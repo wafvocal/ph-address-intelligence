@@ -15,8 +15,8 @@ barangay: Tagumpay (PSGC 03…)   town: Gabaldon   province: Nueva Ecija   regio
 evidence: town written + its province + its ZIP        expectation: fill
 ```
 
-> Status: v0.1, alpha. The benchmark, evaluation and baseline work today; the resolver is being
-> built over the week of 14 December 2026. See the [project plan](docs/PROJECT_PLAN.md).
+> Status: v0.1, alpha. The benchmark, evaluation and baseline work today; the resolver is in
+> progress.
 
 ## Who this is for
 
@@ -59,7 +59,7 @@ name. Towns in such provinces are filled wrongly about 56% of the time. Most of 
 flaw in B0 itself, so the resolver will also be compared with B0′ (B0 without that flaw) and
 an external tool, not just B0. The full analysis is in
 [technical report 01](reports/01_baseline_benchmark.ipynb), and the targets are in the
-[project plan](docs/PROJECT_PLAN.md#3-success-criteria).
+[evaluation protocol](docs/EVALUATION.md#success-criteria-for-v02).
 
 ## Quick start
 
@@ -103,18 +103,18 @@ src/ph_address/
   cli.py        ph-address synth | baseline | evaluate
 config/         generator settings (YAML, validated by pydantic)
 reports/        technical reports (notebooks with outputs) and their figures
-docs/           project plan, architecture, evaluation protocol, data sources, decisions
+docs/           architecture, evaluation protocol, data sources, decisions, reviews
 tests/          unit · property-based (Hypothesis) · integration (CLI)
 ```
 
 ## Documentation
 
-- [Project plan](docs/PROJECT_PLAN.md): problem, users, success criteria, delivery plan, risks
 - [Architecture](docs/ARCHITECTURE.md): pipeline stages, data contracts, module boundaries
 - [Synthetic data](docs/SYNTHETIC_DATA.md): how the generator and its labels work
-- [Evaluation protocol](docs/EVALUATION.md): metrics, splits, adoption bar, human gold set
+- [Evaluation protocol](docs/EVALUATION.md): metrics, success criteria, hold-out policy, adoption bar
 - [Data sources](docs/DATA_SOURCES.md): each reference dataset with its version and licence
 - [Decision records](docs/adr/): the reasoning behind design choices
+- [Design reviews](docs/reviews/): independent reviews and what was done about each finding
 
 ## Development
 

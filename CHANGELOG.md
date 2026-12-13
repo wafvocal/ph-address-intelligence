@@ -13,7 +13,8 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 - The guess rate is now the share of ambiguous (`abstain`) cases that got any value; added
   either coverage.
 - Report 01 regenerates its data when the manifest doesn't match the published settings.
-- Revised the project plan after a design review (`docs/reviews/2026-12-14-design-review.md`).
+- Recorded a design review and its dispositions (`docs/reviews/2026-12-14-design-review.md`);
+  success criteria and the hold-out policy now live in `docs/EVALUATION.md`.
 
 ## [0.1.0] - 2026-12-14
 ### Added
