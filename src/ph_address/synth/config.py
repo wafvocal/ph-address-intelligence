@@ -1,0 +1,104 @@
+"""Generator settings. Defaults live in `config/synth.yaml`; every rate is a probability.
+
+Set the rates of real-world noise (mojibake, PII in the address, a wrongly appended "Metro
+Manila") from a data-quality profile of the data you care about. Copy the rates only, never the
+data. The defaults are reasonable starting values; nobody measured them.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field
+
+Probability = float
+Suite = Literal["realistic", "adversarial"]
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class SamplingConfig(_Strict):
+    # 1.0 = barangays drawn in proportion to population (like a customer base); 0 = uniform
+    population_power: float = Field(default=1.0, ge=0, le=2)
+
+
+class StyleConfig(_Strict):
+    """How the address is laid out. Weights need not sum to 1."""
+
+    weights: dict[str, float] = Field(
+        default_factory=lambda: {"formal": 0.55, "form_export": 0.2, "minimal": 0.25}
+    )
+
+
+class ContentNoise(_Strict):
+    """Changes to *what* is written. These can make a field unrecoverable."""
+
+    typo_town: Probability = 0.03
+    typo_barangay: Probability = 0.05
+    drop_town: Probability = 0.04
+    drop_province: Probability = 0.10
+    numeral_style: Probability = 0.5  # "II" <-> "2" <-> OCR "11" in barangay names
+    saint_abbreviation: Probability = 0.5  # SANTA -> STA.
+    reduplication_variant: Probability = 0.5  # LAPU-LAPU -> LAPU LAPU / LAPULAPU
+    wrong_metro_manila: Probability = 0.01  # "..., METRO MANILA" on a provincial address
+
+
+class SurfaceNoise(_Strict):
+    """Changes to *how* it is written. A correct resolver's output must not change."""
+
+    upper: Probability = 0.6
+    lower: Probability = 0.05
+    drop_comma: Probability = 0.15
+    extra_spaces: Probability = 0.10
+    newline_separator: Probability = 0.05
+    underscore_separator: Probability = 0.02
+    trailing_comma: Probability = 0.10
+    leading_null: Probability = 0.05
+    mojibake: Probability = 0.006
+    question_mark_loss: Probability = 0.005
+    landmark: Probability = 0.06
+    pii_contact: Probability = 0.004
+    url: Probability = 0.003
+    feasibility_note: Probability = 0.002
+
+
+class StaffConfig(_Strict):
+    """Error mix of the simulated hand-filled columns (for verdict evaluation)."""
+
+    weights: dict[str, float] = Field(
+        default_factory=lambda: {
+            "correct": 0.55,
+            "correct_variant": 0.12,
+            "blank": 0.12,
+            "copy_paste": 0.05,
+            "nearby_wrong": 0.06,
+            "typo": 0.04,
+            "homonym_wrong": 0.03,
+            "stale_region": 0.03,
+        }
+    )
+
+
+class SynthConfig(_Strict):
+    sampling: SamplingConfig = SamplingConfig()
+    style: StyleConfig = StyleConfig()
+    content: ContentNoise = ContentNoise()
+    surface: SurfaceNoise = SurfaceNoise()
+    staff: StaffConfig = StaffConfig()
+    # adversarial suite: share of cases that leave the province out, to create real ambiguity
+    adversarial_drop_province: Probability = 0.5
+
+    @classmethod
+    def from_yaml(cls, path: str | Path) -> SynthConfig:
+        with Path(path).open(encoding="utf-8") as handle:
+            return cls.model_validate(yaml.safe_load(handle) or {})
+
+    def fingerprint(self) -> str:
+        payload = json.dumps(self.model_dump(), sort_keys=True).encode()
+        return hashlib.sha256(payload).hexdigest()[:16]

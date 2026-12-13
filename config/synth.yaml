@@ -1,0 +1,46 @@
+# Synthetic address generator settings (ph_address.synth.config.SynthConfig).
+# Every rate is a probability per case. Set the noise rates from a data-quality profile of the
+# data you care about, copying the rates and never the data itself. Run:
+#   ph-address synth --config config/synth.yaml --n 5000 --out data/synthetic/realistic
+sampling:
+  population_power: 1.0
+style:
+  weights:
+    formal: 0.55
+    form_export: 0.2
+    minimal: 0.25
+content:
+  typo_town: 0.03
+  typo_barangay: 0.05
+  drop_town: 0.04
+  drop_province: 0.1
+  numeral_style: 0.5
+  saint_abbreviation: 0.5
+  reduplication_variant: 0.5
+  wrong_metro_manila: 0.01
+surface:
+  upper: 0.6
+  lower: 0.05
+  drop_comma: 0.15
+  extra_spaces: 0.1
+  newline_separator: 0.05
+  underscore_separator: 0.02
+  trailing_comma: 0.1
+  leading_null: 0.05
+  mojibake: 0.006
+  question_mark_loss: 0.005
+  landmark: 0.06
+  pii_contact: 0.004
+  url: 0.003
+  feasibility_note: 0.002
+staff:
+  weights:
+    correct: 0.55
+    correct_variant: 0.12
+    blank: 0.12
+    copy_paste: 0.05
+    nearby_wrong: 0.06
+    typo: 0.04
+    homonym_wrong: 0.03
+    stale_region: 0.03
+adversarial_drop_province: 0.5
