@@ -4,12 +4,22 @@ Notable changes go here, in the [Keep a Changelog](https://keepachangelog.com/en
 format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- `ph_address.viz`: one house chart style (plotnine for static figures, Altair for interactive
+  ones) and great_tables results tables; `docs/VISUAL_STYLE.md` and ADR 6 record the choice.
+- `ph_address.eval.aggregate`: tidy outcome shares, rates and headline metrics for charts.
+- A property test that checks our Wilson intervals against SciPy.
+
+### Removed
+- `ph_address.eval.plots`, replaced by `ph_address.viz`.
+
 ### Fixed
 - A blank prediction where the truth has no value (Metro Manila province) is now scored as
   correct; it was scored as missed.
 - `make demo` now runs the published benchmark.
 
 ### Changed
+- Report 01 re-rendered in the house style, with a results table and a suite comparison.
 - The guess rate is now the share of ambiguous (`abstain`) cases that got any value; added
   either coverage.
 - Report 01 regenerates its data when the manifest doesn't match the published settings.
