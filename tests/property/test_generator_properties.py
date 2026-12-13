@@ -1,0 +1,75 @@
+"""Properties every generated case must satisfy, for any seed and index (Hypothesis)."""
+
+import json
+
+import pytest
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
+
+from ph_address.reference.gazetteer import Gazetteer
+from ph_address.synth.generator import Generator, generate
+
+pytestmark = pytest.mark.slow
+EXPECTATIONS = {"fill", "either", "abstain"}
+ACTIONS = {"keep", "respell", "fill", "correct", "flag", "keep_valid_psgc"}
+SETTINGS = settings(
+    max_examples=150, deadline=None, suppress_health_check=[HealthCheck.function_scoped_fixture]
+)
+
+
+@SETTINGS
+@given(index=st.integers(min_value=0, max_value=10**6))
+def test_case_is_internally_consistent(realistic: Generator, gaz: Gazetteer, index: int) -> None:
+    case = realistic.case(index)
+    town = gaz.towns[case["truth_town_code"]]
+    assert gaz.barangays[case["truth_barangay_code"]].town_code == town.code
+    assert case["truth_province"] == town.province
+    assert {case["expect_town"], case["expect_barangay"], case["expect_province"]} <= EXPECTATIONS
+    assert case["expected_action"] in ACTIONS
+    if case["expect_town"] == "fill":
+        assert case["town_candidates"] == 1
+
+
+@SETTINGS
+@given(index=st.integers(min_value=0, max_value=10**6))
+def test_spans_point_at_their_components(realistic: Generator, index: int) -> None:
+    case = realistic.case(index)
+    clean = case["clean_text"]
+    for start, end, slot in json.loads(case["spans"]):
+        assert 0 <= start < end <= len(clean)
+        assert clean[start:end].strip() == clean[start:end], slot
+
+
+@SETTINGS
+@given(index=st.integers(min_value=0, max_value=10**6))
+def test_cases_are_deterministic(realistic: Generator, index: int) -> None:
+    assert realistic.case(index) == realistic.case(index)
+
+
+def test_prefix_stability() -> None:
+    small, _ = generate(5, seed=11)
+    large, _ = generate(20, seed=11)
+    assert small.equals(large.head(5))
+
+
+def test_seeds_differ() -> None:
+    first, _ = generate(20, seed=1)
+    second, _ = generate(20, seed=2)
+    assert not first["text"].equals(second["text"])
+
+
+@SETTINGS
+@given(index=st.integers(min_value=0, max_value=10**6))
+def test_adversarial_cases_are_homonym_risky(adversarial: Generator, index: int) -> None:
+    case = adversarial.case(index)
+    assert case["risky_town"] or case["risky_barangay"]
+
+
+def test_metro_manila_truth_has_no_province(realistic: Generator, gaz: Gazetteer) -> None:
+    ncr = [
+        c
+        for c in (realistic.case(i) for i in range(400))
+        if gaz.towns[c["truth_town_code"]].is_ncr
+    ]
+    assert ncr, "population weighting should produce Metro Manila cases"
+    assert all(c["truth_province"] is None for c in ncr)

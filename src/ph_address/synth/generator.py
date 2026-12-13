@@ -1,0 +1,135 @@
+"""Orchestration: n cases -> a DataFrame plus a manifest that makes the run reproducible.
+
+Every case has its own random stream, seeded from (seed, suite, index), so no case depends
+on the ones before it. A run of 10 and a run of 10,000 start with the same 10 cases, and the
+work can be split across processes.
+"""
+
+from __future__ import annotations
+
+import json
+import random
+from collections import Counter
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+
+from ph_address import __version__
+from ph_address.reference.gazetteer import load_gazetteer
+from ph_address.reference.homonyms import load_homonym_index
+from ph_address.reference.zips import load_zip_index
+from ph_address.synth.compose import compose
+from ph_address.synth.config import Suite, SynthConfig
+from ph_address.synth.expectations import Oracle
+from ph_address.synth.render import add_surface_noise, render
+from ph_address.synth.sampler import GoldSampler
+from ph_address.synth.staff import StaffSimulator
+
+GENERATOR_VERSION = "1"  # bump when the same seed would produce different cases
+
+
+def case_rng(seed: int, suite: str, index: int) -> random.Random:
+    return random.Random(f"{GENERATOR_VERSION}:{seed}:{suite}:{index}")
+
+
+class Generator:
+    """Holds the loaded reference data; `case(index)` builds one case from its own seed."""
+
+    def __init__(
+        self, seed: int = 7, suite: Suite = "realistic", config: SynthConfig | None = None
+    ) -> None:
+        self.seed, self.suite = seed, suite
+        self.config = config or SynthConfig()
+        self.gaz, self.zips, homonyms = load_gazetteer(), load_zip_index(), load_homonym_index()
+        self.sampler = GoldSampler(self.gaz, self.zips, homonyms, self.config, suite)
+        self.oracle = Oracle(self.gaz, self.zips, self.sampler.manila_code)
+        self.staff = StaffSimulator(self.gaz, self.config.staff.weights)
+        self.risky_towns, self.risky_bgys = homonyms.risky_towns(), homonyms.risky_barangays()
+
+    def case(self, index: int) -> dict[str, Any]:
+        rng = case_rng(self.seed, self.suite, index)
+        truth = self.sampler.sample(rng)
+        written = compose(truth, rng, self.config, self.suite)
+        rendered = add_surface_noise(render(written, rng), rng, self.config)
+        expect = self.oracle.expect(truth, written)
+        staff = self.staff.simulate(truth, expect, rng)
+        return {
+            "case_id": f"{self.suite[:3]}-{self.seed}-{index:06d}",
+            "suite": self.suite,
+            "text": rendered.text,
+            "clean_text": rendered.clean_text,
+            "spans": json.dumps(rendered.spans),
+            "style": written.style,
+            "profile": truth.profile,
+            "content_noise": "|".join(written.ops),
+            "surface_noise": "|".join(rendered.surface_ops),
+            "truth_region": truth.region,
+            "truth_province": truth.province,
+            "truth_town_code": truth.town.code,
+            "truth_town": truth.town.name,
+            "truth_city_code": truth.city_code,
+            "truth_barangay_code": truth.barangay.code,
+            "truth_barangay": truth.barangay.name,
+            "truth_zip": truth.zip_code,
+            "expect_town": expect.town,
+            "expect_barangay": expect.barangay,
+            "expect_province": expect.province,
+            "town_candidates": expect.town_candidates,
+            "risky_town": truth.town.code in self.risky_towns,
+            "risky_barangay": truth.barangay.code in self.risky_bgys,
+            "staff_region": staff.region,
+            "staff_province": staff.province,
+            "staff_town": staff.town,
+            "staff_town_code": staff.town_code,
+            "staff_barangay": staff.barangay,
+            "staff_error": staff.error,
+            "expected_action": staff.expected_action,
+        }
+
+    def manifest(self, cases: pd.DataFrame) -> dict[str, Any]:
+        return {
+            "generator_version": GENERATOR_VERSION,
+            "package_version": __version__,
+            "psgc_edition": self.gaz.edition,
+            "psgc_data_date": self.gaz.data_date,
+            "suite": self.suite,
+            "seed": self.seed,
+            "n": len(cases),
+            "config_fingerprint": self.config.fingerprint(),
+            "zip_index": {"entries": self.zips.entries, "unmatched": self.zips.unmatched},
+            "counts": {
+                column: dict(Counter(cases[column]))
+                for column in (
+                    "style",
+                    "profile",
+                    "expect_town",
+                    "expect_barangay",
+                    "expect_province",
+                    "staff_error",
+                )
+            }
+            if len(cases)
+            else {},
+            "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        }
+
+
+def generate(
+    n: int, seed: int = 7, suite: Suite = "realistic", config: SynthConfig | None = None
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Generate `n` cases. Returns (cases, manifest)."""
+    generator = Generator(seed, suite, config)
+    cases = pd.DataFrame([generator.case(index) for index in range(n)])
+    return cases, generator.manifest(cases)
+
+
+def save(cases: pd.DataFrame, manifest: dict[str, Any], out_dir: str | Path) -> Path:
+    folder = Path(out_dir)
+    folder.mkdir(parents=True, exist_ok=True)
+    cases.to_parquet(folder / "cases.parquet", index=False)
+    (folder / "manifest.json").write_text(
+        json.dumps(manifest, indent=2, default=int), encoding="utf-8"
+    )
+    return folder
