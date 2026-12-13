@@ -2,38 +2,79 @@
 
 ## Outcomes per field
 
-Every (case, field) pair gets one of six outcomes: `right`, `wrong`, `lucky_guess`, `missed`,
-`acceptable_blank` or `right_blank` (see `ph_address.eval.metrics`). Each field is reported with
-95% Wilson intervals on these metrics:
+Every (case, field) pair gets one of seven outcomes: `right`, `wrong`, `lucky_guess`, `missed`,
+`acceptable_blank`, `right_blank` or `right_empty` (see `ph_address.eval.metrics`). Each field
+is reported with 95% Wilson intervals on these metrics:
 
 | Metric | Definition | What it tells you |
 |---|---|---|
 | precision | right / filled | how far a filled value can be trusted |
 | false-fill rate | wrong / filled | the error this project tries hardest to avoid |
-| guess rate | lucky_guess / filled | fills the text didn't support, even when they happened to be right |
-| recall | right on `fill` / expected fills | how much of what the text settles gets filled |
+| guess rate | filled `abstain` cases / `abstain` cases | whether the resolver holds back when the text settles nothing |
+| recall | correct answers on `fill` cases / `fill` cases | how much of what the text settles gets filled |
+| either coverage | right on `either` cases / `either` cases | recovery of typos and inferred values |
 | abstention | blanks / all | how much is left for people to review |
 
-## Splits
+## Success criteria for v0.2
 
-Synthetic data comes in two suites, `realistic` and `adversarial`. Development uses any seed
-except 7; the published numbers use seed 7 and are generated once per release.
+Error rates are judged on the upper 95% Wilson bound and recall on the lower bound, over
+20,000-case runs. With 5,000 cases, a true false-fill rate of 1.5% would still fail a "below 2%"
+target, because its upper bound is about 2.1%.
 
-Claims about real-world accuracy need a human gold set: 600 to 1,000 unique addresses,
-stratified by region, address style and pipeline verdict, with blanks included. Labelers see
+Two primary endpoints are fixed in advance. A release passes only if both hold on both synthetic
+suites:
+
+| Endpoint | B0 (seed 7, 5,000 cases) | Target |
+|---|---|---|
+| Town false-fill rate | 18.2% realistic, 19.5% adversarial | upper bound below 2% |
+| Town guess rate | 9.2% realistic, 6.9% adversarial | upper bound below 2% |
+
+Secondary endpoints guide the work but don't block a release. Comparisons on them use Holm's
+correction:
+
+| Endpoint | B0 | Target |
+|---|---|---|
+| Town recall | 73.2% realistic | lower bound at least B0′'s |
+| Barangay false-fill rate | 2.4% realistic | upper bound below 2% |
+| Barangay recall | 64.1% realistic | lower bound at least 75% |
+| Real public set | not measured | reported with intervals; no target before the first measurement |
+| Throughput | not measured | 100,000 addresses in under 5 minutes, with the hardware stated |
+
+A resolver is compared with a baseline by a paired test on the same cases (McNemar on per-case
+outcomes), not by checking whether two intervals overlap. The baselines are B0′ (B0 without
+the flaw that reads the province as a town) and one external tool. Plain B0 is too weak to be
+the only reference.
+
+## Evaluation data and the hold-out policy
+
+| Set | Use | Rule |
+|---|---|---|
+| Synthetic, seeds 1 to 6 | development, ablations, threshold choices | use freely |
+| Synthetic, seed 7 | published numbers | run once per release |
+| Shifted suite (noise rates doubled, new templates) | robustness to distribution shift | run once per release |
+| Real public set (institutional addresses with admin columns) | real-world check | run once per release, reported apart from synthetic results |
+
+Every seed comes from the same distribution, so a separate seed protects against tuning on
+specific cases, not against overfitting to the generator. The shifted suite and the real set
+are what test generalization.
+
+## Human gold set
+
+Claims about accuracy on real customer data need a human gold set: 600 to 1,000 unique
+addresses, stratified by region, address style and outcome, with blanks included. Labelers see
 only the raw address and a map, never the system's output. Two labelers label 15 to 20% of the
-set so Cohen's κ can be reported. A frozen test split is kept out of development entirely.
+set so Cohen's κ can be reported. It's used once per release, never for development.
 
 ## Rule adoption bar
 
 A new rule that fills values is adopted only if the lower Wilson bound of its precision, on
 held-out data, is at least `C_wrong / (C_wrong + C_blank)`. That's the point where the expected
 cost of a wrong value equals the cost of a blank. The project assumes a wrong value costs 49
-times as much as a blank (a failed visit against one manual lookup), which puts the bar at 98%:
-the same level as the plan's target of a false-fill rate below 2%. The ratio is an assumption
-until the manual-lookup cost is measured (plan, day 7). A rule below the bar may only write a hint. The plan is for each rule
-to store its bar and its measured lower bound, with a test that fails if the bound is below the
-bar; that test arrives with the first resolver rule.
+times as much as a blank (a failed visit against a two-minute lookup), which puts the bar at
+98%, the same level as the 2% false-fill target. The ratio stays an assumption until the cost
+of a manual lookup is measured. A rule below the bar may only write a hint. Each rule will store
+its bar and its measured lower bound, with a test that fails if the bound falls below the bar;
+that test arrives with the first resolver rule.
 
 ## Stratified review samples
 
@@ -44,6 +85,12 @@ groups.
 
 ## Baselines
 
-All baselines run on the same cases with the same metrics: B0 exact match (done), B1 fuzzy
-matching with RapidFuzz and a province constraint, B2 libpostal or deepparse followed by a PSGC
-lookup, and B3, this resolver.
+All baselines run on the same cases with the same metrics:
+
+| ID | Method | Status |
+|---|---|---|
+| B0 | exact match on comma-separated parts | done |
+| B0′ | B0 without reading the province part as a town | planned |
+| B1 | fuzzy matching (RapidFuzz) with a province constraint | planned |
+| B2 | external tool: deepparse or libpostal, then a PSGC lookup | planned |
+| B3 | this resolver | in progress |
