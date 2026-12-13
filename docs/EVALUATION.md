@@ -28,8 +28,10 @@ set so Cohen's κ can be reported. A frozen test split is kept out of developmen
 
 A new rule that fills values is adopted only if the lower Wilson bound of its precision, on
 held-out data, is at least `C_wrong / (C_wrong + C_blank)`. That's the point where the expected
-cost of a wrong value equals the cost of a blank. If a wrong value costs 15 times as much as a
-blank, the bar is 93.75%. A rule below the bar may only write a hint. The plan is for each rule
+cost of a wrong value equals the cost of a blank. The project assumes a wrong value costs 49
+times as much as a blank (a failed visit against one manual lookup), which puts the bar at 98%:
+the same level as the plan's target of a false-fill rate below 2%. The ratio is an assumption
+until the manual-lookup cost is measured (plan, day 7). A rule below the bar may only write a hint. The plan is for each rule
 to store its bar and its measured lower bound, with a test that fails if the bound is below the
 bar; that test arrives with the first resolver rule.
 
