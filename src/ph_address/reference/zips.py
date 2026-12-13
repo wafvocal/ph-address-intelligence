@@ -1,0 +1,84 @@
+"""ZIP code -> town index from the PHLPost list bundled with `psgc`.
+
+The list names towns and provinces in its own spelling ("Mindoro Oriental", "North Cotobato"),
+so an entry is matched to a PSGC town only when exactly one town fits: the town's key is unique
+in the (fuzzily matched) province, or unique in the country. ZIPs that don't match are dropped
+and counted.
+"""
+
+from __future__ import annotations
+
+import json
+from collections import defaultdict
+from dataclasses import dataclass
+from functools import lru_cache
+
+from rapidfuzz import fuzz, process
+
+from ph_address.reference.gazetteer import Gazetteer, Town, _psgc_data_dir, load_gazetteer
+from ph_address.text import key, town_key
+
+PROVINCE_MATCH_MIN = 85
+
+
+@dataclass(frozen=True, slots=True)
+class ZipIndex:
+    zips_by_town: dict[str, tuple[str, ...]]
+    towns_by_zip: dict[str, str]
+    entries: int
+    unmatched: int
+
+    def zips_for(self, town_code: str) -> tuple[str, ...]:
+        return self.zips_by_town.get(town_code, ())
+
+
+def _entry_town_name(entry: dict[str, str]) -> str:
+    name = entry.get("area") or entry.get("city") or ""
+    # "Quiapo / Barangay 1-2, Manila" -> "Quiapo"
+    return name.split(",")[0].split("/")[0].strip()
+
+
+def _match_province(name: str, gaz: Gazetteer) -> str | None:
+    if not name:
+        return None
+    choices = {key(prov): prov for prov in gaz.towns_by_province}
+    found = process.extractOne(key(name), list(choices), scorer=fuzz.ratio)
+    if found and found[1] >= PROVINCE_MATCH_MIN:
+        return choices[found[0]]
+    return None
+
+
+def build_zip_index(gaz: Gazetteer) -> ZipIndex:
+    with (_psgc_data_dir() / "zip_codes.json").open(encoding="utf-8") as handle:
+        raw: dict[str, dict[str, str]] = json.load(handle)
+    ncr_towns = [town for town in gaz.towns.values() if town.is_ncr]
+    by_town: dict[str, list[str]] = defaultdict(list)
+    towns_by_zip: dict[str, str] = {}
+    unmatched = 0
+    for zip_code, entry in sorted(raw.items()):
+        wanted = town_key(_entry_town_name(entry))
+        pool: list[Town]
+        if entry.get("province") == "NCR":
+            pool = ncr_towns
+        else:
+            province = _match_province(entry.get("province", ""), gaz)
+            pool = gaz.towns_by_province.get(province, []) if province else []
+        hits = [town for town in pool if town_key(town.name) == wanted]
+        if not hits and not pool:
+            hits = gaz.towns_by_key.get(wanted, [])
+        if len(hits) == 1:
+            by_town[hits[0].code].append(zip_code)
+            towns_by_zip[zip_code] = hits[0].code
+        else:
+            unmatched += 1
+    return ZipIndex(
+        zips_by_town={code: tuple(zips) for code, zips in by_town.items()},
+        towns_by_zip=towns_by_zip,
+        entries=len(raw),
+        unmatched=unmatched,
+    )
+
+
+@lru_cache(maxsize=1)
+def load_zip_index() -> ZipIndex:
+    return build_zip_index(load_gazetteer())
