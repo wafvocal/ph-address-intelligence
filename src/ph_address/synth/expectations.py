@@ -19,16 +19,11 @@ from dataclasses import dataclass
 
 from ph_address.reference.gazetteer import Gazetteer, Town
 from ph_address.reference.zips import ZipIndex
-from ph_address.synth.compose import Written, barangay_key
+from ph_address.synth import oracle_keys
+from ph_address.synth.compose import Written
 from ph_address.synth.sampler import Truth
-from ph_address.text import town_key
 
 FILL, EITHER, ABSTAIN = "fill", "either", "abstain"
-
-
-def compact(text: str) -> str:
-    """'LAPU LAPU' and 'LAPULAPU' compare equal."""
-    return text.replace(" ", "")
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,13 +40,11 @@ class Oracle:
         self.towns_by_key: dict[str, list[Town]] = defaultdict(list)
         for town in gaz.towns.values():
             if not town.is_manila_district:
-                self.towns_by_key[compact(town_key(town.name))].append(town)
+                self.towns_by_key[oracle_keys.town(town.name)].append(town)
         # city-level town code -> compact barangay keys, and key -> how many in that city
         self.bgy_keys: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
         for bgy in gaz.barangays.values():
-            self.bgy_keys[self.city(gaz.towns[bgy.town_code])][
-                compact(barangay_key(bgy.name))
-            ] += 1
+            self.bgy_keys[self.city(gaz.towns[bgy.town_code])][oracle_keys.barangay(bgy.name)] += 1
         self.bgy_count = {code: sum(keys.values()) for code, keys in self.bgy_keys.items()}
 
     def city(self, town: Town) -> str:
@@ -61,7 +54,7 @@ class Oracle:
         """City-level codes consistent with every written fact; None = no town evidence."""
         towns: list[Town] | None = None
         if written.town_status == "exact":
-            towns = list(self.towns_by_key.get(compact(written.town_key), []))
+            towns = list(self.towns_by_key.get(oracle_keys.town(written.town_text), []))
             if written.town_city_form:
                 towns = [town for town in towns if town.is_city] or towns
         if written.province:
@@ -80,7 +73,7 @@ class Oracle:
             if codes is None or zip_city in codes:
                 codes = {zip_city}
         if written.barangay_status == "exact":
-            bkey = compact(written.barangay_key)
+            bkey = oracle_keys.barangay(written.barangay_text)
             pool_codes = codes if codes is not None else set(self.bgy_keys)
             narrowed = {code for code in pool_codes if self.bgy_keys[code].get(bkey)}
             if codes is not None:
@@ -99,7 +92,7 @@ class Oracle:
         else:
             town = EITHER if settled else ABSTAIN
 
-        bkey = compact(written.barangay_key)
+        bkey = oracle_keys.barangay(written.barangay_text)
         unique_in_town = self.bgy_keys[truth.city_code].get(bkey) == 1
         if written.barangay_status == "exact" and town != ABSTAIN and unique_in_town:
             barangay = FILL if town == FILL else EITHER

@@ -14,7 +14,6 @@ from dataclasses import dataclass, field
 from ph_address.synth import vocab
 from ph_address.synth.config import Suite, SynthConfig
 from ph_address.synth.sampler import Truth
-from ph_address.text import key, town_key
 
 STYLE_ADMIN = {  # probability that each admin part is written, by layout style
     "formal": {
@@ -58,11 +57,6 @@ _ROMAN_TOKEN = re.compile(r"\b(VIII|VII|VI|IV|IX|V|III|II|I)\b")
 _PAREN = re.compile(r"\s*\([^)]*\)")
 
 
-def barangay_key(name: str) -> str:
-    """Key of a barangay name without its bracketed part: 'San Agustin (Pob.)' -> SAN AGUSTIN."""
-    return key(_PAREN.sub("", name))
-
-
 @dataclass(slots=True)
 class Written:
     """What the text says, as facts (not as characters)."""
@@ -70,10 +64,10 @@ class Written:
     style: str
     components: list[tuple[str, str]] = field(default_factory=list)  # (slot, text), in order
     town_status: str = "none"  # exact | typo | none
-    town_key: str = ""
+    town_text: str = ""  # the town as written ("CITY OF STA. ROSA"); "MANILA" for its districts
     town_city_form: bool = False
     barangay_status: str = "none"  # exact | typo | none
-    barangay_key: str = ""
+    barangay_text: str = ""  # the barangay as written, without its label
     province: str | None = None
     ncr_written: bool = False
     zip_code: str | None = None
@@ -117,14 +111,12 @@ def _town_text(truth: Truth, rng: random.Random, written: Written) -> str:
     base = town.base.upper()
     if town.is_manila_district:
         form = rng.choice(["{d}, MANILA", "{d}, CITY OF MANILA", "MANILA", "CITY OF MANILA"])
-        written.town_key = "MANILA"
         return form.format(d=base)
     if town.is_city:
         form = rng.choice(["CITY OF {b}", "{b} CITY", "{b}"])
         written.town_city_form = form != "{b}"
     else:
         form = "MUNICIPALITY OF {b}" if rng.random() < 0.05 else "{b}"
-    written.town_key = town_key(base)
     return form.format(b=base)
 
 
@@ -148,7 +140,7 @@ def _barangay_text(truth: Truth, rng: random.Random, config: SynthConfig, writte
         if typed != name:
             name, written.barangay_status = typed, "typo"
             written.ops.append("typo_barangay")
-    written.barangay_key = barangay_key(name)
+    written.barangay_text = name
     if not name.startswith(("BARANGAY", "BRGY", "BGY")) and rng.random() < 0.35:
         name = f"{rng.choice(vocab.BARANGAY_LABELS)} {name}"
     return name
@@ -182,8 +174,8 @@ def compose(truth: Truth, rng: random.Random, config: SynthConfig, suite: Suite)
             typed = typo(text, rng)
             if typed != text:
                 text, written.town_status = typed, "typo"
-                written.town_key = town_key(typed)
                 written.ops.append("typo_town")
+        written.town_text = "MANILA" if truth.town.is_manila_district else text
         parts.append(("town", text))
 
     tail: list[tuple[str, str]] = []

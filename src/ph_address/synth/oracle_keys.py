@@ -1,0 +1,42 @@
+"""The oracle's own name normaliser, written separately from `ph_address.text`.
+
+The resolver will use `ph_address.text` to compare names. If the oracle used the same code, a
+wrong equivalence there (folding two different names together) would be shared by the labels
+and the system and could never show up as an error. This module is deliberately small and
+literal; `tests/unit/test_oracle_keys.py` checks that both agree on every PSGC name.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+
+_SAINTS = {"STA": "SANTA", "STO": "SANTO"}
+_CITY_WORDS = re.compile(r"^(?:CITY OF|MUNICIPALITY OF)\s+|\s+CITY$")
+_BRACKETS = re.compile(r"\([^)]*\)")
+
+
+def plain(text: str) -> str:
+    """Upper case, accents dropped, anything that isn't a letter or digit becomes a space."""
+    without_accents = "".join(
+        char
+        for char in unicodedata.normalize("NFKD", text.upper())
+        if unicodedata.category(char) != "Mn"
+    )
+    words = re.findall(r"[A-Z0-9]+", without_accents)
+    return " ".join(_SAINTS.get(word, word) for word in words)
+
+
+def town(text: str) -> str:
+    """Comparison key of a written or official town name: city wording dropped, no spaces."""
+    return _CITY_WORDS.sub("", plain(text)).replace(" ", "")
+
+
+def barangay(text: str) -> str:
+    """Comparison key of a barangay name: bracketed part dropped, no spaces."""
+    return plain(_BRACKETS.sub(" ", text)).replace(" ", "")
+
+
+def province(text: str) -> str:
+    """Comparison key of a province name, with an optional 'PROVINCE OF' dropped."""
+    return re.sub(r"^PROVINCEOF", "", plain(text).replace(" ", ""))
