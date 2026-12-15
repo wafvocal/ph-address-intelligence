@@ -36,11 +36,23 @@ def stratified(
     """Population-weighted accuracy from a stratified sample (e.g. equal rows per verdict).
 
     Var = sum W_h^2 * p_h (1 - p_h) / n_h * (1 - n_h / N_h)   (finite-population corrected).
-    An unweighted mean of a stratified sample is biased toward the small strata.
+    An unweighted mean of a stratified sample is biased toward the small strata. A stratum
+    reviewed without a single error has zero estimated variance, so with small samples prefer
+    reviewing more rows to reading a narrow interval as precise.
     """
     total = sum(population)
     if total <= 0 or not any(sampled):
         return Interval(math.nan, math.nan, math.nan)
+    unsampled = [
+        index
+        for index, (n_h, big_n) in enumerate(zip(sampled, population, strict=True))
+        if n_h == 0 and big_n > 0
+    ]
+    if unsampled:
+        raise ValueError(
+            f"strata {unsampled} have rows but no sample, so their accuracy is "
+            "unknown and the estimate would leave them out"
+        )
     estimate, variance = 0.0, 0.0
     for right, n_h, big_n in zip(successes, sampled, population, strict=True):
         if n_h == 0:
@@ -51,3 +63,32 @@ def stratified(
         variance += weight * weight * share * (1 - share) / n_h * fpc
     half = z * math.sqrt(variance)
     return Interval(estimate, max(0.0, estimate - half), min(1.0, estimate + half))
+
+
+def cluster_bootstrap(
+    events: Sequence[bool],
+    clusters: Sequence[str],
+    draws: int = 2000,
+    seed: int = 0,
+    level: float = 0.95,
+) -> Interval:
+    """Percentile bootstrap of a rate, resampling whole clusters (e.g. towns) with replacement.
+
+    Cases from the same town share their name and their neighbors, so they aren't independent:
+    a Wilson interval treats them as if they were and comes out too narrow for claims about
+    towns in general. Resampling towns keeps that dependence.
+    """
+    import numpy as np
+
+    frame = np.asarray(events, dtype=float)
+    if not len(frame):
+        return Interval(math.nan, math.nan, math.nan)
+    labels, index = np.unique(np.asarray(clusters, dtype=str), return_inverse=True)
+    hits = np.bincount(index, weights=frame, minlength=len(labels))
+    sizes = np.bincount(index, minlength=len(labels)).astype(float)
+    rng = np.random.default_rng(seed)
+    picks = rng.integers(0, len(labels), size=(draws, len(labels)))
+    rates = hits[picks].sum(axis=1) / sizes[picks].sum(axis=1)
+    tail = (1 - level) / 2
+    low, high = np.quantile(rates, [tail, 1 - tail])
+    return Interval(float(frame.mean()), float(low), float(high))

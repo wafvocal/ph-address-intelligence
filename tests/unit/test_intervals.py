@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from ph_address.eval.intervals import stratified, wilson
+from ph_address.eval.intervals import cluster_bootstrap, stratified, wilson
 
 
 def test_wilson_all_right_small_sample_is_not_100_percent() -> None:
@@ -33,3 +33,23 @@ def test_stratified_weights_by_population_not_by_sample() -> None:
 def test_stratified_census_has_no_variance() -> None:
     result = stratified(successes=[90], sampled=[100], population=[100])
     assert result.low == result.high == pytest.approx(0.9)
+
+
+def test_stratified_refuses_an_unsampled_stratum() -> None:
+    with pytest.raises(ValueError, match="no sample"):
+        stratified(successes=[9, 0], sampled=[10, 0], population=[100, 900])
+
+
+def test_cluster_bootstrap_is_wider_when_cases_cluster() -> None:
+    import random
+
+    rng = random.Random(0)
+    clusters, events = [], []
+    for town in range(60):  # every case in a town shares the town's outcome
+        outcome = rng.random() < 0.2
+        clusters += [f"t{town}"] * 50
+        events += [outcome] * 50
+    clustered = cluster_bootstrap(events, clusters, draws=500)
+    independent = wilson(sum(events), len(events))
+    assert clustered.high - clustered.low > 2 * (independent.high - independent.low)
+    assert clustered.low <= clustered.estimate <= clustered.high
