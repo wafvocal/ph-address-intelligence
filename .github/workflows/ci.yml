@@ -41,7 +41,8 @@ jobs:
       - run: uv run pytest --cov --cov-report=xml
 
   benchmark:
-    # Runs the published hold-out benchmark and fails if B0 got worse than benchmarks/b0.json.
+    # The development benchmark (seed 1, never the hold-out) and the regression gate against
+    # benchmarks/b0_dev.json. The published hold-out numbers come from `make release` only.
     runs-on: ubuntu-latest
     needs: test
     steps:
@@ -49,11 +50,12 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
+          python-version: "3.12"
       - run: uv sync --locked
-      - run: make demo
+      - run: make benchmark
       - run: make gate
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: synthetic-benchmark
-          path: data/predictions/
+          name: dev-benchmark
+          path: data/dev/predictions/

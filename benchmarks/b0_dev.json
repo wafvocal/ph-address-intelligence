@@ -1,0 +1,320 @@
+{
+  "adversarial": {
+    "metrics": {
+      "barangay/False-fill rate": {
+        "count": 49,
+        "high": 0.042753787275727075,
+        "low": 0.024697969480403058,
+        "n": 1506,
+        "rate": 0.03253652058432935
+      },
+      "barangay/Guess rate": {
+        "count": 23,
+        "high": 0.027114091658719138,
+        "low": 0.012136051321320316,
+        "n": 1266,
+        "rate": 0.018167456556082148
+      },
+      "barangay/Precision": {
+        "count": 1441,
+        "high": 0.965993196398368,
+        "low": 0.9453607685899595,
+        "n": 1506,
+        "rate": 0.9568393094289509
+      },
+      "barangay/Recall": {
+        "count": 1435,
+        "high": 0.441810820823152,
+        "low": 0.40847801486189367,
+        "n": 3376,
+        "rate": 0.42505924170616116
+      },
+      "province/False-fill rate": {
+        "count": 216,
+        "high": 0.08681406039624885,
+        "low": 0.06720215046325505,
+        "n": 2826,
+        "rate": 0.07643312101910828
+      },
+      "province/Guess rate": {
+        "count": 49,
+        "high": 0.11107139135244005,
+        "low": 0.06517324680235843,
+        "n": 574,
+        "rate": 0.08536585365853659
+      },
+      "province/Precision": {
+        "count": 2600,
+        "high": 0.9294682975229998,
+        "low": 0.9094479578736325,
+        "n": 2826,
+        "rate": 0.9200283085633404
+      },
+      "province/Recall": {
+        "count": 2784,
+        "high": 0.6710587719374399,
+        "low": 0.6424842996062483,
+        "n": 4238,
+        "rate": 0.6569136385087305
+      },
+      "town/False-fill rate": {
+        "count": 554,
+        "high": 0.21724797521429037,
+        "low": 0.18722841073839222,
+        "n": 2745,
+        "rate": 0.2018214936247723
+      },
+      "town/Guess rate": {
+        "count": 73,
+        "high": 0.1376449797980937,
+        "low": 0.08944208303742324,
+        "n": 656,
+        "rate": 0.11128048780487805
+      },
+      "town/Precision": {
+        "count": 2163,
+        "high": 0.8028609012525123,
+        "low": 0.7722904938658803,
+        "n": 2745,
+        "rate": 0.7879781420765027
+      },
+      "town/Recall": {
+        "count": 2156,
+        "high": 0.5451600618430932,
+        "low": 0.5145034439567033,
+        "n": 4069,
+        "rate": 0.5298599164413861
+      }
+    },
+    "outcomes": {
+      "barangay": "rrbramamrrmbbmbbbbbmmmrmbmrmmmbmwbabmmmmmmmrmbmmbbbbrbrrrbmmbmrbrrmrmrbrrmarmrrmrrambmbammabbmbmmmmrmrbammrrwmbbrrarrmmrmbmmbbmmmrmrmrmamrammrbbmrmarmmmmrbrarbmbmbmmmrbrmrbaambammmmrrrmrrabamrrrmrmmambmbmrrrrbmrmmmrmmrrmrmrmbmmbrbmmmrmmrmrrbbrrrmmmmmbmammbmbbrrbaamrbrrrbmmrabbbbbrrbmbmrammrrrrrrbmmrmbmmrrrmmmabmmmrbrmrmbmbmarbmmrarmrrrrbbrrmaarbbramrammambbbmmrarmbmmbarmmmbmamrrmarrbrmmbmbrrbrmbmarbmmamrmbarmrrbmbmrbbrmrrmwbrmrrmbbbmrrbmbbrmrbrrbmrarrmrmmbawbamrmmarmbmrmrmrmrrrmmmrmbbmrbmarrbrwrbrmrarraabrmmmarrmmmrarrmrmbbmmbmrmmbrbmmrbmmmmrrmrrmmrbmrbmrmrambrbrmmmmmbrbbrrrmrmrmrmbmmbbmrmbmmrrrrrrmrmrmbmrambbmrbbrmbmrbmmrbmmamrrrmmmmrmmmarbrrrbrrbmmbmrrmmmmbrmmmmbamrmmmbrmmmbmbwrbarbmbrmbbrbrbabrrmmggbmmbrrbbrmamrmmammmamabmramrmmrrambbrmbbrmwarbmrrmmmmarammmrbbbarbrmrbbrbwraamrmrbmrrbbmmrbrmrrrrbbmmmrabbrbrmarmbmbmrmbrrbbbmmammmrbmambmrmbramammmmrrrmrrbrmbmrrrmmmrrrmbrrbrambrmbmmmmbbbgbmmmmmrrmrmrmmrbbrrbrbrabrmmbrrrrbmmabrrrbmmmmbrbmbrbmrrrrbmrmbrmrbrrmmbmmrbbrrmmmmbmmmarmmbabmbrbbbrmbrrbbmbmrrmmbbbmmrbrrrrarrmbbmbrmmrrmabrbrammbmbrbbwrrrrmmmmammbrmrrbbrbmarmramabbbbrrbbrbrrrbbmbbmmmbrrmrbmmmrbambmbarrbbrrrbrmbbrbrbmrmrrmmmmmrbmbmrrbrmbmmbbmamramrwbbbmmmmmmamrbbrrmrbbmbbrrbbbmmbbrmbbbwbmrrrmbbrrrmmmwbrbarmmmrmmbmmrrrbmmbmbrrbbabbmrrbbmmrbbmrwmwrmmbrmmrrmbbrambrbrrmrmbwrbrmbbrrmmwrarbrwrrbmrbambmbammrrbmmmmbmmrbrmrraamambrmraamrwrmramrambamrbmrmrrbmgrmrmrabammrrrrrrmbmbmrrbmmrrbrmmmmarmbbbmrmmrmbmrmrbbmbbrrrrrmbbrarmmbmrmbabmmbbbbwbbrbarrmmmbmrmmbmrbmaambrmmmmbmrwbrrrrmrmbabmammmmmbmbrarrmbmmrrmbmmmmbrarmrmmrbmbrrbbmmmbrmrmmrgrarmrbbbbmmrmmbmmmambrrbrmabbbbmbrmrmbbmbammrarmrmmrbmbbmabbrmmbmmrmbwbmmmammrrbwbmmbmbmmaambabbmmmmmmammbbrmrrmrmmrmbbbrrrmrrbrrbbmmmrrbbarbmmmrmmmrabmmrbrmarmbammmrmbmrrabwbmmrmrmmbbabrbmrbbmmmbmrrmmabbbbmrrbmrmrbmbmmmbrbbmmbrrbrrrmmmbrmmbamrrmmmmrmambrmbmrmmbmmrmrbbmrbrmrbrrmbrbbabmbmmbbmbrmmrmmmbbbarrbmbrrmmmrrabmrmmrrmmmbrrmmmmrmbmmbbbbabmrmrbmarmmmmmgbmabbbrmrmrbrbmmmrbmrmrbamrrmmrrmbmrmmbmarmrrmmrmrmrrbbmrbmmmrmarrbrrbmbrmrbrrmrmmrrrrabmbmrrmbmrmmrmrrbrrmmbmmmrmmambbmmmmbbmmmbrrbrrarrarrbbbmmrmrmrbamrmmbmmrmbmrbrrrrmmmmmmbrarmmrarbbrbbrmbbmmmrrmbrbbrbmbmrrmbmbmrmrmmbambrmrrrrmarrwmmrmrrrmmmbbmmrrbbarbmbmrarmbrmmbmrmamrmrrbrrbrrmmrbrmawmrmrrrbmgrrmmrrambmrrbmmmbbmmmmrmmbmmmbrbbbrmmrbammmrbrmbmmambarmabmmrrbmmbrrbmrrmmmbrammrbmamabmmbbbrrmmmmbbrbbrarmrmmbmbbwmmamrrmmrrmbbbammrbbbammmmmamrbmrrammbrmrmmrbmrrmmmbmrmrrrrmbabmrabmabmmmmmrmrrmrrmbrbbrmrbbmammmbwmmmmrbmmraammrmbbwbmmbammrmrmbmmbbrbrmrabmrmbmmrmmamrmmabmgbbmrbbrrrmrabbmmbbmbrarbbbmmrmmmmrmmrbmbbmmrbmbmarmrramrmbmmrbbmamrmrbrmmrmbabarmbarbrbraaammbmmmarmrmbmrmmmrrmbmbmbbmmmmmbmbrbbmrmrarrbmbrmammbmmrbbmmamrmmrbrrmbbmmrrbmrbbbmmmrrbmrrmmbwwrbrmbrbmrrrrbrmarbmmbmmbammmbmmmmbbmmbbrbmrmbbrmbrmbarrmbmmrbarrrmbrmbarmrrambmmwrbbmbbmamrmrbbmmrrmmbrrbmbmmrbmrrmmmmrbmrmbbbbrmmmrrmmrbbmmrmarmrbbrrmbbbrrrmmmrbmbrbbbmmrmmarbbmrmrrrbbbmarrbbarmbbmmrmrmmmmmbbbrrbbbrwrmmbrarmbmbmmmrrrbrrbmmbmmmmmmmbbbbrmwrrbmmbmrrmrmbrrbmrmamrmambbbbabrmmammmbmrabrmmrmrrmmrmbrrbbrrbrrrrrmmbrrbmmmbmmbmmmmmrammrbrmmbmbbrbmbrbmrrrrrbbammrrbmammbbrbrmrbrmrmmmmbrbmrmmramamrbmmbabbmbabmrbrambmmmrmrrmmbmmbmrmmammmmbrbbabbrrmaarmbrmmbbmbbbmmrrmrbmmmabbmrrmmbrramrrmmbbrmbmrmmrmbmmmmbbmrrmmrrbmmmmrmrmrammrmmbrmmbarbrmrmabmrmrmrbrrmabrmrmmrbmrmrrrrmbmmawrmmbgmrrmamabrmmmbbmmrrmmrbrmmmbrmrmrabbrmmmbbbbabbmrbmrrmmbmmrmbrmrrmmmmmbbmmrbambmrbmmrmrmamrmrrwrbrbarbmrbbbbabbbmmrmmrmrarmmmrrbmrmmbbbmbmmmbarmrbmmmmamrarbrrrbrmambarbarmraambbbrbmbmambrbbmbrrwrmmbmmbmrbbbrbbbmmbrmbbmrmrramrrrabammmabmbrmbbrbmmbbbbbmbmrrrmmbamrmrrbrbmgbmmrmrbmbmamrmbrmmbbmmmmmbbmmmmmmmrrmrmmmbmmbmbmmmbbmrrmbrbammrbbmbmrrrammmmrmmbrrmmmbarbmmmmmrmmmagmrrmamrmbbbbmbmmbmbmbmmrmrbrrrbabrmmbrrrrrrmrrmmbrmrbrrbmammrmmmmamrmmbamambrrmbbmrmbgbmrrbmmmrbmmbbrrbmrmbbbrbmrrrmrmbbrmmrrbbrmrbrmmrmmrrrrrbmrmrmmbmrammrbrrrarbmbmarrbmmmambbbmbbbarmbrrrarmbrrrbmbrbmrbrrrmrmmmmmbrrbrrarrbbmmbrrbwmmrbmmmrrbbbrambrrrmbbmbmbramrmrmmmmmbrbrrrbmrmrrbmmmarmmmbamrbrmmmmrbammmrmrbbmmrmrmabbbmmmmbmbmmmrrbrrbmbbmrmbbmmrbmrmambmmbmmrmmwbmbmrammmbbbmrmrbrbbmbrrmbabmmbrrmmbbbrrbbbmbrmmrrambbrmbrwbwmrabmabbmmmrrmmmbrbrbmbmrmaabmrbbrbmbmrrmbrrarmrmmrmmmrbbmbrmrmmmbmrrbmbmbrbbmbmmbbmaamammrrrramrmmmmbbmmarrbmmrmmmbbrbmmrmrmbbmrmmrbrmbmrmbmrmrrmbrmmbrmmrrrbabbbmrmbrbbmrbmrbaarmbmrbbwrarrbamrrrrmabbrmmrrrraamrbrmmrrbbrabmmbbrrmmbrrmrmammrbrmbrmmmmrmmbbrrramrambbbrgmamrabbbmmbmrarmrrbrmmrbbmrbmrbmmmmmmrmbrrmrrrbmmmmrammbrbmbbmbbbmbbmrbmmmwgmrmbarrrbrmarrbbmrbrrrrmmmammmrmabrrrmrmbrbrbrbbmmmmabmrmbmbmbmrbaabmbmbmrbrbmmrrabrmwbmmrmmmmmbmrwbbrbbbrambwrmrbmbmrrbmmmbrrmmmrarrbmbbbbbrmbbbrmrrrbrrrbrmrbmrrmmmabammrrbmrbbmrbrabmbrmrrbbmmrmmrbrbmaabrrmbrbbrmmrrbmmrrbrbrabmbambbrmmbmrbmbbmrbbarmbrbmbmmmmmmmmmmmrmbrbrrbrmamamrarbarbmbbagbbmrmbrbbmbbbmmmmbrwmmrrmrrrbmamrmbbmmbbamrbmmbbmmmrbmmabmmrrbmrmamrammrrmmbmrrmmbmrmmbmmmmrmambmbmmmbrrmmbmmrmrrrbbmrmmrrmrmbmrmrbmrmmmmrbbmmmrrarramrrmmammbbbrbrmbrrmbwmbmmrmrbmmbrmmmarmrrmmrrmrmbmmmbmbmrmmwarrbmmbmbrbmrrmmrmmmrmmrbrmmwabmrrmmrrarrammrrbbmrbbrmbmrrbbrrmrrgmammmmmrabbmmmbmrambrmbmbmmbrmmmmmr",
+      "province": "rrrrmmrrrrmbbewarrrmmmrmbermmmamwmrrmmmmrmmrrrrebbbrrrrrrbmmbmrrrrmrrrrrrmrrmrrrerrmrmmrrrrrbwbrmmmrwrmremrrrmbrrrrrrrmrmbmmbbmmmrermrmamrammrmrmrrrremmmrbrarrermbmmrrbrrrraambmmrmrrrrmrrerrmrrrmrmmembmmmrrrrrmrwerrrmrrmrmrmbmrrrrmmmrmermrrbrrrrewrmmrmrmebrbrrrbarmrmrrrrrmrarbbmmrrrmmmrammrrrrrrbmwrrermrrrmmrrrmmmrbrermmmrrrrerwrarrrrrrrgrrrrrrbrrarrrrmrmaremmrrrmbrmrrrrrmrrrmrrmarrrrmmrmrrrbrrrrarbrmerrmrrrmrrbmwmrrbrrrrwrbrrrrmrbbrrrrmbrrwrrrrberaermrmwbrrmwrrmearwrmrwrrrrrrrmemrmrrrrmerrrbrrrrrmrrrramermmmrrrrmrrrrrrrmbbmmbmrmwrrbmmremmmmrrmrrrrrrrrrmrmrrebrrrmrrmrbrrrrrrmrermrwbwermwrwbmrrrrrrrmrrrwerrrmmrrrrbrmrmrbeerbmearrrrmrmmrmmmrrbrrrbrrbrmmmrrrmrrrrrmrmmarrrwmmrmrwrmbrrrarbrrrrberrrbrbrrmmrrrmmbrrbarmrmrwwrwrmrrrberarrrmrrambrrmbbrrrarrmrrmmemarmmmmrmrbrrerermbrarrramrmrrmrrrrmmrbrmrrrrwrmmrrabbrrrmrrrbrwmrmbrrbbbermemrrrmrermrmrrrmreremrrrmrrbrmbwrrrmrmrrrmmrrbemmmrrbmmrmrrrgbmmrrmrrmrmrmwrrbrrmrrrrbrmebrrrrrmrabrrrbmmmmarbmrrbmrrrrbrrmbrmrrrrmrrmerrwrrrmmrbmwerrmmrrrmrrbrrrmbrrmbmrmrremwrbmrrrrrrrarrmrrrbrmmrrrrarrrareermrbrrrrrrmmmmamrrrrrrrbrwmermremrbbebrrebrbrrrmbmbrmmebrrmrrmmrreambrbrrrrwrrrerrrrrerrmrrrrmrmrmebrbmrrrrmwmrbrmrwrmrrrbmrrerrmramemerrerbrmberrbbrrerrrwbbrramrrrrbrrrrmmmrbrbrrmmwrmerwwrrrrerrmbrrrbarrmrrbremrrbmrrmrrrmmrrmrrebrrawrrbrrwrmrrrbrmbwerrwrrrrmrrrrrwrbrearrarrrrbmrwrbwmrbrmrrrrmmrrrmrrmmrrrmrrrrrmermrbrrrrrrmgrmrmrermmrrrrrrrearrmrrbwmrrbrwmerarrbrbmrmrrmewrmrbrmrrrrrrrmrbrarmmbmrmbarwmabrbrrbrbrrrmrmberwmrmrrmarmrrmmmmwmrwrrrrrwrmrerramrwrrambrrrrermrrrrrmmmmrrrrmrrmrgmrrrmbmmrrrmrmmrrrwrerrbmbmmrwremmmarbrrrrmrebrrmrrmrmbrmbrmmrrrmrmmrbembmrrrrmrawermbrmemramwrrrrrmmrmrrrrerrrbrrrmwrrwmrbrrmrrmrrmrmrmwrrrmrrrrrbbmmerrmberrrmrrmrrrmbmmrbrmareramrrrmbmrrrbrrrrrmrmmrmrbrrmrbrmrmrmrrmrrabwbmrrrmrmrrmmrrrbrebembrrbrrrwrmarmrwamrrmewmrrwmrrwbmrmmrmmrerbbrrrrmrbrrwwrwrarmemmrmwrrmrremmbbbrrrrrbrrmmmrrrrmrmmrrmmmrrrrmrmrmrmmrrbbrbrrmrrmarmmermrrrrrwbrermrrrwwmrrbmrmrbrmrrmmrrrbwrrmbrrrmrrewrmrwrrrbmrbmrermrrrwrrambrrrmrrmrmmrrrrrbwbrrrrrrrmmrmrrrrrmebmmrremrmbbmrmmermmmbrrbrrrrrmrrrbrmmrmrmrrmmrwwrrrrmbmrrrrrrmmwmmmmrarmrrrrbbrrbrmabmmmrrrerrbrbmrmrrmrmrmrrrmwemmbrmrrrrmarrrmmrrrrrrmmrrmmrebbmrrrwmrarwbrmerrrmemrwrrerrwrrmrrbeeawmrmrrrrmrrrmrrrrrrmrrrmmmbarmmmrmmeermrrbmrrmwrbrmmmrrrmbmramrmrrammwrrrmmbrrbmrrmrmbrmmmrrmrmrwmmwbbrrrwwrbrrbbrerrrmmbmbbrmmrrrrrmrrmrrrrmwrrbrrrmmmmrerrrrrrmmrrrrrrrrerrmwmbrrrrrrrebrrmrrbmwrwwmrrrmrrmrrrrremrmrrrmmwwerrmemrrrmmrrrmmrmrrrbmmbrmrrrrrbrrbrrrrrrrrmrmrmmrmramrmmarrrrbmrbrrrrmrwbmmmbmmrrarbbwrmrrwmwrmmrbmrbrerwmrrarmrrrmrrrmrrbrmrmrmrwrmwrwrabrrmbrrbrarrrrmmmmrmarrrwrmrrmmrrmermrwrmmmmmmmbrwbmrrrerrbmmrmarmwemrbbrrrrrmmrrrewmrrrrrbmrrrmmrerrrmrrmrmrrrbrearrmrrrrarmrerrmemebamwmmmrmmbrrwrbrrmrmmbrrrrrrarrmrwrrrrrrrrrrmbarmrrrmemrwrrwmebmarrwrrbrerrrmbrrrmbmmrrmrrmwmerbmrewrrbrmmmrrwmrrbrwrrarrrbbrrmbrarrrmmrrbmbrbrwmmrrmrrbbmrmrerrbemrrrbrarrbbrmrermmemrbbrrrbbrrrrmrbrrrermbrrwrrrrrrbmwbrmwmemrrbrermrrrbmrrmrrmrwrrrrmrmamrmrrmbrbemrmrrwmmrrrrbrmmrmrrmwrmmrrbbrrbrrrrrrrrrrrmmrrmmrmwwmmrrrmrbremrmrbrmmbrrmrrrrrrwmmmrrbmammrbrbrmrarmrmwmmrrrmrmmrrmrwrbwmbrbbmrremrrrmmrwmmrrrrrebwmbwrmmammrmrrbbarrrrmmrrmrrmrbbrrbbrmrrmrrmemabberrrrbrrrmrrmebrrmbmrerrmrermmmrmrrmmrrbmmmmrmrrraemrmmmrembrrrrmrmebwrermrbrrmarrrremrrrrmrrrrmrrmarrrwbrmrrrrmrrrmmmbamrrreerbrmmmbrermrmbrrmmwrbreargmrbmrrrmreermrrmrremmmrbbrmrwwmmrrrrmrmrmrmrrrrrrbrrrrmmrgbrwarbbmmrrmrmrrrrrmrrrmrmmbbbmbrmwbmrrrrrrwmrrrmrbrrrbrmamrarerrmrarmraarrwbwerbrbrrbrrrrmmbmmrmrwrrrebrwmbrmrrmrrrramrrrrrrrmmrbmbrerrrrmmmberrmbmrrrrmreerrrrrrbwgbrmrmrbmbrrmrrrrembbmmmmrbrwrmmmmmrrmrewrrrmbmrmmmbbrrrmbrmrmmrrrwrmrrramrmmrwrrrrerebmrewemmmrmmwmrmrrrrmrmbbbrmmmmbmmmbmrrwrbrrrrarrmmbrrrrrrrrrrmrrwrrrrbmwrmrmrmmrmremrrmrmbrrmbbmrmmgrmrrbrwmrbwmrrrrbrrmrbmrrmrrrmrwbrrrwrrbbrmrmrrmrmmrrrrrwrrwrmmbwrrrwrbrrrarrmbmrrrbmemambbrwrwerrmarrrarmbrrrembremrbrrrermmrmmmrrarrarrabmmrrrbrrwrrmmmrrbbbrrrrrrrmrrrrmerarrrrmemmmbrbrrrrmrmrrrerrrrrmmbarrmrmwmwrbrmmmrrrrrmmrrrerreberrmrmrrrmrrbrramrbrrrbrmmrrrrmambmmrmrrerrbmbmrmmmrrrbmrmrrrrmmbrrmrrrmebrrmewrrrrbrbmwrrrrrrrrrrrwererrrrbmrrbmmmrrwmmrrmrrrwmrmarrmrbbrbremrrmrrrarermmrrmmrbrebrmrmmrbmrrbmbewrbbmbmrbbmrmmrmmrrrrarrmmrrerwmarrbemrmrmmmrrmrrmrmrbereererrrrrwrermrrwbrmwrrerrrrbmbrbmrmbrbrerbrrbarrmrmrrbrrerrrrrrrrrerbrrwmrrrrrrmrbrmmrrrrrarwmbbremmbrrwrwammrrrmbrmmmmrmmbrrrrrmramrmrrgwrmrrbbrmmrerwrrrrrrmmrberrbmememmemmrmrrrmrrrmmmmmreemrrwrwbmrrbwbmrrrwmmrrerrmarrrrrmarrrrrrbrrrrmmmrrmermabrrrmrerrbrwrrrrmmmarmrmbrbermrbmrbrbrrrrbrrewrrarrrrbmrrmrrrmbmrrrrrrabrambwrmrbmwmrrrmmrbrrrmrrarrbmrbwabrmrrbrmrrrrrrrrrmrrrrrrrmrbammrrmmrrbmrrrrrrrrmrrbrmmrmmrmrrrrabrrmbrbbrwmrrbmmrrrrrrarmbrmbrrmmwmrbebbrrrearmrrrrrmmrrmrrmmmmrrmrerrbemaeamrrrbrrbrmmarermrmmrbrmrebrmmwrrrmmrrmrrrrmrrrmmmmwbrrmrrmmbrmmmrbmrrrrmrrwmrmerrrrmrrwmrmrrmrrmrmrbmmmmrmammrbrerbrrmmbemrmrrrbrmrmrrrmrmmmrmrberrmmmrbbmmmrrarramrrmwrmrrbmrbrmrrrmrrrbmwrwrmmmbrmmmrrmrrrmrrrrrrmrmbmrrrmmrrrrremrwmrwmrrmrrrwrrmrrbrmmrrrmrrmwrrrrrmemrrmarrrbrrbmrrrrrrmrrgmrmrmmrrrrrmmmrmrrmbrmrmrmebrmemmmr",
+      "town": "rrrramarrrmbbmwarrrmmmrmbrrmmmamwmarmmmmwmmrrrrrbbbwrrrrrbmmbmrrrrmrwrrrrmarmrrrrrrmrmmawwarbwbwmmmrwrmrrmrrrmbrrrarrwmrmbmmbbmmmrmrmrmamrammrmrmrwrrrmmmrbrarrrrmbmmwrbrmrraambmmwmmrrrmrrrrmmrrrmrmmambmmmrrrrrmrwmwrwmrrmrmrmbmrrrrmmmrmmrmrrbrrrrrwwmmwmwmrbmbwrrbarmrmrrrrwmrarbbmmrrrmmmrammrrrrrrbmmrwbwmrrrmmwrrmmmrbrrrmmmrmwrrwwrarwrrrrrwrrwrarbrramrrwmmmarrmmrarmbrmrarwwmgwwmrrmarrgrmmrmwrrbrwrwarbrmawrmrwrmrrbmwmrrbrwrrmrbrwrrmwbbmrrrmbwrwrrrrbrrarrmrmmbrrmwwrmrarmrmrwrwrwrrrmrmrmrrwrmrrrrbrwrwrmrarramrrmmmrrrrmmrrrrwrmbbmmbmrmmrrbmmrrmmmmrrmrrwrrrwrwmrmrrrbrbrmwwmwbrgbrrrmrmrmrmbmrrmmrwbmrrrrrrrmrwrwbwrammrrrabrmrmrbrmrbmrawrrrmwmmrmmmarbrrrbrrbwmmmrrwmwrrrwmrmmawrwmmmrmwmbmbrrrarbwwrrbrrrrbwbrrmmggrmmbrrbarmwmrwmwmrmawrbrrawrmmrrambwrmbbrwwarwmrrmmrmarmmmmrmrbrrrrmrmbrarrramrmrrmrrrrmmrbrmrrrrwrmmrrabbrrrmrrrbrwmrmbrrbbbrwarmwrrmrrrmrmrramarrrmrrrmrrbrmbwrrrmwmrrrmmrrbrammrwbmmwmrrwgbmmwwmrrmrmrmmrrbrrmrrrabrmrbrrrrwmrabrrrbmmmmarbmwrbmrrrrbwrmbrmrrrrmwrmmrrwrrrmmrbmwrrrmmrabmrrbwrrmbrrmbmrmrrrmwwbmwrrrrrrarrmrrwbrmmrrrwarwrawrrmmrbrwrrrrmmmmamwrrwrrrbrwmarmramabbmbrrbbrbrrrmbmbrmmrbrrmrrmmwrrambrbwrrrwrrrrrwrrrarrmrwrrmrmwmrbrbmrrrrmmmwbwmrwrmrrrbmrwrwwmwamrmrrrrrbbmbrrrbbrwrrrrmbbbwamrrrwbbrrrmmmwbrbrrmmwrmrrmwrrrwrwrmbrrbbarrmrrbrmmrgbmrrmwrmmbrrmrrrbrrawwrbrrmrmrwrbrmbwrrrmrrwrmrrrrrwrbrmbrrawwrrbmwmwbmmrbrmrrrrmmwrrmrammrrrmrawramrwmrbrrrrrrmgrmrmrarmmrrrrrrrrawbmrrbmmrrbrmmmwarwbwbmrmwrmmwrmrbrmmbrrrrrmrbrarmmbmrmbarwmabrbrwbrbwrrmwmbrrmmmmrrmawmrrmmmmwmrwmrrrrwrmbabramwmwmambrwrrrrmrrrrrmmmmrrwrmrwmrgmrrrmbmmwrrmrmmrgrwrrrrbmbmmrmmbmmmawbrrrrmrmbrrmrrmrmbrmbrmmrwrmrmmrbrmbmwrrrmwbmmrmbwmrmramwrrrwrmmrmwwwrawwrbrrwmmrwwmrbrrmrrmrwmrmrmbrrrmrrrrrbbmmrrrmbrrrrmwrmwwrmbmmrbrmarrramwrrmbmrrabrwwwrmrmmrmabrrmrbrmwmrmrrmwrabbbmrrwmrmrrmmwmwbrrbrmbrrbrrrmwmarmrwamrrmrmmrwmmrrwbmrmmwmmrmrbbwrrrmrbrrwwrwbawmrmmrmmrrmwrrmmbbbrrrrwbrrmmmrrrrmrmmrrmmmrrrrmwmrmrmmrrbbabwrmrrmarmmrrmgbwaambrmrmrrrmmmwrbmrmrbwmrrmmrrwbmrwmbwarmrrmwrmrwrrrbmrbmwrrmarrbrrambrwrmrrmrmmrrrrwbwbwrrwrwrmmrmrrrrrmmbmmwrrmambbmwmmrrmmmbrrbrrarrmrrgbrmmrmrmrrmmrmwrrwrmbmrrrrrrmmwmmmmrarmwrrrbbrrbrmabmmmrrwrrrbrbmrmrrmrmrmrwrmmmmmbrmrrrrmarrwmmrwrrrwmmrwmmrrbbmrrwbmrarwbrmrrwrmamrwrrbrrwrrmwrbrrawmrmrrrrmgrrmrrrwwrmrrwmmmbawmmmrmmrrwmrrbmrrmwrbwmmmrrrmbmwamwmrrammwrrrmmbrrbmrrmwmbrmmmrrmamrwmmbbbrrwwwwbwrbbrarwrmmbmbbrmmrwrrrmrrmrbrammrrbbrwmmmmrrrrwrrrmmrrmrrwrrmrrmwmbrrmrrrrrbarmrrbmwrmmmwwrmrrmrrwrrbmrmrrrmmwwrbrmrmwrbmmrrammrmrrrbmmbrmwrwrwbwrbrrrrmrarmrmrmmrmwamrmmarmgrbmrbrrrrmrmbmmmbmmrrarbbwrmrwwmmrmmrbmrbwrrwmrrarmrrrmrwrmwrbrmrmrmrbrmwrwwabrrmbwrbrbrrrammmmwmarwrmrmrwmmrrmrwmmwammmmmmmbrwbmrrrrrrbmmrmawmbmmrbbwwarrmmrbrrwmrwrrrbmrwrmmrrrrbmrrmwbwwrbrrarrmrrrrarmwrwwmrmmbamwmmmwmmbawwwbrrmrmmbrrrrrrarrmwmrrrrrrrwrrmbarmrramrmwwrrmmrbmamrwrrbrrrrrmbrrrmbmmrrmrrmwmrrbmrrbrrbrmmmrrmmrrbwwrwarmrbbrrmbrarrrmmwrbmbrbrwmmrwmarbbmrmrrrgbrmarrbrarwbbwmrrrmmmmrbbrrrbbrrwrmrbrrrrrmbwwmrrrrrrbmwbrmwmrmwmbwrrmwrrbmwbmrrmrwwrrwmrmamrmammbrbamrmwwmmmrwrrbrmmrmrrmwrmbrrbbrrbrrrrrrwrrrrmmwrmmammwmmrawmrbrrmrmrbrmmbrrmrrrrrrbmmmrrbmammrbrbrmrarmrmwmmrrrmrmmrwmwmrbwmbrbbmrrbmrrramawmmrwrrwmbmmbwrmmammwmrrbbarrrrmmarmrrmwbbwwbbwmrrmrwmmmabbrrrrwbrrrmrrmrbrrmbmrmwrmrmwmmmrmrrmmrrbmmmmrmrrrarmrmmmrmmbarrrmrmabwrrrmrbrrmarrmrmmrwwrmrrrrmbrmarrwwbgmrrwwmarrmmmbamrrrrrrbrmmmbrrrmrmbrrmmmrbrbawgmrbmrrrmrrmrmrrmrrrmmmwbbrmrwmmmwrwwmrmrmamrwrrwrbrgrrmmrgbrwarbbmmrmmrmrwrwwmrrrmrmmbbbmbwmmbarrrrmwwmarrmrbrrrbrmambarbrrmraambaarrwbwrrbrbrrbrrwrmmbmmrmrwrwrrbrmmbrmrrmrwrramrrrrarwmmabmbrrrrrrmmmbrrrmbmrrrrmrarrwrrrrbwgbrmrmrbmbrwmrwrrmmbbmmmmwbrwwmmmmmrrmrrwwrwmbmrmmmbbwrrmbrmrmmrwwwrmrrramwmmrmwrrrrwrbmrrwrmmmrmmwagmrrrwmrmbbbrmmmmbmmmbmwrwrbrrrrarrmmbrrrrrrrrrwmrrwrrrrbmmwmrmwmmamrmmwwmambrrmbbmrmwgrmrrbrwmrbmmrrrrbwrmrbmrbmrrrmrwbrrwwrrbbrmrmrwmrmmrrrrrwwrwrmmbwrrmwrbrrrarrmbmrrrbmrmambbrwbwbrrmarrrarmbrrrmmbrbmrbrrrrrmmwmmmrrarrarrabmmrrrbrwwrrmmmrrbbbrawarrrmrrmwmrrawrwrmrmmmbrbrrrrmrmrrrrwwrrrmmbawrbrmmmwrbammmrrrrrmmrwrrrrrbmrmmrmrmwmrrbrramrbmrrbwmmrrwrmambmmrmwrrwrbmbmrmmmwrrbmrmrmrbmmbrrmrwrmrbrrmrbrrrrbrbmwrwwrrrwrrrwbrwrwwrrbmarbmmmrrwmmwrmrwrbmrmaarmrbbrbwbmrrmrrrarmrmmrwmmrbrrbrmrmmwbmrrbmbrwrbbmbmmbbmwmmammrrrramrmmwmrrmmarrbmmrmwmmmrrmwrmrmrbrrmrrrrmrwrmbrrmrrmbrmwbrrmrrrbmbrbmrmbrbrmrbrrbarrmrmrrbrrarrwawrrrrrwbrrwmrrrrramrbrmmrrrrrarmmbbrrmmbrrwrwammrrrmbrmmmmrmmbwrrramramgmrrgmrmrrbbmmmrmrwrrrrbrmmrbrrrbmrmrmmmmmrmrrrmrrrmmmmmrarmrrbrwbmrrbmbmrrrwmmwgmrwmarrrrrmarrwwwrbrrrrmmmammrrmabrrrmrrrrbrwrbrwmmmabmrmbwbrrmrbmabrbwrwrbrwmwrrarrwrbmwrmmwwmbmrrrrrgbbrambwrmrbmbmrrrmmwbrrwmwrarrbmrbwabrmrrbrmrrrrrrrrrmrrwrrwwmabammrrmmrrbmrrrrrwrrmrrbrmmrmmrmrrwaabrrmbrbbrwmrrbmmrrrrrrarmbambrrmmwmrbrbbmrwrarmrrrrbmmwrmrwmmmmrwmrmrrbrmaramrarbrrbwmmagbrmrmmrbrmrrbwmmwrrrmmrrmrrrbmarrmmmmwbrrmrrmmbwmmmrbmwrrwmrrmmrmrrrwwmrrwmrmrrmwrmrmwbmmmmrmammwbwrwbrrmmbrmrmrrrbrmrmwrrmrmmmrmrbmrwmmmrbbmmmrrarramrrmwamrrbmrbrmrrrmrrmbmmrwrmmmbrmmmarmrrwmrrwrwrmwmbmrwrmmrwrrrrmammrwmrrmrrwwrrmrrbrmmrrrmrrmwrrwrrmrmrrmawrrbrmbmrrrbrrmrrgmamwmmmrrrrmmmrmrrmbrmbmrmrbrmmmmmr"
+    },
+    "run": {
+      "cases": "b7d3e85d12fcdba9",
+      "config_fingerprint": "3f0dcb00ee567c40",
+      "generator_version": "3",
+      "holdout": false,
+      "n": 5000,
+      "psgc_edition": "2026.4.13.0",
+      "seed": 1,
+      "zip_index": {
+        "entries": 1783,
+        "unmatched": 454
+      }
+    }
+  },
+  "realistic": {
+    "metrics": {
+      "barangay/False-fill rate": {
+        "count": 48,
+        "high": 0.026581485983931737,
+        "low": 0.015213442872495235,
+        "n": 2385,
+        "rate": 0.02012578616352201
+      },
+      "barangay/Guess rate": {
+        "count": 36,
+        "high": 0.04473245243297483,
+        "low": 0.023602946481823747,
+        "n": 1106,
+        "rate": 0.0325497287522604
+      },
+      "barangay/Precision": {
+        "count": 2307,
+        "high": 0.9737160465838487,
+        "low": 0.9593722468102205,
+        "n": 2385,
+        "rate": 0.9672955974842767
+      },
+      "barangay/Recall": {
+        "count": 2301,
+        "high": 0.6703519426345059,
+        "low": 0.6389286240811802,
+        "n": 3514,
+        "rate": 0.6548093340922027
+      },
+      "province/False-fill rate": {
+        "count": 79,
+        "high": 0.0250510846624223,
+        "low": 0.016205096735575825,
+        "n": 3919,
+        "rate": 0.02015820362337331
+      },
+      "province/Guess rate": {
+        "count": 26,
+        "high": 0.18455207066569188,
+        "low": 0.09074401103946059,
+        "n": 199,
+        "rate": 0.1306532663316583
+      },
+      "province/Precision": {
+        "count": 3828,
+        "high": 0.9810487736891251,
+        "low": 0.9715770306489981,
+        "n": 3919,
+        "rate": 0.9767797907629497
+      },
+      "province/Recall": {
+        "count": 4304,
+        "high": 0.9301292785164582,
+        "low": 0.9148008749160518,
+        "n": 4664,
+        "rate": 0.9228130360205832
+      },
+      "town/False-fill rate": {
+        "count": 733,
+        "high": 0.18998041565748286,
+        "low": 0.1666178362416168,
+        "n": 4118,
+        "rate": 0.17799902865468675
+      },
+      "town/Guess rate": {
+        "count": 72,
+        "high": 0.2971361053770369,
+        "low": 0.19924025339475288,
+        "n": 294,
+        "rate": 0.24489795918367346
+      },
+      "town/Precision": {
+        "count": 3352,
+        "high": 0.8255774189761129,
+        "low": 0.801812068425444,
+        "n": 4118,
+        "rate": 0.8139873725109277
+      },
+      "town/Recall": {
+        "count": 3343,
+        "high": 0.7652244292971491,
+        "low": 0.7398554528086221,
+        "n": 4441,
+        "rate": 0.7527583877505066
+      }
+    },
+    "outcomes": {
+      "barangay": "bmbmrbrrrwrrbrrrbbbabrwamrbrbmrrmbrrrmmbabrmrrmbbrrrrrbrrarrrrrbrbmbrrrbmrrmarbrrmrbrrmbrmammmrmmrbarmbrrbammbrrrmrbramrarrarbrbmrrrrrmrambarmrbrabrrambrbrrbrbrarrrmmmabmabmrbbbmrarmbbbrawbrbrmbbarrrrarrrabbbmrbrmrrmmrarrmbbamrmrrmbrmbrrbrmmrbbmrrarrrrrbrrmmmrrrmmrrrrmmbrmbbgrrrammrrbamaabrmabmrbbbrrbrrbrrrbrmbbamrrwmbmarmmaramrbrmrrbbbbmrambrmbbrbrrwrrmmmabmrbrmbmrrrbmrabmmrrrrrbrbrrbrrbmmbrrrrrmrbgrbmbrrrwbammrbgmmrrrrbbamrbrbrmmbbrrrbabbarbrmmbrmbrrmmrbrarmrrrbrbrrbbrbrrbrrrrbrrbbrrrmrmbrbarrmmrrbrmrrrbbmmrrmrmrbarmbrmbrmbrmmaabmmrbrbrwrbrmramrabrrbrbamrrrrbrbmrbrmmbmbmbbmmmrbrrmrrarmmmbbmbmrwrmrmrrrrrrrmmmrmrrrrrrrbrrarrmrmbrarmrrmbmrmarmaarbmmmrrrbbrrabbbbrrrrrrmbrmmagrrrbmrrrarrrrrbrrrrbrmrrrrbmbrrbrmrbrmrrrmbbrmrbmrrbrrrrbarmmbwrrmrarrrrrmmmrbbrbrrrrmmbrrrbbrbbrbrmbmrrrbrabrrrrbrbrrrmaarrrrrrrmrrrarrbbrrmaarwrrrrmbrraamarbmabbrmmbrmmbrbrrbmrrrmmrmmmbmrrrbmrbrarrrrrrrbbrrrbmmmmrbrmrrmrrawbrambrbmrbmrmmmbrmarrrrmrrmbrbrrrrrgmbrmbmrrbrrrmrrmbrarrmabrrrrrgmrbmararbrbmrmrrrrbrmrrrrbrrrambbrbbmbbrmmrarrbbrrgmbbbwrmammbmrrmbrbbrmbgrrrmrrarmbawmbrbrrrrmrbmbrbrmrrmmwbmrbrmrbbrrmrrmrrmmrmrrmbbrmmbmrbbrabrabbrrarrrrmbmwbrrrrrrbamrmbarrmmmmrabmrrbbmmrrrrbwrwbrrmrrmrrrmrrbbbrbrmmrrabrrbarrrmrmrmrrbrambmmrrgmrarmrmbamrbrmrmbrrbrrrwrrmaabmbrrwbrrbmbrwbrrarmarrrrbarmbmmbmbbmrrrrrmbbbrmbrarrrrrrbrrrmrrrrrmmarrmmbmbmrarbmmbrrrwmbrrrbrbrrmrmbrbrrrbmmrrrrmmmmbmmbbmmbbbrrrrabbbbmrrmrrbrmrbarmbrabrwrmrarrambbrmrmrrrrrbmrmrrbmmbmrrrrmgambrrbmrbrbbarrrrrrbrmmbrbrmmrarbamrmmbrbrmwarmrrrbbbrrrmbmramrmrrbrarbrbmrrambagrrambbrrbrrrbmbrmmarrbmbrammrrrmrrrmmmrbmrrmbmmmmrbbrmmmrbrbrabrrmrrrmrabarmrabrmmbmrrragrarrbrmarmbrrmrrrbrrbraabrarrrrmrarmrmbbmrbmmrgbrrrrbrmrmbrmbrararmrbbrrbmwbbrrmmmmrrbrbrrbbmrrrmrrmmrwrrbrbbmbbbrrmbrmrbrrmrmrmrbrmrbrrrmmmrrbmmabmmrbmrrmrmrmrmrrbgrmrrbrrbbbbwrbrrrrmbmrrrrrmbmrrmararaambmmmbbrbbmmambbmmambmmrbmrrmrrbammrmbmbrmrbrmrrmarbbrrrbbmrrrabmrrrrbrmmrmbmbrrbmmarbrrmbmmbrrrmrrbmrrbbrmarrrbabrwbmbrrrmrrmrmmrmmrrmrrmrrrrwmrmabrmrrarrmrrmmmrmbmbmrmmbarbrbbmmrrmrmrambmrrmabrbrmmrrmrrrrbmrrrarbrwrrrmrrmmarbmbmmrrrrrarmrbrbmrrrrmmrgbrmrbrmbrmbbrbmbmabrmbmrmbrmrrrrmmrbrrrmrrmbmrbmbrbrrmbrrmbwbrrbarbrrrbbbbmmmmrrrmbrrrrmbrbmrrrrarrbrrrrbrrmmmmbbmgrmbabrrarbbmrmbmmmrbmmrrmrrrrrbrbarrrbrrrmmrrabrgrrmmrrmrrrrmrbmrrrrrrrarmrbbrramrbambbrrbrbmmrrrrrrrbbrmrrrmrmbbrrmrmbrrbrbmrrrarrarmmammbrarbbbbrmwrmmbbraamrrmmrbwbmmamrgmbbrmrrmbmrrbrrrrrrbmbrbrmmmrmarbmmmmrrrarmrrrrrmrmrbrmarbrrabmrrbmambrbbbrbbmbambrrmbrrawaarbbbrrrbrmmbrrbrbrmrmrrbrmrrrrrrrrrwmrmramrmmmmbbaaraabbbarrrwrrrbrrbbbarrbbmbrbrmrrrrrrbmarmrrrrmrbrarmrmmramrbbrmrarbrrmbbrmrammbrrrbmarbbabrmrmrmrrbmmbmarrrbrmbbbrmrmmbmbrbbbrrgmrrrbmmrmrrbrrrbmrrrrmrbrrrmbmrrrabmrmbmmrrrrbrmmrarmbrbbmrrmrrrrrbabrarmrbrrrbrmmrbmrrrrbarrawrrrrrmbrrmrmmmmrrrbrrrrbrrrrrrrrrrrbrrmmmmrwmabbarmbbrrmrbrmbrmmabrmrbbmmmbmrrmbmmrwrrbbbrbbabrrrrrmrrbrarrmamarwbrarmrrbbgmrbmbmrrabmmbrrrrrmmmabwbrmmbabrabmbrmraarbbrbgrmrbrmrrmrrbmmaarrbaramrmrmrbrbrrmbrrbrbammrbmrabrmrbbbrbmrrrrrmmrbmbgrmrrbbbrmrrmrrmrmmbrrmrbmbrmrrrrarmrmrbrrrmrrrrrrrrrbmrmarmrrrrrrrarrmmrrrrabmrrrmbbbrmmrbrmrbrarrrbmmrmrrrrbarrrbrrmrrbmbrarbmbrmrbmmararrrmrmrmrrmbbrmrrarrrbbabrrbbrmramrmmbrmrrrmrrrrmmmbbrmrrambmrrmbwmabbrmbbrmrrrararmrrbmmrrrbamrrrmrmmrrrrbbrrrrmmrmbmramrbrmmbrrmammrrmarrrrrbrabbrrrmbbmmbrmmrrabrmbbbrrmmrrbrrbrmrbrmarrbrrrmmrmmbbrmmarmbmabbabmrbbbmmrrrrbrrrrbmamrrrmrrrmbmrrrrgmrarmrmmbrabmbbrrrrrmambrmrrbrrrabrrramabrrbrabrarmbrrmbbrrrmmmrbrbbbarabmmrrmrmbrmrmmmarmrrrbbmbbrammrrrrrrrbarrmrrmabrrmmmargrmmrmmrwabrmbmbmrrrrrmbrbrrmarbrrrrrrmrrrbrbrmrrrbmrmmmmmrmrrbbawmrmrrrrmrarmmrrrmmrrrrrbmbmrbbrrrrrrbrrrramarrbrrrbbmabrmmrrbbbmmbrrrramamrrrrbbarmmrrrrabrbrrrbbmmbbrrmbbrarrbmmmbrmmbmarbrarmrrrbbrrrbbmmmmrrbrrrrraabmmrrmrbrbrrbbbrmrbrrmrambrrmrmrrbrrmbmbrrrbrmrmrmbrmbrbrbrrbrbbbrrbrbbrmarrmmrrarrarrrbmarmrarrmrbrrrbbbbammbamrrrrbmbbrbbbrrrrbrrbrmrbrbambmbmmbbrabmrraabrrbrrabrmrrmrrmmbrbrmrbrmmrrrrrmarrrrmrbrrrbmrmmrmrbrmrgbrmarmrarrrbrrbbrrmbbbbmmbrbrbgrrarbmbrrrmmrbrrrramrarrrrbmbmrrbrrrrmbrrmammrbrrrmbrbarmbmmmrabbmrrmrbrbmmbgrammrmbbbrrrmmarrrrbrrmmbmrmrmrrrrrbrrrmrmrgmrbarbrmrrmaabmrrrmrrbrabmrrarrbrrarrmrmrmmrbambrrabbbmrrrbbmrarrrbmrmbrarmrbrmrbmmrmmrrbrrbmmbrrmrbammrrrrrrbramarmrmmrmbbrmrrwbrbrbrrrbbmrrmrmrrrmrrmmmmmmarmbrmmrmamrrrrmmrmrbrrrarrmrmrrrrrmrrrrmmbrrmmrrmmrbaabmrbrrmbbrmrrrrmrmmbmrrrrrrmrmrbrbbrrrbrmbrarrrrrarrmmwbrrrrbrramrmmrabmmrbarrrrrarabbrrmmmmbmamrmrrbrbmrmmbmmmmrmrbbmrmmmmrrrrrrrmrrbbmbrbrrbrrbrrmrmamrrarrrrrbmbmbrmrrrmrbrbrrrbamrmrarrrbrrmbbrbmrmmmrbrmrmrrmbbrrmrbamrarbrrrmrrrrmbrbrbrbmrrrrrbmrabrrrbramrambmrmbmbbrmmrrrmrrramrbmmmbrrrrmwrrrrrrmrmamrbrrrrwbabmmrbrrrmrarrmbababbamgbbrrbrrbbmbrrmmmrrbbbrmrmrmrrmrbrrmmrmarrrrraabrrrrrmrrbrarmrbbaarrrbrrrbrrbrbrmmbrrrrabmrrbrrmbrmrbrbrrarmrmrbbmrbrrabrrbrmrammrbrrrmrrmmrmrmbrrmbmbbrbrbrmbrrrabmrrarrrmbbbrbmbrbbrbbbbmbbrrrrrbbbrmbbmmrrrbbrrmmrmmmrrrmrarmrrmarmmmbbmrrrmmbrbrrrmarrrmrmrbbrrrrraabrbrrrrmrrrbwmarrabarabrbrmrmmrbrbmrrrmrabmrgrbrbmbbabrrrrrbrrarrrbrbrbrrrrbrabrmrmrmbmmbrmrrrbrrmmbrarrmrrrrrrrbbrrbbrrmrambbrbrammbrbrrbr",
+      "province": "rwrrrrrrrrrrrrrrrrrerrrrrrrrrrermbrererrmbrrrrrrrrrrrrrrrrrrrrebrbrrrrrrmrrrrrrererrerreerawemrrrrrrerrerrrmrrrrrwrrrrrrrrrrrbrrrrrrrrrrrrrrrrerraerrrerrreeerbrarrrrrrrrrarmrbrrrrrrmmbrrrrrrerrbaerrrrrerrabeamrrrrrerrrrrrrrrrmrrrrrrrrrrrwrrerrrerrerrrrrrrrrmrrrrerrrrrrrrrewerrrrrmwrrbaerrrrrarrebebrerrebrrrermrrerrrrrrrrrrrrrmrrrrrrrrrrrmrrrrrerrrrrrrerrrmrmrrrrmrrrrrbrrrrmrerrrerrererrrrrrrrererrrbrrrmrrrrrrrmerrrrwrrrrbbrrrrrrrrrrrrrrerrmarerrrrrrrrrrererrrrerrrrrrrbrrrrrrrrrrrrrrrrrrrrrrrrrrrrerrbrrrrrbrrwrrmrrrrrrmrrrrrrrrewrermrrbrmrrrrrrrrmreerrrrrrerrrrrrrerrrrebrrmbbrmrrrrrrrrrrrerrbrrrrrrerrrrrrrrrrrmrrrrrrrerrrrrrrrreereemrrrrwrrerrrerrrewrrrrwrrrrrbrrrrrrrrrrrmerrrrrmrrrarrrrrmerrrrrrrrrrrrrrrwrrrbrrrrrmrrrrrbmrrrrrrrrrrwrrrrrrrrrrrrrmwrerrrrrrrrrmmrrrrerbbrrrrerrrrrrarrrrrrrbrrrrrrrrrrrerrrrrerrrbrrrrmrrrreererrermerrrrarrrmrrrmrrerrbrrrrrrrmrerrrrrrermrrerrerrrrerrrrrmrmrrrmrrrrrrrberrrrrwrrmrrrrerrrrrrrrrererrrrrrrrrrrrrrrebrrrrrrmrrrreerrrrrrrgrrrrrrrrrrrrrrerrrmrrrrrrrrrrambrrewrrbrwrrerrberrrmererrmrrrerrrerrbrrrrrrrewrrrrrearrererrrerrbrrrrerrrrerrrrrrwrrrrrrrrrerrwrrrrmrreerbrrrrrarrarbrrrereeerrrbrrrrrrrrererrrrmerwrrrrrrrbrwrerrerrrrrrrrrrrrrrrrrmrrrerwrermrrrrrrrwrrrmrrmrrebrrrrrrrrrrewrrrrrrmrmrrrrrrrrrrrrerrrrrrrrrrmrrrrrrrrrerrrrbrrmrrrmmrbmrrrrrmrrermberrrrrrrmrrrmrrrrrrrrrrrmrmmrrrrwmmrerrremrerrerrrmrrrrrrrrbmerrrrrrrrrrebrrmbrrrrrrrbrrreremrrrrerrrrrbrmrrrrrrrrrrrrerrrrrrrrrrmrrrrbrrrrrrrrrremmrrrrrrrrrrrrrrrrmrmrbrererrerrrrrmrarbrerwrmerrrrerrerrrrmrrrrrbrrrbrbrerarbrrrerrrrrrerrrbrrrrmerrrrbrrmrrrrrreererrrrrrrrrrrmrrrrrrrrberrrrrrrrrrrrrrrrwrrrrwweerrrrgraerrrrrrrrrrrrrrbererrrrerrrermrrrmrerbmrmmwrrerrrrmrmrmrrrbrarerrrrrrrrmrrerrmerrrrwrrrerrmrrrrrrrerreerrrerrrrrrmrrmrmrrrrrrrrrrmrrrrrrmeerrrrmrmerrerrrrmrmrmrrrrrrerrrrrebwrrrrrrrmrrerrrrermrrmareraarrrrrrerrbrrmrrrerarrewrrrrerrrrarrerbrrrerbrrerrrrrrrrrrrrrrrarrrrrrerrrrrrrberrrrererrrmrrerrrrrermrrbmrrrerrrrerrrrrrrrererrrrrerrrmrrrrrrrrrrrrrrrrrerrrrrrrrrmrmbrremrrrmrermmrrrrrrrrrrrrrrrrrrwmererrrrrerrrrrbrrrrrrrrmemrrrrrrrrrerarregrrmrrrrrrrgrrrrrrwrrrrrrrrwremrrrrrmrrmrrrrmrrrrrrrrrmbrrrrrrrrrrrrrmerrerrrrrrerrrrremrerrrrrrrreerrrmrrrerrrrrrrrrrreermrrrrrmrarrrrrerrrrrrmmerrrrrerrrrrrrrarrrrrrerrrrwrrrermrrrrrrrrerrmrrerrerrrrreerrerrbembrrrrrbrmrerrrrrrmerrrrrrwrrererrerrrrrrrrrrrrrrmmrrewrrreeerrerremeerrrmrrewrrrerrrrrrrerrrrrrrereeerrrrrrrrrrrremrrrrerrrrrrrrrrrrrrrrrrrmrmwrerrrewrrbrarerrrrrrrmrrrerrrrerrrearrbererrrrrrrrrrrrwrrrrrrrrrrrrrrrrreereerrrrmrrrerrrrebwererrrrrwrrrerrerrrmrrrrrrrerrrrmrrrrrrrrrrrrrrrrrerrrrrrrrrrrrreberrrerrbreerrrrrrrrrrrrrrerrerrrrrerrrrberrrrerrrbrrreerrerrrrerrmrrbrrreerrerrrrrrrmrmrrrrrrrerrrrrrrrrrwreerwrbererrerrrrrrrerrmrrrrrrrrrrrrrrrrrarerrrreermmrreremerrrrarrrrererrerrrrrrereeerrrrmeemerrbrrrrrrrrerreabrrrrrreewrrrrarerrrerbbrrremrrrrrrrrrrrrrrrrerrbrrrrrrbrgrrrrbrrerrmerrrerrmerarrrrmrrarraremrmraarrrrmrrrerrrrrrreerrrrerbarreerrrrbrrrrweerbrrrmrrrmrrrrrrerrrrmrrrerrrrbrrrrmrrrrbrmrrrrrrrrmrrrrrweerrerrrrerrrrbrrrrrrrrrrrrrrrrmrrerrrrrrrarrrerrrrrrrrrrwrrrrmrrmrrrerrerrreremrrrrrrrrrbrrrrrrrbrarrrmrermrmrrrrrrrrmrrrrrrbrrrrrrrrrerbrrrrrrrrererrrmrrrmrrrrrmmrermrrrwerrrerrmrmrrrrrrrrrrrrrrrrrgmrrrrrrrerrerrrrrrrrrrrrrrrrrerrrrrmrrrrrrmrrrrrerrrrrreerrrrrrrbbrmrrmerrrbrrrbrrrwrrrrrrerrrbrmrrrrrrrwermrrrrrrrrmemererrermwarrererbrrrrerrerrrrrrrrrrrrrrgmrrrrrrmmrermrrrrrrrrrerrerrbrrrrrrrrrrerrrrrrrrrrrrrrrrrrrremrrarrerrrabrrrrrerrrrreerrerrrrrrmmerrerrerrrrrbrrrmrrrrbrrerrregrrmrrrerrrrwrrbrrrrerrrrwererrbrrrrrrrrrrrrbewrermrermrrrrrrrrrrrrrerrrrrerrrrrrrrmrreererrrrrrrerrrrrrrrerwarrerrrbrrmrrmmrrremrrrrrrrrrmerrrrrrrrerrrrerrrrrrrrwrremrrrbrrerrrmrrrrerbwmrerererrrrrrrrrrrwrrrrrrrrrrraremrrerrerrrrrrrrrrrrwrrrrrrerrrrmrrrreerrreerrrrwrerrrrrrrrrrbeerrmrrbrrrrrrerrerrerrrbrarrererwrrerrbrerrmrerrrrrrrrbrrrrrrrrrrrrrerrrrrrrarrrrrrrawrrrremrrrrrrrrerrrrrrrrrrrrrrrrmrrrrrrarrrrmrrrrrmrrmmrrebrrrgrrerrerrrrrrrrerrrerrrrerrrrrbgrrrrrwrrrrerrrrrrrrerrrrrrrreerrgrrrrrrererrrrrrrrrbrbrrrerrrrrrrrrrmrrrrrrerrrerrwrrrrerwrrrrrrreermrrrrerrrrrrrrrrrrrrrrerrrrerrrrrrerrrrrrrermbrrrarrbrrmermrerrmrrrrrrrerrrrrrrrrrrrrrrrmrmrrrrrerrrrbwmrwmrrmrermmbrrrrrrrrrrrrrrbrreermrrrrerrrrrrrrrrerrrermmrrerrerrwrrrrmrrrrrmrrrmrermerrrrrrerrrrrrrerrmrerrrwrrerrrrrrrrrrrmrrrrrererrrrbrerrrrrrrrrmrrrrrrrrrrerwbrrrrrrrrrrrrrrrrrmerrrrrrrererrrermreerrrrrrerrrrberrerrrrmmrrrrerrberrmrermerrrrrerrrrrrrrrrrrerrreererrrmrrbrrwrrrrrearrrrrrrrrrrrrrrerrrbrrearerrrrrrrerrmrrrbrrrmererrrrreerrrrmerarrrrrrrrmrrrrerrrrrrrmrrrrrrrrerrrrrrrrraermremerrrrreerrrreerrrrrrbrrrrrrrrrrrrermrrrerrrrrrrbrerbrrrererrrraberrrerrrrrmrrrrrmrremmrrrerrmrrrrrrrrrrrrmrrrrrrrrrrerrerrmrrerrrrrrrrrrrrrererrrbrrremrrrrrrrrrrrrrrrrerrrrrrrrererremererarreererrrrrrrrrerrwrrermrrrrrmrerrrrrrrrrrremrrrrrerrrrrrerrrrerrrrerbrrrrrarrrrrerrerrrrrrrerrrerrrrrrrrrrmrrrerrrrrrrerbrerreerrrrrrrrrrrerrrrabrrrerrmrrrrrmerrerrrarrrreerrrrrrmreemrrrrrgrrrrrrrrrrrrrrerrrrrrrrrrrrrrrbrrrrmrrrrrerrrmerrrrrmrwrrrrmrrrrrrrrrrrrerrrerrrrerrarerrrrrrr",
+      "town": "rwwwrwrrrrrrrrrrrrrarrrwrrrrrwrrmbrrrmwrabrrrrwrrrrrrrwrrrrrrrrbrbwrrrrrmrrrrrrrrmrrrrrrrwawrmrwwrwarwrrrbrmwrrrrwrbrwwrrrrrrbrrrrrrrrwrwmwrrrrrrabrrrrwrrrrbrbrarrrwwmarwarmrbwrwrwrmmbwrarwrbrwbbarrrrrrrrabramrrrwrrwwrarrwrbwmrwrrwrrwrrrmrwrrrrmrrarrrrrrrrwmrrrrrrrrrrwwrrrbrgrrrrmwrrbamwrrrwarwrbrbrrrrrbrrrrrmwrrwrrrwrwarmwarmwrwrrrrrrrrmrrwrrrrrrrrrrrrwwmamwrrrmrwrrrbwrrrmwrrrrrrrrrrrrrrwwwrrrrrwrbgrrmbrrrrramrrwgrwrrrrbbrwrrrrrrrrrrrrrwrmarrrrrrrrrrrwrrrrwrwrrrrrrrrbrrrrrrrrrrrrrrrrrrwrwrrwrrrrrrrbrwrrrbrwwrrmrwrrarmwrwrrrwrmwwarmrrbrmrrrrrwramrmrrrwrrrrrrrrwrrmrrrwmbwrmbbwmwrrrrwrrarrmwwbwbwrwrrrwrrrrrrrwrmrrrrrrrrrmrrarrwrmbrrrmrrwrmrwrrwaarrwrmrrrrwrrwrrbwrrrrrrwrrrmrgrrrrmrrrarrrrrmrrrrbrwrrrrrwmrrwrwrbrwrrrmrwrrrbmrrrrrrrrarwwrwrrwrarrrrrmmrrrwrrrrrrrmmrrrrrrbbrrrwrwrrrrrarrrrrrrbrrrwwwrrrrrrrwrrrrrrrbrrmmarrrrrrmrrrarmarrwwarrwmrrwmrrbrrbmrrrwmrmwmwrrrrrrrmrarrrrrrrrrrrrrrmrmrrrmrrwrrrrbrrwrrrwrrmrwrwrrwrrrrrrrrwbrrrrrrrrwrrmrmrrbrrrrrrmrrwrrrrrrrrrrgwrrwwrrrrrwwrmrrrrbrwrrrrrrrrambrrbmrrbrwwrrrrbbrrgmrrrrrmawwmrrrrwrbrrrrgrrrwrrrrwrarwrrbrrrrwrbwrrrrwrrwmwrwrwrwrrrrrrrrrrrwwrwrrmwrrrrbrrrrrarrarbrrmrrrrmrrrbrrrrrrrrmrrrrrrmmrwrwrrrrrbwwrrrrbrrwrrrwrrwrrrwrrrbarrrwwrrwmrrwwrrrwrrrmrrmrambrwrrgwrrrrrmrrwrrrmrmrrrrrrrrrrmwrrwwrrwwrrrmrrrrrrrrrarrrrbarmrwrmmrbmrrrrrmrrrrmbrarrrrrrmrrrmrrrrrrwrrrrmrmmwrrrwmmrrrrrrmrrrbrrrrmrwrrrrrrbmmrrrrwwwwrwrbrwmbrrrrrrabrrrrrrmrrrrmrrarwbrabrrrrrrrrmwrrrwrrrrrrrrmrrrrbmwrwrrrrwgammrrwwrrrbrrrrrrrrmrmwbrmrmwrrrrawrmmarbrmrarmrrrwrbrrrwrrrmrrmrrbrrrbrbwrrawbwgrrarrrrrrrrrbmrrwmrrrrwbrrmwrrrrrrrwrrrrwrrrrwwwmrrrrwwwrbrrrwrrrrrrrwrwrrrmrwrrwwrmrrrrgrarrrrrarrwrrwrrrbrrrrwarrwrrrrmrarmrmrbmrmmwrgrrrrrmrmrmrrwbrararrrwrrrwmrrbrrmrwwrrwrrrrrrmrrrwrrrrrrrrwrrmwrrwrrmwrmrmrrwrwrwrrrmrrrrrwmmrrrwrmrmrrrrrrwrmrmrmrrrgrwrrrrrwbbwwrrrrrrmrwrrrrrrrmrrmarrraawrwwrrbrrbwwawrrrwarmrwrrwrrmrrrawwrrbwwrrrbrwrrwrrmrrrrrrwrrrarrrrrrrrwwrwrmbrrrrwarrrrwbwrrrrrmrrrmrrbmrwarrrrwrrrbwrrrrrrrwrwrrrrrrmrrrrrrrwrrwrrrwrrarrwrrwrwrmwmbwrrmwwrmrmwmmrrwrwrwrrwrrwwrrrrwmrrmrrrrrmrrrwrbrrrrrrrrmrarrrrwrrrrrrarwrgrrmrrrrwwrgrrwrrrwarrbmrwwbwrmrwwrrmrrmrrrrmwrrrrrwrrmbwrrwrrrrrwwrrmrrrrrrrrrrrrrrrrmmwrrrrrrrrrrmwrrmrrrrrrrrrrrrrrrmrrmrrwgrmwarrrwrrrrrwbrmmrrwwrrrrrrrrwrwarrrrrrrrrrrmwrgrrmwrrwrrrrmrrmrrrrrrrarwrbbrrawrbambrrrrrbwmrrrrrrrrbrmrrrwrwrrrrmrmrrrrrbwrrrarrarmmawrwrwrbrbrrrwrrmrrrwamrrrmrrrrmwawrgwrrrwrrwrmrrbrrrrrrrwrrrrwrmrwarrwmwwrrrrrmrrrrrrrwrmrmwrrrrrmwrrbwawrrararwrmrawmrrwrrrarrarbbrrrrrrwwrrrrrrrwrwrrrrwrrrrrrrrrwmrwrarrwwmwrrarrwrbbwarrrrrrrwrrrbrarrrwmrrrrwrrrrrrrmarwrrrrwrrrarwrwwrwmrrrrwrarwrrrbarwrrwmbrrrrrarwwarrwrwrrrrbrwrwrrrrrrwbrrrrrmwrwbrrrrrrgrrrrrrwrmrrbrrrmrrrrrwrrrrrmrmrrrrrwrrrrrrrrrwrmmrarwmrbawrrwrrrrrrwrrarmrwrrrrrwrrwmrrrrwarrwwrrrrrmarrrrrmmrrrrarrrrrrrrrrrrrrrrrrrrwwwrrmramarwbwrrwrrrwbrwmabrwrrrwrmwmrrwarrrrrrrbbrrrrbrrrrrrrrrrwrrwararrbrarwrrbrgwrrwbwrrrrmrrrrrrrmrwarwrrmwrarrarrmrmraarrrrmgrwrrrwrrrrrmmwwrrrbararrrrwrbrrrrwrrrbrrrmwrrmrrrrwrmwrrrmrrrrrwmrbwrgrmrrwwbrmrrwrrwrrmbrrwrmrrrwrrrrarmrwrbrrrwrrrrrrrrrrmrmrrrrrrrrrrarrwrrrrrwwwrrrwrrrrmwrmrmrbrrrrrrrrrmrrrrrarrrbrrwrrrwbrarwwmrrrmrmrrarrrwrmrrrrwwbrwrrarrrrbwbrrwrrwrrrrrwwrmrrrmrrrrwmmbrrmrrawmmrrrrrmamrrrrrrwrrrmrarwrrgmwrrrramrrrmrwwrrrrwrrrrrwrrrrwrawrmrwwrrrmawwrrrarrrrrmrarwrrrmbbwmrrmrrrwbrrwbrrrwmrrrrrmrwrbrmwrrrrrrwmrmwrrrwwwrmrmmrrarrrmwbwwrrrrbrrrrrwrrrrrwrrrwwwrrrrgmrwrrrwmmrarmrrrrrrrwwrrrrrrbrrrrrrrrwwarrrwrwrrarwwrrwrrrrrrmwrarrrrwrabwrrrrrmbrwrrrwrrwrrrrwmmbrrrwrrrrrrrbrrrmrrrwbrrrwwrrgrwmrwrrwarrwrwbwrrrrrwrrwrrmrrbrrrrrrwrrrrrbrmrrrmwrwmrwwrwrrrrawmrmrrrrwrwrrrrrrwmrrrrrrwrwrrrrrrrrrrrrrrawarrrrrrbrwmrrmmrrrbmrrrrrrrwmarrrrrrrarrmrrrrwrrrrrrrwrwbmrrwbrrrrrrmwwrrmrbwarrrarrrrrwrrrrwrwmwmrrrrrrrraarrmrrrrwrrrrrrrrwrrrrwramrrrmrwrrmrrwwrrrrrmrwrrrwrrmrrrrrrrrrbmmrrmrrbrwrrrrrrrarrarrrbrarrrarrwrrrrrbrrramwrarrrrrrrbrrrwwrrrrrrrbrwrwrbambwwwwrrrawwrraamrrrrrarrrrrwrrwrrrbrwrrrwmrrrrrrarrrrmrrrrrmwrmmrrrbrwrgmrmarrrarrrrrrrrrrrwrrrrwrrrrbgrrarmwrrrrmwrrrrrrrmrarrrrwwrrrrgrrrrwrrrrwwrrrrrrwbrbrrwrwwwrarrwrrmrrrmwrrgrwrwrwwawrrrmrwrrrrrrrwmrmrrrwrrrrrrrrrwrwrrrrrarrrwrrwaarwrrrrrrmrabwrrarrbrrmrrmrmrwmrwwwrrrmwrrwrrrrrmrrrrrwmrmrrwrwrrrrrbwmrmmrrbrrrmmbrrrrrawwrrrrrrbrrrarmrwmrmrrrwrrrbrrrrrrrrbmrrrrwrrrwrrrwmwwwarmrrwmrrrmrrrrwwrmrgrrrarrrrmrrrrrwrrrrwwrrrwwrrwmrbaarmrrrrmrbrmrrrrwrwwrmrrrrrrwrwrarmbrrrrrwrrrrrrrrarrmmrbrrrrrrrrrrrmrmwrrrrrrrrrrwrabrrrrmwrrmmwrrrrbrbrrwmrrrmrrwrrmmrrrwwrrrrrrrrrrrrmrrrrrmrrbrrwrwarrrarrrrrrrrwrrrrrrrrrrbrrraarrwrrrrrrrrmrrrbwrwmrrrrrrwrrrwrrrmrwarrwrrrrrmrrrrmrrwrrrrmrrrrrrwrarrrrrrwwramrmrrmrwrrwwrrrwrrrrwrrrmwbrrrrwrrrrrrrrrmwwrmrrrrrwrbrrrbrrrrrarrrrabarrrmgrwrrmrrrrwmrrrmmrrwrmrmrmrrrrwrrrrrmrmarrrrrrarrrrrrmrrbrarwrrrwwrrrrrrrrrrbrrrrmrrrrrarrrrrrrwrrrrrrrrrrrrrrrbrmrrrrarrrrrrrrwwrrrrrmrrmwrmrmrrrrrmrrrwrrrwbrrrabmrrrrrrwbrrrrrrrwrrrrrrmrbrrrrrarrrmrrrrrrrrwrrwrrmrrrrrmrwrrrrmwrwmmrwwrrrrwbrrrrrrrrrrwrrrmrrrrrraabrrrrrrmrrrrrmrrrarararrwrmrwrrrrwmrrrmrwrwrgrbrrwwwarrrrrrrrrwrrrrrrrgrrrrbrrrrmrwrwrrwrrmrrrwrrmwwrrrrmrrrrrrrrrrrrrrrwrrrwrrbrawrrrrrrwr"
+    },
+    "run": {
+      "cases": "9f5a5ae3c830d2b1",
+      "config_fingerprint": "3f0dcb00ee567c40",
+      "generator_version": "3",
+      "holdout": false,
+      "n": 5000,
+      "psgc_edition": "2026.4.13.0",
+      "seed": 1,
+      "zip_index": {
+        "entries": 1783,
+        "unmatched": 454
+      }
+    }
+  },
+  "shifted": {
+    "metrics": {
+      "barangay/False-fill rate": {
+        "count": 29,
+        "high": 0.02424984106955779,
+        "low": 0.011833694255376899,
+        "n": 1710,
+        "rate": 0.01695906432748538
+      },
+      "barangay/Guess rate": {
+        "count": 40,
+        "high": 0.04178640968921134,
+        "low": 0.022764547050974207,
+        "n": 1295,
+        "rate": 0.03088803088803089
+      },
+      "barangay/Precision": {
+        "count": 1648,
+        "high": 0.9716140320036951,
+        "low": 0.9537924528477902,
+        "n": 1710,
+        "rate": 0.9637426900584796
+      },
+      "barangay/Recall": {
+        "count": 1644,
+        "high": 0.5741733687560352,
+        "low": 0.5383706808777441,
+        "n": 2955,
+        "rate": 0.5563451776649746
+      },
+      "province/False-fill rate": {
+        "count": 128,
+        "high": 0.04358840643922943,
+        "low": 0.031039189875481255,
+        "n": 3478,
+        "rate": 0.03680276020701553
+      },
+      "province/Guess rate": {
+        "count": 43,
+        "high": 0.17557657266552978,
+        "low": 0.10099360143372144,
+        "n": 321,
+        "rate": 0.13395638629283488
+      },
+      "province/Precision": {
+        "count": 3328,
+        "high": 0.9631341377598455,
+        "low": 0.9496012746895182,
+        "n": 3478,
+        "rate": 0.9568717653824037
+      },
+      "province/Recall": {
+        "count": 3765,
+        "high": 0.8686079663687162,
+        "low": 0.847982056193885,
+        "n": 4385,
+        "rate": 0.8586088939566705
+      },
+      "town/False-fill rate": {
+        "count": 597,
+        "high": 0.18704988254685176,
+        "low": 0.16168279498172236,
+        "n": 3431,
+        "rate": 0.1740017487612941
+      },
+      "town/Guess rate": {
+        "count": 95,
+        "high": 0.2438102134663791,
+        "low": 0.1705212981301299,
+        "n": 464,
+        "rate": 0.20474137931034483
+      },
+      "town/Precision": {
+        "count": 2784,
+        "high": 0.8241631818027514,
+        "low": 0.7979907154352625,
+        "n": 3431,
+        "rate": 0.8114252404546779
+      },
+      "town/Recall": {
+        "count": 2778,
+        "high": 0.7047978964248491,
+        "low": 0.67624045684636,
+        "n": 4022,
+        "rate": 0.6907011437095972
+      }
+    },
+    "outcomes": {
+      "barangay": "arbbarbmbarmmarrbaarrbmamrrbrrmabarrrrmrmraraabrbamrbabrabmbamrbbaabmbmbbbrrarbbbrarrrmrmrrmrbabrarmmabmmrbrbrrbrabrmmrrrmrabmbrbaamrrrrrmaammmrrrbmraamambbmmrbammmarmmarmmmmmmmmabmmmrbrrbmmbrmrrmaarbbambrrwrmrarbrabmrabmmbmambrbmbmrmmbrrrrrmramrmammmbbrarbbmrrrrrarrmrrmabamaarrmmmrmrmbmrrrmbammbarabmmaambarrrmarrrrabbmrrrarbmrambrrarbbrbrrammrrbrrrrrrmmbrrwarbrrmmmamrbarmrmrrbbrrrmmmbbrmbrmmrbrbrbbrmamabrmamrarmbbmmbmbmbrrbrmbbbbmbbmrrbmarrgmmbrbbmmrrmambrbrrbarrrmmmrrbbmmbrrarrbmbbamarrmbrmraabmrmmbrabbmrmrmrrmarbbrarrrrbbmmrrmrrrrmamrbrmabrbrmrrbarrabrrrragrraabbrbgabmraabrmbamrrbmmrarmamabbbmrrrrbmrbamrrrbwbararrmmbraabarmbrmaarrmmmmmrarrmrmmrmbbbarrbamarbrrmrmbmaambrrbbmmrrbrmagbrbbrrrbbmbbbbmmabmararrrmbbrrbbmaarraaamamrrmmmbmrrmbbmrrrrmrrbmrmbrrrrammmmabrrabrrmrrmrbrmbarmmmmabrmrrrrmrrrmbmaraabbarbbbabmmrbbrmrbbbbrrbbmbmrmamrrbrmmbrbarrabrbmammrmrmamrmbmrbmmarbrrbrmbmmamarabrmbrammrramrraamrbmrrrarrrbrrbbmrwrrbarrrmarrrmrmmmrmmrabbrbmbbbrarmrbmbarrbammrmbbambrmmbbmarmrbmraambrbmbrbrrmbrabrmbrbmmmrmmbbaarbbmrragammbabbwabmmbrbmmrmaarmbmbrbmrrmmrrrrmrmrrabrbrbrmrrrbambmbbbbmmmmabbrmbabrrmramrmrbrarmrbmrbmmmmrrraabmrbmrmbbammammrmbmmraramrrrrmabbmarbrbbbbbmmmbrarrrbrmrbbmmmmbmrmrrrmbmrmbmrabrrbbrmbrbrmrbbmrramrmmbrmabrbrrmaarbambmabbrmrmbrbrrrmbmaaaabbrbrbbarrrbrammrrbbammbbmaarmmmmbbmmarmrrarmragrmmbmrmrbmbrrbaabrmbmmbmrmrmbmmbbrbbrmbbraabrrbbbmarmrmrrbambmbbbrabrmrrmmambaaarrrabarabmamabamrbrmmmrabrrmrmrbmmbarbabrmrararbbmrambmbaabbrmamrbmbbammaambbbbrbaaammabrabbwrbmabaabrrmmmrrmmmmrrammrarrbbraarmbrmbmbrrbbrrrmrrbamrwrmrbmrrgrbmmmarrrbarbmrbbmrrmrbrmambrbmmmmbrmamamrrbrrmmrrrmbrbarmbmarmmmaaabrbmmmaagabbbrammrbbbrbmabbbrbmrammbaabrmarwmbbbbmrrbbrmwrrrrrrrbamabmarababrmbmarraarabmbrmbrbmrmbambrmmbmrrbarrbbmramabmaarrrbbmbmbbbrmrbrramrarbrbarrrawarbbrbmarmarbrmrwrrrraammrabrambbmmrmrmrrrrbmmrrrrabbbmmrrmmmbmrbmrbbrmmaabbrmrmarbbbrrrmrbrmmrmmmrmrmmmmmbmmbbrarbrrbrrrammrbrmmbmmrrmmamrmbamrmmbrbrrmrmbrrrrargrbmrmrmrrabmmgbmmmbrrrmmrmbmbbrgmrbbmrmagarmmrbbrrmbaababrbbmbmrbrrrrbmbramrmmbrmmmbbambrbmaarrmbbmmbbrbrmbbmbbbbbarrrrrbmbrbmmbrraambrbmbabrbbarbrbamrrwbmarmbabrmrrrrrrmrmbrbmrmawabbamrbmbmbrrmammrbrrambrrrammambbgrrarbrammaramabmmbmrrabrbbmrbbbbmabbrmbrrmmmbbmmrbbbrrbmrmbrrbamraamambbaabbramamramrmrrbmabrrbbmmaammabbbbrmbbmbarmbmrbamrbmrrarrrbrmmrammrrrambmbbbarrrrmrrrmrbrabrrmrmmbmaamaraabbmrbrrmarrmmmaamrambmbmbrrmrrrabrarrmrmmrmrrammragmmbmbambbrarbmbrarbbrrbmmmbbrarbbbmambmmramrrwmbrmrbrmbrmbrbrmrrabbbrrrrmrbbmrmrrrrabrrmrrrrbbbamrrmrrmrmrbrbarrmrbmrrrrarbrbmmrrrbabmbarbbmmmrmmmrbbmbrrbmabgmmbbbbarbaambmabbmbaarmrmmbmarraabrbrrrrrammrrmrrbabamrbmbrmbrbmmmrmabmrrrmbabbarmabmarmrbmrarbrrbmarbrmmaarmbbbbbrmbmbbrrammambbmbbrmbmbrmbamrmrmmbrmrmrrmmbbarbarmmmmrarmmbarbrrmbrmabgrrmbbrmmmrmrrmmmrbrbbmamrrmmabrbmmbabmaambarmbrrrambmbammabmbrbrrmrarmmabrmbbmbrbrmaabrarrrbmrmrrrabbrmrargbgabarrbbmbbrbrgrrrmababrrrbgrbamarbmrrmarbmbabmagrbmrrbrrmarmbamrrramrmbmmbmrmbammbrmrrbbrbbrrmarabrbrrmaararrmbrmbmbbaabmbbrbbbrrrbbaammrramrababwrmbabrbbrmrabmrrrrbrmrbrmbaaaamarrrbrarbrbmrmmrmmmbbmrbrmrrwbbrmbbmrbbammabrabbbrababmrrarrarmrmrabrmmarrmarramrbmraabbrrbmbammrmrrmmrmarrmarbmabrrrbrrrarambaararrrbrbbrrrbrrbrmamrbrmmmrmrmmrrwabmrmmrrarrrbbbbbbrmbrmbabrarrrmmrrrbbmrmmrrbmrbmbbarrmrrbmmarbbrrbbrmbbbmbmrrrrbbbrrabbwaamrwbrmarbmmmrrbmmrmmrmrmbrbaambrrrbrrmarbrbbbrrgbrbmbrrrrrarmaababmrrarbrrrmbrbaarmmbbrbambbmmbabbammbbmmrmrrrmbrarbbrmrrarmmmbrmbgambrbrabrrbmbbrbamarrbrabbmmbammmbaamraammrmrrmrmabaabamammbrrrrmmmrraabrmrarramrammrmrbmmbmmrmrbrrabaramrmbmbmmrarmrmmramabaaarmbbabrmbarmrbmbrrrmmmmmbarrbmbmbmammrrbrmrbbrbmrmbrrramgrmrmarbrbmarrrrbrbrbrmmbbrrabmrmabmmrbabrmmrbrabbrmbambbrmmbramrmmbrbaaabrarbammrbbrbbrabararbaabrmrbrbrrrmrbmmrarrrbrmmrrmmbrarmbmmabbararbbbarrarbarrrmamabbmrbbrrabmambarmbbraarmrbmmbaambmrbbbambrrrmbbmbabrbrmmabmrambrbaaammbbbbrmamabbbmmmbarbbrragaarbrrbrbmrmmrbrbmmbmbarmmrrabrarmrrarabrramrarbrrmrbmrbmammmbrbmbbabbrmrrrbramrbmabmrrrrraammrrrrbrgmrabbbbabrrbmrrbmmrrmmamrmwbmabbrmrmrmarbrarmrbrmbbammbbaarmrrmrbmmbmraambrrmarmrbrrmbmabrmrrrrrrarmmbrbbmrbamrrwmrabrrrrrrrmarbmmbrrbgrrrbrrabrmramabbmaarbbrraaamrbmmbmarbraaaaarmrrrbmmabbrrrrbbmbrmmbrrarbrbbrrrbabaarrbmmrbrrrbrrammbrrbmmbrmmrrmwrmbabrrarrrmrbrrmbmrbmaambrrrarbarrrabrrbmbmrbmbrrambammamabrramrmbbmmbmmmbrrarmarmbarbrbmmabrbbraarrrmbrrrbbbbabbrrrrwbbmrbrmrbmbrmbbrrbbrmbrrmamarrrbbrbbrabbaawbbmbmrrbrbaarbmraarbrarmmmbrmmbbrbabmbbmarmmbmmrrrbrrmrmmmbrbbbmrrmmrrbamrmabmmrmrbbmmmabrrmmbarrbabrbbrrrbmbwrrbbrrmrmbbamrmrrrrrrrmrarammrrrmbbbmarmmmbramraarbrmrbbbbrwarrrbmmmbarmmrrrbabrrmmbbarrbmmrarmagabrbmrbbrbrrmmrmrbmraammbrabrbmbbmarrbbbmrmarbrbmrbraabbmmrmraaabmrarbbammrmbraramarbbrmmbmmabmrbrbmbmmbbarmbrrmwambmbrmbbrmbbbmagmrarrrmbmarrmbmmbbrmarbbgrraarrbabargrrbmbrbrammbmbrarbmmbmbgrrrrmrbrmrrbrrbmbbrrrgamrrabmmrrrmrbmbbabbabmrrbrrababbrrmmbrbrrbbbmbbmbarabmmrbmmrrwrrabbrmarmbarbrrbamabambrrrbmrbrrabbmmrbaabrmabbarmmmmmrmammmbmrrabamrammrrbmrarmmambarmmrambrbwrmrmmmmrmramrrbbabmbmrmbmmmrrbrrrrababammmmrrrmbbabarmrrmmbbbaarrmarrmrrbbr",
+      "province": "rrrbermmrrremmrrbemerrmrrrrwrrrmwarrrerrmrrrrrrrrrremrrreerbmmrrrrrbwbmrbererrbrarrrrrrrwrrerrreerrrmrrrrrrrrrrrrrmrerrrrrrarmbreramrrrrrmamrrerrrrrrrarrrrrmmrbrmrmrrrmrewwermeerermrrrrrrrmrrewremrrrrrrrrrrrrrrrrrrarmrerrwrremrrrebermrrrrrrrrrrmrmarrmreerrbrrrrrrerrrwrrrrbrrrrrrrrmrmrrrrrrrrrammarrrbrrrrrearrrwrrerrrramrrrreeermebrrrrbaebrremrrebrrerrrrrrrrrrrerrrrererreewrwrrrrrrrrrrbbrrrrmrrbrbrrrrrrrerrrrrrmrmrrrebrrrbrrrrmrmererreerrwrrrgrerrmmmmrrremrrrrrmrrrrrreerrbrrrrrrerrrrramrrrrrrwrrrrmrrmrrrrbrrrrrrrmrrrrrrrerrerrrrrrrrrerrwrmreerrbrmrrrrrrarrerrmrrrmarbrrrrrwrrrrrmbarrrrrmrrrrrwrrrrrrrrrrrrerwrrrrrrarrrrrmberrbrrmarmrarrmmrrerrrrrrmrrwmrerrrrrmwrbrrmrwmeaammrrbewrrrreerrrrrrrrrberbebrmrrrmrrrrrrrrrrrrrrrrrrwrrmrrrreeeerrrrrbrrrrerrrrmrmbrrrrmrmerrrrrrrrrmrrrrrreerrmrmrrbrrerrrrrrrewmrerrrrrrrrbeeerrrrrwrerrerrbrrmmrrrrerrrerbreerrrerrrrerrrrwarrmrrrrewrrbrrrrrmerrrrrmrerrrrrrerrrrrrarrwrrrrrrrrerrrrrrreebrrrrrarrrrrwmererrrbrrbmrrwrrrmrbrbrrrbmmrrmrrrmerrerbrarrrrmrwerrerrrrrrrmwrrrrrrrrmrmrrrrrrrrrberrrrrrrearrrrermrrrwwrrrwrmrrrrrrrewrrrrrmrrrrrrrrrrrrrrrrmrmwrmrgreeeaebrreabrrmererrrbrrrmrmrrrrrrwrrrrarrrmerrrrarermmrmmrrrrrarrrrrmebarerrrmrrbbrmmmrarrrmrmrrmermrrrrrrrrrrrrmbrrrmerrerwrrerrrmerrerrrrmrrrrmrrerrreebrmrrrmrrrrrrrbrrembwraaamrrrrbrrrrrrrrmmrrrrrewrrmrarrrrmrrrmarerrrrerarrmmrrrremrerrrrrarrbeerrrrrrbmrbrrrrrmrbrrrarebmbwarmrmrrerermbrbrrrrrrerrererrarerarrrmrmrmeaarrbrrmmramrrrrmramwaerrrbrwrrrrebberrmwewmrrbemarrrwrmrrwwambrewrrrrawmrbrarerrwraearrreemmrrrrrrrrarrrrrrerrearrrrmrrrrrrrrrrmrrbrrrrrrreerrgrermrrrrrbrrrrrrerrrrrmrmarbrbeemmrrrrmrrrrbrrrerrrmrrrermrrerrrrarrrrerrrrrgrrrerrmerrmrrmearrrrmmremrbmerrrrrrrbrrrrrerrrerrrrrrreerwrmrmrrrarrmrwrrrrrrrrerrrbrbrrerermrrererrrrerererrrreeaarrrbarmrmbbrerrrrrmrrrrrrrreerrerrrrrearwrrrrerrrrrrrrrmrrrrmrrreermrerrrrerrrrerrrarrerrrmmbrrerrrwrmmrrrbrrrrarbrmrrrmebrrmrmmwrrrweemerwrrbrrrbrrbrrrrmmrrrerrrmreermrrrrmrrrmrrrrrmrrrrrrrergrbrrrrrrrrbmegrrmmmrrrrmrrbebrrgrrmrwrmmrrrerrrrrrmrrwrabrrrrmerrrrrrawbraeremermemrerrmebrrarrrrbmrrrrrrrrmerbmrrrrrrrrbmrrmmmmrrrrmerremrrrramrbrrrrrrrrrrrmrrrrrrrrrrrrrrbrmerrrraebmmrmrrrrrrmrwerrrrrmmrrrrmwrerbrrrrrbrrrrrerrrmrrerrrrermrrrwrebmrrrrmmrrmmerermrrbarerrrmbrrrrrrerrrebbrabrrarmrrerrerrrerrrerrrrrrerregrrrrrreerrrrrrearrrmrerrrrbrrmrareerreemerrmarrrrerermrmrrbrrrrmebrarrrrrabbrerrrmerrrrrrrmrrmreerrrrrrreeerrrrmrrrrrrrermrerembmrmerrrrrrrrrrrrrrrmrrerererrammrrbrmerrrrrrererrrrbrearbrmrrerrmrrerrerbrerrrrrarremrrrermrrwrrmrrmrmemrmwrrererrrrrerbrrrrrerrrrrrerrmrrerrrrrrbrrrrbrrrgerbbwmrrrrrrbrrrwrgaerrermrmrrreebrrrrrrrererrrrrraramrrrbrwbramrrreerrrrerarbrrrrrrwrrerrrrrrrrrgrarrrrremrrrrrarrrrererrerearrmmbremmmrrmrrmrrrrmrrrererrerrrrbmrermwrareerrrrrreerrabrererrrmeermrremrrrrrbrmmrrermmrrrrmrmmaarerrmmrrrarrrrermrbrererrrerremrrreerrwererrrberrerrerrrrrrebrmrrrrwrwbrrrrrerrerrrrrrrrmrrerrrgrrarwrrrrrrerrerrrrrrrrrrrbrrrrrwemmrrrrrrmrrerrrrbreebrmrrrbrbrermrrrbrrrerrrrerrrrrmmrrerabrmberrmrrrrearrerramrabamwrmrmrrabrmrrrrrrrrgrrrreerereremrereerrbrrrrrwrerrerwrrrmrrrrrrmbrerwrrrmmrrrrberrrrmmererrermrrrrrrrrrrrrrrrmrerrrmrmwrrembaerrrrrrerrrrrrrrrerrrrrmrrrrrrrrrrrmrrrrrrrrerbrrbrrmrrbeerrrrreerrrrmererrrmerrrbebmbrrrrrrmbreerrrrrrrrrmrrmrerrrmerbrrrrrrrrmrrrmerrmrrrrrrrrrrrrarrrrmerraawrrrrrrrewrmrrbrermrrmrerrbrrrrrrrrrrrrrmrabmrrrbrberrrrrrrrermwrmerrrrmrrrmermaarmmrrrerrremebaerrmebrerrmrrrmrrerrbrrrrrrrrmwremgewrrmerarrbrbrrmrmerrrrrrrrwrrmmrrrrrrmrmremerrrrrmrrrrrrreerrrrmrrrrrrrrrrerrerrrmrrwerrrewrrrerrrrrrrawreregrrrarrreerrmmrraerwrmrbrwerrrrrrrrrrrrrrebrrrgrawmermrrebrmrrrrrrrrmerrrmrrrrerrrrrerrrrrbrrrremmrmrrmrrrrrrrmrrrarerrrraerrrrrrbeerrrramrrmerrrarrrrrrarmrrrrmrraerrarrarrrmrrrrrrrerrrremrrrbrrrrrrmwrrrrreerabrrarrwrrrerrrrrrrmrerearrberraerrrrrrrrrrrarmrbmreerwrmrbrmrmrrrrrrmrbrrrbrrmrewrrmbrrrrererbrmrrrmrrrrerebmrrrrragmrrreerrarrmrrbrbmrmebrrrrrrerrrrrrraeabrrerrrrrreerrrrermmwrrrrmmarrbrmerreraerrerrrrrrrrremrrrrebrrrrarebbaerrrerrrreermerrrrrrrrerrrrererrrreeerbrmrermebarrrmrrerrmrrerarmrrrrarrrrremrrrrrmrrrerrrrrwrrererrwrrrrrrrerrrrrrerrrwrwrrrwgrrrrrrabrrrrrrrrrwerrbrerearrbrrrmarrrrrrmremrrrbwrrrrrrrrbrrbrwmbrrarermbrrrmararrrbrrrarrrrrrremrrrerrrererrrrrmmrrrrerrrrrwrrmbwrrerrmgrerrrarrrrrbrreerrrarrrrrmeeerrrerrrmrrrrmwwrrrmbrrrrmrrrrarrrrremrrrarrrrrrrmrrrrrrwwrbrerrwrrrrermermrrmrbrebmrewrrermarrrbararererrerrerrerrrrbrrrrrrmerrrarrmrbrerbrrrrbrrererreeerrrrrrrrrreeerwraerrrrerrrrrmrmerrwrgemrmrrrermrrermmrrmrrrrrwmrrrerrrmrrrrrmrrrrrrrrrreerrreerrrrmrmrrrrmrrmmrrrrrrrrrbbmrrarrrerrrrrrrwrrrbwrrrrrreerrrrrrrrrarrrrmrrrrrerrmrrererrerrmbrmerrmmrrrrrbrrerrarbrbrrrrrrmrrmrmrmrarerrrrmrrerrbrrramrrrrrrmbemrerrrearbwerrerrrrrmrrrrmbrrarrreremrrmrarrrrrrrrrrbrmrrrrrrwbrrrrarrbrerrgrreerrbrrrrrerrrrwrrmerrrrrrrrrrrerbrrerrwrrrgmmrrrbrmrrrrrerrearbrbrrreeremrerrrrmrrbrrrrrerrrarerrmmrrrerererrrbrmrrrrmrrrrrrmarrerrrrarrerrmrrwrrrrrmemramrrmmrmrrrerwrrrrrarrrerwrrebrrarmrrrrermrrrrrrrrrrrerrrrmearrrmrabrrmrrermrrrbrrrreerreermrrrrrrrrberrrrmrrrrmrrrrrrerrrrwr",
+      "town": "wrbbarmmwwrmmmrrbamrrrmarrrmrrrawarrrrrrmrwrarrrrwrrmawrmbrbamrrrrabmbmrbmrrrrbrarrrrrwrmrrrrwmbrwrrmrrmwrwrrrrrrrbrmwrrrrrarmbrmwamrrrrrmamrwmrrrrmrrawrwrrmmrbrmrmwrwmarwwmwmmrwarmrwrrrrrmwrrmrrmwrrbwwwrrrwrmrwrararmrarmwwwamrrrrbmrmwrrrrrrwrrmrmarwmrrrarbbwrrrrrrrrwrrwrbamwarrwrmrmrrrwrrrwrammbrrwbrwrwwrarrrmarrrrawamrrrrrrmrambrrarbarbrrmmwrrbrrrrrrwwrrrrrrrrrrmmrrrrrrmrwrrrrrrrwwrbbrrrrmrrbrbrrrrrmrrrrrwwrarmabrrbwwwbrrrrmwmrrmwrrrrrwarrgrrarmmmmrrwamwrrrrmrrrrwwmrrgbwrwrrrrrwwrwamrrrrwrwrrrmmrrmrrrrbwrrrrrrmrrmrrarrrrrrwmrrrrrrrrawrmrmmrrbrmrrrrrrabrrrragrrmarbrrgwrwrrarrmbawrrrmmrarmrmwrmrwrrrrrrrbwwrrrrrwararrwmbrwrbarmarmrarrmmwwrrarrrrmrrwmwrrrrramwrbrrmrmbraammrrbrwrrrwrrwgrrwbrrrbrwbbbbmwrmmrrarrrrrrrrrrraarrwmwmrwrrrrmrrrrmwbwrrrrmrrrmrmbrrrrawmmwabrrwrrrmrrrrrrrmrrmwmmrbrwrrrrwrrrmwmrrarrrrrrbbarrwrwwrmrrbbmrrbrwmmrwarrrrrrmbrbarraarrmamrrwrwawrmrrrbrwarbrrwrrmmmawrrmrrwrrarwrrarrrwamrwrrrrarrrbrrbrwrrrrbarrrwarrrmrwmmrrrrabbrbmwrbrrrmrbmbrrrbammrmabwmrrrmrbwarrrrmrwamrrrwrrwrrmwrrbrrrrrmrmrmrwbaarabmrragawrbarmwarrmrrrwmrmmwrmrmrrrwrrwwrrrrmrrrrabrrrwrrrrrrawmmbmrgrrmmaabrwmabrrmrarrrrbrmrmrmwrrwrmwrrrwarwrmrrrwrarmrmmrmmmwrararrrrrmabawarrrmrrbbwmmmrarrrmrmrrmrwmrrrrrrrrwrrrmbmramrrwrrmbrrrwrmbmrrrwrwmrrramrrrrraarbrmrwamwrrrwrrbrrrmbwaaaabwrmrbrarrrrrammrrrbwrwbrmrarrwrmrrrmarmrrarmragrmmwrrwrmwbrrrrrarmbrrrwrrrmbmwbwrrrrmrbraabrrbmbwarmrmrrbwrrmbrbrrrrwrrmwmwrrrarrrarararmrmmaamrbrrmmramrrwrmrbmwaarmrbrwrararbbmramwmwmrrbrmamrrwrmrrwwambmmwrbrrawmabrarrrrwwarawrrrmmmrrwwmmrrarrrmrrrrrmarwbrmrmrrrrwrrrmrrbwwrrrrrbrrrgrbwmrarrrbrrrrrmbmrrrrbrmawbrwmmmmrrwrmwwrrbrrwmrrrmrrrarmrrarrrmarrrrrwwrrrgarrbrrmmrrmrrmmarrrrmmramrbaarrwrrrmbwbrrrrwrrmrrrrrrrrrwwrbwmrrbarrmrwarrrrrrrrrrmbrbrrrrrwmrrrrmrrrrrrbrmrrrraraarrrbammwmbbrrrrrrwmrwrrrrrrrrrrrrrrrrmarwrrrrmrrrrrrarmmrarrmrrbmrrmrrrrrrrrmrrrrrrbrwrrrrmmbrrrrrrmrmmawrbrmrrarbwmrrrmrbrrmrmmwrrrmrmmrrwmbbrrrbrrbrrrammrrrrwrwmrrmmmrrrrawrrmrrwrrmrwrrrrrwrgrbrrmrmrrrbmmgbrmmmrrrmmrrbmbrrgrrmrwrmmgrrrwrrrrrmrrmwabrrrmmmrrrrrrawbramrrmrrmmmrmrrmrbwrarrrwbmrrrrrrwrmrrbmrmrrrrrrbmwrmmmmrrrrmrrrmmabraaarbrwrrrrwrwrrmbwwrwrrrrrrwrwbrmrrrwrarbmmrmwrrrrrmawrrrrrammrrrwmwrrrbgrrarbrawrwrrwmmwrawrrwrrmwwrwmbbmwrbrmbrrmmrrmrmrrbbrrarrmbrrrawrrwwrmbbaabmraramrarrmrrrrarrrrrmwaammrrgrrrwrrmmrrwrwrmarrrmrrrrrrbrwmrawmrrrammmwrmarrrrmrrrmrmrrbrrmrmrbmarrwrrabbrrwrrmrrrwwwmwmrrmwrwmrrrrrrrarrwrrmrwrrwrrmwmragmmbmrmrrrrrrrrrrwrrrrramwrabrmrrammawbrmrwwrrwrbrrrrrwbrrarbrmrrawwmrrrrrrbbrrrrrrrarrrmrrrrrmrrwrrmrrmrmrmrbmrrrrrrrrrrarbrrwwrrraabwrarrarrrrwrmrrbmwrrbmwwgmwbbwmarwwambrrwwrgaarwrrmrmrrraabrwrrrrrawrrrrrrwawamrrwbrmbramwwrmarrrrrwawbwarwrwwrrrrmwrarrrrgrarrrwwamrwrrrarrrbrrrrrrrmarbmmbrrmmmrrmwamrmrwmrrmrwrrrrwwwrbmrmwmwrarrrrrrrrrrrrwabgrrmrmrmmrrmrrmmwrrrrbwamrrrwmmrrrrmrmmaawrrrmmrrrarrwrawmrbrrrarrrrwrmmrrrmmrwbrrrmrabrrrrrwrrwrrrrbbrmrwrgwgwbwrrrrrbbrrrgrrrramrmrrrrgrrawwrrwrrwarbmrrrrrgrrwrrbrrmwrwrmmrrrawrmgwmrwrwbwrrbrmrrrbrbrrrmrrwbrrrrrwararrrmrmmrrmwabrmbrrgmrrrwrarrmrramrababwrmbmrrbwrmrwrwrrrrgrrrarrrrwwrmarrrrrarbrrrrrmrrwrbwwrrrmrrrrrrmbrrrwgwwmabrrwbrrrwwmmrrarrarmrrrarrrwrrrrwrrarrrrrmammrrbmbarwrwrrwrrmrrrrararwrrrrbrrrarrwmawrarrrrrrrrrrbrrbrwmwrbrmrmrwrmmrrrrmrrrwrrmrrrrbbbmbrwrrrrabrarrrrwrrrrrmrrmrrgmrmrrbarrrrrbrmwrrmrrrmrwrwrwmrrrrrawrrrmragaamrgbrrrrbmrmrrbrrrmrrmrrarbwwwwrrrrrrwwrbrabbrrgbrbmrrrrrrarrammmmmrrrrmrrrmrrmaarmmrwrmawrmmmbabrrmmbrmrrmrrrmrrrrrbrrrrwrwmmwrrmgawrrmraarrbwbrrbrmrrrrrrrrwwrrmmwrarrrawmrrmrrmrrwmwwramrwrbrrrrmmwrraarrrrrrrrwramwrmrrrrrwrrwrrrrmbrramrrrmgrwrarrrmrrrmawaaarwwmrbrwrrrmrrrrrrrwwwwrbarrgwawmmamwrrbrmrrrrrwrrarrrrmgrrrrwrrrwmrrrrrbrbrrrmmmmrrmwrrrrbrmrmaarmwrrrarrrwrrwbbrmwgramrwmrrbraarrarrammrrbrmmrarararrarwrmrrrrrrrrrrrmrmrrrbrmmrrmmmrrrrrrraabararrwrarrrrrarrrmararbmrbbrrabwrrrarwrrraarmrbwwmrrwbmrbrmamrrrrmrmrbamrbrmmarmrambrrwrawrrbrmrwamrrrrmrrbmrrrrragmarrrrwrarrmwrbrbmwmmbwrwrrrmbrrrrrrarabrrrwrrrrrrrrrmrbwamwwrrrmmawrbrmrrrmrarrrmawwrrrrrwrmwrrrrbrgwrarbbbarrrbmrrrmrrrmmwwrwrwwrrrrrrmrrrrrrrrrrbrmrrrmrbawrrmrrrrrmwmmrarmrrrwarrrwrrmrrrrrmrrrrrrarwmrrrwrrwwrrrrrrrrrrrrrrrrwrwrwwrrwgrrrrrrabrwrrrarrwaarrbrrwaarrbmwrmarrrarwaarmrrrbwrrrrrrrrbbrbrwmbrrarbrmbrrrmararrrbmwrbrrrrrrrrmwrrbwwrrwmrrwwrmmrrrrarrrmrwrrmbwrrmarmgrrrrrarrrrabrrbmrwrawrrrrmrrrwararrrarrwbmwwrwwmbrrarmarrrarwrrwrarrwarrrrrrwmrrrrwrwarbrrrrwarrrrrmrwmrrmrbrrbmrmbrrrrmarrrbararrrrrrmrrrrrrrrrrbwrrrwraarrrarmmwbrrrbrrrrbwrararrrmmrrrrrrrrrwmrbrwrarrrrwrrrrwrmrmrwrwrgmmrmawrrwmrrrrmmmrmwrrrrwmrrrarrrmrwrramrmrrrrrrrwrarammrrrwrmmmarrwmrrmmraarrrwrwbbmrwarrrrrwwrarwmrrrbwrrrwwrmrrrwwrrrrragrrrmwrrrrmrrmwrrrrmraarmbrarrrmmrmarrbrbrrmarbrbwrbrramrrmrmraaarmrrrrmrrrrwbraramarbwrrmbrmrbwrrrambwrwrrrwrrrmramrmbrwabrrrbrmwgmrarrrrwwwrrwbwmrbrwrrwbgrrrarrbrrrrgrrrrrrbrrwrrrarrrmmwmmrgrrrrmrrrwrrbrrrwrwrrrgamrrrbrmrrrwrmrrbarbrbwrrbrrrmrawrrrmrrbrrrbamrrwarrwrmmrrwmrrrrrarbrmwrrwarrrrmamarrrrrrrawrrrrmrrwwrrraarmramarmmrmrrrawwmrmrrarwrrrwrrrbwrarmwawrarmmrrwrrrrrwrmrrrrmrarrrbrabrwmrrbrmrrrbrrrrabararwmrrrrwrbmbarwrrmrrbrarrrrrrrrrrrwr"
+    },
+    "run": {
+      "cases": "f399bf1fd10cc91e",
+      "config_fingerprint": "92f5d239e8cf8b84",
+      "generator_version": "3",
+      "holdout": false,
+      "n": 5000,
+      "psgc_edition": "2026.4.13.0",
+      "seed": 1,
+      "zip_index": {
+        "entries": 1783,
+        "unmatched": 454
+      }
+    }
+  }
+}

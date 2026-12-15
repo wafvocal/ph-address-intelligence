@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test cov demo gate record-baseline clean
+.PHONY: install lint format typecheck test cov benchmark gate record-baseline release demo clean
 
 install:        ## create the virtual env with dev tools
 	uv sync --all-groups
@@ -22,23 +22,37 @@ cov:
 	uv run pytest --cov --cov-report=term-missing
 
 SUITES := realistic adversarial shifted
+DEV_SEED := 1
+HOLDOUT_SEED := 7
 
-demo:           ## the published hold-out benchmark: generate, run B0, evaluate every suite
+# Development benchmark: CI runs it on every push. It never touches the hold-out seed.
+benchmark:      ## generate the development suites, run B0, evaluate
 	@for suite in $(SUITES); do \
-	  uv run ph-address synth --n 5000 --seed 7 --holdout --suite $$suite --out data/synthetic/$$suite && \
+	  uv run ph-address synth --n 5000 --seed $(DEV_SEED) --suite $$suite --out data/dev/$$suite && \
+	  uv run ph-address baseline data/dev/$$suite/cases.parquet --out data/dev/predictions/b0_$$suite.parquet && \
+	  uv run ph-address evaluate data/dev/$$suite/cases.parquet data/dev/predictions/b0_$$suite.parquet || exit 1; \
+	done
+
+gate:           ## fail if B0 got worse than benchmarks/b0_dev.json on any development suite
+	@for suite in $(SUITES); do \
+	  uv run ph-address gate data/dev/$$suite/cases.parquet data/dev/predictions/b0_$$suite.parquet --baseline benchmarks/b0_dev.json || exit 1; \
+	done
+
+record-baseline: ## re-record benchmarks/b0_dev.json after an intended change
+	@for suite in $(SUITES); do \
+	  uv run ph-address gate data/dev/$$suite/cases.parquet data/dev/predictions/b0_$$suite.parquet --baseline benchmarks/b0_dev.json --record || exit 1; \
+	done
+
+# Release benchmark: the published numbers, on the hold-out seed. Run once per release.
+release:        ## hold-out suites, B0 and evaluation; records benchmarks/b0_holdout.json
+	@for suite in $(SUITES); do \
+	  uv run ph-address synth --n 5000 --seed $(HOLDOUT_SEED) --holdout --suite $$suite --out data/synthetic/$$suite && \
 	  uv run ph-address baseline data/synthetic/$$suite/cases.parquet --out data/predictions/b0_$$suite.parquet && \
-	  uv run ph-address evaluate data/synthetic/$$suite/cases.parquet data/predictions/b0_$$suite.parquet || exit 1; \
+	  uv run ph-address evaluate data/synthetic/$$suite/cases.parquet data/predictions/b0_$$suite.parquet && \
+	  uv run ph-address gate data/synthetic/$$suite/cases.parquet data/predictions/b0_$$suite.parquet --baseline benchmarks/b0_holdout.json --record || exit 1; \
 	done
 
-gate:           ## fail if B0 got worse than the recorded baseline on any suite
-	@for suite in $(SUITES); do \
-	  uv run ph-address gate data/synthetic/$$suite/cases.parquet data/predictions/b0_$$suite.parquet --baseline benchmarks/b0.json || exit 1; \
-	done
-
-record-baseline: ## record the current B0 results as the baseline (after an intended change)
-	@for suite in $(SUITES); do \
-	  uv run ph-address gate data/synthetic/$$suite/cases.parquet data/predictions/b0_$$suite.parquet --baseline benchmarks/b0.json --record || exit 1; \
-	done
+demo: benchmark ## alias for the development benchmark
 
 clean:
 	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov build dist
