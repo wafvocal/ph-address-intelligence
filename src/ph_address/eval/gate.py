@@ -56,7 +56,9 @@ def cases_fingerprint(cases: pd.DataFrame) -> str:
     labels = sorted(col for col in cases.columns if col.startswith(("truth_", "expect_")))
     columns = ["case_id", *labels]
     frame = cases[columns].astype(str).sort_values("case_id")
-    return hashlib.sha256(frame.to_csv(index=False).encode()).hexdigest()[:16]
+    # a fixed line ending: the default is os.linesep, which made Windows and Linux hashes differ
+    csv = frame.to_csv(index=False, lineterminator="\n")
+    return hashlib.sha256(csv.encode()).hexdigest()[:16]
 
 
 def run_block(cases: pd.DataFrame, manifest: dict[str, Any]) -> dict[str, Any]:

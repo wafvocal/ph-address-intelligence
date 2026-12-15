@@ -104,3 +104,18 @@ def test_invalid_input_exits_with_code_2(run: dict[str, Path]) -> None:
     code, output = _gate(run, partial)
     assert code == 2
     assert "have no prediction" in output
+
+
+def test_the_cases_fingerprint_is_the_same_on_every_platform(
+    run: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import os
+
+    from ph_address.eval.gate import cases_fingerprint
+
+    cases = pd.read_parquet(run["cases"])
+    found = set()
+    for ending in ("\n", "\r\n"):
+        monkeypatch.setattr(os, "linesep", ending)
+        found.add(cases_fingerprint(cases))
+    assert len(found) == 1
