@@ -5,6 +5,14 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 ### Added
+- A predictions contract (`ph_address.eval.contracts`): predictions are checked before scoring,
+  and `ph-address baseline` writes a provenance file so predictions for other cases are refused.
+- A town-cluster bootstrap for intervals, shown for the primary endpoints in report 01.
+- A third primary endpoint, a 70% floor on town recall, and a power table that sets release
+  runs at 50,000 cases per suite.
+- CI installs the plain wheel and runs the CLI, runs every pre-commit hook, and requires 90%
+  test coverage.
+- An audit record with dispositions for 25 findings (`docs/reviews/2026-12-15-audit.md`).
 - Oracle reads written parts without knowing their roles; its own name normalizer with a
   differential test against `ph_address.text`.
 - Shifted suite (noise doubled, province-first layout); seed 7 reserved for `--holdout` runs.
@@ -19,11 +27,22 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 - `ph_address.eval.plots`, replaced by `ph_address.viz`.
 
 ### Fixed
+- `mcnemar` overflowed between 1,024 and 2,000 discordant pairs.
+- Oracle labels: a wrongly added "Metro Manila", a province part read as a barangay, a
+  truth-dependent province label, a barangay name shared within its town, and OCR misreadings
+  that changed nothing are now handled (generator version 3).
+- Either coverage counts a correct blank, and B0 treats a missing address as blank.
+- CLI errors are one line with exit code 2, kept apart from a regression's exit code 1.
+- Fake phone numbers use a prefix no network assigns.
 - A blank prediction where the truth has no value (Metro Manila province) is now scored as
   correct; it was scored as missed.
 - `make demo` now runs the published benchmark.
 
 ### Changed
+- The gate compares outcomes case by case against `benchmarks/b0_dev.json` (seed 1) and detects a
+  stale baseline by hashing the cases; seed 7 runs only in `make release`.
+- Manifests record the git commit and whether the tree was dirty; version 0.2.0.dev0; the CLI
+  imports pandas lazily.
 - Generator version 2: typos never spell a real place, and are labeled recoverable only when
   the corrected name settles the place. Published B0 figures re-recorded.
 - Report 01 re-rendered in the house style, with a results table and a suite comparison.
