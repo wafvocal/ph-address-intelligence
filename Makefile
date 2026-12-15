@@ -24,6 +24,7 @@ cov:
 SUITES := realistic adversarial shifted
 DEV_SEED := 1
 HOLDOUT_SEED := 7
+RELEASE_N := 50000  # sized for the guess-rate target: see the power table in docs/EVALUATION.md
 
 # Development benchmark: CI runs it on every push. It never touches the hold-out seed.
 benchmark:      ## generate the development suites, run B0, evaluate
@@ -46,7 +47,7 @@ record-baseline: ## re-record benchmarks/b0_dev.json after an intended change
 # Release benchmark: the published numbers, on the hold-out seed. Run once per release.
 release:        ## hold-out suites, B0 and evaluation; records benchmarks/b0_holdout.json
 	@for suite in $(SUITES); do \
-	  uv run ph-address synth --n 5000 --seed $(HOLDOUT_SEED) --holdout --suite $$suite --out data/synthetic/$$suite && \
+	  uv run ph-address synth --n $(RELEASE_N) --seed $(HOLDOUT_SEED) --holdout --suite $$suite --out data/synthetic/$$suite && \
 	  uv run ph-address baseline data/synthetic/$$suite/cases.parquet --out data/predictions/b0_$$suite.parquet && \
 	  uv run ph-address evaluate data/synthetic/$$suite/cases.parquet data/predictions/b0_$$suite.parquet && \
 	  uv run ph-address gate data/synthetic/$$suite/cases.parquet data/predictions/b0_$$suite.parquet --baseline benchmarks/b0_holdout.json --record || exit 1; \
