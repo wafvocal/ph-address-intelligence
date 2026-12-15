@@ -41,7 +41,7 @@ jobs:
       - run: uv run pytest --cov --cov-report=xml
 
   benchmark:
-    # Runs the published benchmark and uploads the predictions. It doesn't gate on thresholds yet.
+    # Runs the published hold-out benchmark and fails if B0 got worse than benchmarks/b0.json.
     runs-on: ubuntu-latest
     needs: test
     steps:
@@ -51,7 +51,9 @@ jobs:
           enable-cache: true
       - run: uv sync --locked
       - run: make demo
+      - run: make gate
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: synthetic-benchmark
           path: data/predictions/
