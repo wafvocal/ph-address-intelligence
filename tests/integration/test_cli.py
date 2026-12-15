@@ -54,3 +54,20 @@ def test_shifted_suite_writes_reversed_layouts(tmp_path: Path) -> None:
     assert result.exit_code == 0, result.output
     cases = pd.read_parquet(tmp_path / "cases.parquet")
     assert (cases["style"] == "reversed").any()
+
+
+def test_evaluate_rejects_an_unknown_breakdown_column(tmp_path: Path) -> None:
+    out = tmp_path / "suite"
+    assert (
+        runner.invoke(app, ["synth", "--n", "50", "--seed", "3", "--out", str(out)]).exit_code == 0
+    )
+    preds = tmp_path / "b0.parquet"
+    assert (
+        runner.invoke(app, ["baseline", str(out / "cases.parquet"), "--out", str(preds)]).exit_code
+        == 0
+    )
+    result = runner.invoke(
+        app, ["evaluate", str(out / "cases.parquet"), str(preds), "--by", "nope"]
+    )
+    assert result.exit_code == 2
+    assert "--by can't use nope" in result.output

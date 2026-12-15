@@ -1,13 +1,20 @@
-"""Benchmark gate: fail a run that is worse than a recorded baseline.
+"""Benchmark gate: fail a run that is worse than a recorded baseline, case by case.
 
-`record` writes a run's metrics to a JSON baseline (one entry per suite). `check` compares a new
-run against it: an error rate (false-fill, guess) may not rise, and precision or recall may not
-fall, by more than `tolerance`. `targets` checks the release targets from docs/EVALUATION.md on
-the upper Wilson bound; it is separate because the baseline resolver doesn't meet them yet.
+`record` stores a run's metrics and every case's outcome per field. `check` compares a new run
+with it on the same cases: a run fails if it turns more cases into bad fills (wrong or
+guessed) than it fixes, or misses more settled cases than it newly answers. Counting cases
+keeps the rule's meaning the same for every metric, whatever its denominator.
+
+The baseline is tied to its data by a hash of the cases' ids, truth and expectations, so a
+baseline recorded on other data is reported as stale instead of compared.
+
+`targets` checks the release targets from docs/EVALUATION.md; it is separate because the
+baseline resolver doesn't meet them.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 from dataclasses import dataclass
@@ -17,26 +24,59 @@ from typing import Any
 import pandas as pd
 
 from ph_address.eval.aggregate import metric_table
-from ph_address.eval.metrics import outcomes
+from ph_address.eval.compare import BAD_FILL, RECALLED, mcnemar
 
-LOWER_IS_BETTER = {"False-fill rate", "Guess rate"}
-TOLERANCE = 0.005  # half a percentage point
-TARGETS = {("town", "False-fill rate"): 0.02, ("town", "Guess rate"): 0.02}  # upper bound
+CODES = {
+    "right": "r",
+    "wrong": "w",
+    "lucky_guess": "g",
+    "missed": "m",
+    "acceptable_blank": "a",
+    "right_blank": "b",
+    "right_empty": "e",
+}
+OUTCOMES = {code: name for name, code in CODES.items()}
+RUN_KEYS = ("generator_version", "psgc_edition", "seed", "n", "config_fingerprint", "holdout")
+CEILINGS = {("town", "False-fill rate"): 0.02, ("town", "Guess rate"): 0.02}  # upper bound
+FLOORS = {("town", "Recall"): 0.70}  # lower bound, so abstaining on everything can't pass
 
 
 @dataclass(frozen=True, slots=True)
 class Finding:
     key: str
-    baseline: float
-    current: float
     message: str
 
 
-def run_metrics(cases: pd.DataFrame, predictions: pd.DataFrame) -> dict[str, dict[str, Any]]:
-    """{'field/metric': {rate, low, high, count, n}} for one suite's cases and predictions."""
-    table = metric_table(outcomes(cases, predictions), by=["field"])
+class StaleBaselineError(ValueError):
+    """The baseline was recorded on different data, so a comparison would mean nothing."""
+
+
+def cases_fingerprint(cases: pd.DataFrame) -> str:
+    """Hash of every case's id, truth and expectations: it changes whenever a label changes."""
+    labels = sorted(col for col in cases.columns if col.startswith(("truth_", "expect_")))
+    columns = ["case_id", *labels]
+    frame = cases[columns].astype(str).sort_values("case_id")
+    return hashlib.sha256(frame.to_csv(index=False).encode()).hexdigest()[:16]
+
+
+def run_block(cases: pd.DataFrame, manifest: dict[str, Any]) -> dict[str, Any]:
+    """What a baseline must match: the generator settings and a hash of the cases."""
+    if manifest.get("n") != len(cases):
+        raise StaleBaselineError(
+            f"the manifest says n={manifest.get('n')} but the cases file has {len(cases)} "
+            "rows, so it belongs to other data"
+        )
+    return {
+        **{key: manifest.get(key) for key in RUN_KEYS},
+        "zip_index": manifest.get("zip_index"),
+        "cases": cases_fingerprint(cases),
+    }
+
+
+def run_metrics(table: pd.DataFrame) -> dict[str, dict[str, Any]]:
+    """{'field/metric': {rate, low, high, count, n}} from an outcomes table."""
     metrics: dict[str, dict[str, Any]] = {}
-    for row in table.to_dict("records"):
+    for row in metric_table(table, by=["field"]).to_dict("records"):
         values = {name: _finite(row[name]) for name in ("rate", "low", "high")}
         metrics[f"{row['field']}/{row['metric']}"] = {
             **values,
@@ -52,18 +92,32 @@ def _finite(value: Any) -> float | None:
     return None if math.isnan(number) else number
 
 
+def _ordered(table: pd.DataFrame) -> pd.DataFrame:
+    return table.sort_values(["field", "case_id"], kind="stable")
+
+
+def _encoded(table: pd.DataFrame) -> dict[str, str]:
+    """Per field, every case's outcome as one character, in case_id order."""
+    return {
+        str(field): "".join(CODES[outcome] for outcome in group["outcome"])
+        for field, group in _ordered(table).groupby("field", sort=True)
+    }
+
+
 def record(
-    path: str | Path, suite: str, metrics: dict[str, dict[str, Any]], manifest: dict[str, Any]
+    path: str | Path,
+    suite: str,
+    cases: pd.DataFrame,
+    table: pd.DataFrame,
+    manifest: dict[str, Any],
 ) -> Path:
     """Add or replace one suite's entry in the baseline file."""
     target = Path(path)
     baseline = json.loads(target.read_text(encoding="utf-8")) if target.exists() else {}
     baseline[suite] = {
-        "run": {
-            key: manifest.get(key)
-            for key in ("generator_version", "psgc_edition", "seed", "n", "config_fingerprint")
-        },
-        "metrics": metrics,
+        "run": run_block(cases, manifest),
+        "metrics": run_metrics(table),
+        "outcomes": _encoded(table),
     }
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(baseline, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -73,61 +127,81 @@ def record(
 def check(
     path: str | Path,
     suite: str,
-    metrics: dict[str, dict[str, Any]],
+    cases: pd.DataFrame,
+    table: pd.DataFrame,
     manifest: dict[str, Any],
-    tolerance: float = TOLERANCE,
 ) -> list[Finding]:
-    """Regressions against the baseline; an empty list means the run passes."""
+    """Regressions against the baseline; an empty list means the run passes.
+
+    Raises StaleBaselineError when the baseline was recorded on different data.
+    """
     baseline = json.loads(Path(path).read_text(encoding="utf-8")).get(suite)
     if baseline is None:
-        return [Finding(suite, 0.0, 0.0, f"no baseline recorded for suite {suite!r}")]
-    stale = [key for key, value in baseline["run"].items() if manifest.get(key) != value]
-    if stale:
-        return [
-            Finding(
-                suite,
-                0.0,
-                0.0,
-                "baseline was recorded on a different run "
-                f"({', '.join(stale)} differ); re-record it with --record",
-            )
-        ]
-    findings = []
-    for key, old in baseline["metrics"].items():
-        new = metrics.get(key)
-        if new is None:
-            findings.append(Finding(key, old["rate"], float("nan"), "missing in this run"))
-            continue
-        if new["rate"] is None or old["rate"] is None:
-            continue
-        metric = key.split("/", 1)[1]
-        worse = (
-            new["rate"] - old["rate"] if metric in LOWER_IS_BETTER else old["rate"] - new["rate"]
+        raise StaleBaselineError(f"no baseline is recorded for suite {suite!r}")
+    current = run_block(cases, manifest)
+    differ = [key for key in current if baseline["run"].get(key) != current[key]]
+    if differ:
+        raise StaleBaselineError(
+            f"the {suite!r} baseline was recorded on other data ({', '.join(differ)} differ); "
+            "re-record it after an intended change"
         )
-        if worse > tolerance:
+    findings = []
+    for key, group in _ordered(table).groupby("field", sort=True):
+        field = str(key)
+        before = [OUTCOMES[code] for code in baseline["outcomes"].get(field, "")]
+        after = group["outcome"].tolist()
+        if len(before) != len(after):
+            findings.append(Finding(field, "the baseline scored a different number of cases"))
+            continue
+        new_bad = sum(
+            new in BAD_FILL and old not in BAD_FILL for old, new in zip(before, after, strict=True)
+        )
+        fixed = sum(
+            old in BAD_FILL and new not in BAD_FILL for old, new in zip(before, after, strict=True)
+        )
+        if new_bad > fixed:
             findings.append(
                 Finding(
-                    key,
-                    old["rate"],
-                    new["rate"],
-                    f"worse by {worse:.1%} (tolerance {tolerance:.1%})",
+                    f"{field} bad fills",
+                    f"{new_bad} cases became wrong or guessed while {fixed} were fixed "
+                    f"(McNemar p={mcnemar(new_bad, fixed):.3g})",
+                )
+            )
+        settled = group["expectation"].eq("fill").tolist()
+        new_miss = sum(
+            is_settled and old in RECALLED and new not in RECALLED
+            for is_settled, old, new in zip(settled, before, after, strict=True)
+        )
+        new_hit = sum(
+            is_settled and new in RECALLED and old not in RECALLED
+            for is_settled, old, new in zip(settled, before, after, strict=True)
+        )
+        if new_miss > new_hit:
+            findings.append(
+                Finding(
+                    f"{field} recall",
+                    f"{new_miss} settled cases lost their answer while {new_hit} gained one "
+                    f"(McNemar p={mcnemar(new_miss, new_hit):.3g})",
                 )
             )
     return findings
 
 
 def targets(metrics: dict[str, dict[str, Any]]) -> list[Finding]:
-    """Release targets missed: an upper Wilson bound at or above its ceiling."""
+    """Release targets missed. An undefined rate (nothing filled) counts as missed."""
     findings = []
-    for (field, metric), ceiling in TARGETS.items():
-        value = metrics.get(f"{field}/{metric}")
-        if value is not None and value["high"] is not None and value["high"] >= ceiling:
+    for (field, metric), ceiling in CEILINGS.items():
+        high = metrics.get(f"{field}/{metric}", {}).get("high")
+        if high is None or high >= ceiling:
+            shown = "undefined" if high is None else f"{high:.1%}"
             findings.append(
-                Finding(
-                    f"{field}/{metric}",
-                    ceiling,
-                    value["high"],
-                    f"upper bound {value['high']:.1%} is not below {ceiling:.0%}",
-                )
+                Finding(f"{field}/{metric}", f"upper bound {shown} is not below {ceiling:.0%}")
+            )
+    for (field, metric), floor in FLOORS.items():
+        low = metrics.get(f"{field}/{metric}", {}).get("low")
+        if low is None or low < floor:
+            shown = "undefined" if low is None else f"{low:.1%}"
+            findings.append(
+                Finding(f"{field}/{metric}", f"lower bound {shown} is below the {floor:.0%} floor")
             )
     return findings
