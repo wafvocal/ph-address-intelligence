@@ -51,7 +51,7 @@ class Generator:
     def case(self, index: int) -> dict[str, Any]:
         rng = case_rng(self.seed, self.suite, index)
         truth = self.sampler.sample(rng)
-        written = compose(truth, rng, self.config, self.suite)
+        written = compose(truth, rng, self.config, self.suite, self.oracle.is_place)
         rendered = add_surface_noise(render(written, rng), rng, self.config)
         expect = self.oracle.expect(truth, written)
         staff = self.staff.simulate(truth, expect, rng)

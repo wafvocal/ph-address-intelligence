@@ -71,6 +71,7 @@ class Oracle:
             self.bgy_keys[city][bkey] += 1
             self.cities_by_barangay[bkey].add(city)
         self.bgy_count = {code: sum(keys.values()) for code, keys in self.bgy_keys.items()}
+        self.province_names = {key for key in self.province_key.values() if key}
 
     def city(self, town: Town) -> str:
         return self.manila_code if town.is_manila_district else town.code
@@ -145,6 +146,14 @@ class Oracle:
             return False
         return part_key == self.province_key.get(city) or part_key in self.bgy_keys[city]
 
+    def is_place(self, text: str) -> bool:
+        """True if the text reads as a real town, barangay or province name."""
+        return (
+            oracle_keys.town(text) in self.cities_by_name
+            or oracle_keys.barangay(text) in self.cities_by_barangay
+            or oracle_keys.province(text) in self.province_names
+        )
+
     def _zip_city(self, zip_code: str | None) -> str | None:
         if not zip_code or zip_code not in self.zips.towns_by_zip:
             return None
@@ -156,7 +165,11 @@ class Oracle:
         if written.town_status == "exact":
             town = FILL if settled else ABSTAIN
         elif written.town_status == "typo":
-            town = EITHER
+            # recoverable only if the corrected name would settle the town
+            corrected = [p for p in self._parts(written) if p[0] != "town"]
+            corrected.append(("town", self.name_key.get(truth.city_code, "")))
+            codes = self.candidates(written, corrected)
+            town = EITHER if codes == {truth.city_code} else ABSTAIN
         else:
             town = EITHER if settled else ABSTAIN
 
@@ -164,7 +177,12 @@ class Oracle:
         unique_in_town = self.bgy_keys[truth.city_code].get(bkey) == 1
         if written.barangay_status == "exact" and town != ABSTAIN and unique_in_town:
             barangay = FILL if town == FILL else EITHER
-        elif written.barangay_status != "none" and town != ABSTAIN:
+        elif written.barangay_status == "typo" and town != ABSTAIN:
+            # recoverable only if the true name is unique in the town
+            true_key = oracle_keys.barangay(truth.barangay.name)
+            unique = self.bgy_keys[truth.city_code].get(true_key) == 1
+            barangay = EITHER if unique else ABSTAIN
+        elif written.barangay_status == "exact" and town != ABSTAIN:
             barangay = EITHER
         elif self.bgy_count.get(truth.city_code) == 1 and town != ABSTAIN:
             barangay = EITHER  # the town has a single barangay

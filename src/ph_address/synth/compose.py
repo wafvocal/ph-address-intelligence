@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import random
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from ph_address.synth import vocab
@@ -75,6 +76,9 @@ class Written:
     ops: list[str] = field(default_factory=list)
 
 
+TYPO_ATTEMPTS = 5
+
+
 def typo(word: str, rng: random.Random) -> str:
     """One-character mistake (drop, double, vowel swap) in a word of 6+ letters, after letter 1."""
     letters = [idx for idx, char in enumerate(word) if char.isalpha() and idx > 0]
@@ -88,6 +92,15 @@ def typo(word: str, rng: random.Random) -> str:
         return word[:idx] + word[idx] + word[idx:]
     vowels = [vowel for vowel in "AEIOU" if vowel != word[idx].upper()]
     return word[:idx] + rng.choice(vowels) + word[idx + 1 :]
+
+
+def _typo_not_a_place(text: str, rng: random.Random, is_place: Callable[[str], bool]) -> str:
+    """A typo that doesn't happen to spell a real place; the text unchanged if none is found."""
+    for _ in range(TYPO_ATTEMPTS):
+        typed = typo(text, rng)
+        if typed != text and not is_place(typed):
+            return typed
+    return text
 
 
 def _saint(name: str, rng: random.Random, config: SynthConfig, ops: list[str]) -> str:
@@ -120,7 +133,13 @@ def _town_text(truth: Truth, rng: random.Random, written: Written) -> str:
     return form.format(b=base)
 
 
-def _barangay_text(truth: Truth, rng: random.Random, config: SynthConfig, written: Written) -> str:
+def _barangay_text(
+    truth: Truth,
+    rng: random.Random,
+    config: SynthConfig,
+    written: Written,
+    is_place: Callable[[str], bool],
+) -> str:
     name = truth.barangay.name.upper()
     if rng.random() < 0.5:
         name = _PAREN.sub("", name)  # "(POB.)" is often left out
@@ -136,7 +155,7 @@ def _barangay_text(truth: Truth, rng: random.Random, config: SynthConfig, writte
     name = _saint(name, rng, config, written.ops)
     name = _reduplication(name, rng, config, written.ops)
     if rng.random() < config.content.typo_barangay:
-        typed = typo(name, rng)
+        typed = _typo_not_a_place(name, rng, is_place)
         if typed != name:
             name, written.barangay_status = typed, "typo"
             written.ops.append("typo_barangay")
@@ -146,7 +165,18 @@ def _barangay_text(truth: Truth, rng: random.Random, config: SynthConfig, writte
     return name
 
 
-def compose(truth: Truth, rng: random.Random, config: SynthConfig, suite: Suite) -> Written:
+def _never_a_place(_text: str) -> bool:
+    return False
+
+
+def compose(
+    truth: Truth,
+    rng: random.Random,
+    config: SynthConfig,
+    suite: Suite,
+    is_place: Callable[[str], bool] = _never_a_place,
+) -> Written:
+    """Decide what is written. `is_place` rejects typos that spell a real place name."""
     weights = config.style.weights
     style = rng.choices(list(weights), weights=list(weights.values()))[0]
     probs = STYLE_ADMIN[style]
@@ -161,7 +191,7 @@ def compose(truth: Truth, rng: random.Random, config: SynthConfig, suite: Suite)
     parts.extend((slot, text) for slot, text in site.items() if text)
 
     if rng.random() < probs["barangay"]:
-        parts.append(("barangay", _barangay_text(truth, rng, config, written)))
+        parts.append(("barangay", _barangay_text(truth, rng, config, written, is_place)))
 
     drop_town = rng.random() < config.content.drop_town
     if drop_town:
@@ -171,7 +201,7 @@ def compose(truth: Truth, rng: random.Random, config: SynthConfig, suite: Suite)
         text = _reduplication(_saint(text, rng, config, written.ops), rng, config, written.ops)
         written.town_status = "exact"
         if rng.random() < config.content.typo_town and not truth.town.is_manila_district:
-            typed = typo(text, rng)
+            typed = _typo_not_a_place(text, rng, is_place)
             if typed != text:
                 text, written.town_status = typed, "typo"
                 written.ops.append("typo_town")
