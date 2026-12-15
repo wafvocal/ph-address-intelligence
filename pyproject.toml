@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ph-address-intelligence"
-version = "0.1.0"
+version = "0.2.0.dev0"
 description = "Resolve messy Philippine addresses to PSGC barangay, town and province, and abstain when the text is ambiguous."
 readme = "README.md"
 requires-python = ">=3.11"

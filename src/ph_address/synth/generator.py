@@ -30,6 +30,33 @@ from ph_address.synth.staff import StaffSimulator
 GENERATOR_VERSION = "3"  # bump when the same seed would produce different cases
 
 
+def _code_state() -> dict[str, Any]:
+    """The git commit the data was generated from, and whether the tree had local changes."""
+    import subprocess
+
+    root = Path(__file__).resolve().parents[3]
+    try:
+        commit = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=10,
+        ).stdout.strip()
+        status = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=10,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return {"git_commit": None, "git_dirty": None}
+    return {"git_commit": commit, "git_dirty": bool(status.strip())}
+
+
 def case_rng(seed: int, suite: str, index: int) -> random.Random:
     return random.Random(f"{GENERATOR_VERSION}:{seed}:{suite}:{index}")
 
@@ -94,6 +121,7 @@ class Generator:
         return {
             "generator_version": GENERATOR_VERSION,
             "package_version": __version__,
+            **_code_state(),
             "psgc_edition": self.gaz.edition,
             "psgc_data_date": self.gaz.data_date,
             "suite": self.suite,
@@ -132,6 +160,6 @@ def save(cases: pd.DataFrame, manifest: dict[str, Any], out_dir: str | Path) -> 
     folder.mkdir(parents=True, exist_ok=True)
     cases.to_parquet(folder / "cases.parquet", index=False)
     (folder / "manifest.json").write_text(
-        json.dumps(manifest, indent=2, default=int), encoding="utf-8"
+        json.dumps(manifest, indent=2, default=str), encoding="utf-8"
     )
     return folder

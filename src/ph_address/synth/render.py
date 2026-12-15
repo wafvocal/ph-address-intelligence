@@ -69,8 +69,9 @@ def render(written: Written, rng: random.Random) -> Rendered:
 
 
 def _fake_phone(rng: random.Random) -> str:
-    # mostly zeros on purpose: shaped like a PH mobile number, unlikely to be anyone's
-    return f"0917{rng.randint(0, 999):03d}0000"
+    """Shaped like a PH mobile number but on 0900, a prefix no network assigns, so it can't
+    be anyone's number."""
+    return f"0900-000-{rng.randint(0, 9999):04d}"
 
 
 def _sep_replace(text: str, rng: random.Random, new: str) -> str:

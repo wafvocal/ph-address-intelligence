@@ -83,3 +83,19 @@ def test_shifted_cases_are_internally_consistent(gaz: Gazetteer) -> None:
         assert gaz.barangays[case["truth_barangay_code"]].town_code == town.code
         if case["expect_town"] == "fill":
             assert case["town_candidates"] == 1
+
+
+def test_fake_phone_numbers_never_look_like_real_mobile_numbers() -> None:
+    import random
+    import re
+
+    from ph_address.synth.render import _fake_phone
+
+    rng = random.Random(0)
+    real_mobile = re.compile(r"^(?:\+?63|0)9(?!00)\d{2}[- ]?\d{3}[- ]?\d{4}$")
+    assert not any(real_mobile.match(_fake_phone(rng)) for _ in range(2000))
+
+
+def test_manifest_records_the_code_state() -> None:
+    _, manifest = generate(5, seed=3)
+    assert set(manifest) >= {"git_commit", "git_dirty", "package_version"}
