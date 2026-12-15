@@ -24,6 +24,7 @@ jobs:
       - run: uv run ruff check src tests
       - run: uv run ruff format --check src tests
       - run: uv run mypy
+      - run: uv run pre-commit run --all-files --show-diff-on-failure
 
   test:
     runs-on: ubuntu-latest
@@ -38,7 +39,22 @@ jobs:
           enable-cache: true
           python-version: ${{ matrix.python-version }}
       - run: uv sync --all-groups --all-extras --locked
-      - run: uv run pytest --cov --cov-report=xml
+      - run: uv run pytest --cov --cov-report=term --cov-report=xml
+
+  core-install:
+    # The package without its optional extras: the CLI must work from a plain wheel install.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - run: uv build --wheel
+      - run: uv venv /tmp/core && uv pip install --python /tmp/core/bin/python dist/*.whl
+      - run: |
+          /tmp/core/bin/ph-address synth --n 200 --seed 3 --out /tmp/run
+          /tmp/core/bin/ph-address baseline /tmp/run/cases.parquet --out /tmp/run/b0.parquet
+          /tmp/core/bin/ph-address evaluate /tmp/run/cases.parquet /tmp/run/b0.parquet
 
   benchmark:
     # The development benchmark (seed 1, never the hold-out) and the regression gate against

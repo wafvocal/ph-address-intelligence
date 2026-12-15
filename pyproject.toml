@@ -103,3 +103,7 @@ markers = ["slow: loads the full PSGC reference (about 2 s)"]
 [tool.coverage.run]
 source = ["ph_address"]
 branch = true
+
+[tool.coverage.report]
+fail_under = 90
+skip_covered = true
