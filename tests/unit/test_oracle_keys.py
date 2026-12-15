@@ -26,8 +26,24 @@ def test_town_keys_agree_on_every_psgc_town(gaz: Gazetteer) -> None:
 
 
 def test_barangay_keys_agree_on_every_psgc_barangay(gaz: Gazetteer) -> None:
+    # The oracle also treats Roman numerals and digits as the same ("III" = "3"); the resolver
+    # must learn that too, so the comparison folds numerals on its side the same way.
+    roman = {
+        "I": "1",
+        "II": "2",
+        "III": "3",
+        "IV": "4",
+        "V": "5",
+        "VI": "6",
+        "VII": "7",
+        "VIII": "8",
+        "IX": "9",
+        "X": "10",
+    }
+
     def resolver_key(name: str) -> str:  # the resolver's key, brackets removed
-        return _compact(key(re.sub(r"\([^)]*\)", " ", name)))
+        words = key(re.sub(r"\([^)]*\)", " ", name)).split()
+        return "".join(roman.get(word, word) for word in words)
 
     disagree = {
         bgy.name: (oracle_keys.barangay(bgy.name), resolver_key(bgy.name))

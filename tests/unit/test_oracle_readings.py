@@ -1,0 +1,82 @@
+"""The oracle reads written parts without being told their roles (review finding B2)."""
+
+import pytest
+
+from ph_address.reference.gazetteer import Gazetteer
+from ph_address.synth.compose import Written
+from ph_address.synth.expectations import Oracle
+from ph_address.synth.generator import Generator
+
+pytestmark = pytest.mark.slow
+
+
+@pytest.fixture(scope="module")
+def oracle() -> Oracle:
+    return Generator(seed=7).oracle
+
+
+def _names(gaz: Gazetteer, codes: set[str]) -> set[str]:
+    return {f"{gaz.towns[code].name} ({gaz.towns[code].province})" for code in codes}
+
+
+def test_a_barangay_named_like_a_town_is_read_as_the_town(oracle: Oracle, gaz: Gazetteer) -> None:
+    # Santa Maria is a barangay of Umingan and also a town in Pangasinan. With no town written,
+    # the conventional reading is the town, and Umingan's ZIP doesn't override a named town.
+    written = Written(
+        style="formal",
+        barangay_status="exact",
+        barangay_text="SANTA MARIA",
+        province="Pangasinan",
+        zip_code="2443",
+    )
+    assert _names(gaz, oracle.candidates(written)) == {"Santa Maria (Pangasinan)"}
+
+
+def test_a_zip_chooses_between_same_named_cities(oracle: Oracle, gaz: Gazetteer) -> None:
+    written = Written(
+        style="formal",
+        town_status="exact",
+        town_text="TALISAY CITY",
+        town_city_form=True,
+        zip_code="6045",
+    )
+    assert _names(gaz, oracle.candidates(written)) == {"City of Talisay (Cebu)"}
+
+
+def test_city_wording_rules_out_barangays_of_that_name(oracle: Oracle, gaz: Gazetteer) -> None:
+    written = Written(
+        style="formal", town_status="exact", town_text="QUEZON CITY", town_city_form=True
+    )
+    assert _names(gaz, oracle.candidates(written)) == {"Quezon City (None)"}
+
+
+def test_a_shared_town_name_without_province_stays_ambiguous(oracle: Oracle) -> None:
+    written = Written(style="minimal", town_status="exact", town_text="SAN ISIDRO")
+    assert len(oracle.candidates(written)) > 1
+
+
+def test_roman_numerals_and_digits_name_the_same_barangay(oracle: Oracle, gaz: Gazetteer) -> None:
+    written = Written(
+        style="formal",
+        barangay_status="exact",
+        barangay_text="BUCANDALA 3",
+        town_status="exact",
+        town_text="IMUS CITY",
+        town_city_form=True,
+        province="Cavite",
+    )
+    assert _names(gaz, oracle.candidates(written)) == {"City of Imus (Cavite)"}
+
+
+def test_an_unplaceable_barangay_does_not_empty_the_reading(
+    oracle: Oracle, gaz: Gazetteer
+) -> None:
+    written = Written(
+        style="formal",
+        barangay_status="exact",
+        barangay_text="NOWHERE VILLE",
+        town_status="exact",
+        town_text="GUIGUINTO",
+        province="Bulacan",
+    )
+    assert _names(gaz, oracle.candidates(written)) == {"Guiguinto (Bulacan)"}

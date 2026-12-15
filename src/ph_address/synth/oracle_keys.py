@@ -14,6 +14,18 @@ import unicodedata
 _SAINTS = {"STA": "SANTA", "STO": "SANTO"}
 _CITY_WORDS = re.compile(r"^(?:CITY OF|MUNICIPALITY OF)\s+|\s+CITY$")
 _BRACKETS = re.compile(r"\([^)]*\)")
+_ROMAN = {
+    "I": "1",
+    "II": "2",
+    "III": "3",
+    "IV": "4",
+    "V": "5",
+    "VI": "6",
+    "VII": "7",
+    "VIII": "8",
+    "IX": "9",
+    "X": "10",
+}
 
 
 def plain(text: str) -> str:
@@ -33,8 +45,10 @@ def town(text: str) -> str:
 
 
 def barangay(text: str) -> str:
-    """Comparison key of a barangay name: bracketed part dropped, no spaces."""
-    return plain(_BRACKETS.sub(" ", text)).replace(" ", "")
+    """Comparison key of a barangay name: bracketed part dropped, Roman numerals as digits
+    ("Bucandala III" and "BUCANDALA 3" are the same barangay), no spaces."""
+    words = plain(_BRACKETS.sub(" ", text)).split()
+    return "".join(_ROMAN.get(word, word) for word in words)
 
 
 def province(text: str) -> str:

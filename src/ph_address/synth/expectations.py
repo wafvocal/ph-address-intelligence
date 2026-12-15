@@ -10,6 +10,9 @@ Each field gets one expectation:
 
 With these, the benchmark gives credit for leaving a field blank when the address is
 ambiguous. A plain accuracy score against the true place would count that blank as a miss.
+
+The oracle reads the written parts the way a resolver must: without being told which part is
+the town (see `Oracle`).
 """
 
 from __future__ import annotations
@@ -35,56 +38,121 @@ class Expectation:
 
 
 class Oracle:
+    """Finds the towns a careful reader could conclude from the written parts alone.
+
+    The reader isn't told which part is the town, the province or the barangay. Every part
+    written exactly may be read as any place type, and a town is a candidate when every
+    written part has a consistent reading under it: the part is the town's name, its
+    province's name, or one of its barangays. A ZIP narrows the candidates only when it
+    agrees with every town named in the text; when it contradicts a named town, the address
+    is treated as conflicting, not settled by the ZIP.
+    """
+
     def __init__(self, gaz: Gazetteer, zips: ZipIndex, manila_code: str) -> None:
         self.gaz, self.zips, self.manila_code = gaz, zips, manila_code
-        self.towns_by_key: dict[str, list[Town]] = defaultdict(list)
+        self.name_key: dict[str, str] = {}
+        self.province_key: dict[str, str] = {}
+        self.is_city: dict[str, bool] = {}
+        self.is_ncr: dict[str, bool] = {}
+        self.cities_by_name: dict[str, set[str]] = defaultdict(set)
         for town in gaz.towns.values():
-            if not town.is_manila_district:
-                self.towns_by_key[oracle_keys.town(town.name)].append(town)
-        # city-level town code -> compact barangay keys, and key -> how many in that city
+            if town.is_manila_district:
+                continue
+            code = town.code
+            self.name_key[code] = oracle_keys.town(town.name)
+            self.province_key[code] = oracle_keys.province(town.province) if town.province else ""
+            self.is_city[code], self.is_ncr[code] = town.is_city, town.is_ncr
+            self.cities_by_name[self.name_key[code]].add(code)
+        # city-level code -> barangay key -> how many barangays of that city share the key
         self.bgy_keys: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+        self.cities_by_barangay: dict[str, set[str]] = defaultdict(set)
         for bgy in gaz.barangays.values():
-            self.bgy_keys[self.city(gaz.towns[bgy.town_code])][oracle_keys.barangay(bgy.name)] += 1
+            city, bkey = self.city(gaz.towns[bgy.town_code]), oracle_keys.barangay(bgy.name)
+            self.bgy_keys[city][bkey] += 1
+            self.cities_by_barangay[bkey].add(city)
         self.bgy_count = {code: sum(keys.values()) for code, keys in self.bgy_keys.items()}
 
     def city(self, town: Town) -> str:
         return self.manila_code if town.is_manila_district else town.code
 
-    def _candidates(self, written: Written) -> set[str] | None:
-        """City-level codes consistent with every written fact; None = no town evidence."""
-        towns: list[Town] | None = None
-        if written.town_status == "exact":
-            towns = list(self.towns_by_key.get(oracle_keys.town(written.town_text), []))
-            if written.town_city_form:
-                towns = [town for town in towns if town.is_city] or towns
-        if written.province:
-            pool = (
-                towns
-                if towns is not None
-                else self.gaz.towns_by_province.get(written.province, [])
-            )
-            towns = [town for town in pool if town.province == written.province]
-        elif written.ncr_written and towns is not None:
-            towns = [town for town in towns if town.is_ncr] or towns
-        codes = None if towns is None else {self.city(town) for town in towns}
-        if written.zip_code and written.zip_code in self.zips.towns_by_zip:
-            zip_town = self.gaz.towns[self.zips.towns_by_zip[written.zip_code]]
-            zip_city = self.city(zip_town)
-            if codes is None or zip_city in codes:
-                codes = {zip_city}
+    def _parts(self, written: Written) -> list[tuple[str, str]]:
+        """(role in the truth, key) of each admin part written exactly."""
+        parts = []
         if written.barangay_status == "exact":
-            bkey = oracle_keys.barangay(written.barangay_text)
-            pool_codes = codes if codes is not None else set(self.bgy_keys)
-            narrowed = {code for code in pool_codes if self.bgy_keys[code].get(bkey)}
-            if codes is not None:
-                codes = narrowed or codes
-            elif written.town_status == "none" and len(narrowed) == 1:
-                codes = narrowed  # a barangay name found in only one town
-        return codes
+            parts.append(("barangay", oracle_keys.barangay(written.barangay_text)))
+        if written.town_status == "exact":
+            parts.append(("town", oracle_keys.town(written.town_text)))
+        if written.province:
+            parts.append(("province", oracle_keys.province(written.province)))
+        return parts
+
+    def candidates(self, written: Written, parts: list[tuple[str, str]] | None = None) -> set[str]:
+        """City-level codes for which every written part has a consistent reading.
+
+        Three rules a careful reader applies, in order:
+
+        1. A part written with city wording ("QUEZON CITY") can only be a city's name.
+        2. By convention the last place part before the province is the town; if some
+           consistent town is named by that part, only those towns remain.
+        3. A ZIP may choose among the towns named in the text, or narrow an unnamed reading,
+           but never overrides a named town.
+
+        If no town fits every part, the barangay part is dropped (it may be one the reader
+        can't place) and the rest is read again.
+        """
+        parts = self._parts(written) if parts is None else parts
+        found = self._consistent(written, parts)
+        if not found and any(role == "barangay" for role, _ in parts):
+            found = self._consistent(written, [p for p in parts if p[0] != "barangay"])
+        return found
+
+    def _consistent(self, written: Written, parts: list[tuple[str, str]]) -> set[str]:
+        zip_city = self._zip_city(written.zip_code)
+        if not any(role != "province" for role, _ in parts):
+            return {zip_city} if zip_city else set()
+        town_key = next((k for role, k in parts if role == "town"), None)
+        city_form = written.town_city_form and town_key is not None
+        pool: set[str] = set()
+        for role, part_key in parts:
+            if role == "province":
+                continue
+            pool |= self.cities_by_name.get(part_key, set())
+            if not (city_form and role == "town"):
+                pool |= self.cities_by_barangay.get(part_key, set())
+        found = {
+            city
+            for city in pool
+            if all(
+                self._explains(city, part_key, city_form and role == "town")
+                for role, part_key in parts
+            )
+        }
+        if written.ncr_written and any(self.is_ncr.get(city) for city in found):
+            found = {city for city in found if self.is_ncr.get(city)}
+        position_key = town_key or next((k for role, k in parts if role == "barangay"), None)
+        by_position = {city for city in found if self.name_key.get(city) == position_key}
+        if by_position:
+            found = by_position
+        named = {city for city in found if self.name_key.get(city) in {k for _, k in parts}}
+        if zip_city in found and (not named or zip_city in named):
+            found = {zip_city}
+        return found
+
+    def _explains(self, city: str, part_key: str, name_only: bool = False) -> bool:
+        if part_key == self.name_key.get(city) and (not name_only or self.is_city.get(city)):
+            return True
+        if name_only:
+            return False
+        return part_key == self.province_key.get(city) or part_key in self.bgy_keys[city]
+
+    def _zip_city(self, zip_code: str | None) -> str | None:
+        if not zip_code or zip_code not in self.zips.towns_by_zip:
+            return None
+        return self.city(self.gaz.towns[self.zips.towns_by_zip[zip_code]])
 
     def expect(self, truth: Truth, written: Written) -> Expectation:
-        codes = self._candidates(written)
-        settled = codes is not None and codes == {truth.city_code}
+        codes = self.candidates(written)
+        settled = codes == {truth.city_code}
         if written.town_status == "exact":
             town = FILL if settled else ABSTAIN
         elif written.town_status == "typo":
@@ -110,11 +178,11 @@ class Oracle:
         elif town == EITHER:
             province = EITHER
         else:
-            provinces = {self.gaz.towns[code].province for code in (codes or set())}
+            provinces = {self.gaz.towns[code].province for code in codes}
             province = EITHER if provinces == {truth.province} else ABSTAIN
         return Expectation(
             town=town,
             barangay=barangay,
             province=province,
-            town_candidates=len(codes) if codes is not None else 0,
+            town_candidates=len(codes),
         )
