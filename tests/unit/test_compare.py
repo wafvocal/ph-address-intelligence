@@ -16,6 +16,13 @@ def test_exact_mcnemar_matches_scipy_binomial(b: int, c: int) -> None:
     assert mcnemar(b, c) == pytest.approx(expected, rel=1e-9, abs=1e-12)
 
 
+@pytest.mark.parametrize(("b", "c"), [(600, 450), (1_000, 999), (1_200, 800)])
+def test_exact_test_handles_counts_beyond_float_range(b: int, c: int) -> None:
+    # 2**n overflows a float once n reaches 1,024 discordant pairs
+    expected = binomtest(min(b, c), b + c, 0.5).pvalue
+    assert mcnemar(b, c) == pytest.approx(expected, rel=1e-9, abs=1e-300)
+
+
 def test_large_counts_use_the_normal_approximation() -> None:
     assert mcnemar(1_500, 1_500) == pytest.approx(1.0, abs=0.02)
     assert mcnemar(1_700, 1_300) < 1e-10
