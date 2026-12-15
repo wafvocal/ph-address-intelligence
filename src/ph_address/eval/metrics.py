@@ -21,10 +21,11 @@ where the text settles nothing is a guess, right or wrong); abstention = blank /
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 
 import pandas as pd
 
+from ph_address.eval.contracts import validate_predictions
 from ph_address.eval.intervals import wilson
 
 FIELDS = {  # field -> (truth column, prediction column, expectation column)
@@ -35,7 +36,12 @@ FIELDS = {  # field -> (truth column, prediction column, expectation column)
 
 
 def _blank(value: object) -> bool:
-    return value is None or (isinstance(value, float) and pd.isna(value)) or value == ""
+    """None, any pandas missing value (NaN, pd.NA) or an empty string."""
+    if value is None:
+        return True
+    if isinstance(value, str):
+        return value == ""
+    return bool(pd.isna(value))
 
 
 def outcome(predicted: object, truth: object, expectation: str) -> str:
@@ -48,13 +54,23 @@ def outcome(predicted: object, truth: object, expectation: str) -> str:
     return "lucky_guess" if expectation == "abstain" else "right"
 
 
-def outcomes(cases: pd.DataFrame, predictions: pd.DataFrame) -> pd.DataFrame:
-    """Long table: one row per (case, field) with its outcome."""
-    merged = cases.merge(predictions, on="case_id", how="left", validate="one_to_one")
+def outcomes(
+    cases: pd.DataFrame,
+    predictions: pd.DataFrame,
+    provinces: Collection[str] | None = None,
+    allow_partial: bool = False,
+) -> pd.DataFrame:
+    """Long table: one row per (case, field) with its outcome.
+
+    Predictions are checked against the contract in `ph_address.eval.contracts` first; pass
+    `provinces` (PSGC names) to also check province spelling.
+    """
+    checked = validate_predictions(cases, predictions, provinces, allow_partial)
+    merged = cases.assign(case_id=cases["case_id"].astype(str)).merge(
+        checked, on="case_id", how="left", validate="one_to_one"
+    )
     frames = []
     for field, (truth_col, pred_col, expect_col) in FIELDS.items():
-        if pred_col not in merged:
-            continue
         frames.append(
             pd.DataFrame(
                 {
