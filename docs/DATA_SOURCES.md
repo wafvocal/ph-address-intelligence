@@ -6,7 +6,7 @@
 | PHLPost ZIP list (bundled in `psgc`) | ZIP ↔ town | same | as above | `reference/zips.py` (unambiguous matches only) |
 | Independent cities' geographic provinces | `reference/data/independent_city_provinces.csv` | PSGC 2026 | curated from PSA PSGC | CSV with a source column |
 
-Planned sources. These will be downloaded at run time and never committed:
+The sources below are planned. They will be downloaded at run time and never committed:
 
 | Source | Use | License |
 |---|---|---|

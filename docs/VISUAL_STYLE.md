@@ -1,8 +1,8 @@
 # Visual style
 
 Every chart and table in this repository follows one house style, set in
-`ph_address/viz/theme.py`. Charts are built with the functions in `ph_address/viz/charts.py`;
-results tables with `ph_address/viz/tables.py`. Needs the `report` extra.
+`ph_address/viz/theme.py`. Charts are built with the functions in `ph_address/viz/charts.py` and
+results tables with `ph_address/viz/tables.py`, both of which need the `report` extra.
 
 ## Six rules
 

@@ -41,14 +41,14 @@ Every output row will carry `run_id`, `code_version` (the git SHA), `psgc_editio
 
 ## Engineering choices
 
-Configuration is an explicit object validated by pydantic and passed to the functions that need
-it. No code reads module-level globals at run time.
+Configuration is an explicit object, validated by pydantic and passed to the functions that need
+it, so no code reads module-level globals at run time.
 
-Runs are deterministic. Random seeds are set per record, and anything learned from data is
-saved as a versioned artifact instead of being refitted on whatever file is being processed.
+Runs are deterministic: random seeds are set per record, and anything learned from data is saved
+as a versioned artifact instead of being refitted on whatever file is being processed.
 
-Everything runs on one machine for now. A few hundred thousand rows fit comfortably in pandas
-or DuckDB, so a distributed engine would only be added behind an adapter, and only after a
+Everything runs on one machine for now, because a few hundred thousand rows fit comfortably in
+pandas or DuckDB. A distributed engine would only be added behind an adapter, and only after a
 benchmark shows it's needed.
 
 Geocoders sit behind an interface that also has a cached, offline backend, so the tests never

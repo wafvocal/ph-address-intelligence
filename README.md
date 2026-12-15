@@ -5,8 +5,8 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![PSGC](https://img.shields.io/badge/PSGC-2026--04--13-orange)
 
-Resolve free-text Philippine addresses to PSGC-coded barangay, town, province and region. When
-the text doesn't settle a field, leave it blank and say why.
+This project resolves free-text Philippine addresses to PSGC-coded barangay, town, province and
+region, and when the text doesn't settle a field, it leaves the field blank and records why.
 
 ```
 "PRK 2, BRGY TAGUMPAY, MUNICIPALITY OF GABALDON, 3131, NUEVA ECIJA, PHILIPPINES,"
@@ -15,19 +15,20 @@ barangay: Tagumpay (PSGC 03…)   town: Gabaldon   province: Nueva Ecija   regio
 evidence: town written + its province + its ZIP        expectation: fill
 ```
 
-> Status: v0.1, alpha. The benchmark, evaluation and baseline work today; the resolver is in
-> progress.
+> Status: v0.1, alpha. The synthetic benchmark, the evaluation tools and a baseline resolver
+> work today, and the evidence-based resolver is being built on top of them.
 
 ## Who this is for
 
 Couriers, online sellers, installers, banks and field sales teams all collect addresses as free
 text and then need to know which barangay and town each one is in, to route a visit, assign a
-territory or count demand by area. A wrong barangay sends someone to the wrong place. A blank
-costs one manual lookup. This project is built around that asymmetry.
+territory or count demand by area. A wrong barangay sends someone to the wrong place, while a
+blank costs one manual lookup, and the whole design follows from that difference in cost.
 
 ## Why it's hard
 
-Typos are the easy part. Most wrong answers come from names shared by more than one place:
+Typos turn out to be the easy part; most wrong answers come from names that belong to more than
+one place:
 
 | Trap | Example | What goes wrong |
 |---|---|---|
@@ -125,9 +126,10 @@ tests/          unit · property-based (Hypothesis) · integration (CLI)
 
 ## Development
 
-Python 3.11+ and [uv](https://docs.astral.sh/uv/). `uv sync --all-groups --all-extras`, then
-`uv run pre-commit install`. `make lint`, `make typecheck` and `make test` run the same checks as
-CI. Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
+You need Python 3.11 or newer and [uv](https://docs.astral.sh/uv/). Run
+`uv sync --all-groups --all-extras` to set up the environment and `uv run pre-commit install` to
+enable the commit hooks. `make lint`, `make typecheck` and `make test` run the same checks as CI,
+and commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
 
 ## Data and privacy
 
