@@ -55,3 +55,51 @@ def test_typos_that_spell_a_real_place_are_not_used() -> None:
     assert _typo_not_a_place("GUIGUINTO", rng, lambda _text: True) == "GUIGUINTO"
     typed = _typo_not_a_place("GUIGUINTO", rng, lambda _text: False)
     assert typed != "GUIGUINTO"
+
+
+def test_a_barangay_name_shared_within_its_town_is_abstain(oracle: Oracle, gaz: Gazetteer) -> None:
+    # Lopez, Quezon has two barangays whose names read the same ("Rizal")
+    town = gaz.towns[town_code(gaz, "Lopez", "Quezon")]
+    shared = [b for b in gaz.barangays_by_town[town.code] if b.name.upper().startswith("RIZAL")]
+    assert len(shared) >= 2
+    truth = Truth(
+        town=town,
+        city_code=town.code,
+        barangay=shared[0],
+        region=gaz.region_of(town),
+        province="Quezon",
+        zip_code=None,
+        profile="rural",
+    )
+    written = Written(
+        style="formal",
+        town_status="exact",
+        town_text="LOPEZ",
+        province="Quezon",
+        barangay_status="exact",
+        barangay_text="RIZAL",
+    )
+    assert oracle.expect(truth, written).barangay == ABSTAIN
+
+
+def test_the_province_label_depends_on_the_text_not_the_truth(
+    oracle: Oracle, gaz: Gazetteer
+) -> None:
+    # "SAN JUAN" alone: the readings span several provinces and Metro Manila
+    written = Written(style="minimal", town_status="exact", town_text="SAN JUAN")
+    labels = {
+        oracle.expect(_truth(gaz, name, province), written).province
+        for name, province in [("San Juan", "Batangas"), ("San Juan", "La Union")]
+    }
+    ncr = gaz.towns[town_code(gaz, "City of San Juan", None)]
+    ncr_truth = Truth(
+        town=ncr,
+        city_code=ncr.code,
+        barangay=gaz.barangays_by_town[ncr.code][0],
+        region=gaz.region_of(ncr),
+        province=None,
+        zip_code=None,
+        profile="urban",
+    )
+    labels.add(oracle.expect(ncr_truth, written).province)
+    assert labels == {ABSTAIN}

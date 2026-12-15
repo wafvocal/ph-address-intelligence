@@ -80,3 +80,16 @@ def test_an_unplaceable_barangay_does_not_empty_the_reading(
         province="Bulacan",
     )
     assert _names(gaz, oracle.candidates(written)) == {"Guiguinto (Bulacan)"}
+
+
+def test_the_province_part_is_never_read_as_a_barangay(oracle: Oracle, gaz: Gazetteer) -> None:
+    # Baras in Catanduanes has a barangay named Rizal; "RIZAL" here is the province
+    written = Written(style="formal", town_status="exact", town_text="BARAS", province="Rizal")
+    assert _names(gaz, oracle.candidates(written)) == {"Baras (Rizal)"}
+
+
+def test_a_wrongly_added_metro_manila_leaves_the_town_unsettled(oracle: Oracle) -> None:
+    written = Written(
+        style="formal", town_status="exact", town_text="BORONGAN", wrong_metro_manila=True
+    )
+    assert oracle.candidates(written) == set()

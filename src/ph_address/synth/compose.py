@@ -12,7 +12,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from ph_address.synth import vocab
+from ph_address.synth import oracle_keys, vocab
 from ph_address.synth.config import Suite, SynthConfig
 from ph_address.synth.sampler import Truth
 
@@ -157,9 +157,13 @@ def _barangay_text(
             name = _ROMAN_TOKEN.sub(lambda m: str(vocab.ROMAN[m.group(1)]), name)
             written.ops.append("numeral_digits")
         else:  # II -> 11 : an OCR-style misreading
-            name = _ROMAN_TOKEN.sub(lambda m: m.group(1).replace("I", "1"), name)
-            written.ops.append("numeral_ocr")
-            written.barangay_status = "typo"
+            misread = _ROMAN_TOKEN.sub(lambda m: m.group(1).replace("I", "1"), name)
+            # "I" -> "1" still names the same barangay, and "V" doesn't change at all: only a
+            # misreading that changes the name is a typo
+            if oracle_keys.barangay(misread) != oracle_keys.barangay(name):
+                written.ops.append("numeral_ocr")
+                written.barangay_status = "typo"
+            name = misread
     name = _saint(name, rng, config, written.ops)
     name = _reduplication(name, rng, config, written.ops)
     if rng.random() < config.content.typo_barangay:

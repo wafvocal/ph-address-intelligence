@@ -97,6 +97,10 @@ class Oracle:
            consistent town is named by that part, only those towns remain.
         3. A ZIP may choose among the towns named in the text, or narrow an unnamed reading,
            but never overrides a named town.
+        4. The part after the town is the province (or, for a tautonym, the town's own name),
+           never a barangay.
+        5. "Metro Manila" written keeps the Metro Manila readings; when none fits, the address
+           contradicts itself and no town is settled.
 
         If no town fits every part, the barangay part is dropped (it may be one the reader
         can't place) and the rest is read again.
@@ -124,11 +128,11 @@ class Oracle:
             city
             for city in pool
             if all(
-                self._explains(city, part_key, city_form and role == "town")
+                self._explains(city, part_key, role, city_form and role == "town")
                 for role, part_key in parts
             )
         }
-        if written.ncr_written and any(self.is_ncr.get(city) for city in found):
+        if self._metro_written(written):
             found = {city for city in found if self.is_ncr.get(city)}
         position_key = town_key or next((k for role, k in parts if role == "barangay"), None)
         by_position = {city for city in found if self.name_key.get(city) == position_key}
@@ -139,12 +143,19 @@ class Oracle:
             found = {zip_city}
         return found
 
-    def _explains(self, city: str, part_key: str, name_only: bool = False) -> bool:
+    @staticmethod
+    def _metro_written(written: Written) -> bool:
+        """Metro Manila is written, whether it belongs there or was wrongly appended."""
+        return written.ncr_written or written.wrong_metro_manila
+
+    def _explains(self, city: str, part_key: str, role: str, name_only: bool = False) -> bool:
         if part_key == self.name_key.get(city) and (not name_only or self.is_city.get(city)):
             return True
         if name_only:
             return False
-        return part_key == self.province_key.get(city) or part_key in self.bgy_keys[city]
+        if part_key == self.province_key.get(city):
+            return True
+        return role != "province" and part_key in self.bgy_keys[city]
 
     def is_place(self, text: str) -> bool:
         """True if the text reads as a real town, barangay or province name."""
@@ -183,21 +194,26 @@ class Oracle:
             unique = self.bgy_keys[truth.city_code].get(true_key) == 1
             barangay = EITHER if unique else ABSTAIN
         elif written.barangay_status == "exact" and town != ABSTAIN:
-            barangay = EITHER
+            barangay = ABSTAIN  # the name is shared by several barangays of the town
         elif self.bgy_count.get(truth.city_code) == 1 and town != ABSTAIN:
             barangay = EITHER  # the town has a single barangay
         else:
             barangay = ABSTAIN
 
-        if truth.province is None:  # Metro Manila: no province; a blank is the answer
-            province = FILL if (town != ABSTAIN or written.ncr_written) else EITHER
-        elif written.province or town == FILL:
+        # The province follows from the text, never from the truth: the provinces of every
+        # reading (None for Metro Manila, where a blank is the answer) must agree.
+        provinces = {self.gaz.towns[code].province for code in codes}
+        if written.province:
+            province = EITHER if self._metro_written(written) else FILL
+        elif town == FILL:
             province = FILL
         elif town == EITHER:
             province = EITHER
+        elif codes and provinces == {truth.province}:
+            metro_settles = truth.province is None and self._metro_written(written)
+            province = FILL if metro_settles else EITHER
         else:
-            provinces = {self.gaz.towns[code].province for code in codes}
-            province = EITHER if provinces == {truth.province} else ABSTAIN
+            province = ABSTAIN
         return Expectation(
             town=town,
             barangay=barangay,

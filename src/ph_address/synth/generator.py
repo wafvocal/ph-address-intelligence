@@ -27,7 +27,7 @@ from ph_address.synth.render import add_surface_noise, render
 from ph_address.synth.sampler import GoldSampler
 from ph_address.synth.staff import StaffSimulator
 
-GENERATOR_VERSION = "2"  # bump when the same seed would produce different cases
+GENERATOR_VERSION = "3"  # bump when the same seed would produce different cases
 
 
 def case_rng(seed: int, suite: str, index: int) -> random.Random:
