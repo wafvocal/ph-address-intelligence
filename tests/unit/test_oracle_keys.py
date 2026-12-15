@@ -1,4 +1,4 @@
-"""The oracle's normaliser and the resolver's (`ph_address.text`) are separate code. They must
+"""The oracle's normalizer and the resolver's (`ph_address.text`) are separate code. They must
 agree on every PSGC name; a disagreement means one of them folds names it shouldn't."""
 
 import re

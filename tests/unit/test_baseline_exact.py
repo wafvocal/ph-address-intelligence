@@ -28,7 +28,7 @@ def test_shared_town_name_without_province_is_left_blank(resolver: ExactResolver
 
 def test_tautonym_trap_is_a_known_b0_weakness(resolver: ExactResolver, gaz: Gazetteer) -> None:
     # B0 reads the province part "BULACAN" as the town Bulacan, Bulacan. The real resolver
-    # must not; this test pins the baseline's documented behaviour.
+    # must not; this test pins the baseline's documented behavior.
     got = resolver.resolve("PANGINAY, BALAGTAS, BULACAN")
     assert _name(gaz, got["pred_city_code"]) == "Bulacan"
 

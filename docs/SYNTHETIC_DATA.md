@@ -55,7 +55,7 @@ province or the barangay:
 6. If no town fits every part, the barangay part is dropped (it may be one the reader can't
    place) and the rest is read again.
 
-The oracle compares names with its own normaliser (`synth/oracle_keys.py`), not with the
+The oracle compares names with its own normalizer (`synth/oracle_keys.py`), not with the
 resolver's `ph_address.text`, so a wrong equivalence in either one can't hide; a differential
 test checks they agree on every PSGC name. Roman numerals and digits name the same barangay
 (`III` and `3`).
@@ -95,7 +95,7 @@ precision of `correct`: how often the system is right when it overrides a person
 
 | Suite | Sampling | Purpose |
 |---|---|---|
-| `realistic` | population-weighted barangays, default noise | behaviour on a plausible mix of addresses |
+| `realistic` | population-weighted barangays, default noise | behavior on a plausible mix of addresses |
 | `adversarial` | only towns and barangays with ambiguous names (tautonyms, shared names, names of other provinces), uniform weights, province dropped half the time | test whether the resolver holds back when it should |
 | `shifted` | population-weighted, every noise rate doubled, more minimal entries, a layout with the parts in reverse order (province first) | test robustness to a distribution the resolver wasn't tuned on |
 
@@ -148,5 +148,5 @@ expectations and staff errors.
 - The oracle assumes the usual order (barangay, town, province). For the province-first layout
   it relies on the part next to the province being the town, which holds for this generator
   but not for every real entry.
-- The oracle and the resolver were written by the same author. Separate normalisers and a
+- The oracle and the resolver were written by the same author. Separate normalizers and a
   differential test reduce shared blind spots; an independent real-world set is still needed.

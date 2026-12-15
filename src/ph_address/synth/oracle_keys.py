@@ -1,4 +1,4 @@
-"""The oracle's own name normaliser, written separately from `ph_address.text`.
+"""The oracle's own name normalizer, written separately from `ph_address.text`.
 
 The resolver will use `ph_address.text` to compare names. If the oracle used the same code, a
 wrong equivalence there (folding two different names together) would be shared by the labels

@@ -1,13 +1,13 @@
-"""The house style for every chart: colours, type, and themes for plotnine and Altair.
+"""The house style for every chart: colors, type, and themes for plotnine and Altair.
 
 Rules this module encodes (see docs/VISUAL_STYLE.md):
 
 1. A title that states the takeaway, a subtitle that says what was measured, a source line.
-2. Grey for context and one accent colour for the point being made.
+2. Gray for context and one accent color for the point being made.
 3. Recessive axes and gridlines, no chart border, direct labels instead of legends where
    possible.
 
-The categorical palettes were checked for colour-vision deficiency. Orange, aqua and yellow sit
+The categorical palettes were checked for color-vision deficiency. Orange, aqua and yellow sit
 below 3:1 contrast on white, so charts using them carry direct labels or a table.
 """
 
@@ -23,7 +23,7 @@ GRID = "#e7e7e7"
 BASELINE = "#c2c2c2"
 SURFACE = "#ffffff"
 
-# Emphasis: grey context plus one accent (Knaflic: start grey, add colour on purpose)
+# Emphasis: gray context plus one accent (Knaflic: start gray, add color on purpose)
 ACCENT = "#1b64be"
 CONTEXT = "#b8b8b8"
 
@@ -31,7 +31,7 @@ CONTEXT = "#b8b8b8"
 SERIES = ("#1b64be", "#f47230")
 
 # Outcome groups, in reading order: right first, errors last and in red
-OUTCOME_COLOURS = {
+OUTCOME_COLORS = {
     "Correct fill": "#257de0",
     "Correct blank": "#00b894",
     "Missed": "#f2a600",

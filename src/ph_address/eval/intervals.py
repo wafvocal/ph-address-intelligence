@@ -25,9 +25,9 @@ def wilson(successes: int, total: int, z: float = Z95) -> Interval:
         return Interval(math.nan, math.nan, math.nan)
     share = successes / total
     denom = 1 + z * z / total
-    centre = (share + z * z / (2 * total)) / denom
+    center = (share + z * z / (2 * total)) / denom
     half = z * math.sqrt(share * (1 - share) / total + z * z / (4 * total * total)) / denom
-    return Interval(share, max(0.0, centre - half), min(1.0, centre + half))
+    return Interval(share, max(0.0, center - half), min(1.0, center + half))
 
 
 def stratified(

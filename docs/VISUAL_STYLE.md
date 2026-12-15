@@ -9,7 +9,7 @@ results tables with `ph_address/viz/tables.py`. Needs the `report` extra.
 1. **The title states the takeaway.** "Most wrong towns come from provinces that share a
    town's name", not "False-fill rate by kind".
 2. **The subtitle says what was measured**: the metric, the data, the interval.
-3. **Grey for context, one accent for the point.** If everything is coloured, nothing stands out.
+3. **Gray for context, one accent for the point.** If everything is colored, nothing stands out.
 4. **Show uncertainty and start bars at zero.** Rates carry 95% Wilson intervals. Small
    multiples share one zero-based axis, so small changes look small.
 5. **Label values directly.** Use a legend only for two or more series.
@@ -17,11 +17,11 @@ results tables with `ph_address/viz/tables.py`. Needs the `report` extra.
 
 These come from the Financial Times' *Visual Vocabulary* (choose the chart by the
 relationship you want to show), Cole Nussbaumer Knaflic's *Storytelling with Data* (action
-titles, declutter, grey plus one accent), the Economist's chart style guide (one consistent
-house style) and the Royal Statistical Society's data-visualisation guide (show uncertainty,
+titles, declutter, gray plus one accent), the Economist's chart style guide (one consistent
+house style) and the Royal Statistical Society's data-visualization guide (show uncertainty,
 label directly).
 
-## Chart catalogue
+## Chart catalog
 
 | Question | Relationship | Function |
 |---|---|---|
@@ -36,9 +36,9 @@ Planned with the resolver: a risk–coverage curve (precision against the share 
 2% bar marked), a reliability diagram for calibrated confidence, and a line per primary endpoint
 across releases.
 
-## Colour
+## Color
 
-| Role | Colour |
+| Role | Color |
 |---|---|
 | Accent (the point of the chart) | `#1b64be` |
 | Context | `#b8b8b8` |
@@ -47,7 +47,7 @@ across releases.
 | Text | `#191919`; muted text `#666666` |
 | Gridlines | `#e7e7e7` |
 
-The categorical colours were checked for colour-vision deficiency. Orange, aqua and yellow are
+The categorical colors were checked for color-vision deficiency. Orange, aqua and yellow are
 below 3:1 contrast on white, so charts that use them carry direct labels or come with a table.
 
 ## Output

@@ -14,4 +14,4 @@ codes and product names, will live in private configuration that the code loads 
 
 ## Consequences
 Every benchmark number in this repository is on synthetic data, and each report says so.
-Real-world accuracy needs a separate, authorised, blind-labelled sample.
+Real-world accuracy needs a separate, authorised, blind-labeled sample.

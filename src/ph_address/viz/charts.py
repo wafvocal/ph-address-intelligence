@@ -1,4 +1,4 @@
-"""One function per chart type in the catalogue (docs/VISUAL_STYLE.md).
+"""One function per chart type in the catalog (docs/VISUAL_STYLE.md).
 
 Every function takes a tidy DataFrame plus the three pieces of text each chart must carry: a
 title that states the takeaway, a subtitle that says what was measured, and a source line.
@@ -18,7 +18,7 @@ from ph_address.viz.theme import (
     DPI,
     INK,
     INK_MUTED,
-    OUTCOME_COLOURS,
+    OUTCOME_COLORS,
     SERIES,
     enable_altair_theme,
     font_family,
@@ -47,7 +47,7 @@ def ranking_bars(
 ) -> Any:
     """Horizontal bars of `rate` with Wilson whiskers (`low`, `high`), largest at the top.
 
-    The `highlight` category gets the accent colour; the rest are grey context.
+    The `highlight` category gets the accent color; the rest are gray context.
     """
     from plotnine import (
         aes,
@@ -182,19 +182,19 @@ def outcome_mix(shares: pd.DataFrame, row: str, *, title: str, subtitle: str, so
     )
     rows = list(dict.fromkeys(frame[row]))[::-1]
     reverse = position_stack(reverse=True)
-    centred = position_stack(vjust=0.5, reverse=True)
+    centered = position_stack(vjust=0.5, reverse=True)
     return (
         ggplot(frame, aes(x=row, y="share", fill="group"))
         + geom_col(width=0.62, position=reverse, color="#ffffff", size=0.6)
         + geom_text(
             aes(label="text", color="ink", group="group"),
-            position=centred,
+            position=centered,
             va="center",
             ha="center",
             size=8.5,
             family=font_family(),
         )
-        + scale_fill_manual(values=OUTCOME_COLOURS)
+        + scale_fill_manual(values=OUTCOME_COLORS)
         + scale_color_manual(values={"#0b0b0b": "#0b0b0b", "#ffffff": "#ffffff"}, guide=None)
         + scale_y_continuous(labels=percent, expand=(0, 0))
         + scale_x_discrete(limits=rows)
@@ -266,14 +266,14 @@ def interactive_ranking(
     enable_altair_theme()
     order = list(data.sort_values("rate", ascending=False)[label])
     base = alt.Chart(data).encode(y=alt.Y(f"{label}:N", sort=order, title=None))
-    colour = (
+    color = (
         alt.condition(alt.datum[label] == highlight, alt.value(ACCENT), alt.value(CONTEXT))
         if highlight
         else alt.value(CONTEXT)
     )
     bars = base.mark_bar(height=22).encode(
         x=alt.X("rate:Q", title=None, axis=alt.Axis(format="%")),
-        color=colour,
+        color=color,
         tooltip=[
             alt.Tooltip(f"{label}:N", title="Group"),
             alt.Tooltip("rate:Q", format=".1%", title="Rate"),

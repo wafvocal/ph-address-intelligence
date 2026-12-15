@@ -104,7 +104,7 @@ src/ph_address/
   reference/    PSGC gazetteer (pinned), ZIP index, homonym index, curated facts (CSV)
   synth/        sampler → compose → render → noise → oracle → staff simulator
   eval/         intervals, outcome metrics, tidy aggregations
-  viz/          house chart theme, chart catalogue (plotnine, Altair), results tables
+  viz/          house chart theme, chart catalog (plotnine, Altair), results tables
   baselines/    B0 exact match
   cli.py        ph-address synth | baseline | evaluate
 config/         generator settings (YAML, validated by pydantic)
@@ -118,8 +118,8 @@ tests/          unit · property-based (Hypothesis) · integration (CLI)
 - [Architecture](docs/ARCHITECTURE.md): pipeline stages, data contracts, module boundaries
 - [Synthetic data](docs/SYNTHETIC_DATA.md): how the generator and its labels work
 - [Evaluation protocol](docs/EVALUATION.md): metrics, success criteria, hold-out policy, adoption bar
-- [Data sources](docs/DATA_SOURCES.md): each reference dataset with its version and licence
-- [Visual style](docs/VISUAL_STYLE.md): chart rules, chart catalogue and colours
+- [Data sources](docs/DATA_SOURCES.md): each reference dataset with its version and license
+- [Visual style](docs/VISUAL_STYLE.md): chart rules, chart catalog and colors
 - [Decision records](docs/adr/): the reasoning behind design choices
 - [Design reviews](docs/reviews/): independent reviews and what was done about each finding
 

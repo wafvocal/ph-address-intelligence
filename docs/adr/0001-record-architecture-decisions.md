@@ -12,5 +12,5 @@ Keep short decision records (Context, Decision, Consequences) in `docs/adr/`, nu
 deleted. When a decision is reversed, a new record supersedes the old one.
 
 ## Consequences
-A pull request that changes behaviour links its decision record, so a reviewer can check a
+A pull request that changes behavior links its decision record, so a reviewer can check a
 threshold against the evidence behind it.
