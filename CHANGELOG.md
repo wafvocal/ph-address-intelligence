@@ -5,6 +5,11 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 ### Added
+- Oracle reads written parts without knowing their roles; its own name normaliser with a
+  differential test against `ph_address.text`.
+- Shifted suite (noise doubled, province-first layout); seed 7 reserved for `--holdout` runs.
+- `ph-address compare` (paired McNemar, Holm correction), `evaluate --slices`, and
+  `ph-address gate` with a recorded baseline in `benchmarks/b0.json`, run in CI.
 - `ph_address.viz`: one house chart style (plotnine for static figures, Altair for interactive
   ones) and great_tables results tables; `docs/VISUAL_STYLE.md` and ADR 6 record the choice.
 - `ph_address.eval.aggregate`: tidy outcome shares, rates and headline metrics for charts.
@@ -19,6 +24,8 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 - `make demo` now runs the published benchmark.
 
 ### Changed
+- Generator version 2: typos never spell a real place, and are labelled recoverable only when
+  the corrected name settles the place. Published B0 figures re-recorded.
 - Report 01 re-rendered in the house style, with a results table and a suite comparison.
 - The guess rate is now the share of ambiguous (`abstain`) cases that got any value; added
   either coverage.
