@@ -52,8 +52,18 @@ province or the barangay:
    reading with no named town, but it never overrides a named town. `…, SANTA MARIA, 2443,
    PANGASINAN` reads as the town of Santa Maria even though 2443 is Umingan's ZIP, so the true
    town (Umingan, with a barangay Santa Maria) is `abstain`.
-6. If no town fits every part, the barangay part is dropped (it may be one the reader can't
+6. The part after the town is the province, or for a tautonym the town's own name, but never a
+   barangay: in `BARAS, RIZAL` the province is Rizal, even though Baras in Catanduanes has a
+   barangay called Rizal.
+7. "Metro Manila" written, whether it belongs there or was wrongly appended, means the town must
+   be in Metro Manila. When no Metro Manila reading fits, the address contradicts itself and no
+   town is settled.
+8. If no town fits every part, the barangay part is dropped (it may be one the reader can't
    place) and the rest is read again.
+
+The province label follows from the readings alone, never from the truth: the same text gets
+the same label whatever place produced it. A barangay name shared by several barangays of its
+town is `abstain`.
 
 The oracle compares names with its own normalizer (`synth/oracle_keys.py`), not with the
 resolver's `ph_address.text`, so a wrong equivalence in either one can't hide; a differential
@@ -142,8 +152,11 @@ expectations and staff errors.
   each barangay is planned.
 - The default noise rates are reasonable starting values, not measurements. Set them from a
   data-quality profile of your own data, copying the rates and never the content.
-- The ZIP index matches about 75% of PHLPost entries to a single town. It drops the other 25%
-  instead of picking a town for them.
+- The ZIP index matches about 75% of PHLPost entries to a single town and drops the rest, so
+  about 330 towns never get a ZIP. The generator and the oracle share that index, which means a
+  written ZIP always points to exactly one town here. Real ZIPs are messier, so the benefit of a
+  ZIP is overstated, and the "ZIP written" slice is confounded with the kind of town.
+- Fake contact lines use the `0900-000-NNNN` pattern, which no Philippine network assigns.
 - In v0.1, Manila's districts are scored as the City of Manila.
 - The oracle assumes the usual order (barangay, town, province). For the province-first layout
   it relies on the part next to the province being the town, which holds for this generator

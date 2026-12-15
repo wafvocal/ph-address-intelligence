@@ -42,25 +42,26 @@ one place:
 ## Results so far
 
 The first resolver is B0, an exact-match baseline: it accepts a town when one comma-separated
-part is exactly a town name in the written province. 5,000 synthetic addresses per suite on the
-hold-out seed (7), generator version 2, 95% Wilson intervals. The guess rate is the share of
-addresses whose town the text doesn't settle that still got a town.
+part is exactly a town name in the written province. The figures are 50,000 synthetic addresses
+per suite on the hold-out seed (7), generator version 3, with 95% Wilson intervals. The guess
+rate is the share of addresses whose town the text doesn't settle that still got a town.
 
 | Suite | Field | Precision | False-fill rate | Recall | Guess rate |
 |---|---|---|---|---|---|
-| realistic | town | 81.5% [80.3, 82.7] | 18.4% [17.2, 19.6] | 73.2% | 8.5% [5.7, 12.4] |
-| realistic | barangay | 97.8% | 2.2% | 63.6% | 0.6% |
-| realistic | province | 97.8% | 2.2% | 91.9% | 2.4% |
-| adversarial | town | 80.5% [79.0, 82.0] | 19.3% [17.9, 20.8] | 53.1% | 7.3% [5.4, 9.7] |
-| shifted | town | 83.6% [82.3, 84.8] | 16.2% [15.1, 17.5] | 70.2% | 10.9% [8.2, 14.3] |
+| realistic | town | 81.3% [81.0, 81.7] | 18.6% [18.2, 19.0] | 73.4% | 9.2% [8.2, 10.4] |
+| realistic | barangay | 97.6% | 2.4% | 63.6% | 0.8% |
+| realistic | province | 97.9% | 2.1% | 91.8% | 5.3% |
+| adversarial | town | 80.7% [80.3, 81.2] | 19.1% [18.7, 19.6] | 54.6% | 6.9% [6.2, 7.5] |
+| shifted | town | 83.8% [83.4, 84.2] | 16.1% [15.7, 16.5] | 71.2% | 10.6% [9.7, 11.5] |
 
-The adversarial suite holds only ambiguous place names; the shifted suite doubles every noise
-rate and adds a province-first layout. `make gate` fails if a change makes any of these worse
-than `benchmarks/b0.json`, and CI runs it on every push.
+The adversarial suite holds only ambiguous place names, and the shifted suite doubles every
+noise rate and adds a province-first layout. CI checks every push against a separate
+development benchmark (`benchmarks/b0_dev.json`, seed 1), case by case, so the hold-out seed is
+only used for releases.
 
 ![Most wrong towns come from provinces that share a town's name](reports/figures/b0_false_fill_by_name_kind.png)
 
-On the realistic suite, 89% of B0's wrong towns are a province read as the town of the same
+On the realistic suite, 90% of B0's wrong towns are a province read as the town of the same
 name. Towns in such provinces are filled wrongly about 56% of the time. Most of that is one
 flaw in B0 itself, so the resolver will also be compared with B0′ (B0 without that flaw) and
 an external tool, not just B0. The full analysis is in
@@ -73,14 +74,16 @@ an external tool, not just B0. The full analysis is in
 git clone https://github.com/wafvocal/ph-address-intelligence && cd ph-address-intelligence
 uv sync --all-groups --all-extras
 
-uv run ph-address synth --n 5000 --seed 7 --out data/synthetic/realistic
-uv run ph-address synth --n 5000 --seed 7 --suite adversarial --out data/synthetic/adversarial
-uv run ph-address baseline data/synthetic/realistic/cases.parquet --out data/predictions/b0_realistic.parquet
-uv run ph-address evaluate data/synthetic/realistic/cases.parquet data/predictions/b0_realistic.parquet
+# a development run (any seed but 7, which is the hold-out)
+uv run ph-address synth --n 5000 --seed 1 --out data/dev/realistic
+uv run ph-address baseline data/dev/realistic/cases.parquet --out data/dev/b0.parquet
+uv run ph-address evaluate data/dev/realistic/cases.parquet data/dev/b0.parquet --slices town
 ```
 
-`make demo` runs the published benchmark: both suites, 5,000 cases each, seed 7. Open `reports/01_baseline_benchmark.ipynb` in VS Code or
-Jupyter to rerun the analysis.
+`make benchmark` runs all three development suites and `make gate` checks them against
+`benchmarks/b0_dev.json`, which is what CI does on every push. `make release` produces the
+published hold-out numbers, 50,000 cases per suite, and takes a few minutes. Open
+`reports/01_baseline_benchmark.ipynb` in VS Code or Jupyter to rerun the analysis.
 
 ## How the benchmark works
 

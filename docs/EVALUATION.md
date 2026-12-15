@@ -17,41 +17,70 @@ is reported with 95% Wilson intervals on these metrics:
 
 ## Success criteria for v0.2
 
-Error rates are judged on the upper 95% Wilson bound and recall on the lower bound, over
-20,000-case runs. With 5,000 cases, a true false-fill rate of 1.5% would still fail a "below 2%"
-target, because its upper bound is about 2.1%.
+Error rates are judged on the upper 95% Wilson bound and recall on the lower bound, on the
+hold-out suites at 50,000 cases each. Three primary endpoints are fixed in advance, and a release
+passes only if all three hold on all three synthetic suites (`ph-address gate --targets`
+checks them):
 
-Two primary endpoints are fixed in advance. A release passes only if both hold on all three
-synthetic suites (`ph-address gate --targets` checks them):
-
-| Endpoint | B0 (seed 7, 5,000 cases, generator v2) | Target |
+| Endpoint | B0 (hold-out, 50,000 cases per suite) | Target |
 |---|---|---|
-| Town false-fill rate | 18.4% realistic, 19.3% adversarial, 16.2% shifted | upper bound below 2% |
-| Town guess rate | 8.5% realistic, 7.3% adversarial, 10.9% shifted | upper bound below 2% |
+| Town false-fill rate | 18.6% realistic, 19.1% adversarial, 16.1% shifted | upper bound below 2% |
+| Town guess rate | 9.2% realistic, 6.9% adversarial, 10.6% shifted | upper bound below 2% |
+| Town recall | 73.4% realistic, 54.6% adversarial, 71.2% shifted | lower bound at least 70% |
+
+The recall floor exists because the first two endpoints reward leaving fields blank: without
+it, a resolver that fills nothing would pass. A rate that can't be computed (nothing filled)
+counts as a missed target.
 
 Secondary endpoints guide the work but don't block a release. Comparisons on them use Holm's
 correction:
 
-| Endpoint | B0 | Target |
+| Endpoint | B0 (realistic) | Target |
 |---|---|---|
-| Town recall | 73.2% realistic | lower bound at least B0′'s |
-| Barangay false-fill rate | 2.2% realistic | upper bound below 2% |
-| Barangay recall | 63.6% realistic | lower bound at least 75% |
+| Barangay false-fill rate | 2.4% | upper bound below 2% |
+| Barangay recall | 63.6% | lower bound at least 75% |
 | Real public set | not measured | reported with intervals; no target before the first measurement |
 | Throughput | not measured | 100,000 addresses in under 5 minutes, with the hardware stated |
 
 A resolver is compared with a baseline by a paired test on the same cases (McNemar on per-case
-outcomes, `ph-address compare`), not by checking whether two intervals overlap. The baselines are B0′ (B0 without
-the flaw that reads the province as a town) and one external tool. Plain B0 is too weak to be
-the only reference.
+outcomes, `ph-address compare`), not by checking whether two intervals overlap. The baselines
+are B0′ (B0 without the flaw that reads the province as a town) and one external tool, since
+plain B0 is too weak to be the only reference.
+
+## How large a release run must be
+
+The guess rate's denominator is the ambiguous cases only, about 5% of the realistic suite, so
+it needs far more cases than the false-fill rate. The table shows the chance that a resolver
+whose true guess rate is 0.5%, 1% or 1.5% gets an upper bound below 2% (exact binomial, from the
+hold-out suites' share of ambiguous cases):
+
+| Cases per suite | Realistic | Adversarial | Shifted |
+|---|---|---|---|
+| 5,000 | 26% / 7% / 2% | 91% / 43% / 10% | 65% / 21% / 5% |
+| 20,000 | 100% / 71% / 18% | 100% / 98% / 43% | 100% / 91% / 30% |
+| 50,000 | 100% / 99% / 45% | 100% / 100% / 82% | 100% / 100% / 67% |
+
+At 50,000 cases a resolver with a true guess rate of 1% or less passes reliably, which is why
+`make release` uses that size. Generating and scoring it takes a few minutes per suite.
+
+## Intervals when towns cluster
+
+Wilson intervals assume every case is independent. Cases from the same town aren't, since they
+share the town's name and its neighbors. On the hold-out suites, resampling whole towns makes
+the town false-fill intervals about seven times wider than Wilson's (realistic: 15.6% to 21.9%
+against 18.2% to 19.0%). Wilson intervals are correct for this generator's mix of towns, but
+far too narrow for claims about towns in general or about real data. Reports therefore
+also show a town-clustered bootstrap (`ph_address.eval.intervals.cluster_bootstrap`) for the
+primary endpoints.
 
 ## Evaluation data and the hold-out policy
 
 | Set | Use | Rule |
 |---|---|---|
-| Synthetic, seeds 1 to 6 | development, ablations, threshold choices | use freely |
-| Synthetic, seed 7 | published numbers | run once per release |
-| Synthetic shifted suite (noise rates doubled, a province-first layout) | robustness to distribution shift | run once per release |
+| Synthetic, seed 1 | the development benchmark that CI runs on every push (`make benchmark`, `make gate`) | use freely |
+| Synthetic, seeds 2 to 6 | development, ablations, threshold choices | use freely |
+| Synthetic, seed 7 | published numbers (`make release`) | run once per release |
+| Synthetic shifted suite (noise rates doubled, a province-first layout) | robustness to distribution shift | part of every run above |
 | Real public set (institutional addresses with admin columns) | real-world check | run once per release, reported apart from synthetic results |
 
 Every seed comes from the same distribution, so a separate seed protects against tuning on
@@ -59,21 +88,40 @@ specific cases, not against overfitting to the generator. The shifted suite and 
 are what test generalization. `ph-address synth` refuses seed 7 unless `--holdout` is passed,
 and the manifest records whether a run used it.
 
+## The predictions contract
+
+A resolver hands the evaluation one row per case with `case_id`, `pred_city_code`,
+`pred_barangay_code` and `pred_province`, all text or blank. Codes are 10-digit PSGC strings
+and provinces use PSGC spelling (`ph_address.eval.contracts`). Every case must appear exactly
+once, unless `--allow-partial` is passed. Predictions that break the contract are rejected with
+exit code 2 instead of being scored, and `ph-address baseline` writes a provenance file so that
+predictions made for other cases are refused as well.
+
 ## Regression gate
 
-`benchmarks/b0.json` records B0's metrics on the three hold-out suites. `make gate` (and CI on
-every push) fails when any error rate rises, or precision or recall falls, by more than half a
-percentage point, and refuses a baseline recorded on a different generator version, PSGC
-edition, seed, size or configuration. After an intended change, `make record-baseline` updates
-it in the same commit.
+`benchmarks/b0_dev.json` records every case's outcome for B0 on the development suites. `make
+gate`, which CI runs on every push, fails a run when a field gains more new bad fills (wrong or
+guessed) than it fixes, or loses more answers on settled cases than it gains. Counting cases
+gives the rule the same meaning for every metric, unlike a percentage tolerance on rates with
+denominators from 170 to 4,700. The baseline is tied to its data by a hash of the cases' ids,
+truth and expectations, so a baseline recorded on other data is reported as stale (exit 2)
+rather than compared. After an intended change, `make record-baseline` updates it in the same
+commit.
 
 ## Slices
 
 Every report includes the standard slice table (`ph-address evaluate --slices town`): layout
 style, urban or rural site, whether a ZIP and a province were written, how many towns the text
-allows, each content-noise operator, and region.
+allows, each content-noise operator, and region. Its intervals are unadjusted and descriptive:
+with about 40 slice values per metric some will look different by chance, and the slices
+overlap, so a difference between two of them isn't a tested effect.
 
 ## Human gold set
+
+The oracle's own labels also need an independent check. Before the targets are treated as
+final, about 300 oracle labels, stratified by expectation and noise type, should be reviewed by
+someone who didn't write the oracle, and the label error rate reported with an interval: an
+audit on 15 December 2026 found label errors of about 1%, the same order as the 2% targets.
 
 Claims about accuracy on real customer data need a human gold set: 600 to 1,000 unique
 addresses, stratified by region, address style and outcome, with blanks included. Labelers see
