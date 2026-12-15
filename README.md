@@ -41,20 +41,25 @@ Typos are the easy part. Most wrong answers come from names shared by more than 
 ## Results so far
 
 The first resolver is B0, an exact-match baseline: it accepts a town when one comma-separated
-part is exactly a town name in the written province. 5,000 synthetic addresses per suite, seed 7,
-95% Wilson intervals. The guess rate is the share of addresses whose town the text doesn't
-settle that still got a town.
+part is exactly a town name in the written province. 5,000 synthetic addresses per suite on the
+hold-out seed (7), generator version 2, 95% Wilson intervals. The guess rate is the share of
+addresses whose town the text doesn't settle that still got a town.
 
-| Suite | Field | Precision | False-fill rate | Recall | Guess rate | Abstention |
-|---|---|---|---|---|---|---|
-| realistic | town | 81.8% [80.6, 82.9] | 18.2% [17.0, 19.4] | 73.2% | 9.2% [6.2, 13.6] | 20.0% |
-| realistic | barangay | 97.6% [96.9, 98.2] | 2.4% [1.8, 3.1] | 64.1% | 0.5% | 54.8% |
-| realistic | province | 98.4% [98.0, 98.8] | 1.6% [1.2, 2.0] | 92.2% | 1.2% | 23.2% |
-| adversarial | town | 80.3% [78.8, 81.7] | 19.5% [18.1, 21.1] | 54.2% | 6.9% [5.2, 9.3] | 44.0% |
+| Suite | Field | Precision | False-fill rate | Recall | Guess rate |
+|---|---|---|---|---|---|
+| realistic | town | 81.5% [80.3, 82.7] | 18.4% [17.2, 19.6] | 73.2% | 8.5% [5.7, 12.4] |
+| realistic | barangay | 97.8% | 2.2% | 63.6% | 0.6% |
+| realistic | province | 97.8% | 2.2% | 91.9% | 2.4% |
+| adversarial | town | 80.5% [79.0, 82.0] | 19.3% [17.9, 20.8] | 53.1% | 7.3% [5.4, 9.7] |
+| shifted | town | 83.6% [82.3, 84.8] | 16.2% [15.1, 17.5] | 70.2% | 10.9% [8.2, 14.3] |
+
+The adversarial suite holds only ambiguous place names; the shifted suite doubles every noise
+rate and adds a province-first layout. `make gate` fails if a change makes any of these worse
+than `benchmarks/b0.json`, and CI runs it on every push.
 
 ![Most wrong towns come from provinces that share a town's name](reports/figures/b0_false_fill_by_name_kind.png)
 
-On the realistic suite, 92% of B0's wrong towns are a province read as the town of the same
+On the realistic suite, 89% of B0's wrong towns are a province read as the town of the same
 name. Towns in such provinces are filled wrongly about 56% of the time. Most of that is one
 flaw in B0 itself, so the resolver will also be compared with B0′ (B0 without that flaw) and
 an external tool, not just B0. The full analysis is in
