@@ -75,3 +75,22 @@ jobs:
         with:
           name: dev-benchmark
           path: data/dev/predictions/
+
+  report:
+    # Executes report 01 on a small development run, so a change that breaks the notebook
+    # fails here instead of at the next release. The committed notebook is not touched.
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - run: uv sync --all-groups --all-extras --locked
+      - run: >-
+          uv run jupyter nbconvert --to notebook --execute
+          reports/01_baseline_benchmark.ipynb --output-dir "$RUNNER_TEMP"
+        env:
+          PH_REPORT_SEED: "1"
+          PH_REPORT_N: "1000"
