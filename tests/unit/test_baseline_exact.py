@@ -1,3 +1,4 @@
+import pandas as pd
 import pytest
 
 from ph_address.baselines.exact import ExactResolver
@@ -37,3 +38,12 @@ def test_metamorphic_case_and_country_do_not_change_the_answer(resolver: ExactRe
     base = resolver.resolve("Little Baguio, Malita, Davao Occidental")
     assert base["pred_city_code"] is not None
     assert resolver.resolve("LITTLE BAGUIO, MALITA, DAVAO OCCIDENTAL, PHILIPPINES") == base
+
+
+@pytest.mark.parametrize("blank", [None, float("nan"), pd.NA, ""])
+def test_a_blank_address_gives_blank_fields(resolver: ExactResolver, blank: object) -> None:
+    assert resolver.resolve(blank) == {
+        "pred_city_code": None,
+        "pred_barangay_code": None,
+        "pred_province": None,
+    }

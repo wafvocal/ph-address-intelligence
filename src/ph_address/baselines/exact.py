@@ -43,8 +43,9 @@ class ExactResolver:
             city = self.manila.code if town.is_manila_district and self.manila else town.code
             self.barangays[city][_compact(_PAREN.sub("", bgy.name))].append(bgy.code)
 
-    def resolve(self, text: str) -> dict[str, str | None]:
-        parts = [fold(part) for part in _SEPARATORS.split(text or "") if fold(part)]
+    def resolve(self, text: object) -> dict[str, str | None]:
+        text = text if isinstance(text, str) else ""  # None, NaN and pd.NA are a blank address
+        parts = [fold(part) for part in _SEPARATORS.split(text) if fold(part)]
         province = None
         for part in parts:
             found = self.provinces.get(_compact(re.sub(r"^PROVINCE OF\s+", "", part)))
