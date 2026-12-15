@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test cov demo clean
+.PHONY: install lint format typecheck test cov demo gate record-baseline clean
 
 install:        ## create the virtual env with dev tools
 	uv sync --all-groups
@@ -21,13 +21,24 @@ test:
 cov:
 	uv run pytest --cov --cov-report=term-missing
 
-demo:           ## the published seed-7 benchmark: generate, run B0, evaluate both suites
-	uv run ph-address synth --n 5000 --seed 7 --holdout --out data/synthetic/realistic
-	uv run ph-address synth --n 5000 --seed 7 --holdout --suite adversarial --out data/synthetic/adversarial
-	uv run ph-address baseline data/synthetic/realistic/cases.parquet --out data/predictions/b0_realistic.parquet
-	uv run ph-address baseline data/synthetic/adversarial/cases.parquet --out data/predictions/b0_adversarial.parquet
-	uv run ph-address evaluate data/synthetic/realistic/cases.parquet data/predictions/b0_realistic.parquet
-	uv run ph-address evaluate data/synthetic/adversarial/cases.parquet data/predictions/b0_adversarial.parquet
+SUITES := realistic adversarial shifted
+
+demo:           ## the published hold-out benchmark: generate, run B0, evaluate every suite
+	@for suite in $(SUITES); do \
+	  uv run ph-address synth --n 5000 --seed 7 --holdout --suite $$suite --out data/synthetic/$$suite && \
+	  uv run ph-address baseline data/synthetic/$$suite/cases.parquet --out data/predictions/b0_$$suite.parquet && \
+	  uv run ph-address evaluate data/synthetic/$$suite/cases.parquet data/predictions/b0_$$suite.parquet || exit 1; \
+	done
+
+gate:           ## fail if B0 got worse than the recorded baseline on any suite
+	@for suite in $(SUITES); do \
+	  uv run ph-address gate data/synthetic/$$suite/cases.parquet data/predictions/b0_$$suite.parquet --baseline benchmarks/b0.json || exit 1; \
+	done
+
+record-baseline: ## record the current B0 results as the baseline (after an intended change)
+	@for suite in $(SUITES); do \
+	  uv run ph-address gate data/synthetic/$$suite/cases.parquet data/predictions/b0_$$suite.parquet --baseline benchmarks/b0.json --record || exit 1; \
+	done
 
 clean:
 	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov build dist
