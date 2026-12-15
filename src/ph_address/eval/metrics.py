@@ -14,9 +14,9 @@ For each case and field the prediction is compared with the truth and the expect
 | blank     | a value                | abstain       | right_blank      |
 
 Metrics: precision = right / filled; false-fill rate = wrong / filled; recall = (right +
-right_empty) on `fill` cases / `fill` cases; either coverage = right on `either` / `either`;
-guess rate = filled `abstain` cases / `abstain` cases (any fill where the text settles nothing
-is a guess, right or wrong); abstention = blank / all.
+right_empty) on `fill` cases / `fill` cases; either coverage = (right + right_empty) on
+`either` cases / `either` cases; guess rate = filled `abstain` cases / `abstain` cases (any fill
+where the text settles nothing is a guess, right or wrong); abstention = blank / all.
 """
 
 from __future__ import annotations
@@ -87,7 +87,7 @@ def summarize(table: pd.DataFrame, by: Iterable[str] = ("field",)) -> pd.DataFra
         on_either = group[group["expectation"] == "either"]
         on_abstain = group[group["expectation"] == "abstain"]
         recalled = int(on_fill["outcome"].isin(["right", "right_empty"]).sum())
-        either_right = int((on_either["outcome"] == "right").sum())
+        either_right = int(on_either["outcome"].isin(["right", "right_empty"]).sum())
         guessed = int(on_abstain["outcome"].isin(["wrong", "lucky_guess"]).sum())
         blanks = len(group) - filled
         key_values = keys if isinstance(keys, tuple) else (keys,)
