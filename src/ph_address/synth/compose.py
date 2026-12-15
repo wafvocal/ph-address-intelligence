@@ -33,6 +33,14 @@ STYLE_ADMIN = {  # probability that each admin part is written, by layout style
         "ncr": 0.5,
         "country": 0.8,
     },
+    "reversed": {  # same parts as formal, written province first
+        "barangay": 0.92,
+        "town": 1.0,
+        "zip": 0.3,
+        "province": 0.95,
+        "ncr": 0.6,
+        "country": 0.4,
+    },
     "minimal": {
         "barangay": 0.5,
         "town": 0.85,
@@ -237,4 +245,6 @@ def compose(
     parts.extend(tail)
     if rng.random() < probs["country"]:
         parts.append(("country", rng.choice(vocab.COUNTRY_FORMS)))
+    if style == "reversed":
+        parts.reverse()
     return written

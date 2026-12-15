@@ -22,8 +22,8 @@ cov:
 	uv run pytest --cov --cov-report=term-missing
 
 demo:           ## the published seed-7 benchmark: generate, run B0, evaluate both suites
-	uv run ph-address synth --n 5000 --seed 7 --out data/synthetic/realistic
-	uv run ph-address synth --n 5000 --seed 7 --suite adversarial --out data/synthetic/adversarial
+	uv run ph-address synth --n 5000 --seed 7 --holdout --out data/synthetic/realistic
+	uv run ph-address synth --n 5000 --seed 7 --holdout --suite adversarial --out data/synthetic/adversarial
 	uv run ph-address baseline data/synthetic/realistic/cases.parquet --out data/predictions/b0_realistic.parquet
 	uv run ph-address baseline data/synthetic/adversarial/cases.parquet --out data/predictions/b0_adversarial.parquet
 	uv run ph-address evaluate data/synthetic/realistic/cases.parquet data/predictions/b0_realistic.parquet

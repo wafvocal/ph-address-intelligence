@@ -16,7 +16,9 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
 Probability = float
-Suite = Literal["realistic", "adversarial"]
+Suite = Literal["realistic", "adversarial", "shifted"]
+SUITES: tuple[Suite, ...] = ("realistic", "adversarial", "shifted")
+HOLDOUT_SEED = 7  # published numbers only; development uses other seeds
 
 
 class _Strict(BaseModel):
@@ -98,6 +100,22 @@ class SynthConfig(_Strict):
     def from_yaml(cls, path: str | Path) -> SynthConfig:
         with Path(path).open(encoding="utf-8") as handle:
             return cls.model_validate(yaml.safe_load(handle) or {})
+
+    def shifted(self) -> SynthConfig:
+        """The distribution-shift variant: every noise rate doubled (capped at 1), more
+        minimal entries, and a layout with the parts in reverse order (province first)."""
+        doubled = {
+            name: {
+                key: (min(1.0, 2 * value) if isinstance(value, float) else value)
+                for key, value in group.items()
+            }
+            for name, group in self.model_dump().items()
+            if name in ("content", "surface")
+        }
+        # case is a choice between upper, lower and title, not a rate: shift the mix instead
+        doubled["surface"].update(upper=0.35, lower=0.15)
+        styles = {"formal": 0.35, "form_export": 0.15, "minimal": 0.3, "reversed": 0.2}
+        return self.model_validate({**self.model_dump(), **doubled, "style": {"weights": styles}})
 
     def fingerprint(self) -> str:
         payload = json.dumps(self.model_dump(), sort_keys=True).encode()

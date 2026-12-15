@@ -32,3 +32,25 @@ def test_synth_baseline_evaluate_end_to_end(tmp_path: Path) -> None:
 def test_unknown_suite_is_rejected(tmp_path: Path) -> None:
     result = runner.invoke(app, ["synth", "--suite", "nope", "--out", str(tmp_path)])
     assert result.exit_code != 0
+
+
+def test_holdout_seed_needs_the_holdout_flag(tmp_path: Path) -> None:
+    refused = runner.invoke(app, ["synth", "--n", "10", "--seed", "7", "--out", str(tmp_path)])
+    assert refused.exit_code != 0
+    assert "hold-out" in refused.output
+
+    allowed = runner.invoke(
+        app, ["synth", "--n", "10", "--seed", "7", "--holdout", "--out", str(tmp_path)]
+    )
+    assert allowed.exit_code == 0, allowed.output
+    manifest = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["holdout"] is True
+
+
+def test_shifted_suite_writes_reversed_layouts(tmp_path: Path) -> None:
+    result = runner.invoke(
+        app, ["synth", "--n", "300", "--seed", "3", "--suite", "shifted", "--out", str(tmp_path)]
+    )
+    assert result.exit_code == 0, result.output
+    cases = pd.read_parquet(tmp_path / "cases.parquet")
+    assert (cases["style"] == "reversed").any()

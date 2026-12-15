@@ -69,7 +69,7 @@ class GoldSampler:
         if suite == "adversarial":
             risky_towns, risky_bgys = homonyms.risky_towns(), homonyms.risky_barangays()
             pool = [bgy for bgy in pool if bgy.town_code in risky_towns or bgy.code in risky_bgys]
-        power = config.sampling.population_power if suite == "realistic" else 0.0
+        power = 0.0 if suite == "adversarial" else config.sampling.population_power
         self.pool = pool
         self.cum_weights = list(
             itertools.accumulate(max(bgy.population, 1) ** power for bgy in pool)

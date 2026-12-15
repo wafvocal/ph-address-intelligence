@@ -35,22 +35,32 @@ def main(
     """Philippine address intelligence."""
 
 
+# Typer maps each parameter to a command-line option, so positional parameters are expected.
 @app.command()
-def synth(
+def synth(  # noqa: PLR0917
     out: Annotated[Path, typer.Option(help="Output folder (cases.parquet + manifest.json).")],
     n: Annotated[int, typer.Option(min=1, help="Number of cases.")] = 1000,
-    seed: Annotated[int, typer.Option(help="Random seed.")] = 7,
-    suite: Annotated[str, typer.Option(help="realistic | adversarial")] = "realistic",
+    seed: Annotated[int, typer.Option(help="Random seed (7 is the hold-out).")] = 1,
+    suite: Annotated[str, typer.Option(help="realistic | adversarial | shifted")] = "realistic",
     config: Annotated[Path | None, typer.Option(help="YAML generator config.")] = None,
+    holdout: Annotated[
+        bool, typer.Option("--holdout", help="Allow the hold-out seed (release runs only).")
+    ] = False,
 ) -> None:
     """Generate synthetic addresses with known answers."""
-    from ph_address.synth.config import SynthConfig
+    from ph_address.synth.config import HOLDOUT_SEED, SUITES, SynthConfig
     from ph_address.synth.generator import generate, save
 
-    if suite not in ("realistic", "adversarial"):
-        raise typer.BadParameter("suite must be 'realistic' or 'adversarial'")
+    if suite not in SUITES:
+        raise typer.BadParameter(f"suite must be one of {', '.join(SUITES)}")
+    if seed == HOLDOUT_SEED and not holdout:
+        raise typer.BadParameter(
+            f"seed {HOLDOUT_SEED} is the hold-out set, used once per release. Develop on another "
+            "seed, or pass --holdout for a release run."
+        )
     settings = SynthConfig.from_yaml(config) if config else SynthConfig()
-    cases, manifest = generate(n, seed, suite, settings)  # type: ignore[arg-type]
+    cases, manifest = generate(n, seed, suite, settings)
+    manifest["holdout"] = seed == HOLDOUT_SEED
     folder = save(cases, manifest, out)
     typer.echo(f"{len(cases):,} {suite} cases -> {folder} (PSGC {manifest['psgc_edition']})")
 

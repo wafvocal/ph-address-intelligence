@@ -73,3 +73,13 @@ def test_metro_manila_truth_has_no_province(realistic: Generator, gaz: Gazetteer
     ]
     assert ncr, "population weighting should produce Metro Manila cases"
     assert all(c["truth_province"] is None for c in ncr)
+
+
+def test_shifted_cases_are_internally_consistent(gaz: Gazetteer) -> None:
+    shifted = Generator(seed=3, suite="shifted")
+    for index in range(200):
+        case = shifted.case(index)
+        town = gaz.towns[case["truth_town_code"]]
+        assert gaz.barangays[case["truth_barangay_code"]].town_code == town.code
+        if case["expect_town"] == "fill":
+            assert case["town_candidates"] == 1

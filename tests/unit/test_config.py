@@ -22,3 +22,11 @@ def test_unknown_keys_are_rejected(tmp_path: Path) -> None:
 def test_fingerprint_changes_with_settings() -> None:
     changed = SynthConfig.model_validate({"content": {"typo_town": 0.2}})
     assert changed.fingerprint() != SynthConfig().fingerprint()
+
+
+def test_shifted_config_doubles_noise_and_adds_reversed_layout() -> None:
+    base, shifted = SynthConfig(), SynthConfig().shifted()
+    assert shifted.content.typo_town == pytest.approx(2 * base.content.typo_town)
+    assert shifted.surface.drop_comma == pytest.approx(2 * base.surface.drop_comma)
+    assert shifted.style.weights["reversed"] > 0
+    assert shifted.fingerprint() != base.fingerprint()

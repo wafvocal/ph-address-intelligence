@@ -12,7 +12,7 @@ pytestmark = pytest.mark.slow
 
 @pytest.fixture(scope="module")
 def oracle() -> Oracle:
-    return Generator(seed=7).oracle
+    return Generator(seed=3).oracle
 
 
 def _names(gaz: Gazetteer, codes: set[str]) -> set[str]:

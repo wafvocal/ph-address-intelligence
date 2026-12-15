@@ -38,10 +38,12 @@ class Generator:
     """Holds the loaded reference data; `case(index)` builds one case from its own seed."""
 
     def __init__(
-        self, seed: int = 7, suite: Suite = "realistic", config: SynthConfig | None = None
+        self, seed: int = 1, suite: Suite = "realistic", config: SynthConfig | None = None
     ) -> None:
         self.seed, self.suite = seed, suite
         self.config = config or SynthConfig()
+        if suite == "shifted":
+            self.config = self.config.shifted()
         self.gaz, self.zips, homonyms = load_gazetteer(), load_zip_index(), load_homonym_index()
         self.sampler = GoldSampler(self.gaz, self.zips, homonyms, self.config, suite)
         self.oracle = Oracle(self.gaz, self.zips, self.sampler.manila_code)
@@ -117,7 +119,7 @@ class Generator:
 
 
 def generate(
-    n: int, seed: int = 7, suite: Suite = "realistic", config: SynthConfig | None = None
+    n: int, seed: int = 1, suite: Suite = "realistic", config: SynthConfig | None = None
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Generate `n` cases. Returns (cases, manifest)."""
     generator = Generator(seed, suite, config)
