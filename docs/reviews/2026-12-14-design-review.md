@@ -3,8 +3,9 @@
 - Date: 14 December 2026
 - Scope: the v0.2 plan, evaluation design, synthetic generator, report 01, CI
 - Reviewer: independent reviewer (data science, data engineering, ML); author responses below
-- Outcome: 2 blockers, 16 major and 10 minor findings. Blocker B1 and the false claims are fixed;
-  the rest are planned for v0.2 or deferred to v0.3 with a reason.
+- Outcome: 2 blockers, 16 major and 10 minor findings. Blocker B1 and the false claims were
+  fixed on 14 December; B2, B3, B6, B7, B10 and E2 on 15 December, and B8 in part. The rest are
+  planned for v0.2 or deferred to v0.3 with a reason.
 
 Disposition key: **fixed** (commit named), **planned** (for v0.2), **deferred** (target
 version named), **declined** (reason given).
@@ -14,15 +15,15 @@ version named), **declined** (reason given).
 | ID | Sev. | Finding | Disposition |
 |---|---|---|---|
 | B1 | blocker | A blank where the truth has no value (NCR province) was scored `missed`; 582 of 630 realistic NCR cases were affected and no resolver could score them right | fixed: `fix(eval): score empty answers correctly…`; report 01 rerun |
-| B2 | major | The oracle knows each part's role; the resolver sees only text. Parts with two readings (`SANTA MARIA, 2443, PANGASINAN`) get optimistic labels, and a ZIP silently beats a name | planned for v0.2: text-level ambiguity pass in the oracle; ZIP treated as weak evidence when it conflicts with a name |
-| B3 | major | A typo'd town is `either` even when unsettled (51 of 107 cases); typos can collide with real names | planned for v0.2 |
+| B2 | major | The oracle knows each part's role; the resolver sees only text. Parts with two readings (`SANTA MARIA, 2443, PANGASINAN`) get optimistic labels, and a ZIP silently beats a name | fixed (15 Dec): the oracle reads every exact part as any place type, keeps towns under which all parts are consistent, and applies city wording, the town-position convention and ZIP limits; this case is now `abstain` |
+| B3 | major | A typo'd town is `either` even when unsettled (51 of 107 cases); typos can collide with real names | fixed (15 Dec): `either` only when the corrected name settles the place; typos never spell a real place; generator version 2 |
 | B4 | major | The guess rate divided lucky guesses by all fills, so B0 showed 0.0% while guessing | fixed: guess rate is now fills on `abstain` cases (B0: 9.2% realistic, 6.9% adversarial) |
 | B5 | minor | Recall ignores `either` cases | fixed: `either_coverage` added |
-| B6 | major | Oracle and resolver share `ph_address.text` keys, so a wrong equivalence can't show as an error | planned for v0.2: the oracle gets its own minimal normaliser and a differential test |
-| B7 | major | Seed 7 isn't really held out: every seed has the same distribution, and report 01 already shaped the first resolver rule | planned for v0.2: dev on other seeds, a shifted-configuration suite, and a real public set as the held-out data |
-| B8 | major | 5,000 cases can't show an upper bound under 2% unless the true rate is about 1.2% or less; many targets, no multiplicity control | planned for v0.2: two pre-registered primary endpoints, 20,000-case runs, paired tests against baselines, Holm correction for secondary results |
+| B6 | major | Oracle and resolver share `ph_address.text` keys, so a wrong equivalence can't show as an error | fixed (15 Dec): `synth/oracle_keys.py` plus a differential test over every PSGC name |
+| B7 | major | Seed 7 isn't really held out: every seed has the same distribution, and report 01 already shaped the first resolver rule | fixed (15 Dec): a shifted suite (noise doubled, province-first layout); the CLI refuses seed 7 without `--holdout`; tests use seed 3. The real public set is still planned (R1) |
+| B8 | major | 5,000 cases can't show an upper bound under 2% unless the true rate is about 1.2% or less; many targets, no multiplicity control | partly fixed (15 Dec): `ph-address compare` (paired McNemar with Holm correction); primary endpoints in EVALUATION.md. 20,000-case headline runs are planned with the resolver |
 | B9 | major | Thresholds conflict (adoption bar 93.75% vs a 2% false-fill target) and have no stated basis | fixed in EVALUATION.md: one cost ratio, stated as an assumption, drives both bars; the manual-lookup cost will be measured |
-| B10 | minor | No standard slice table | planned for v0.2: slices by region, style, ZIP present, candidate count and noise type in every report |
+| B10 | minor | No standard slice table | fixed (15 Dec): `eval/slices.py`, `ph-address evaluate --slices town` |
 
 ## Synthetic data realism
 
@@ -39,7 +40,7 @@ version named), **declined** (reason given).
 | ID | Sev. | Finding | Disposition |
 |---|---|---|---|
 | E1 | major | Report could run on stale data; `make demo` didn't match the published settings | fixed: demo runs the published benchmark, and the notebook checks the manifest |
-| E2 | major | The CI benchmark has no thresholds | planned for v0.2: a test that fails on the primary endpoints, plus a committed baseline JSON to diff against |
+| E2 | major | The CI benchmark has no thresholds | fixed (15 Dec): `ph-address gate` against `benchmarks/b0.json` in CI; `--targets` for release targets |
 | E3 | minor | Throughput target has no protocol | planned for v0.2: a `bench` command that writes JSON with hardware details |
 | E4 | minor | Reruns duplicate rows; `record_id` undefined without an input ID | planned for v0.2: content-hash record IDs and a run key |
 | E5 | minor | Excel coercion (dates, scientific notation, lost leading zeros) | planned for v0.2: contract checks flag them |
