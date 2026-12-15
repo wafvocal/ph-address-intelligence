@@ -37,20 +37,33 @@ would make the same seed produce different cases.
 ## 2. Expectations: what a resolver that never guesses can know
 
 Scoring against the truth alone would reward guessing. Given only `PUROK 2, SAN ISIDRO`, a
-resolver that picks one of the San Isidros will sometimes be right by luck. The oracle works
-from the written facts alone and finds the towns that fit everything written:
+resolver that picks one of the San Isidros will sometimes be right by luck. The oracle reads
+the written parts the way a resolver must, without being told which part is the town, the
+province or the barangay:
 
-1. Start with the towns whose name matches the written town. `CITY OF X` keeps only cities.
-2. Keep the ones in the written province, or in Metro Manila when `NCR` is written.
-3. Narrow by a written ZIP if that ZIP belongs to a single town.
-4. Narrow by the written barangay if only some candidates have a barangay of that name.
-5. If no town is written, a barangay name that exists in only one town in the country still
-   identifies the town.
+1. Every part written exactly may be any place type. A town is a candidate when every written
+   part has a consistent reading under it: the part is the town's name, its province's name,
+   or one of its barangays.
+2. A part written with city wording (`QUEZON CITY`) can only be a city's name.
+3. By convention the last place part before the province is the town. If some candidate is
+   named by that part, only those candidates remain.
+4. Metro Manila written keeps the Metro Manila candidates.
+5. A ZIP may choose among the towns named in the text (two cities named Talisay) or narrow a
+   reading with no named town, but it never overrides a named town. `…, SANTA MARIA, 2443,
+   PANGASINAN` reads as the town of Santa Maria even though 2443 is Umingan's ZIP, so the true
+   town (Umingan, with a barangay Santa Maria) is `abstain`.
+6. If no town fits every part, the barangay part is dropped (it may be one the reader can't
+   place) and the rest is read again.
+
+The oracle compares names with its own normaliser (`synth/oracle_keys.py`), not with the
+resolver's `ph_address.text`, so a wrong equivalence in either one can't hide; a differential
+test checks they agree on every PSGC name. Roman numerals and digits name the same barangay
+(`III` and `3`).
 
 | Field | `fill` | `either` | `abstain` |
 |---|---|---|---|
-| town | written exactly, one candidate left | typo in the name, or implied by a unique barangay | several candidates, or nothing written |
-| barangay | written exactly, unique in a settled town | typo or OCR numeral, or the town has one barangay | not written, or the town is unsettled |
+| town | written exactly, one candidate left | a typo whose corrected name leaves one candidate, or implied by a unique barangay | several candidates, nothing written, or a typo in an ambiguous name |
+| barangay | written exactly, unique in a settled town | a typo or OCR numeral in a name unique in its town, or the town has one barangay | not written, the town is unsettled, or a typo in a name shared in the town |
 | province | written, or follows from a settled town | follows from an inferred town | candidates span several provinces |
 
 In scoring (`eval/metrics.py`), a filled value where the oracle expected `abstain` counts as a
@@ -84,6 +97,10 @@ precision of `correct`: how often the system is right when it overrides a person
 |---|---|---|
 | `realistic` | population-weighted barangays, default noise | behaviour on a plausible mix of addresses |
 | `adversarial` | only towns and barangays with ambiguous names (tautonyms, shared names, names of other provinces), uniform weights, province dropped half the time | test whether the resolver holds back when it should |
+| `shifted` | population-weighted, every noise rate doubled, more minimal entries, a layout with the parts in reverse order (province first) | test robustness to a distribution the resolver wasn't tuned on |
+
+Seed 7 is the hold-out seed for published numbers: `ph-address synth` refuses it unless
+`--holdout` is passed. Typos are never allowed to spell a real place name.
 
 The lists of ambiguous names are computed from PSGC (`reference/homonyms.py`), so nobody has to
 maintain them by hand, and they change with the PSGC edition.
@@ -128,11 +145,8 @@ expectations and staff errors.
 - The ZIP index matches about 75% of PHLPost entries to a single town. It drops the other 25%
   instead of picking a town for them.
 - In v0.1, Manila's districts are scored as the City of Manila.
-- The oracle reads roles, not text. In `…, SANTA MARIA, 2443, PANGASINAN` (true town Umingan,
-  no town written) it knows SANTA MARIA is the barangay and settles the town from the ZIP. But
-  Santa Maria is also a town in Pangasinan, so a careful reader sees two readings. Such cases
-  can be labelled `fill` or `either` when `abstain` would be fairer.
-- A typo'd town is labelled `either` even when the corrected name would still be ambiguous,
-  and typos aren't checked against real place names.
-- The oracle and the resolver share the name keys in `ph_address.text`, so a wrong equivalence
-  there would be invisible to the benchmark.
+- The oracle assumes the usual order (barangay, town, province). For the province-first layout
+  it relies on the part next to the province being the town, which holds for this generator
+  but not for every real entry.
+- The oracle and the resolver were written by the same author. Separate normalisers and a
+  differential test reduce shared blind spots; an independent real-world set is still needed.
