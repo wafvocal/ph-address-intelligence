@@ -88,8 +88,18 @@ def test_the_province_part_is_never_read_as_a_barangay(oracle: Oracle, gaz: Gaze
     assert _names(gaz, oracle.candidates(written)) == {"Baras (Rizal)"}
 
 
-def test_a_wrongly_added_metro_manila_leaves_the_town_unsettled(oracle: Oracle) -> None:
+def test_a_wrongly_added_metro_manila_makes_the_town_optional(
+    oracle: Oracle, gaz: Gazetteer
+) -> None:
+    # town and province agree; only the appended "METRO MANILA" contradicts them
     written = Written(
-        style="formal", town_status="exact", town_text="BORONGAN", wrong_metro_manila=True
+        style="formal",
+        town_status="exact",
+        town_text="CALAMBA CITY",
+        town_city_form=True,
+        province="Laguna",
+        wrong_metro_manila=True,
     )
-    assert oracle.candidates(written) == set()
+    codes = oracle.candidates(written)
+    assert _names(gaz, codes) == {"City of Calamba (Laguna)"}
+    assert oracle.metro_conflict(written, codes)

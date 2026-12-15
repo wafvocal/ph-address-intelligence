@@ -99,8 +99,8 @@ class Oracle:
            but never overrides a named town.
         4. The part after the town is the province (or, for a tautonym, the town's own name),
            never a barangay.
-        5. "Metro Manila" written keeps the Metro Manila readings; when none fits, the address
-           contradicts itself and no town is settled.
+        5. "Metro Manila" written keeps the Metro Manila readings. When none fits, the other
+           parts are read without it, and `metro_conflict` reports the contradiction.
 
         If no town fits every part, the barangay part is dropped (it may be one the reader
         can't place) and the rest is read again.
@@ -132,7 +132,7 @@ class Oracle:
                 for role, part_key in parts
             )
         }
-        if self._metro_written(written):
+        if self._metro_written(written) and any(self.is_ncr.get(city) for city in found):
             found = {city for city in found if self.is_ncr.get(city)}
         position_key = town_key or next((k for role, k in parts if role == "barangay"), None)
         by_position = {city for city in found if self.name_key.get(city) == position_key}
@@ -142,6 +142,10 @@ class Oracle:
         if zip_city in found and (not named or zip_city in named):
             found = {zip_city}
         return found
+
+    def metro_conflict(self, written: Written, codes: set[str]) -> bool:
+        """Metro Manila is written but none of the readings is in Metro Manila."""
+        return self._metro_written(written) and not any(self.is_ncr.get(c) for c in codes)
 
     @staticmethod
     def _metro_written(written: Written) -> bool:
@@ -183,6 +187,10 @@ class Oracle:
             town = EITHER if codes == {truth.city_code} else ABSTAIN
         else:
             town = EITHER if settled else ABSTAIN
+        if town == FILL and self.metro_conflict(written, codes):
+            # the other parts settle the town but "Metro Manila" contradicts them: filling the
+            # town they settle is reasonable, and so is leaving it blank
+            town = EITHER
 
         bkey = oracle_keys.barangay(written.barangay_text)
         unique_in_town = self.bgy_keys[truth.city_code].get(bkey) == 1
