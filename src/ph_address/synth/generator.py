@@ -61,8 +61,11 @@ def _code_state() -> dict[str, Any]:
 OLD_ADDRESS_ATTEMPTS = 5
 
 
-def case_rng(seed: int, suite: str, index: int) -> random.Random:
-    return random.Random(f"{GENERATOR_VERSION}:{seed}:{suite}:{index}")
+def case_rng(seed: int, suite: str, index: int, stage: str = "") -> random.Random:
+    """The random stream of one stage of one case. Each stage has its own stream, so changing
+    the noise in one stage (a sweep, say) leaves the draws of the others as they were."""
+    key = f"{GENERATOR_VERSION}:{seed}:{suite}:{index}"
+    return random.Random(f"{key}:{stage}" if stage else key)
 
 
 class Generator:
@@ -82,16 +85,21 @@ class Generator:
         self.risky_towns, self.risky_bgys = homonyms.risky_towns(), homonyms.risky_barangays()
 
     def case(self, index: int) -> dict[str, Any]:
-        rng = case_rng(self.seed, self.suite, index)
+        def stream(stage: str = "") -> random.Random:
+            return case_rng(self.seed, self.suite, index, stage)
+
+        rng = stream()  # the true place first, then what gets written
         truth = self.sampler.sample(rng)
         written = compose(truth, rng, self.config, self.suite, self.oracle.is_place)
-        self._old_address(truth, written, rng)
+        self._old_address(truth, written, stream("old_address"))
+        surface = stream("surface")
         rendered = render(
-            written, rng, self.config.surface.form_labels, self.config.surface.zip_joined
+            written, surface, self.config.surface.form_labels, self.config.surface.zip_joined
         )
-        rendered = add_surface_noise(rendered, rng, self.config)
+        rendered = add_surface_noise(rendered, surface, self.config)
         expect = self.oracle.expect(truth, written)
-        staff = self.staff.simulate(truth, expect, rng)
+        no_address = "placeholder" in written.ops
+        staff = self.staff.simulate(truth, expect, stream("staff"), no_address)
         return {
             "case_id": f"{self.suite[:3]}-{self.seed}-{index:06d}",
             "suite": self.suite,

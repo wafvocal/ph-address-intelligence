@@ -70,7 +70,8 @@ def render(
     # a form keeps every slot, so only parts with a real value count as adjacent
     slots = [slot if text and text not in vocab.NULL_FILLERS else "" for slot, text in components]
     eligible = any(a == "zip" and b == "province" for a, b in itertools.pairwise(slots))
-    zip_joined = eligible and zip_join_rate > 0 and rng.random() < zip_join_rate
+    # map-app style never meets a labeled form template ("2428 PROVINCE: ...")
+    zip_joined = eligible and not labeled and zip_join_rate > 0 and rng.random() < zip_join_rate
     pieces: list[str] = []
     spans: list[tuple[int, int, str]] = []
     ops: list[str] = []

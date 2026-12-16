@@ -132,3 +132,17 @@ def test_a_joined_zip_is_the_real_zip_right_before_the_province() -> None:
         zip_start, zip_end = spans["zip"]
         assert case["clean_text"][zip_start:zip_end] == case["truth_zip"]
         assert case["clean_text"][zip_end : spans["province"][0]] == " "
+
+
+def test_rows_with_no_address_always_go_to_review() -> None:
+    for case in cases(forced(content={"placeholder": 1.0})):
+        assert case["expected_action"] == "flag"
+
+
+def test_changing_the_surface_noise_leaves_the_other_stages_paired() -> None:
+    quiet = cases(SynthConfig().scaled(0.5), n=200)
+    loud = cases(SynthConfig().scaled(2), n=200)
+    for a, b in zip(quiet, loud, strict=True):
+        assert a["truth_barangay_code"] == b["truth_barangay_code"]
+        assert a["style"] == b["style"]
+        assert (a["staff_error"], a["staff_town"]) == (b["staff_error"], b["staff_town"])

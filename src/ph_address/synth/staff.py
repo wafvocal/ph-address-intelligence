@@ -8,7 +8,7 @@ be scored exactly when we know which values are wrong and why.
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from ph_address.reference.gazetteer import Gazetteer, Town
 from ph_address.synth.compose import typo
@@ -54,7 +54,16 @@ class StaffSimulator:
             expected_action=expected_action,
         )
 
-    def simulate(self, truth: Truth, expect: Expectation, rng: random.Random) -> StaffValues:
+    def simulate(
+        self, truth: Truth, expect: Expectation, rng: random.Random, no_address: bool = False
+    ) -> StaffValues:
+        """The staff-typed values for one case. When the address says nothing about the place
+        (a placeholder), no typed value can be checked against it, so whatever was typed the
+        row goes to review ("flag"): the text can't tell a right value from a wrong one."""
+        values = self._simulate(truth, expect, rng)
+        return replace(values, expected_action="flag") if no_address else values
+
+    def _simulate(self, truth: Truth, expect: Expectation, rng: random.Random) -> StaffValues:
         names = list(self.weights)
         error = rng.choices(names, weights=[self.weights[name] for name in names])[0]
         town = truth.town
