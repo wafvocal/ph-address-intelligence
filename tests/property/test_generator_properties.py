@@ -10,7 +10,7 @@ from ph_address.reference.gazetteer import Gazetteer
 from ph_address.synth.generator import Generator, generate
 
 pytestmark = pytest.mark.slow
-EXPECTATIONS = {"fill", "either", "abstain"}
+EXPECTATIONS = {"fill", "either", "abstain", "conflict"}
 ACTIONS = {"keep", "respell", "fill", "correct", "flag", "keep_valid_psgc"}
 SETTINGS = settings(
     max_examples=150, deadline=None, suppress_health_check=[HealthCheck.function_scoped_fixture]

@@ -33,6 +33,7 @@ CODES = {
     "lucky_guess": "g",
     "missed": "m",
     "acceptable_blank": "a",
+    "conflict": "x",
     "right_blank": "b",
     "right_empty": "e",
 }
@@ -49,6 +50,7 @@ OUTCOME_COST = {
     "right": 0,
     "right_blank": 0,
     "right_empty": 0,
+    "conflict": 0,  # the same whatever the resolver does
 }  # lower bound, so abstaining on everything can't pass
 
 

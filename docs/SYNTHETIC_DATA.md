@@ -41,9 +41,11 @@ resolver that picks one of the San Isidros will sometimes be right by luck. The 
 the written parts the way a resolver must, without being told which part is the town, the
 province or the barangay:
 
-1. Every part written exactly may be any place type. A town is a candidate when every written
-   part has a consistent reading under it: the part is the town's name, its province's name,
-   or one of its barangays.
+1. A part's role comes from its position, never from what it really is: the last place part
+   is the province if it's a province name, the part before it is the town, and earlier parts
+   are barangays (a province-first layout is read in reverse). A town is a candidate when
+   every written part has a consistent reading under it: the part is the town's name, its
+   province's name, or one of its barangays.
 2. A part written with city wording (`QUEZON CITY`) can only be a city's name.
 3. By convention the last place part before the province is the town. If some candidate is
    named by that part, only those candidates remain.
@@ -56,14 +58,19 @@ province or the barangay:
    barangay: in `BARAS, RIZAL` the province is Rizal, even though Baras in Catanduanes has a
    barangay called Rizal.
 7. "Metro Manila" written, whether it belongs there or was wrongly appended, means the town must
-   be in Metro Manila. When no Metro Manila reading fits, the address contradicts itself and no
-   town is settled.
+   be in Metro Manila. When no Metro Manila reading fits, the other parts are read without it,
+   and a town they settle is `either`: filling it is reasonable, and so is leaving it blank.
 8. If no town fits every part, the barangay part is dropped (it may be one the reader can't
    place) and the rest is read again.
 
-The province label follows from the readings alone, never from the truth: the same text gets
-the same label whatever place produced it. A barangay name shared by several barangays of its
-town is `abstain`.
+Because roles come from position, the same text has the same readings whatever place
+produced it. When those readings leave exactly one place and it isn't the true one, the text
+points elsewhere: `BALETE, BATANGAS` written for barangay Balete of Batangas City, with the
+province left out, reads as the town of Balete. No answer can be scored as right or wrong
+there, so the case is labeled `conflict`, left out of every rate and counted. About 0.5% of
+realistic and 0.9% of adversarial cases are conflicts. A barangay name shared by several
+barangays of its town is `abstain`, unless a bracket that tells them apart was written
+(`SAN JOSE (JARO)` in Iloilo City).
 
 The oracle compares names with its own normalizer (`synth/oracle_keys.py`), not with the
 resolver's `ph_address.text`, so a wrong equivalence in either one can't hide; a differential
@@ -75,6 +82,8 @@ test checks they agree on every PSGC name. Roman numerals and digits name the sa
 | town | written exactly, one candidate left | a typo whose corrected name leaves one candidate, or implied by a unique barangay | several candidates, nothing written, or a typo in an ambiguous name |
 | barangay | written exactly, unique in a settled town | a typo or OCR numeral in a name unique in its town, or the town has one barangay | not written, the town is unsettled, or a typo in a name shared in the town |
 | province | written, or follows from a settled town | follows from an inferred town | candidates span several provinces |
+
+`conflict`, for every field: the readings leave one place, and it isn't the true one.
 
 In scoring (`eval/metrics.py`), a filled value where the oracle expected `abstain` counts as a
 lucky guess. A blank where it expected `either` is acceptable. Metro Manila has no province,
@@ -115,17 +124,17 @@ a name (`II` or `2`, `STA.` or `SANTA`, `QC` or `QUEZON CITY`) aren't noise, so 
 fixed. Each stage of a case draws from its own random stream, so every level has the same
 places, layouts and staff values, and only the noise differs.
 
-On generator version 7, 5,000 realistic cases per level:
+On generator version 8, 5,000 realistic cases per level, conflict cases left out:
 
 | Noise | Town recall | Town false-fill rate | Wrong towns: province read as town | Wrong towns: other |
 |---|---|---|---|---|
-| 0.5× | 73.3% [72.0, 74.6] | 19.4% [18.2, 20.6] | 739 | 68 |
-| 1× | 69.4% [68.0, 70.7] | 19.5% [18.3, 20.8] | 660 | 84 |
-| 2× | 63.3% [61.8, 64.8] | 19.7% [18.4, 21.1] | 525 | 110 |
+| 0.5× | 74.0% [72.7, 75.2] | 17.3% [16.2, 18.5] | 666 | 39 |
+| 1× | 70.7% [69.3, 72.0] | 17.0% [15.8, 18.3] | 585 | 52 |
+| 2× | 64.4% [62.9, 65.9] | 16.7% [15.5, 18.1] | 453 | 76 |
 
 Doubling the noise from 1× costs B0 about six points of town recall. Its false-fill rate
 stays flat, but only because two trends cancel: with fewer towns filled, fewer provinces get
-read as towns, while errors caused by the noise itself grow from 8% to 17% of the wrong towns.
+read as towns, while errors caused by the noise itself grow from 8% to 14% of the wrong towns.
 The province-as-town flaw is still most of B0's errors, and noise is a growing part of the
 rest. One seed is shown, with Wilson intervals; the cases cluster by town, so the true
 uncertainty is wider.
@@ -194,7 +203,11 @@ expectations and staff errors.
   written ZIP always points to exactly one town here. Real ZIPs are messier, so the benefit of a
   ZIP is overstated, and the "ZIP written" slice is confounded with the kind of town.
 - Fake contact lines use the `0900-000-NNNN` pattern, which no Philippine network assigns.
-- In v0.1, Manila's districts are scored as the City of Manila.
+- Manila's districts are scored as the City of Manila; a predicted district code counts as
+  the city.
+- The published hold-out numbers (generator version 3, tag `bench-holdout-g3`) predate the
+  `conflict` label and the position-based reading, so a few of their cases carry labels the
+  current oracle would call conflicts. The 23 December release re-runs them.
 - The oracle assumes the usual order (barangay, town, province). For the province-first layout
   it relies on the part next to the province being the town, which holds for this generator
   but not for every real entry.

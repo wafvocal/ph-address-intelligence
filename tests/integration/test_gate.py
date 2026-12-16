@@ -68,17 +68,15 @@ def test_a_run_with_more_new_errors_than_fixes_fails(run: dict[str, Path]) -> No
     assert "town cost" in output
 
 
-def test_a_resolver_that_fills_nothing_fails(run: dict[str, Path]) -> None:
+def test_a_resolver_that_fills_nothing_fails_the_release_targets(run: dict[str, Path]) -> None:
     blank = pd.read_parquet(run["preds"]).assign(
         pred_city_code=None, pred_barangay_code=None, pred_province=None
     )
     path = _write(run, blank, "blank.parquet")
-    code, output = _gate(run, path)
-    assert code == 1
-    # province answers are mostly right, so losing them raises the cost; B0's town answers
-    # cost more than blanks at 49 to 1, so only the release targets stop "fill nothing" there
-    assert "province cost" in output
+    # At 49 to 1, B0's answers cost about as much as blanks, so the regression rule alone may
+    # let this through; the release targets are what must stop it
     code, output = _gate(run, path, "--targets")
+    assert code == 1
     assert "undefined" in output  # no fills: the false-fill target can't be met
 
 

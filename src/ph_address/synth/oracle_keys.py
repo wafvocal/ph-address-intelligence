@@ -64,3 +64,10 @@ def barangay(text: str) -> str:
 def province(text: str) -> str:
     """Comparison key of a province name, with an optional 'PROVINCE OF' dropped."""
     return re.sub(r"^PROVINCEOF", "", plain(text).replace(" ", ""))
+
+
+def barangay_with_bracket(text: str) -> str:
+    """Like `barangay`, but a bracketed part is kept ("SAN JOSE (JARO)" and "SAN JOSE (AREVALO)"
+    stay apart): within one town, the bracket is what tells some barangays apart."""
+    words = plain(text).split()
+    return "".join(_ROMAN.get(word, word) for word in words)

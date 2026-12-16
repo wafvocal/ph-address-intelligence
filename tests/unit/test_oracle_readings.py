@@ -125,3 +125,89 @@ def test_a_short_form_names_its_city(
 
 def gaz_province(gaz: Gazetteer, name: str) -> str | None:
     return next(town.province for town in gaz.towns.values() if town.name == name)
+
+
+def test_the_same_text_reads_the_same_whatever_it_really_is(
+    oracle: Oracle, gaz: Gazetteer
+) -> None:
+    # "BALETE, BATANGAS" from the town of Balete in Batangas, and from barangay Balete of
+    # Batangas City with the province left out: a reader sees the same two parts either way
+    town_and_province = Written(
+        style="formal",
+        components=[("town", "BALETE"), ("province", "BATANGAS")],
+        town_status="exact",
+        town_text="BALETE",
+        province="Batangas",
+    )
+    barangay_and_city = Written(
+        style="formal",
+        components=[("barangay", "BALETE"), ("town", "BATANGAS")],
+        barangay_status="exact",
+        barangay_text="BALETE",
+        town_status="exact",
+        town_text="BATANGAS",
+    )
+    first, second = oracle.candidates(town_and_province), oracle.candidates(barangay_and_city)
+    assert first == second
+    assert _names(gaz, first) == {"Balete (Batangas)"}
+
+
+def test_a_unique_reading_of_another_place_is_a_conflict(oracle: Oracle, gaz: Gazetteer) -> None:
+    import dataclasses
+    import random
+
+    from ph_address.synth.generator import Generator
+
+    city = next(t for t in gaz.towns.values() if t.name == "Batangas City")
+    balete = next(
+        b for b in gaz.barangays.values() if b.town_code == city.code and b.name == "Balete"
+    )
+    sampled = Generator(seed=3).sampler.sample(random.Random(0))
+    truth = dataclasses.replace(
+        sampled, town=city, city_code=city.code, barangay=balete, province=city.province
+    )
+    # barangay Balete of Batangas City, province left out: the text reads as Balete town
+    written = Written(
+        style="formal",
+        components=[("barangay", "BALETE"), ("town", "BATANGAS")],
+        barangay_status="exact",
+        barangay_text="BALETE",
+        town_status="exact",
+        town_text="BATANGAS",
+    )
+    expectation = oracle.expect(truth, written)
+    assert (expectation.town, expectation.barangay) == ("conflict", "conflict")
+
+
+def test_a_written_bracket_tells_shared_barangay_names_apart(
+    oracle: Oracle, gaz: Gazetteer
+) -> None:
+    import dataclasses
+    import random
+
+    from ph_address.synth.generator import Generator
+
+    city = next(t for t in gaz.towns.values() if t.name == "City of Iloilo")
+    jaro = next(
+        b
+        for b in gaz.barangays.values()
+        if b.town_code == city.code and b.name.startswith("San Jose") and "Jaro" in b.name
+    )
+    sampled = Generator(seed=3).sampler.sample(random.Random(0))
+    truth = dataclasses.replace(
+        sampled, town=city, city_code=city.code, barangay=jaro, province=city.province
+    )
+
+    def written(barangay_text: str) -> Written:
+        return Written(
+            style="formal",
+            barangay_status="exact",
+            barangay_text=barangay_text,
+            town_status="exact",
+            town_text="CITY OF ILOILO",
+            town_city_form=True,
+            province="Iloilo",
+        )
+
+    assert oracle.expect(truth, written(jaro.name.upper())).barangay == "fill"
+    assert oracle.expect(truth, written("SAN JOSE")).barangay == "abstain"

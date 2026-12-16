@@ -28,7 +28,7 @@ from ph_address.synth.render import Rendered, add_surface_noise, render
 from ph_address.synth.sampler import GoldSampler, Truth
 from ph_address.synth.staff import StaffSimulator, StaffValues
 
-GENERATOR_VERSION = "7"  # bump when the same seed would produce different cases
+GENERATOR_VERSION = "8"  # bump when the same seed would produce different cases
 
 
 def _code_state() -> dict[str, Any]:

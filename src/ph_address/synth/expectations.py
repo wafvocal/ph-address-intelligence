@@ -26,7 +26,9 @@ from ph_address.synth import oracle_keys
 from ph_address.synth.compose import Written
 from ph_address.synth.sampler import Truth
 
-FILL, EITHER, ABSTAIN = "fill", "either", "abstain"
+FILL, EITHER, ABSTAIN, CONFLICT = "fill", "either", "abstain", "conflict"
+ADMIN_FACTS = ("barangay", "town", "province")
+Part = tuple[str, str, bool]  # (role read from its position, comparison key, city wording)
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,23 +73,57 @@ class Oracle:
             self.bgy_keys[city][bkey] += 1
             self.cities_by_barangay[bkey].add(city)
         self.bgy_count = {code: sum(keys.values()) for code, keys in self.bgy_keys.items()}
+        # the same, keeping a bracketed part such as "(JARO)" that tells shared names apart
+        self.bgy_full_keys: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+        for bgy in gaz.barangays.values():
+            city = self.city(gaz.towns[bgy.town_code])
+            self.bgy_full_keys[city][oracle_keys.barangay_with_bracket(bgy.name)] += 1
         self.province_names = {key for key in self.province_key.values() if key}
 
     def city(self, town: Town) -> str:
         return self.manila_code if town.is_manila_district else town.code
 
-    def _parts(self, written: Written) -> list[tuple[str, str]]:
-        """(role in the truth, key) of each admin part written exactly."""
-        parts = []
-        if written.barangay_status == "exact":
-            parts.append(("barangay", oracle_keys.barangay(written.barangay_text)))
-        if written.town_status == "exact":
-            parts.append(("town", oracle_keys.town(written.town_text)))
-        if written.province:
-            parts.append(("province", oracle_keys.province(written.province)))
-        return parts
+    def _parts(self, written: Written, town_key: str | None = None) -> list[Part]:
+        """(role, key, city wording) of each admin part a reader can read, with the role taken
+        from the part's position, never from what the part really is: by convention the last
+        place part is the province if it's a province name, the part before it is the town, and
+        earlier parts are barangays. A misspelled part keeps its position but can't be read;
+        `town_key` reads a misspelled town as its corrected name."""
+        facts: list[str] = []
+        for slot, _text in written.components:
+            if slot in ADMIN_FACTS and slot not in facts:  # a repeated town is read once
+                facts.append(slot)
+        if written.style == "reversed":
+            facts.reverse()  # the layout puts the province first; read it in the usual order
+        if not facts:  # facts given directly, without a layout: the usual order
+            present = {
+                "barangay": written.barangay_status != "none",
+                "town": written.town_status != "none",
+                "province": bool(written.province),
+            }
+            facts = [fact for fact in ADMIN_FACTS if present[fact]]
+        keys = {
+            "barangay": oracle_keys.barangay(written.barangay_text)
+            if written.barangay_status == "exact"
+            else None,
+            "town": oracle_keys.town(written.town_text)
+            if written.town_status == "exact"
+            else town_key,
+            "province": oracle_keys.province(written.province) if written.province else None,
+        }
+        last_is_province = len(facts) >= 2 and keys[facts[-1]] in self.province_names
+        roles = ["barangay"] * len(facts)
+        if last_is_province:
+            roles[-1], roles[-2] = "province", "town"
+        elif facts:
+            roles[-1] = "town"
+        return [
+            (role, key, fact == "town" and written.town_city_form)
+            for role, fact in zip(roles, facts, strict=True)
+            if (key := keys[fact]) is not None
+        ]
 
-    def candidates(self, written: Written, parts: list[tuple[str, str]] | None = None) -> set[str]:
+    def candidates(self, written: Written, parts: list[Part] | None = None) -> set[str]:
         """City-level codes for which every written part has a consistent reading.
 
         Three rules a careful reader applies, in order:
@@ -107,38 +143,37 @@ class Oracle:
         """
         parts = self._parts(written) if parts is None else parts
         found = self._consistent(written, parts)
-        if not found and any(role == "barangay" for role, _ in parts):
+        if not found and any(role == "barangay" for role, _, _ in parts):
             found = self._consistent(written, [p for p in parts if p[0] != "barangay"])
         return found
 
-    def _consistent(self, written: Written, parts: list[tuple[str, str]]) -> set[str]:
+    def _consistent(self, written: Written, parts: list[Part]) -> set[str]:
         zip_city = self._zip_city(written.zip_code)
-        if not any(role != "province" for role, _ in parts):
+        if not any(role != "province" for role, _, _ in parts):
             return {zip_city} if zip_city else set()
-        town_key = next((k for role, k in parts if role == "town"), None)
-        city_form = written.town_city_form and town_key is not None
+        town_key = next((k for role, k, _ in parts if role == "town"), None)
         pool: set[str] = set()
-        for role, part_key in parts:
+        for role, part_key, name_only in parts:
             if role == "province":
                 continue
             pool |= self.cities_by_name.get(part_key, set())
-            if not (city_form and role == "town"):
+            if not name_only:
                 pool |= self.cities_by_barangay.get(part_key, set())
         found = {
             city
             for city in pool
             if all(
-                self._explains(city, part_key, role, city_form and role == "town")
-                for role, part_key in parts
+                self._explains(city, part_key, role, name_only)
+                for role, part_key, name_only in parts
             )
         }
         if self._metro_written(written) and any(self.is_ncr.get(city) for city in found):
             found = {city for city in found if self.is_ncr.get(city)}
-        position_key = town_key or next((k for role, k in parts if role == "barangay"), None)
+        position_key = town_key or next((k for role, k, _ in parts if role == "barangay"), None)
         by_position = {city for city in found if self.name_key.get(city) == position_key}
         if by_position:
             found = by_position
-        named = {city for city in found if self.name_key.get(city) in {k for _, k in parts}}
+        named = {city for city in found if self.name_key.get(city) in {k for _, k, _ in parts}}
         if zip_city in found and (not named or zip_city in named):
             found = {zip_city}
         return found
@@ -174,36 +209,57 @@ class Oracle:
             return None
         return self.city(self.gaz.towns[self.zips.towns_by_zip[zip_code]])
 
-    def expect(self, truth: Truth, written: Written) -> Expectation:
+    def _town_label(self, truth: Truth, written: Written) -> tuple[str, set[str]]:
+        """The town's label and the readings it rests on. A reading that is unique but names
+        another place means the text itself points elsewhere: no resolver can be scored on
+        such a case either way, so it's labeled `conflict`."""
         codes = self.candidates(written)
-        settled = codes == {truth.city_code}
-        if written.town_status == "exact":
-            town = FILL if settled else ABSTAIN
-        elif written.town_status == "typo":
+        if written.town_status == "typo":
             # recoverable only if the corrected name would settle the town
-            corrected = [p for p in self._parts(written) if p[0] != "town"]
-            corrected.append(("town", self.name_key.get(truth.city_code, "")))
+            corrected = self._parts(written, town_key=self.name_key.get(truth.city_code, ""))
             codes = self.candidates(written, corrected)
-            town = EITHER if codes == {truth.city_code} else ABSTAIN
+            settled_label = EITHER
         else:
-            town = EITHER if settled else ABSTAIN
-        if town == FILL and self.metro_conflict(written, codes):
-            # the other parts settle the town but "Metro Manila" contradicts them: filling the
-            # town they settle is reasonable, and so is leaving it blank
-            town = EITHER
+            settled_label = FILL if written.town_status == "exact" else EITHER
+        if codes == {truth.city_code}:
+            town = settled_label
+            if town == FILL and self.metro_conflict(written, codes):
+                # the other parts settle the town but "Metro Manila" contradicts them: filling
+                # the town they settle is reasonable, and so is leaving it blank
+                town = EITHER
+        elif len(codes) == 1:
+            town = CONFLICT
+        else:
+            town = ABSTAIN
+        return town, codes
 
-        bkey = oracle_keys.barangay(written.barangay_text)
-        unique_in_town = self.bgy_keys[truth.city_code].get(bkey) == 1
-        if written.barangay_status == "exact" and town != ABSTAIN and unique_in_town:
+    def _barangay_unique(self, truth: Truth, written: Written) -> bool:
+        """The written barangay names one barangay of the true town: by its name, or, when the
+        name is shared, by a bracket that was written and tells them apart ("SAN JOSE (JARO)")."""
+        keys = self.bgy_keys[truth.city_code]
+        if keys.get(oracle_keys.barangay(written.barangay_text)) == 1:
+            return True
+        full = oracle_keys.barangay_with_bracket(written.barangay_text)
+        return "(" in written.barangay_text and self.bgy_full_keys[truth.city_code].get(full) == 1
+
+    def expect(self, truth: Truth, written: Written) -> Expectation:
+        town, codes = self._town_label(truth, written)
+        known = town in (FILL, EITHER)
+
+        if town == CONFLICT:
+            barangay = CONFLICT  # the text points to another town, so to another barangay
+        elif (
+            written.barangay_status == "exact" and known and self._barangay_unique(truth, written)
+        ):
             barangay = FILL if town == FILL else EITHER
-        elif written.barangay_status == "typo" and town != ABSTAIN:
+        elif written.barangay_status == "typo" and known:
             # recoverable only if the true name is unique in the town
             true_key = oracle_keys.barangay(truth.barangay.name)
             unique = self.bgy_keys[truth.city_code].get(true_key) == 1
             barangay = EITHER if unique else ABSTAIN
-        elif written.barangay_status == "exact" and town != ABSTAIN:
+        elif written.barangay_status == "exact" and known:
             barangay = ABSTAIN  # the name is shared by several barangays of the town
-        elif self.bgy_count.get(truth.city_code) == 1 and town != ABSTAIN:
+        elif self.bgy_count.get(truth.city_code) == 1 and known:
             barangay = EITHER  # the town has a single barangay
         else:
             barangay = ABSTAIN
@@ -220,6 +276,8 @@ class Oracle:
         elif codes and provinces == {truth.province}:
             metro_settles = truth.province is None and self._metro_written(written)
             province = FILL if metro_settles else EITHER
+        elif town == CONFLICT:
+            province = CONFLICT  # the reading's province isn't the true one
         else:
             province = ABSTAIN
         return Expectation(
