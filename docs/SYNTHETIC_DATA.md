@@ -23,9 +23,9 @@ says what that means for the scores.
 | Step | Module | Input → output | What it does |
 |---|---|---|---|
 | 1. Sample truth | `synth/sampler.py` | seed → `Truth` | Draws a barangay weighted by population (the PSA census figures in the PSGC data), so Metro Manila and CALABARZON come up about as often as they would in a customer base. `population_power: 0` makes the draw uniform. The site details (unit, building, street, block/lot, purok, sitio) follow a commercial, residential or rural profile picked from the barangay's urban/rural class. |
-| 2. Compose | `synth/compose.py` | `Truth` → `Written` | Chooses what gets written and how: the layout style (formal, form export, minimal), which admin parts appear, the town form (`CITY OF X`, `X CITY`, `X`), barangay labels, numerals (`II` as `2`, or the OCR misreading `11`), `STA.`, reduplicated spellings, typos, a dropped town or province, and a wrongly added `METRO MANILA`. `Written` keeps a record of each fact that made it into the text. |
-| 3. Render | `synth/render.py` | `Written` → `clean_text`, `spans` | Joins the parts. In form-export style, empty slots are filled with `N/A`, `-` or `.`. The spans give the character range of each part, which can later serve as gold segmentation for a sequence tagger. |
-| 4. Surface noise | `synth/render.py` | `clean_text` → `text` | Changes formatting only: case, dropped commas, newlines, underscores, extra spaces, trailing commas, mojibake (`Ã‘`), `?` in place of `Ñ`, landmark text, fake contact lines with placeholder phone numbers, map links and survey notes. The intent is that the address says the same thing afterwards; dropped commas and mojibake can still change how a parser splits it, which a metamorphic test has yet to check. |
+| 2. Compose | `synth/compose.py` | `Truth` → `Written` | Chooses what gets written and how: the layout style (formal, form export, minimal), which admin parts appear, the town form (`CITY OF X`, `X CITY`, `X`, or a short form such as `QC`, `GENSAN`, `CDO` or `SJDM`), barangay labels, numerals (`II` as `2`, or the OCR misreading `11`), `STA.`, reduplicated spellings, typos (a dropped, doubled or swapped letter, a sound-alike spelling such as `PH` for `F` or `V` for `B`, or two mistakes at once), a dropped town or province, a town written twice, and a wrongly added `METRO MANILA`. About 1% of entries are only a placeholder (`N/A`, `TO FOLLOW`, `SAME AS ABOVE`) and say nothing about the place. `Written` keeps a record of each fact that made it into the text. |
+| 3. Render | `synth/render.py` | `Written` → `clean_text`, `spans` | Joins the parts. In form-export style, empty slots are filled with `N/A`, `-` or `.`. Some entries were typed into a template, so each part carries its label (`BRGY:`, `CITY/MUN:`, `PROVINCE:`); the spans cover the values, not the labels. The spans give the character range of each part, which can later serve as gold segmentation for a sequence tagger. |
+| 4. Surface noise | `synth/render.py` | `clean_text` → `text` | Changes formatting only: case, dropped commas, glued words (`SAN JOSE,BATANGAS`, `BRGY.SAN JOSE`), newlines, underscores, extra spaces, trailing commas, mojibake (`Ã‘`), `?` in place of `Ñ`, landmark text, fake contact lines with placeholder phone numbers, map links and survey notes. The intent is that the address says the same thing afterwards; dropped commas and mojibake can still change how a parser splits it, which a metamorphic test has yet to check. |
 | 5. Oracle | `synth/expectations.py` | `Truth`, `Written` → expectation per field | See §2. |
 | 6. Staff values | `synth/staff.py` | `Truth`, expectation → `staff_*` | See §3. |
 
@@ -109,6 +109,11 @@ precision of `correct`: how often the system is right when it overrides a person
 | `adversarial` | only towns and barangays with ambiguous names (tautonyms, shared names, names of other provinces), uniform weights, province dropped half the time | test whether the resolver holds back when it should |
 | `shifted` | population-weighted, every noise rate doubled, more minimal entries, a layout with the parts in reverse order (province first) | test robustness to a distribution the resolver wasn't tuned on |
 
+`ph-address synth --noise-scale 0.5` (or `2`) multiplies every noise rate, and `make sweep`
+runs B0 at 0.5×, 1× and 2× on development seed 2. On generator version 5, doubling the noise
+cuts B0's town recall from about 74% to 64%, while its false-fill rate stays near 19% at every
+level: B0's wrong towns come from reading the province as a town, not from messy text.
+
 Seed 7 is the hold-out seed for published numbers: `ph-address synth` refuses it unless
 `--holdout` is passed. Typos are never allowed to spell a real place name.
 
@@ -143,6 +148,11 @@ expectations and staff errors.
 - every adversarial case has an ambiguous town or barangay name, and Metro Manila cases have no
   province.
 
+`tests/property/test_entry_operators.py` checks the real-world entry errors: a placeholder
+leaves every field to abstain, form labels stay outside the spans, glued words and a repeated
+town never change a label, a short form is read as its city, and operators that apply to
+every case appear at their configured rates within four standard errors.
+
 ## 7. Limits
 
 - A score on synthetic data says how the resolver behaves under controlled conditions. It isn't
@@ -150,6 +160,9 @@ expectations and staff errors.
   ([EVALUATION.md](EVALUATION.md)).
 - Street and building names are fictional. Taking real street names from OpenStreetMap inside
   each barangay is planned.
+- The city short forms are a short, hand-made list of forms that name exactly one city. Local
+  shorthand beyond it (`MANDA` for Mandaluyong, `LP` for Las Piñas) isn't generated, because a
+  reader outside the area might not know it.
 - The default noise rates are reasonable starting values, not measurements. Set them from a
   data-quality profile of your own data, copying the rates and never the content.
 - The ZIP index matches about 75% of PHLPost entries to a single town and drops the rest, so

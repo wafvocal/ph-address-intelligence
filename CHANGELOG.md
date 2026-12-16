@@ -5,6 +5,11 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 ### Added
+- Real-world entry errors in the generator: placeholder entries, form-template labels, city short
+  forms (QC, GENSAN, CDO, SJDM) that the oracle reads as their city, sound-alike and two-letter
+  misspellings, glued words and a repeated town (generator versions 4 and 5).
+- `ph-address synth --noise-scale` and `make sweep`, and a test that measured operator rates
+  match the configuration.
 - A predictions contract (`ph_address.eval.contracts`): predictions are checked before scoring,
   and `ph-address baseline` writes a provenance file so predictions for other cases are refused.
 - A town-cluster bootstrap for intervals, shown for the primary endpoints in report 01.
