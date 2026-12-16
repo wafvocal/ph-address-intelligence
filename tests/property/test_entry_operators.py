@@ -146,3 +146,60 @@ def test_changing_the_surface_noise_leaves_the_other_stages_paired() -> None:
         assert a["truth_barangay_code"] == b["truth_barangay_code"]
         assert a["style"] == b["style"]
         assert (a["staff_error"], a["staff_town"]) == (b["staff_error"], b["staff_town"])
+
+
+def _letters(text: str) -> str:
+    return "".join(char for char in text.upper() if char.isalnum())
+
+
+def test_every_written_fact_can_still_be_read_in_the_final_text() -> None:
+    """The formatting operators must leave what was written readable. Unlike comparing labels,
+    this reads the text itself, so an operator that damaged the address would fail it."""
+    noisy = (
+        "drop_comma",
+        "extra_spaces",
+        "newline_separator",
+        "underscore_separator",
+        "trailing_comma",
+        "leading_null",
+        "landmark",
+        "pii_contact",
+        "url",
+        "feasibility_note",
+        "form_labels",
+        "glued_words",
+        "zip_joined",
+    )
+    surface = dict.fromkeys(noisy, 0.5)
+    # mojibake and a lost Ñ damage letters on purpose; they're checked by their own tests
+    surface.update(mojibake=0.0, question_mark_loss=0.0)
+    config = forced(content={"repeated_part": 0.5, "old_address": 0.5}, surface=surface)
+    generator = Generator(seed=6, config=config)
+    for index in range(1500):
+        _truth, written, rendered, _expect, _staff = generator.build(index)
+        text = _letters(rendered.text)
+        facts = [written.province, written.zip_code]
+        facts += [written.town_text] if written.town_status != "none" else []
+        facts += [written.barangay_text] if written.barangay_status != "none" else []
+        for fact in filter(None, facts):
+            assert _letters(fact) in text, (index, fact, rendered.text)
+
+
+def test_conditional_operators_fire_at_their_rate_among_eligible_cases() -> None:
+    from scipy.stats import binomtest
+
+    config = SynthConfig()
+    generator = Generator(seed=8, config=config)
+    built = [generator.build(index) for index in range(6000)]
+    checks = {
+        "repeated_part": (
+            config.content.repeated_part,
+            lambda w: w.town_status != "none" and w.style != "form_export",
+        ),
+        "old_address": (config.content.old_address, lambda w: "placeholder" not in w.ops),
+    }
+    for operator, (rate, eligible) in checks.items():
+        pool = [written for _t, written, *_ in built if eligible(written)]
+        hits = sum(operator in written.ops for written in pool)
+        # two operators, so each gets half of a 0.001 false-alarm budget
+        assert binomtest(hits, len(pool), rate).pvalue > 0.0005, (operator, hits, len(pool))

@@ -23,10 +23,10 @@ from ph_address.reference.zips import load_zip_index
 from ph_address.synth import vocab
 from ph_address.synth.compose import Written, compose
 from ph_address.synth.config import Suite, SynthConfig
-from ph_address.synth.expectations import Oracle
-from ph_address.synth.render import add_surface_noise, render
+from ph_address.synth.expectations import Expectation, Oracle
+from ph_address.synth.render import Rendered, add_surface_noise, render
 from ph_address.synth.sampler import GoldSampler, Truth
-from ph_address.synth.staff import StaffSimulator
+from ph_address.synth.staff import StaffSimulator, StaffValues
 
 GENERATOR_VERSION = "7"  # bump when the same seed would produce different cases
 
@@ -59,6 +59,7 @@ def _code_state() -> dict[str, Any]:
 
 
 OLD_ADDRESS_ATTEMPTS = 5
+Built = tuple[Truth, Written, Rendered, Expectation, StaffValues]  # every stage of one case
 
 
 def case_rng(seed: int, suite: str, index: int, stage: str = "") -> random.Random:
@@ -85,6 +86,11 @@ class Generator:
         self.risky_towns, self.risky_bgys = homonyms.risky_towns(), homonyms.risky_barangays()
 
     def case(self, index: int) -> dict[str, Any]:
+        return self._row(index, self.build(index))
+
+    def build(self, index: int) -> Built:
+        """Every stage of one case, before it's flattened into a row (tests read `Written`)."""
+
         def stream(stage: str = "") -> random.Random:
             return case_rng(self.seed, self.suite, index, stage)
 
@@ -100,6 +106,10 @@ class Generator:
         expect = self.oracle.expect(truth, written)
         no_address = "placeholder" in written.ops
         staff = self.staff.simulate(truth, expect, stream("staff"), no_address)
+        return truth, written, rendered, expect, staff
+
+    def _row(self, index: int, built: Built) -> dict[str, Any]:
+        truth, written, rendered, expect, staff = built
         return {
             "case_id": f"{self.suite[:3]}-{self.seed}-{index:06d}",
             "suite": self.suite,
