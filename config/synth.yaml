@@ -18,6 +18,7 @@ content:
   saint_abbreviation: 0.5
   reduplication_variant: 0.5
   wrong_metro_manila: 0.01
+  placeholder: 0.01
 surface:
   upper: 0.6
   lower: 0.05
@@ -33,6 +34,7 @@ surface:
   pii_contact: 0.004
   url: 0.003
   feasibility_note: 0.002
+  form_labels: 0.03
 staff:
   weights:
     correct: 0.55

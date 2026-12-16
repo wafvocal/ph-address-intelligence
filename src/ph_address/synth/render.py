@@ -38,9 +38,17 @@ class Rendered:
     surface_ops: list[str] = field(default_factory=list)
 
 
-def render(written: Written, rng: random.Random) -> Rendered:
+_ALREADY_LABELED = ("BRGY", "BGY", "BARANGAY")
+
+
+def render(written: Written, rng: random.Random, label_rate: float = 0.0) -> Rendered:
+    """Join the components with ", ". With probability `label_rate` the entry was typed into a
+    form template, and each admin part gets its label ("PROVINCE: ..."); spans still cover
+    the value only."""
     components = written.components
-    if written.style == "form_export":  # fixed slots, blanks kept as filler values
+    labeled = label_rate > 0 and rng.random() < label_rate
+    placeholder = "placeholder" in written.ops  # the whole cell, never laid out as a form
+    if written.style == "form_export" and not placeholder:  # fixed slots, blanks as fillers
         by_slot = dict(components)
         # the region slot is optional on forms: kept only when something is written in it
         merged = [
@@ -60,12 +68,19 @@ def render(written: Written, rng: random.Random) -> Rendered:
         if pieces:
             pieces.append(", ")
             cursor += 2
+        has_value = bool(text) and text not in vocab.NULL_FILLERS
+        already = slot == "barangay" and text.startswith(_ALREADY_LABELED)
+        if labeled and has_value and slot in vocab.FORM_LABELS and not already:
+            label = f"{rng.choice(vocab.FORM_LABELS[slot])} "
+            pieces.append(label)
+            cursor += len(label)
         pieces.append(text)
-        if text and text not in vocab.NULL_FILLERS:
+        if has_value and slot != "placeholder":
             spans.append((cursor, cursor + len(text), slot))
         cursor += len(text)
     clean = "".join(pieces)
-    return Rendered(clean_text=clean, spans=spans, text=clean)
+    ops = ["form_labels"] if labeled else []
+    return Rendered(clean_text=clean, spans=spans, text=clean, surface_ops=ops)
 
 
 def _fake_phone(rng: random.Random) -> str:

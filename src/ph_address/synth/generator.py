@@ -27,7 +27,7 @@ from ph_address.synth.render import add_surface_noise, render
 from ph_address.synth.sampler import GoldSampler
 from ph_address.synth.staff import StaffSimulator
 
-GENERATOR_VERSION = "3"  # bump when the same seed would produce different cases
+GENERATOR_VERSION = "4"  # bump when the same seed would produce different cases
 
 
 def _code_state() -> dict[str, Any]:
@@ -81,7 +81,8 @@ class Generator:
         rng = case_rng(self.seed, self.suite, index)
         truth = self.sampler.sample(rng)
         written = compose(truth, rng, self.config, self.suite, self.oracle.is_place)
-        rendered = add_surface_noise(render(written, rng), rng, self.config)
+        rendered = render(written, rng, self.config.surface.form_labels)
+        rendered = add_surface_noise(rendered, rng, self.config)
         expect = self.oracle.expect(truth, written)
         staff = self.staff.simulate(truth, expect, rng)
         return {

@@ -49,6 +49,7 @@ class ContentNoise(_Strict):
     saint_abbreviation: Probability = 0.5  # SANTA -> STA.
     reduplication_variant: Probability = 0.5  # LAPU-LAPU -> LAPU LAPU / LAPULAPU
     wrong_metro_manila: Probability = 0.01  # "..., METRO MANILA" on a provincial address
+    placeholder: Probability = 0.01  # the whole entry is "N/A", "TO FOLLOW", "SAME AS ABOVE"...
 
 
 class SurfaceNoise(_Strict):
@@ -68,6 +69,7 @@ class SurfaceNoise(_Strict):
     pii_contact: Probability = 0.004
     url: Probability = 0.003
     feasibility_note: Probability = 0.002
+    form_labels: Probability = 0.03  # typed into a template: "BRGY: ..., CITY/MUN: ..."
 
 
 class StaffConfig(_Strict):

@@ -194,6 +194,11 @@ def compose(
     probs = STYLE_ADMIN[style]
     written = Written(style=style)
     parts = written.components
+    if rng.random() < config.content.placeholder:
+        # nothing about the place is written, so every field is left to abstain
+        written.ops.append("placeholder")
+        parts.append(("placeholder", rng.choice(vocab.PLACEHOLDERS)))
+        return written
 
     site = {slot: getattr(truth, slot) for slot in SITE_ORDER}
     if site["street"] and truth.house_no:

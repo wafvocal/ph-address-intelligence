@@ -118,6 +118,25 @@ BARANGAY_LABELS = ["BRGY.", "BRGY", "BGY.", "BARANGAY", "BRGY"]
 NCR_FORMS = ["METRO MANILA", "METRO MANILA", "NCR", "M.M."]
 COUNTRY_FORMS = ["PHILIPPINES", "PHILIPPINES", "PHILS.", "PH"]
 NULL_FILLERS = ["N/A", "NA", "-", "NONE", ".", ""]
+# whole entries that say nothing about the place
+PLACEHOLDERS = [
+    "N/A",
+    "NONE",
+    "-",
+    ".",
+    "TBA",
+    "TO FOLLOW",
+    "SAME AS ABOVE",
+    "SAME AS BILLING ADDRESS",
+    "NO ADDRESS",
+]
+# labels a form template puts before each part
+FORM_LABELS = {
+    "barangay": ["BRGY:", "BARANGAY:"],
+    "town": ["CITY/MUN:", "MUNICIPALITY:", "CITY:"],
+    "province": ["PROVINCE:", "PROV:"],
+    "zip": ["ZIP:", "ZIP CODE:"],
+}
 FEASIBILITY_NOTES = ["RECOMMENDED FOR SURVEY", "FOR SITE SURVEY", "SERVICEABLE - CHECK PLAN"]
 CONTACT_NAMES = ["JUAN DELA CRUZ", "MARIA CLARA", "PEDRO PENDUKO", "ANA REYES"]
 
