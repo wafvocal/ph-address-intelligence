@@ -57,10 +57,12 @@ rate is the share of addresses whose town the text doesn't settle that still got
 | adversarial | town | 80.7% [80.3, 81.2] | 19.1% [18.7, 19.6] | 54.6% | 6.9% [6.2, 7.5] |
 | shifted | town | 83.8% [83.4, 84.2] | 16.1% [15.7, 16.5] | 71.2% | 10.6% [9.7, 11.5] |
 
-The intervals treat every address as independent. Addresses from the same town aren't, so for
-claims about towns in general the honest intervals are wider: resampling whole towns puts the
-realistic town false-fill rate between 15.6% and 21.9%, about seven times the width shown here
-(report 01, section 3).
+The intervals treat every address as independent, which holds for this generator's mix of
+places but not for claims about places in general. Addresses from the same town or province
+share their names, and B0's main error (reading a province as a town) works province by
+province. Resampling whole towns puts the realistic town false-fill rate between 15.6% and
+21.9%; resampling whole provinces puts it between 9.2% and 28.0%, about 24 times the width
+shown here. The release targets are judged on this generator, not on places in general.
 
 The adversarial suite holds only ambiguous place names, and the shifted suite doubles every
 noise rate and adds a province-first layout. CI checks every push against a separate

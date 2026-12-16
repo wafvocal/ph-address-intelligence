@@ -63,15 +63,25 @@ hold-out suites' share of ambiguous cases):
 At 50,000 cases a resolver with a true guess rate of 1% or less passes reliably, which is why
 `make release` uses that size. Generating and scoring it takes a few minutes per suite.
 
-## Intervals when towns cluster
+## Intervals when cases cluster
 
 Wilson intervals assume every case is independent. Cases from the same town aren't, since they
-share the town's name and its neighbors. On the hold-out suites, resampling whole towns makes
-the town false-fill intervals about seven times wider than Wilson's (realistic: 15.6% to 21.9%
-against 18.2% to 19.0%). Wilson intervals are correct for this generator's mix of towns, but
-far too narrow for claims about towns in general or about real data. Reports therefore
-also show a town-clustered bootstrap (`ph_address.eval.intervals.cluster_bootstrap`) for the
-primary endpoints.
+share the town's name and its neighbors, and B0's main error, reading a province as a town of
+the same name, works at the level of the province. The right cluster is the coarsest level
+that shares the error's cause, so the width depends on it. Town false-fill rate on the
+hold-out suites, B0, 95% intervals:
+
+| Suite | Rate | Wilson | Towns resampled | Provinces resampled |
+|---|---|---|---|---|
+| realistic | 18.6% | 18.2% to 19.0% | 15.6% to 21.9% | 9.2% to 28.0% |
+| adversarial | 19.1% | 18.7% to 19.6% | 16.1% to 22.3% | 11.9% to 26.1% |
+| shifted | 16.1% | 15.7% to 16.5% | 13.5% to 19.1% | 8.7% to 23.1% |
+
+The release targets use Wilson bounds and say how a resolver behaves on this generator's mix
+of places, which is what a benchmark can measure. They are not claims about places in
+general, which would need the province-clustered width and real data. Reports show the
+clustered intervals beside the Wilson ones (`ph_address.eval.intervals.cluster_bootstrap`,
+which refuses fewer than 20 clusters).
 
 ## Evaluation data and the hold-out policy
 
