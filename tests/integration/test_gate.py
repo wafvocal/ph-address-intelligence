@@ -65,7 +65,7 @@ def test_a_run_with_more_new_errors_than_fixes_fails(run: dict[str, Path]) -> No
     worse["pred_city_code"] = "0102801000"  # every town filled with the same wrong town
     code, output = _gate(run, _write(run, worse, "worse.parquet"))
     assert code == 1
-    assert "town bad fills" in output
+    assert "town cost" in output
 
 
 def test_a_resolver_that_fills_nothing_fails(run: dict[str, Path]) -> None:
@@ -75,7 +75,9 @@ def test_a_resolver_that_fills_nothing_fails(run: dict[str, Path]) -> None:
     path = _write(run, blank, "blank.parquet")
     code, output = _gate(run, path)
     assert code == 1
-    assert "town recall" in output
+    # province answers are mostly right, so losing them raises the cost; B0's town answers
+    # cost more than blanks at 49 to 1, so only the release targets stop "fill nothing" there
+    assert "province cost" in output
     code, output = _gate(run, path, "--targets")
     assert "undefined" in output  # no fills: the false-fill target can't be met
 

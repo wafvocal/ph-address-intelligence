@@ -100,12 +100,23 @@ predictions made for other cases are refused as well.
 ## Regression gate
 
 `benchmarks/b0_dev.json` records every case's outcome for B0 on the development suites. `make
-gate`, which CI runs on every push, fails a run when a field gains more new bad fills (wrong or
-guessed) than it fixes, or loses more answers on settled cases than it gains. Counting cases
-gives the rule the same meaning for every metric, unlike a percentage tolerance on rates with
-denominators from 170 to 4,700. The baseline is tied to its data by a hash of the cases' ids,
-truth and expectations, so a baseline recorded on other data is reported as stale (exit 2)
-rather than compared. After an intended change, `make record-baseline` updates it in the same
+gate`, which CI runs on every push, compares a run with it case by case, field by field, with
+two rules:
+
+- **Cost.** Each outcome is priced by the cost model below: a wrong value costs 49, a blank
+  where the text settled or implied a value costs 1, and everything else costs nothing. A
+  field fails if its total cost rises. A lucky guess that turns wrong, guesses traded for wrong
+  fills, or inferred values given up all raise it. Turning wrong values into blanks lowers it,
+  even if a few right answers are lost along the way.
+- **Guesses.** A field fails if more unsettled cases get a value than lose one, even when the
+  values are right, because guessing is the behavior the project exists to stop.
+
+At 49 to 1, B0's town answers cost more than leaving every town blank, so the cost rule alone
+would let a resolver that fills nothing pass on towns. The recall floor in the release targets
+is what stops that. The baseline is tied to its data by a hash of the cases' ids, text, truth
+and expectations, so a baseline recorded on other data is reported as stale (exit 2) rather
+than compared. `gate --record` refuses to record a run that's worse than the baseline unless
+`--force` is given; after an intended change, `make record-baseline` updates it in the same
 commit.
 
 ## Slices

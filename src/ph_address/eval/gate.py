@@ -25,7 +25,7 @@ from typing import Any
 import pandas as pd
 
 from ph_address.eval.aggregate import metric_table
-from ph_address.eval.compare import BAD_FILL, RECALLED, mcnemar
+from ph_address.eval.compare import BAD_FILL, mcnemar
 
 CODES = {
     "right": "r",
@@ -39,7 +39,17 @@ CODES = {
 OUTCOMES = {code: name for name, code in CODES.items()}
 RUN_KEYS = ("generator_version", "psgc_edition", "seed", "n", "config_fingerprint", "holdout")
 CEILINGS = {("town", "False-fill rate"): 0.02, ("town", "Guess rate"): 0.02}  # upper bound
-FLOORS = {("town", "Recall"): 0.70}  # lower bound, so abstaining on everything can't pass
+FLOORS = {("town", "Recall"): 0.70}
+COST_WRONG = 49  # a wrong value against a blank's one manual lookup (docs/EVALUATION.md)
+OUTCOME_COST = {
+    "wrong": COST_WRONG,
+    "missed": 1,  # blank where the text settled the value: a lookup
+    "acceptable_blank": 1,  # blank where a value could be inferred: also a lookup
+    "lucky_guess": 0,  # right value, though unsupported: the guesses rule covers it
+    "right": 0,
+    "right_blank": 0,
+    "right_empty": 0,
+}  # lower bound, so abstaining on everything can't pass
 
 
 @dataclass(frozen=True, slots=True)
@@ -191,37 +201,56 @@ def check(
         if len(before) != len(after):
             findings.append(Finding(field, "the baseline scored a different number of cases"))
             continue
-        new_bad = sum(
-            new in BAD_FILL and old not in BAD_FILL for old, new in zip(before, after, strict=True)
+        findings += _field_findings(field, before, after, group["expectation"].tolist())
+    return findings
+
+
+def _field_findings(
+    field: str, before: list[str], after: list[str], expectations: list[str]
+) -> list[Finding]:
+    """Two rules per field, so that no trade between kinds of error can hide a regression:
+
+    1. Cost: every outcome is priced by the project's cost model (a wrong value 49, a blank
+       where a value was possible 1, see docs/EVALUATION.md) and the total may not rise. A
+       lucky guess that turns wrong, or guesses traded for wrong fills, raise it; turning
+       wrong fills into blanks lowers it even if a few right answers are lost.
+    2. Guesses: fills on cases the text doesn't settle may not rise, even when they're right,
+       because guessing is the behavior the project exists to stop.
+    """
+    pairs = list(zip(before, after, strict=True))
+    findings = []
+    cost_before = sum(OUTCOME_COST[old] for old, _ in pairs)
+    cost_after = sum(OUTCOME_COST[new] for _, new in pairs)
+    if cost_after > cost_before:
+        more_wrong = sum(new == "wrong" for _, new in pairs) - sum(
+            old == "wrong" for old, _ in pairs
         )
-        fixed = sum(
-            old in BAD_FILL and new not in BAD_FILL for old, new in zip(before, after, strict=True)
-        )
-        if new_bad > fixed:
-            findings.append(
-                Finding(
-                    f"{field} bad fills",
-                    f"{new_bad} cases became wrong or guessed while {fixed} were fixed "
-                    f"(McNemar p={mcnemar(new_bad, fixed):.3g})",
-                )
+        new_bad = sum(new in BAD_FILL and old not in BAD_FILL for old, new in pairs)
+        fixed = sum(old in BAD_FILL and new not in BAD_FILL for old, new in pairs)
+        findings.append(
+            Finding(
+                f"{field} cost",
+                f"cost rose from {cost_before:,} to {cost_after:,} (a wrong value costs "
+                f"{COST_WRONG}, a blank 1); {more_wrong:+,} wrong values; {new_bad} cases "
+                f"became bad fills while {fixed} were fixed "
+                f"(McNemar p={mcnemar(new_bad, fixed):.3g})",
             )
-        settled = group["expectation"].eq("fill").tolist()
-        new_miss = sum(
-            is_settled and old in RECALLED and new not in RECALLED
-            for is_settled, old, new in zip(settled, before, after, strict=True)
         )
-        new_hit = sum(
-            is_settled and new in RECALLED and old not in RECALLED
-            for is_settled, old, new in zip(settled, before, after, strict=True)
-        )
-        if new_miss > new_hit:
-            findings.append(
-                Finding(
-                    f"{field} recall",
-                    f"{new_miss} settled cases lost their answer while {new_hit} gained one "
-                    f"(McNemar p={mcnemar(new_miss, new_hit):.3g})",
-                )
+    guessed = [
+        (old in BAD_FILL, new in BAD_FILL)
+        for (old, new), expectation in zip(pairs, expectations, strict=True)
+        if expectation == "abstain"
+    ]
+    new_guesses = sum(new and not old for old, new in guessed)
+    dropped = sum(old and not new for old, new in guessed)
+    if new_guesses > dropped:
+        findings.append(
+            Finding(
+                f"{field} guesses",
+                f"{new_guesses} unsettled cases got a value while {dropped} lost one "
+                f"(McNemar p={mcnemar(new_guesses, dropped):.3g})",
             )
+        )
     return findings
 
 
