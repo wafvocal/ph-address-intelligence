@@ -41,15 +41,13 @@ class InputError(Exception):
 @contextmanager
 def _input_errors() -> Iterator[None]:
     """Turn the expected input errors into a short message and exit code 2."""
-    import click
-
     from ph_address.eval.contracts import PredictionError
     from ph_address.eval.gate import BaselineFormatError, StaleBaselineError
 
     expected = (InputError, PredictionError, StaleBaselineError, BaselineFormatError)
     try:
         yield
-    except (click.exceptions.Exit, typer.Exit):  # a deliberate exit code, not an error
+    except typer.Exit:  # a deliberate exit code, not an error
         raise
     except (*expected, FileNotFoundError) as error:
         typer.echo(f"error: {error}", err=True)
@@ -382,7 +380,7 @@ def gate(  # noqa: PLR0917
         typer.echo(f"FAIL {suite} {finding.key}: {finding.message}")
     if findings:
         raise typer.Exit(code=1)
-    typer.echo(f"PASS {suite}: no field has more new errors than fixes against {baseline}")
+    typer.echo(f"PASS {suite}: no field costs more or guesses more than in {baseline}")
 
 
 def _worse_than_baseline(
