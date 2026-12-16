@@ -33,6 +33,17 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 - `ph_address.eval.plots`, replaced by `ph_address.viz`.
 
 ### Fixed
+- From a review of the 15 December fixes: the cases fingerprint no longer depends on the pandas
+  version and includes the address text; predictions carry the cases they were made for in
+  their own Parquet metadata, and that record is required (`--unchecked` for other tools);
+  `gate --record` refuses a worse run without `--force` and writes atomically, and `make
+  release` replaces the hold-out baseline in one step; unreadable inputs are one-line errors
+  (exit 2) and unexpected ones exit 3; predicted codes must be ASCII PSGC codes, and a Manila
+  district counts as the City of Manila; McNemar can't return p above 1; `stratified()` and the
+  cluster bootstrap refuse impossible input; manifests record only this project's commit.
+- The gate prices each field with the cost model (a wrong value 49, a blank 1) and also refuses
+  more guesses, instead of two zero-tolerance counts that passed real regressions and blocked
+  real improvements.
 - From the 16 December audit (generator version 7): town typos change the name only, never the
   city wording or the first letter of a word; the ZIP is joined only to a province that's
   really written; operators are tagged only when they changed the text; each stage of a case
