@@ -45,8 +45,9 @@ def test_form_labels_come_before_the_parts_and_stay_out_of_the_spans() -> None:
         assert "form_labels" in case["surface_noise"]
         clean = case["clean_text"]
         labeled += any(label in clean for label in labels)
-        for start, end, _slot in json.loads(case["spans"]):
-            assert ":" not in clean[start:end]
+        for start, end, slot in json.loads(case["spans"]):
+            if slot != "old_address":  # its own label is part of the distractor
+                assert ":" not in clean[start:end]
     assert labeled > 40
 
 
@@ -94,3 +95,24 @@ def test_measured_rates_match_the_configured_ones() -> None:
             share = sum(operator in case[column].split("|") for case in found) / len(found)
             bound = 4 * (rate * (1 - rate) / len(found)) ** 0.5 + 0.002
             assert abs(share - rate) <= bound, (operator, share, rate)
+
+
+def test_an_old_address_is_a_labeled_distractor_that_never_changes_the_labels() -> None:
+    fields = ("expect_town", "expect_barangay", "expect_province")
+    plain = cases(forced(content={"old_address": 0.0}))
+    noisy = cases(forced(content={"old_address": 1.0}))
+    assert [[c[f] for f in fields] for c in plain] == [[c[f] for f in fields] for c in noisy]
+    for case in noisy:
+        if "placeholder" in case["content_noise"]:
+            continue
+        slots = [slot for _start, _end, slot in json.loads(case["spans"])]
+        assert "old_address" in slots
+        assert any(word in case["clean_text"] for word in ("OLD", "PREV", "FORMERLY"))
+
+
+def test_a_zip_joined_to_the_province_never_changes_the_labels() -> None:
+    fields = ("expect_town", "expect_barangay", "expect_province")
+    plain = cases(forced(surface={"zip_joined": 0.0}))
+    joined = cases(forced(surface={"zip_joined": 1.0}))
+    assert [[c[f] for f in fields] for c in plain] == [[c[f] for f in fields] for c in joined]
+    assert any("zip_joined" in case["surface_noise"] for case in joined)

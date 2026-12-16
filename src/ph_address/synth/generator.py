@@ -20,14 +20,15 @@ from ph_address import __version__
 from ph_address.reference.gazetteer import load_gazetteer
 from ph_address.reference.homonyms import load_homonym_index
 from ph_address.reference.zips import load_zip_index
-from ph_address.synth.compose import compose
+from ph_address.synth import vocab
+from ph_address.synth.compose import Written, compose
 from ph_address.synth.config import Suite, SynthConfig
 from ph_address.synth.expectations import Oracle
 from ph_address.synth.render import add_surface_noise, render
 from ph_address.synth.sampler import GoldSampler
 from ph_address.synth.staff import StaffSimulator
 
-GENERATOR_VERSION = "5"  # bump when the same seed would produce different cases
+GENERATOR_VERSION = "6"  # bump when the same seed would produce different cases
 
 
 def _code_state() -> dict[str, Any]:
@@ -81,6 +82,7 @@ class Generator:
         rng = case_rng(self.seed, self.suite, index)
         truth = self.sampler.sample(rng)
         written = compose(truth, rng, self.config, self.suite, self.oracle.is_place)
+        self._old_address(written, rng)
         rendered = render(written, rng, self.config.surface.form_labels)
         rendered = add_surface_noise(rendered, rng, self.config)
         expect = self.oracle.expect(truth, written)
@@ -117,6 +119,17 @@ class Generator:
             "staff_error": staff.error,
             "expected_action": staff.expected_action,
         }
+
+    def _old_address(self, written: Written, rng: random.Random) -> None:
+        """Leave a labeled previous address, another real place, in the same cell. The label
+        tells a careful reader it's old, so the expectations don't change."""
+        if rng.random() >= self.config.content.old_address or "placeholder" in written.ops:
+            return
+        other = self.sampler.sample(rng).town
+        place = other.base.upper() + (f", {other.province.upper()}" if other.province else "")
+        written.ops.append("old_address")
+        form = rng.choice(vocab.OLD_ADDRESS_FORMS)
+        written.components.append(("old_address", form.format(a=place)))
 
     def manifest(self, cases: pd.DataFrame) -> dict[str, Any]:
         return {

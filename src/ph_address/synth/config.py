@@ -52,6 +52,7 @@ class ContentNoise(_Strict):
     placeholder: Probability = 0.01  # the whole entry is "N/A", "TO FOLLOW", "SAME AS ABOVE"...
     town_short_form: Probability = 0.3  # QUEZON CITY -> QC, GENERAL SANTOS -> GENSAN
     repeated_part: Probability = 0.02  # the town written twice: "..., LIPA CITY, BATANGAS, LIPA"
+    old_address: Probability = 0.01  # a labeled previous address: "(OLD ADDRESS: LIPA, BATANGAS)"
 
 
 class SurfaceNoise(_Strict):
@@ -73,6 +74,7 @@ class SurfaceNoise(_Strict):
     feasibility_note: Probability = 0.002
     form_labels: Probability = 0.03  # typed into a template: "BRGY: ..., CITY/MUN: ..."
     glued_words: Probability = 0.05  # "SAN JOSE,BATANGAS" or "BRGY.SAN JOSE"
+    zip_joined: Probability = 0.1  # Google-style "..., 4027 LAGUNA" when the ZIP comes first
 
 
 class StaffConfig(_Strict):

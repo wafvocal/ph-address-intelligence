@@ -21,6 +21,7 @@ content:
   placeholder: 0.01
   town_short_form: 0.3
   repeated_part: 0.02
+  old_address: 0.01
 surface:
   upper: 0.6
   lower: 0.05
@@ -38,6 +39,7 @@ surface:
   feasibility_note: 0.002
   form_labels: 0.03
   glued_words: 0.05
+  zip_joined: 0.1
 staff:
   weights:
     correct: 0.55

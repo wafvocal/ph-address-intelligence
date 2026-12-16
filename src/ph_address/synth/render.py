@@ -128,6 +128,8 @@ def add_surface_noise(rendered: Rendered, rng: random.Random, config: SynthConfi
         text, case = text.title(), "title"
     ops.append(case)
 
+    if re.search(r"\b\d{4}, [A-Z]", text) and chance("zip_joined"):
+        text = re.sub(r"\b(\d{4}), (?=[A-Z])", r"\1 ", text)
     if chance("glued_words"):
         if rng.random() < 0.5:
             text = text.replace(", ", ",")

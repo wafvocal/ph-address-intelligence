@@ -7,7 +7,8 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 ### Added
 - Real-world entry errors in the generator: placeholder entries, form-template labels, city short
   forms (QC, GENSAN, CDO, SJDM) that the oracle reads as their city, sound-alike and two-letter
-  misspellings, glued words and a repeated town (generator versions 4 and 5).
+  misspellings, glued words, a repeated town, a labeled old address in the same cell, and
+  map-style `4027 LAGUNA` endings (generator versions 4 to 6).
 - `ph-address synth --noise-scale` and `make sweep`, and a test that measured operator rates
   match the configuration.
 - A predictions contract (`ph_address.eval.contracts`): predictions are checked before scoring,
