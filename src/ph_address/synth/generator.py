@@ -32,11 +32,30 @@ GENERATOR_VERSION = "7"  # bump when the same seed would produce different cases
 
 
 def _code_state() -> dict[str, Any]:
-    """The git commit the data was generated from, and whether the tree had local changes."""
+    """The git commit the data was generated from, and whether the tree had local changes.
+
+    Only this project's own checkout counts: an installed package sits inside some other
+    folder, which may be another repository. On CI the commit comes from GITHUB_SHA.
+    """
+    import os
     import subprocess
 
+    if os.environ.get("GITHUB_SHA"):
+        return {"git_commit": os.environ["GITHUB_SHA"], "git_dirty": False}
     root = Path(__file__).resolve().parents[3]
+    if not (root / "src" / "ph_address" / "__init__.py").exists():
+        return {"git_commit": None, "git_dirty": None}
     try:
+        toplevel = subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=10,
+        ).stdout.strip()
+        if Path(toplevel).resolve() != root:
+            return {"git_commit": None, "git_dirty": None}
         commit = subprocess.run(
             ["git", "rev-parse", "HEAD"],
             cwd=root,

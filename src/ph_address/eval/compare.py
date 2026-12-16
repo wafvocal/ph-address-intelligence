@@ -27,7 +27,7 @@ def mcnemar(b: int, c: int) -> float:
     if n <= EXACT_LIMIT:
         tail = sum(math.comb(n, i) for i in range(min(b, c) + 1))
         return min(1.0, (2 * tail) / (1 << n))  # integer division: no float overflow
-    z = (abs(b - c) - 1) / math.sqrt(n)
+    z = max(0, abs(b - c) - 1) / math.sqrt(n)  # equal counts give p = 1, never above
     return math.erfc(z / math.sqrt(2))
 
 

@@ -40,9 +40,15 @@ def stratified(
     reviewed without a single error has zero estimated variance, so with small samples prefer
     reviewing more rows to reading a narrow interval as precise.
     """
+    for index, (right, n_h, big_n) in enumerate(zip(successes, sampled, population, strict=True)):
+        if not 0 <= right <= n_h <= big_n:
+            raise ValueError(
+                f"stratum {index} needs 0 <= successes <= sampled <= population, got "
+                f"{right}, {n_h}, {big_n}"
+            )
     total = sum(population)
     if total <= 0 or not any(sampled):
-        return Interval(math.nan, math.nan, math.nan)
+        raise ValueError("nothing was sampled, so there is no estimate")
     unsampled = [
         index
         for index, (n_h, big_n) in enumerate(zip(sampled, population, strict=True))
@@ -65,6 +71,9 @@ def stratified(
     return Interval(estimate, max(0.0, estimate - half), min(1.0, estimate + half))
 
 
+MIN_CLUSTERS = 20  # below this a percentile bootstrap undercovers (83% at 5, 86% at 10)
+
+
 def cluster_bootstrap(
     events: Sequence[bool],
     clusters: Sequence[str],
@@ -84,6 +93,12 @@ def cluster_bootstrap(
     if not len(frame):
         return Interval(math.nan, math.nan, math.nan)
     labels, index = np.unique(np.asarray(clusters, dtype=str), return_inverse=True)
+    if len(labels) < MIN_CLUSTERS:
+        # with few clusters the percentile interval covers far less than its stated level
+        raise ValueError(
+            f"{len(labels)} clusters is too few for a cluster bootstrap (need {MIN_CLUSTERS}); "
+            "report the per-cluster rates instead"
+        )
     hits = np.bincount(index, weights=frame, minlength=len(labels))
     sizes = np.bincount(index, minlength=len(labels)).astype(float)
     rng = np.random.default_rng(seed)

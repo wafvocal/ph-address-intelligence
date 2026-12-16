@@ -53,3 +53,31 @@ def test_cluster_bootstrap_is_wider_when_cases_cluster() -> None:
     independent = wilson(sum(events), len(events))
     assert clustered.high - clustered.low > 2 * (independent.high - independent.low)
     assert clustered.low <= clustered.estimate <= clustered.high
+
+
+def test_stratified_rejects_impossible_counts() -> None:
+    with pytest.raises(ValueError, match="successes <= sampled <= population"):
+        stratified(successes=[12], sampled=[10], population=[100])
+    with pytest.raises(ValueError, match="successes <= sampled <= population"):
+        stratified(successes=[5], sampled=[10], population=[5])
+    with pytest.raises(ValueError, match="nothing was sampled"):
+        stratified(successes=[0, 0], sampled=[0, 0], population=[0, 0])
+
+
+def test_the_cluster_bootstrap_refuses_too_few_clusters() -> None:
+    with pytest.raises(ValueError, match="too few"):
+        cluster_bootstrap([True, False] * 10, [str(i % 5) for i in range(20)])
+
+
+def test_mcnemar_never_exceeds_one() -> None:
+    from ph_address.eval.compare import mcnemar
+
+    assert mcnemar(1001, 1001) == 1.0
+    assert mcnemar(1050, 1050) == 1.0
+
+
+def test_the_code_state_on_ci_is_the_commit_being_built(monkeypatch: pytest.MonkeyPatch) -> None:
+    from ph_address.synth.generator import _code_state
+
+    monkeypatch.setenv("GITHUB_SHA", "a" * 40)
+    assert _code_state() == {"git_commit": "a" * 40, "git_dirty": False}
