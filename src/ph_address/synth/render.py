@@ -67,7 +67,8 @@ def render(
             item if item[1] else (item[0], rng.choice(vocab.NULL_FILLERS)) for item in merged
         ]
         components = extra + components + old
-    slots = [slot for slot, _ in components]
+    # a form keeps every slot, so only parts with a real value count as adjacent
+    slots = [slot if text and text not in vocab.NULL_FILLERS else "" for slot, text in components]
     eligible = any(a == "zip" and b == "province" for a, b in itertools.pairwise(slots))
     zip_joined = eligible and zip_join_rate > 0 and rng.random() < zip_join_rate
     pieces: list[str] = []
