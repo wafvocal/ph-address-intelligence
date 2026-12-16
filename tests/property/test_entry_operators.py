@@ -75,3 +75,22 @@ def test_a_short_form_is_read_as_its_city() -> None:
     plain = [c for c in short if c["content_noise"] == "town_short_form"]
     assert plain
     assert all(case["expect_town"] == "fill" for case in plain)
+
+
+def test_measured_rates_match_the_configured_ones() -> None:
+    """For operators that apply to every case, the share of cases that got the operator must
+    match its configured rate within four standard errors."""
+    config = SynthConfig()
+    generator = Generator(seed=4, config=config)
+    found = [generator.case(index) for index in range(4000)]
+    checked = {
+        "content_noise": ["placeholder", "drop_town"],
+        "surface_noise": ["landmark", "leading_null", "form_labels", "glued_words", "drop_comma"],
+    }
+    group = {"content_noise": config.content, "surface_noise": config.surface}
+    for column, operators in checked.items():
+        for operator in operators:
+            rate = float(getattr(group[column], operator))
+            share = sum(operator in case[column].split("|") for case in found) / len(found)
+            bound = 4 * (rate * (1 - rate) / len(found)) ** 0.5 + 0.002
+            assert abs(share - rate) <= bound, (operator, share, rate)

@@ -106,21 +106,32 @@ class SynthConfig(_Strict):
         with Path(path).open(encoding="utf-8") as handle:
             return cls.model_validate(yaml.safe_load(handle) or {})
 
-    def shifted(self) -> SynthConfig:
-        """The distribution-shift variant: every noise rate doubled (capped at 1), more
-        minimal entries, and a layout with the parts in reverse order (province first)."""
-        doubled = {
-            name: {
-                key: (min(1.0, 2 * value) if isinstance(value, float) else value)
-                for key, value in group.items()
+    def scaled(self, factor: float) -> SynthConfig:
+        """Every content and surface noise rate multiplied by `factor`, capped at 1. Upper and
+        lower case are a choice between three cases, not rates, so they stay as they are."""
+        if factor < 0:
+            raise ValueError("the noise scale can't be negative")
+        data = self.model_dump()
+        for name in ("content", "surface"):
+            data[name] = {
+                key: (
+                    min(1.0, factor * value)
+                    if isinstance(value, float) and key not in ("upper", "lower")
+                    else value
+                )
+                for key, value in data[name].items()
             }
-            for name, group in self.model_dump().items()
-            if name in ("content", "surface")
+        return self.model_validate(data)
+
+    def shifted(self) -> SynthConfig:
+        """The distribution-shift variant: every noise rate doubled (capped at 1), a different
+        case mix, more minimal entries, and a layout with the province first."""
+        data = self.scaled(2).model_dump()
+        data["surface"].update(upper=0.35, lower=0.15)
+        data["style"] = {
+            "weights": {"formal": 0.35, "form_export": 0.15, "minimal": 0.3, "reversed": 0.2}
         }
-        # case is a choice between upper, lower and title, not a rate: shift the mix instead
-        doubled["surface"].update(upper=0.35, lower=0.15)
-        styles = {"formal": 0.35, "form_export": 0.15, "minimal": 0.3, "reversed": 0.2}
-        return self.model_validate({**self.model_dump(), **doubled, "style": {"weights": styles}})
+        return self.model_validate(data)
 
     def fingerprint(self) -> str:
         payload = json.dumps(self.model_dump(), sort_keys=True).encode()

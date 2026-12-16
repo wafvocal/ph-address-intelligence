@@ -108,6 +108,9 @@ def synth(  # noqa: PLR0917
     holdout: Annotated[
         bool, typer.Option("--holdout", help="Allow the hold-out seed (release runs only).")
     ] = False,
+    noise_scale: Annotated[
+        float, typer.Option(min=0, help="Multiply every noise rate (sweeps: 0.5, 1, 2).")
+    ] = 1.0,
 ) -> None:
     """Generate synthetic addresses with known answers."""
     from ph_address.synth.config import HOLDOUT_SEED, SUITES, SynthConfig
@@ -121,8 +124,11 @@ def synth(  # noqa: PLR0917
             "seed, or pass --holdout for a release run."
         )
     settings = SynthConfig.from_yaml(config) if config else SynthConfig()
+    if noise_scale != 1.0:
+        settings = settings.scaled(noise_scale)
     cases, manifest = generate(n, seed, suite, settings)
     manifest["holdout"] = seed == HOLDOUT_SEED
+    manifest["noise_scale"] = noise_scale
     folder = save(cases, manifest, out)
     typer.echo(f"{len(cases):,} {suite} cases -> {folder} (PSGC {manifest['psgc_edition']})")
 

@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test cov benchmark gate record-baseline release demo clean
+.PHONY: install lint format typecheck test cov benchmark gate record-baseline release sweep demo clean
 
 install:        ## create the virtual env with dev tools
 	uv sync --all-groups
@@ -42,6 +42,15 @@ gate:           ## fail if B0 got worse than benchmarks/b0_dev.json on any devel
 record-baseline: ## re-record benchmarks/b0_dev.json after an intended change
 	@for suite in $(SUITES); do \
 	  uv run ph-address gate data/dev/$$suite/cases.parquet data/dev/predictions/b0_$$suite.parquet --baseline benchmarks/b0_dev.json --record || exit 1; \
+	done
+
+# Noise sweep: how B0 degrades as every noise rate is halved and doubled (development seed 2).
+sweep:          ## B0 on the realistic suite with noise at 0.5x, 1x and 2x
+	@for scale in 0.5 1 2; do \
+	  uv run ph-address synth --n 5000 --seed 2 --noise-scale $$scale --out data/sweep/x$$scale && \
+	  uv run ph-address baseline data/sweep/x$$scale/cases.parquet --out data/sweep/predictions/b0_x$$scale.parquet && \
+	  echo "== noise x$$scale" && \
+	  uv run ph-address evaluate data/sweep/x$$scale/cases.parquet data/sweep/predictions/b0_x$$scale.parquet || exit 1; \
 	done
 
 # Release benchmark: the published numbers, on the hold-out seed. Run once per release.
