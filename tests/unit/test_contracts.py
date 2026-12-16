@@ -64,3 +64,63 @@ def test_codes_must_be_ten_digits_and_provinces_psgc_spelling() -> None:
 def test_nullable_string_dtype_is_accepted() -> None:
     frame = _predictions().astype({"pred_city_code": "string", "pred_province": "string"})
     assert validate_predictions(CASES, frame)["pred_city_code"].tolist()[1] is None
+
+
+def test_codes_must_be_ascii_digits_and_exist_in_psgc() -> None:
+    from ph_address.eval.contracts import PsgcReference
+    from ph_address.reference.gazetteer import load_gazetteer
+
+    reference = PsgcReference.from_gazetteer(load_gazetteer())
+    cases = pd.DataFrame({"case_id": ["a"]})
+
+    def preds(code: str) -> pd.DataFrame:
+        return pd.DataFrame(
+            {
+                "case_id": ["a"],
+                "pred_city_code": [code],
+                "pred_barangay_code": [None],
+                "pred_province": [None],
+            }
+        )
+
+    with pytest.raises(PredictionError, match="10-digit"):
+        validate_predictions(cases, preds("\uff11" * 10), reference=reference)  # full-width 1s
+    with pytest.raises(PredictionError, match="aren't PSGC towns"):
+        validate_predictions(cases, preds("0000000000"), reference=reference)
+
+
+def test_a_manila_district_code_counts_as_the_city_of_manila() -> None:
+    from ph_address.eval.contracts import PsgcReference
+    from ph_address.reference.gazetteer import load_gazetteer
+
+    gaz = load_gazetteer()
+    reference = PsgcReference.from_gazetteer(gaz)
+    district = next(t for t in gaz.towns.values() if t.is_manila_district)
+    manila = next(t for t in gaz.towns.values() if t.name == "City of Manila")
+    predictions = pd.DataFrame(
+        {
+            "case_id": ["a"],
+            "pred_city_code": [district.code],
+            "pred_barangay_code": [None],
+            "pred_province": [None],
+        }
+    )
+    checked = validate_predictions(
+        pd.DataFrame({"case_id": ["a"]}), predictions, reference=reference
+    )
+    assert checked["pred_city_code"].tolist() == [manila.code]
+
+
+def test_blank_or_repeated_case_ids_are_rejected() -> None:
+    predictions = pd.DataFrame(
+        {
+            "case_id": ["a"],
+            "pred_city_code": [None],
+            "pred_barangay_code": [None],
+            "pred_province": [None],
+        }
+    )
+    with pytest.raises(PredictionError, match="repeats"):
+        validate_predictions(pd.DataFrame({"case_id": ["a", "a"]}), predictions)
+    with pytest.raises(PredictionError, match="no case_id"):
+        validate_predictions(pd.DataFrame({"case_id": ["a", None]}), predictions)

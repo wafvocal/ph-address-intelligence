@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -47,18 +48,46 @@ class Finding:
     message: str
 
 
+class BaselineFormatError(ValueError):
+    """A baseline file that can't be read, or isn't in the current format."""
+
+
+def read_baseline(path: Path) -> dict[str, Any]:
+    try:
+        data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise BaselineFormatError(f"{path} can't be read as a baseline ({error})") from error
+    entries_ok = isinstance(data, dict) and all(
+        isinstance(entry, dict) and {"run", "outcomes"} <= entry.keys() for entry in data.values()
+    )
+    if not entries_ok:
+        raise BaselineFormatError(
+            f"{path} isn't a baseline in the current format; record it again with --record"
+        )
+    return data
+
+
 class StaleBaselineError(ValueError):
     """The baseline was recorded on different data, so a comparison would mean nothing."""
 
 
 def cases_fingerprint(cases: pd.DataFrame) -> str:
-    """Hash of every case's id, truth and expectations: it changes whenever a label changes."""
+    """Hash of every case's id, suite, text, truth and expectations: it changes whenever the
+    data or a label changes. Values are written out explicitly (a missing one as null), so
+    the hash doesn't depend on the pandas version, the platform or the line ending."""
     labels = sorted(col for col in cases.columns if col.startswith(("truth_", "expect_")))
-    columns = ["case_id", *labels]
-    frame = cases[columns].astype(str).sort_values("case_id")
-    # a fixed line ending: the default is os.linesep, which made Windows and Linux hashes differ
-    csv = frame.to_csv(index=False, lineterminator="\n")
-    return hashlib.sha256(csv.encode()).hexdigest()[:16]
+    columns = [col for col in ("case_id", "suite", "text") if col in cases.columns] + labels
+    frame = cases[columns].sort_values("case_id")
+    rows = [
+        [None if _is_missing(value) else str(value) for value in row]
+        for row in frame.itertuples(index=False, name=None)
+    ]
+    payload = json.dumps([columns, rows], ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+
+
+def _is_missing(value: object) -> bool:
+    return value is None or value is pd.NA or (isinstance(value, float) and math.isnan(value))
 
 
 def run_block(cases: pd.DataFrame, manifest: dict[str, Any]) -> dict[str, Any]:
@@ -115,7 +144,7 @@ def record(
 ) -> Path:
     """Add or replace one suite's entry in the baseline file."""
     target = Path(path)
-    baseline = json.loads(target.read_text(encoding="utf-8")) if target.exists() else {}
+    baseline = read_baseline(target) if target.exists() else {}
     baseline[suite] = {
         "run": run_block(cases, manifest),
         # where the numbers came from; recorded for reproducing them, never compared
@@ -126,7 +155,10 @@ def record(
         "outcomes": _encoded(table),
     }
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(baseline, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    # write a sibling file and swap it in, so an interrupted write never leaves a broken file
+    partial = target.with_name(target.name + ".partial")
+    partial.write_text(json.dumps(baseline, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    os.replace(partial, target)
     return target
 
 
@@ -141,7 +173,7 @@ def check(
 
     Raises StaleBaselineError when the baseline was recorded on different data.
     """
-    baseline = json.loads(Path(path).read_text(encoding="utf-8")).get(suite)
+    baseline = read_baseline(Path(path)).get(suite)
     if baseline is None:
         raise StaleBaselineError(f"no baseline is recorded for suite {suite!r}")
     current = run_block(cases, manifest)

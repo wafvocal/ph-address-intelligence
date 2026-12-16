@@ -25,7 +25,7 @@ from collections.abc import Collection, Iterable
 
 import pandas as pd
 
-from ph_address.eval.contracts import validate_predictions
+from ph_address.eval.contracts import PsgcReference, validate_predictions
 from ph_address.eval.intervals import wilson
 
 FIELDS = {  # field -> (truth column, prediction column, expectation column)
@@ -59,13 +59,14 @@ def outcomes(
     predictions: pd.DataFrame,
     provinces: Collection[str] | None = None,
     allow_partial: bool = False,
+    reference: PsgcReference | None = None,
 ) -> pd.DataFrame:
     """Long table: one row per (case, field) with its outcome.
 
     Predictions are checked against the contract in `ph_address.eval.contracts` first; pass
     `provinces` (PSGC names) to also check province spelling.
     """
-    checked = validate_predictions(cases, predictions, provinces, allow_partial)
+    checked = validate_predictions(cases, predictions, provinces, allow_partial, reference)
     merged = cases.assign(case_id=cases["case_id"].astype(str)).merge(
         checked, on="case_id", how="left", validate="one_to_one"
     )

@@ -39,9 +39,9 @@ gate:           ## fail if B0 got worse than benchmarks/b0_dev.json on any devel
 	  uv run ph-address gate data/dev/$$suite/cases.parquet data/dev/predictions/b0_$$suite.parquet --baseline benchmarks/b0_dev.json || exit 1; \
 	done
 
-record-baseline: ## re-record benchmarks/b0_dev.json after an intended change
+record-baseline: ## re-record benchmarks/b0_dev.json after an intended change (RECORD_FLAGS=--force if it's worse)
 	@for suite in $(SUITES); do \
-	  uv run ph-address gate data/dev/$$suite/cases.parquet data/dev/predictions/b0_$$suite.parquet --baseline benchmarks/b0_dev.json --record || exit 1; \
+	  uv run ph-address gate data/dev/$$suite/cases.parquet data/dev/predictions/b0_$$suite.parquet --baseline benchmarks/b0_dev.json --record $(RECORD_FLAGS) || exit 1; \
 	done
 
 # Noise sweep: how B0 degrades as every noise rate is halved and doubled (development seed 2).
@@ -55,12 +55,15 @@ sweep:          ## B0 on the realistic suite with noise at 0.5x, 1x and 2x
 
 # Release benchmark: the published numbers, on the hold-out seed. Run once per release.
 release:        ## hold-out suites, B0 and evaluation; records benchmarks/b0_holdout.json
+	@rm -f benchmarks/b0_holdout.next.json
 	@for suite in $(SUITES); do \
 	  uv run ph-address synth --n $(RELEASE_N) --seed $(HOLDOUT_SEED) --holdout --suite $$suite --out data/synthetic/$$suite && \
 	  uv run ph-address baseline data/synthetic/$$suite/cases.parquet --out data/predictions/b0_$$suite.parquet && \
 	  uv run ph-address evaluate data/synthetic/$$suite/cases.parquet data/predictions/b0_$$suite.parquet && \
-	  uv run ph-address gate data/synthetic/$$suite/cases.parquet data/predictions/b0_$$suite.parquet --baseline benchmarks/b0_holdout.json --record || exit 1; \
+	  uv run ph-address gate data/synthetic/$$suite/cases.parquet data/predictions/b0_$$suite.parquet --baseline benchmarks/b0_holdout.next.json --record || exit 1; \
 	done
+	@# all three suites are recorded before the published baseline is replaced, in one step
+	@mv benchmarks/b0_holdout.next.json benchmarks/b0_holdout.json
 
 demo: benchmark ## alias for the development benchmark
 

@@ -1,7 +1,8 @@
 """Command line: `ph-address synth | baseline | evaluate | compare | gate`.
 
 Exit codes: 0 success; 1 the gate found a regression or a missed target; 2 the input is
-invalid (a missing file, predictions that break the contract, a stale baseline). pandas and
+invalid (a missing or unreadable file, predictions that break the contract or don't record
+their cases, a stale baseline); 3 an unexpected error, which is a bug to report. pandas and
 the reference data load inside each command, so `--help` and `--version` stay fast.
 """
 
@@ -20,6 +21,8 @@ from ph_address import __version__
 if TYPE_CHECKING:
     import pandas as pd
 
+    from ph_address.eval.contracts import PsgcReference
+
 app = typer.Typer(
     add_completion=False,
     no_args_is_help=True,
@@ -27,6 +30,8 @@ app = typer.Typer(
 )
 EXISTING_FILE = {"exists": True, "dir_okay": False, "readable": True}
 PROVENANCE_SUFFIX = ".provenance.json"
+PROVENANCE_KEY = b"ph_address.provenance"  # Parquet metadata key: travels with the file
+REQUIRED_MANIFEST = ("suite", "seed", "n", "generator_version")
 
 
 class InputError(Exception):
@@ -36,14 +41,22 @@ class InputError(Exception):
 @contextmanager
 def _input_errors() -> Iterator[None]:
     """Turn the expected input errors into a short message and exit code 2."""
-    from ph_address.eval.contracts import PredictionError
-    from ph_address.eval.gate import StaleBaselineError
+    import click
 
+    from ph_address.eval.contracts import PredictionError
+    from ph_address.eval.gate import BaselineFormatError, StaleBaselineError
+
+    expected = (InputError, PredictionError, StaleBaselineError, BaselineFormatError)
     try:
         yield
-    except (InputError, PredictionError, StaleBaselineError, FileNotFoundError, KeyError) as error:
+    except (click.exceptions.Exit, typer.Exit):  # a deliberate exit code, not an error
+        raise
+    except (*expected, FileNotFoundError) as error:
         typer.echo(f"error: {error}", err=True)
         raise typer.Exit(code=2) from None
+    except Exception as error:  # a bug, not bad input: say so, with its own exit code
+        typer.echo(f"unexpected error ({type(error).__name__}): {error}", err=True)
+        raise typer.Exit(code=3) from None
 
 
 def _version(value: bool) -> None:
@@ -64,37 +77,78 @@ def main(
     """Philippine address intelligence."""
 
 
-def _read_cases(path: Path) -> tuple[pd.DataFrame, dict[str, Any]]:
+def _read_parquet(path: Path, what: str) -> pd.DataFrame:
     import pandas as pd
 
+    try:
+        return pd.read_parquet(path)
+    except (OSError, ValueError) as error:  # pyarrow's ArrowInvalid is a ValueError
+        raise InputError(f"{path} can't be read as a {what} file ({error})") from error
+
+
+def _read_cases(path: Path) -> tuple[pd.DataFrame, dict[str, Any]]:
     manifest_path = path.parent / "manifest.json"
     if not manifest_path.exists():
         raise InputError(f"{manifest_path} is missing; cases files come from `ph-address synth`")
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    return pd.read_parquet(path), manifest
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except ValueError as error:
+        raise InputError(f"{manifest_path} isn't valid JSON ({error})") from error
+    lacking = [
+        key for key in REQUIRED_MANIFEST if not isinstance(manifest, dict) or key not in manifest
+    ]
+    if lacking:
+        raise InputError(
+            f"{manifest_path} lacks {', '.join(lacking)}; is it from `ph-address synth`?"
+        )
+    frame = _read_parquet(path, "cases")
+    if "case_id" not in frame.columns or frame.empty:
+        raise InputError(f"{path} has no cases")
+    return frame, manifest
 
 
-def _read_predictions(path: Path, cases: pd.DataFrame) -> pd.DataFrame:
-    """Predictions, refused when their provenance file names other cases."""
-    import pandas as pd
+def _write_predictions(predictions: pd.DataFrame, path: Path, provenance: dict[str, Any]) -> None:
+    """Parquet with its provenance in the file's own metadata, plus a readable copy beside it."""
+    import pyarrow as pa  # type: ignore[import-untyped]
+    import pyarrow.parquet as pq  # type: ignore[import-untyped]
+
+    table = pa.Table.from_pandas(predictions, preserve_index=False)
+    metadata = {**(table.schema.metadata or {}), PROVENANCE_KEY: json.dumps(provenance).encode()}
+    pq.write_table(table.replace_schema_metadata(metadata), path)
+    path.with_name(path.name + PROVENANCE_SUFFIX).write_text(
+        json.dumps(provenance, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+def _read_predictions(path: Path, cases: pd.DataFrame, unchecked: bool = False) -> pd.DataFrame:
+    """Predictions, refused when they were made for other cases or don't say which cases they
+    were made for (unless `unchecked`, for another tool's output)."""
+    import pyarrow.parquet as pq
 
     from ph_address.eval.gate import cases_fingerprint
 
-    provenance = path.with_name(path.name + PROVENANCE_SUFFIX)
-    if provenance.exists():
-        made_for = json.loads(provenance.read_text(encoding="utf-8")).get("cases")
-        if made_for != cases_fingerprint(cases):
+    predictions = _read_parquet(path, "predictions")
+    metadata = pq.read_schema(path).metadata or {}
+    made_for = (
+        json.loads(metadata[PROVENANCE_KEY]).get("cases") if PROVENANCE_KEY in metadata else None
+    )
+    if made_for is None:
+        if not unchecked:
             raise InputError(
-                f"{path} was made for other cases (see {provenance.name}); "
-                "run the resolver again on these cases"
+                f"{path} doesn't record which cases it was made for; the resolvers in this "
+                "package always do. For another tool's predictions, pass --unchecked"
             )
-    return pd.read_parquet(path)
+        typer.echo(f"warning: {path} isn't checked against the cases", err=True)
+    elif made_for != cases_fingerprint(cases):
+        raise InputError(f"{path} was made for other cases; run the resolver again on these cases")
+    return predictions
 
 
-def _provinces() -> list[str]:
+def _reference() -> PsgcReference:
+    from ph_address.eval.contracts import PsgcReference
     from ph_address.reference.gazetteer import load_gazetteer
 
-    return list(load_gazetteer().towns_by_province)
+    return PsgcReference.from_gazetteer(load_gazetteer())
 
 
 # Typer maps each parameter to a command-line option, so positional parameters are expected.
@@ -147,21 +201,18 @@ def baseline(
         frame, manifest = _read_cases(cases)
         predictions = ExactResolver().resolve_frame(frame)
         out.parent.mkdir(parents=True, exist_ok=True)
-        predictions.to_parquet(out, index=False)
         provenance = {
             "resolver": "B0",
             "package_version": __version__,
             "cases": cases_fingerprint(frame),
             **{key: manifest.get(key) for key in ("suite", "seed", "n", "generator_version")},
         }
-        out.with_name(out.name + PROVENANCE_SUFFIX).write_text(
-            json.dumps(provenance, indent=2) + "\n", encoding="utf-8"
-        )
+        _write_predictions(predictions, out, provenance)
     typer.echo(f"{len(predictions):,} predictions -> {out}")
 
 
 @app.command()
-def evaluate(
+def evaluate(  # noqa: PLR0917
     cases: Annotated[
         Path, typer.Argument(help="cases.parquet with truth and expectations.", **EXISTING_FILE)
     ],
@@ -175,6 +226,14 @@ def evaluate(
     allow_partial: Annotated[
         bool, typer.Option("--allow-partial", help="Score cases without a prediction as blank.")
     ] = False,
+    unchecked: Annotated[
+        bool,
+        typer.Option(
+            "--unchecked",
+            help="Accept predictions that don't record which cases they were made for "
+            "(output of another tool).",
+        ),
+    ] = False,
 ) -> None:
     """Precision, false fills, guesses, recall and abstention, with 95% Wilson intervals."""
     import pandas as pd
@@ -184,8 +243,16 @@ def evaluate(
 
     with _input_errors():
         frame, _ = _read_cases(cases)
-        table = outcomes(frame, _read_predictions(predictions, frame), _provinces(), allow_partial)
+        predicted = _read_predictions(predictions, frame, unchecked)
+        table = outcomes(frame, predicted, allow_partial=allow_partial, reference=_reference())
+        absent = len(set(frame["case_id"].astype(str)) - set(predicted["case_id"].astype(str)))
+        if absent:
+            typer.echo(
+                f"note: {absent:,} cases have no prediction and are scored as blank", err=True
+            )
         columns = [col.strip() for col in by.split(",") if col.strip()]
+        if not columns:
+            raise InputError("--by needs at least one column, e.g. --by field")
         unknown = [col for col in columns if col not in table.columns]
         if unknown:
             raise InputError(
@@ -222,6 +289,14 @@ def compare(
     predictions_b: Annotated[
         Path, typer.Argument(help="Predictions of resolver B.", **EXISTING_FILE)
     ],
+    unchecked: Annotated[
+        bool,
+        typer.Option(
+            "--unchecked",
+            help="Accept predictions that don't record which cases they were made for "
+            "(output of another tool).",
+        ),
+    ] = False,
 ) -> None:
     """Paired McNemar comparison of two resolvers on the same cases, Holm-adjusted."""
     import pandas as pd
@@ -231,17 +306,21 @@ def compare(
 
     with _input_errors():
         frame, _ = _read_cases(cases)
-        provinces = _provinces()
+        reference = _reference()
         result = paired_comparison(
-            outcomes(frame, _read_predictions(predictions_a, frame), provinces),
-            outcomes(frame, _read_predictions(predictions_b, frame), provinces),
+            outcomes(
+                frame, _read_predictions(predictions_a, frame, unchecked), reference=reference
+            ),
+            outcomes(
+                frame, _read_predictions(predictions_b, frame, unchecked), reference=reference
+            ),
         )
     with pd.option_context("display.width", 200, "display.max_columns", 20):
         typer.echo(result.to_string(index=False))
 
 
 @app.command()
-def gate(
+def gate(  # noqa: PLR0917
     cases: Annotated[
         Path,
         typer.Argument(help="cases.parquet (its manifest.json sits next to it).", **EXISTING_FILE),
@@ -256,16 +335,41 @@ def gate(
     check_targets: Annotated[
         bool, typer.Option("--targets", help="Also require the release targets.")
     ] = False,
+    force: Annotated[
+        bool,
+        typer.Option("--force", help="With --record: record even if the run is worse."),
+    ] = False,
+    unchecked: Annotated[
+        bool,
+        typer.Option(
+            "--unchecked",
+            help="Accept predictions that don't record which cases they were made for "
+            "(output of another tool).",
+        ),
+    ] = False,
 ) -> None:
     """Fail if this run is worse than the recorded baseline, case by case (exit 1)."""
     from ph_address.eval import gate as gating
     from ph_address.eval.metrics import outcomes
 
     with _input_errors():
+        if record and check_targets:
+            raise InputError("--targets checks a run; it can't be combined with --record")
         frame, manifest = _read_cases(cases)
         suite = manifest["suite"]
-        table = outcomes(frame, _read_predictions(predictions, frame), _provinces())
+        predicted = _read_predictions(predictions, frame, unchecked)
+        table = outcomes(frame, predicted, reference=_reference())
         if record:
+            worse = _worse_than_baseline(gating, baseline, suite, (frame, table, manifest))
+            if worse and not force:
+                for finding in worse:
+                    typer.echo(f"FAIL {suite} {finding.key}: {finding.message}")
+                typer.echo(
+                    "not recorded: this run is worse than the baseline; pass --force if "
+                    "that's intended",
+                    err=True,
+                )
+                raise typer.Exit(code=1)
             path = gating.record(baseline, suite, frame, table, manifest)
             typer.echo(f"Recorded {suite} (seed {manifest.get('seed')}) -> {path}")
             return
@@ -279,6 +383,21 @@ def gate(
     if findings:
         raise typer.Exit(code=1)
     typer.echo(f"PASS {suite}: no field has more new errors than fixes against {baseline}")
+
+
+def _worse_than_baseline(
+    gating: Any, baseline: Path, suite: str, run: tuple[Any, Any, dict[str, Any]]
+) -> list[Any]:
+    """Regressions against the recorded baseline; none when there's nothing comparable (no file,
+    no entry for the suite, or a baseline from other data, which an intended change replaces)."""
+    if not baseline.exists():
+        return []
+    frame, table, manifest = run
+    try:
+        findings: list[Any] = gating.check(baseline, suite, frame, table, manifest)
+    except gating.StaleBaselineError:
+        return []
+    return findings
 
 
 if __name__ == "__main__":
