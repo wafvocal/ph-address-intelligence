@@ -5,6 +5,7 @@
 | PSA PSGC via [`psgc`](https://pypi.org/project/psgc/) | regions, provinces, towns, barangays, codes, census population, urban/rural | 2026.4.13.0 (PSGC 2026-04-13) | package MIT; PSA public data | pinned dependency |
 | PHLPost ZIP list (bundled in `psgc`) | ZIP ↔ town | same | as above | `reference/zips.py` (unambiguous matches only) |
 | Independent cities' geographic provinces | `reference/data/independent_city_provinces.csv` | PSGC 2026 | curated from PSA PSGC | CSV with a source column |
+| PhilHealth accredited-facility lists (R1) | the real public set | lists updated 30 Nov 2026 | PhilHealth disclaimer: educational and informative use | fetched at run time, checksummed; see below |
 
 ## The real public set (R1)
 
@@ -40,9 +41,39 @@ Its limits:
   from the gold set alone.
 - The address is split into a street column and a town column, unlike a single free-text
   cell. Both readings are reported: the street text alone, and street, town and province
-  joined the way a single cell would hold them.
+  joined the way a single cell would hold them. The joined reading is the project's own
+  construction and easy to resolve, so the street text alone is the harder and more honest
+  test. Several generator rates (a dropped town or province, ZIP order, short forms) can't be
+  measured from the street column at all.
+- Some of the "noise" is the PDF's, not the typist's: wrapped cells, merged lines and the
+  stray trailing comma in 40% of entries probably come from splitting the address into
+  columns or from the PDF export.
+- The header rows name 119 groups, more than the country's 82 provinces, so some are cities,
+  Metro Manila districts or PhilHealth's own groupings. Every header is matched to PSGC before
+  it's used as a truth, and unmatched headers are listed, not guessed.
+- The same facility can be on more than one list; rows are deduplicated before sampling, and
+  intervals are clustered by town.
+- Gate 0 uses these addresses to check the generator, and the resolver is later scored on
+  them. To avoid tuning and testing on the same rows, the set is split by province once,
+  before anything is measured: one half for gate 0 and calibration, the other for scoring.
 
-The planned sources below will be downloaded at run time and never committed: They will be downloaded at run time and never committed:
+How it will be handled (the fetch script arrives with gate 0, planned for 18 December):
+
+- The fetch script records each file's URL, list date, retrieval time, size and SHA-256 in a
+  committed sources manifest, and stops if a file changes; a new list becomes a new version on
+  purpose, never silently. The PDF parser's version is pinned, and the extracted table is
+  checksummed too.
+- Downloads go to `data/raw/philhealth/`, which is ignored by git along with every `*.pdf`.
+  Requests are spaced out, use a generic client name, and respect `robots.txt`.
+- Phone numbers, emails and facility names are dropped at extraction. The street text itself
+  can still hold personal data (a doctor's name, a phone number, a clinic in a residence), so
+  it's scanned for phones, emails and personal names, and such rows are dropped and counted,
+  with a test that the scan works.
+- A dated copy of the disclaimer's text and its hash are kept with the sources manifest.
+- The gold set's labels are published keyed by a hash of each row, without the address text,
+  so anyone can rebuild the full set with the fetch script and the published labels.
+
+The planned sources below will be downloaded at run time and never committed:
 
 | Source | Use | License |
 |---|---|---|

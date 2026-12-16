@@ -34,3 +34,6 @@ Thumbs.db
 !.vscode/settings.json
 !.vscode/extensions.json
 .idea/
+
+# downloaded source documents (see docs/DATA_SOURCES.md)
+*.pdf

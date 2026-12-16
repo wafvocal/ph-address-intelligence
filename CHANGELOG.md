@@ -33,6 +33,13 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 - `ph_address.eval.plots`, replaced by `ph_address.viz`.
 
 ### Fixed
+- From the 16 December audit (generator version 7): town typos change the name only, never the
+  city wording or the first letter of a word; the ZIP is joined only to a province that's
+  really written; operators are tagged only when they changed the text; each stage of a case
+  has its own random stream, so noise sweeps compare the same cases; rows with only a
+  placeholder always go to review; settings are validated and the noise scale must be finite;
+  sweeps leave style choices fixed; the published hold-out numbers are tagged
+  `bench-holdout-g3`, and report 01 says so instead of failing on a stale baseline.
 - `mcnemar` overflowed between 1,024 and 2,000 discordant pairs.
 - Oracle labels: a wrongly added "Metro Manila", a province part read as a barangay, a
   truth-dependent province label, a barangay name shared within its town, and OCR misreadings

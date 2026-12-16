@@ -110,9 +110,25 @@ precision of `correct`: how often the system is right when it overrides a person
 | `shifted` | population-weighted, every noise rate doubled, more minimal entries, a layout with the parts in reverse order (province first) | test robustness to a distribution the resolver wasn't tuned on |
 
 `ph-address synth --noise-scale 0.5` (or `2`) multiplies every noise rate, and `make sweep`
-runs B0 at 0.5×, 1× and 2× on development seed 2. On generator version 5, doubling the noise
-cuts B0's town recall from about 74% to 64%, while its false-fill rate stays near 19% at every
-level: B0's wrong towns come from reading the province as a town, not from messy text.
+runs B0 at 0.5×, 1× and 2× on development seed 2. Choices between two correct ways of writing
+a name (`II` or `2`, `STA.` or `SANTA`, `QC` or `QUEZON CITY`) aren't noise, so they stay
+fixed. Each stage of a case draws from its own random stream, so every level has the same
+places, layouts and staff values, and only the noise differs.
+
+On generator version 7, 5,000 realistic cases per level:
+
+| Noise | Town recall | Town false-fill rate | Wrong towns: province read as town | Wrong towns: other |
+|---|---|---|---|---|
+| 0.5× | 73.3% [72.0, 74.6] | 19.4% [18.2, 20.6] | 739 | 68 |
+| 1× | 69.4% [68.0, 70.7] | 19.5% [18.3, 20.8] | 660 | 84 |
+| 2× | 63.3% [61.8, 64.8] | 19.7% [18.4, 21.1] | 525 | 110 |
+
+Doubling the noise from 1× costs B0 about six points of town recall. Its false-fill rate
+stays flat, but only because two trends cancel: with fewer towns filled, fewer provinces get
+read as towns, while errors caused by the noise itself grow from 8% to 17% of the wrong towns.
+The province-as-town flaw is still most of B0's errors, and noise is a growing part of the
+rest. One seed is shown, with Wilson intervals; the cases cluster by town, so the true
+uncertainty is wider.
 
 Seed 7 is the hold-out seed for published numbers: `ph-address synth` refuses it unless
 `--holdout` is passed. Typos are never allowed to spell a real place name.
@@ -148,10 +164,18 @@ expectations and staff errors.
 - every adversarial case has an ambiguous town or barangay name, and Metro Manila cases have no
   province.
 
-`tests/property/test_entry_operators.py` checks the real-world entry errors: a placeholder
-leaves every field to abstain, form labels stay outside the spans, glued words and a repeated
-town never change a label, a short form is read as its city, and operators that apply to
-every case appear at their configured rates within four standard errors.
+`tests/property/test_entry_operators.py` checks the real-world entry errors:
+
+- every fact that was written (town, barangay, province, ZIP) can still be read in the final
+  text, ignoring case and punctuation, with all formatting operators on at once. Comparing
+  labels alone can't catch a damaged address, because the oracle reads the written facts,
+  not the text; this test reads the text, and fails if the address is wiped;
+- a placeholder leaves every field to abstain and always sends the row to review;
+- form labels stay outside the spans; a joined ZIP is the real ZIP, right before the province;
+- a short form is read as its city;
+- operators fire at their configured rates, the conditional ones among the cases they can
+  apply to (exact binomial test), and an operator is tagged only when it changed the text;
+- changing the noise leaves the places, layouts and staff values of every case unchanged.
 
 ## 7. Limits
 
