@@ -43,7 +43,10 @@ one place:
 
 The first resolver is B0, an exact-match baseline: it accepts a town when one comma-separated
 part is exactly a town name in the written province. The figures are 50,000 synthetic addresses
-per suite on the hold-out seed (7), generator version 3, with 95% Wilson intervals. The guess
+per suite on the hold-out seed (7), generator version 3 (tag
+[`bench-holdout-g3`](https://github.com/wafvocal/ph-address-intelligence/tree/bench-holdout-g3)
+reproduces them; the generator has moved on since, and the next release re-runs them), with 95%
+Wilson intervals. The guess
 rate is the share of addresses whose town the text doesn't settle that still got a town.
 
 | Suite | Field | Precision | False-fill rate | Recall | Guess rate |

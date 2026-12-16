@@ -118,6 +118,10 @@ def record(
     baseline = json.loads(target.read_text(encoding="utf-8")) if target.exists() else {}
     baseline[suite] = {
         "run": run_block(cases, manifest),
+        # where the numbers came from; recorded for reproducing them, never compared
+        "provenance": {
+            key: manifest.get(key) for key in ("git_commit", "git_dirty", "package_version")
+        },
         "metrics": run_metrics(table),
         "outcomes": _encoded(table),
     }
