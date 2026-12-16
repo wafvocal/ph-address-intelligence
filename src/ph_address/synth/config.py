@@ -9,13 +9,18 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal, Self
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-Probability = float
+Probability = Annotated[float, Field(ge=0, le=1)]
+# choices between two ways of writing the same thing, not noise: a sweep leaves them alone
+STYLE_CHOICES = frozenset(
+    {"numeral_style", "saint_abbreviation", "reduplication_variant", "town_short_form"}
+)
 Suite = Literal["realistic", "adversarial", "shifted"]
 SUITES: tuple[Suite, ...] = ("realistic", "adversarial", "shifted")
 HOLDOUT_SEED = 7  # published numbers only; development uses other seeds
@@ -58,7 +63,7 @@ class ContentNoise(_Strict):
 class SurfaceNoise(_Strict):
     """Changes to *how* it is written. A correct resolver's output must not change."""
 
-    upper: Probability = 0.6
+    upper: Probability = 0.6  # upper, lower and title case are a choice of one of three
     lower: Probability = 0.05
     drop_comma: Probability = 0.15
     extra_spaces: Probability = 0.10
@@ -73,6 +78,13 @@ class SurfaceNoise(_Strict):
     url: Probability = 0.003
     feasibility_note: Probability = 0.002
     form_labels: Probability = 0.03  # typed into a template: "BRGY: ..., CITY/MUN: ..."
+
+    @model_validator(mode="after")
+    def _case_mix_fits(self) -> Self:
+        if self.upper + self.lower > 1:
+            raise ValueError("upper + lower can't exceed 1: the rest is title case")
+        return self
+
     glued_words: Probability = 0.05  # "SAN JOSE,BATANGAS" or "BRGY.SAN JOSE"
     zip_joined: Probability = 0.1  # Google-style "..., 4027 LAGUNA" when the ZIP comes first
 
@@ -109,16 +121,17 @@ class SynthConfig(_Strict):
             return cls.model_validate(yaml.safe_load(handle) or {})
 
     def scaled(self, factor: float) -> SynthConfig:
-        """Every content and surface noise rate multiplied by `factor`, capped at 1. Upper and
-        lower case are a choice between three cases, not rates, so they stay as they are."""
-        if factor < 0:
-            raise ValueError("the noise scale can't be negative")
+        """Every content and surface noise rate multiplied by `factor`, capped at 1. The case
+        mix and the style choices (`STYLE_CHOICES`) aren't noise, so they stay as they are."""
+        if not math.isfinite(factor) or factor < 0:
+            raise ValueError("the noise scale must be a finite number, 0 or more")
+        fixed = STYLE_CHOICES | {"upper", "lower"}
         data = self.model_dump()
         for name in ("content", "surface"):
             data[name] = {
                 key: (
                     min(1.0, factor * value)
-                    if isinstance(value, float) and key not in ("upper", "lower")
+                    if isinstance(value, float) and key not in fixed
                     else value
                 )
                 for key, value in data[name].items()

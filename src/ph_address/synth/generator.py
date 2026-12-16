@@ -160,6 +160,9 @@ class Generator:
             "seed": self.seed,
             "n": len(cases),
             "config_fingerprint": self.config.fingerprint(),
+            # the settings actually used, after any noise scale and the shifted suite's changes,
+            # so a run can be rebuilt from its manifest alone
+            "config": self.config.model_dump(),
             "zip_index": {"entries": self.zips.entries, "unmatched": self.zips.unmatched},
             "counts": {
                 column: dict(Counter(cases[column]))
