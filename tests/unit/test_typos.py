@@ -34,3 +34,11 @@ def test_short_words_are_never_misspelled() -> None:
 
 def test_typos_are_reproducible() -> None:
     assert typo("BUENAVISTA", random.Random(9)) == typo("BUENAVISTA", random.Random(9))
+
+
+def test_no_word_loses_or_changes_its_first_letter() -> None:
+    for seed in range(500):
+        words = ["SAN", "JOSE", "DEL", "MONTE"]
+        typed = typo("SAN JOSE DEL MONTE", random.Random(seed)).split()
+        if len(typed) == len(words):
+            assert [w[0] for w in typed] == [w[0] for w in words]

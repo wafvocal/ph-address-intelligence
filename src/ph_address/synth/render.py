@@ -6,8 +6,10 @@ gives the same answer with or without it, and the metamorphic tests check exactl
 
 from __future__ import annotations
 
+import itertools
 import random
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from ph_address.synth import vocab
@@ -41,10 +43,13 @@ class Rendered:
 _ALREADY_LABELED = ("BRGY", "BGY", "BARANGAY")
 
 
-def render(written: Written, rng: random.Random, label_rate: float = 0.0) -> Rendered:
+def render(
+    written: Written, rng: random.Random, label_rate: float = 0.0, zip_join_rate: float = 0.0
+) -> Rendered:
     """Join the components with ", ". With probability `label_rate` the entry was typed into a
     form template, and each admin part gets its label ("PROVINCE: ..."); spans still cover
-    the value only."""
+    the value only. When the ZIP comes right before the province, `zip_join_rate` is the
+    chance it's joined to it the way map apps write it ("4027 LAGUNA")."""
     components = written.components
     labeled = label_rate > 0 and rng.random() < label_rate
     placeholder = "placeholder" in written.ops  # the whole cell, never laid out as a form
@@ -56,30 +61,41 @@ def render(written: Written, rng: random.Random, label_rate: float = 0.0) -> Ren
             for slot in FORM_SLOTS
             if slot != "region" or slot in by_slot
         ]
-        extra = [(slot, text) for slot, text in components if slot not in FORM_SLOTS]
+        extra = [(s, t) for s, t in components if s not in FORM_SLOTS and s != "old_address"]
+        old = [(s, t) for s, t in components if s == "old_address"]  # always last
         components = [
             item if item[1] else (item[0], rng.choice(vocab.NULL_FILLERS)) for item in merged
         ]
-        components = extra + components
+        components = extra + components + old
+    slots = [slot for slot, _ in components]
+    eligible = any(a == "zip" and b == "province" for a, b in itertools.pairwise(slots))
+    zip_joined = eligible and zip_join_rate > 0 and rng.random() < zip_join_rate
     pieces: list[str] = []
     spans: list[tuple[int, int, str]] = []
+    ops: list[str] = []
     cursor = 0
+    previous: str | None = None
     for slot, text in components:
         if pieces:
-            pieces.append(", ")
-            cursor += 2
+            separator = " " if zip_joined and (previous, slot) == ("zip", "province") else ", "
+            pieces.append(separator)
+            cursor += len(separator)
+        previous = slot
         has_value = bool(text) and text not in vocab.NULL_FILLERS
         already = slot == "barangay" and text.startswith(_ALREADY_LABELED)
         if labeled and has_value and slot in vocab.FORM_LABELS and not already:
             label = f"{rng.choice(vocab.FORM_LABELS[slot])} "
             pieces.append(label)
             cursor += len(label)
+            if "form_labels" not in ops:
+                ops.append("form_labels")
         pieces.append(text)
         if has_value and slot != "placeholder":
             spans.append((cursor, cursor + len(text), slot))
         cursor += len(text)
     clean = "".join(pieces)
-    ops = ["form_labels"] if labeled else []
+    if zip_joined:
+        ops.append("zip_joined")
     return Rendered(clean_text=clean, spans=spans, text=clean, surface_ops=ops)
 
 
@@ -128,21 +144,26 @@ def add_surface_noise(rendered: Rendered, rng: random.Random, config: SynthConfi
         text, case = text.title(), "title"
     ops.append(case)
 
-    if re.search(r"\b\d{4}, [A-Z]", text) and chance("zip_joined"):
-        text = re.sub(r"\b(\d{4}), (?=[A-Z])", r"\1 ", text)
-    if chance("glued_words"):
+    def apply(name: str, change: Callable[[str], str]) -> None:
+        """Draw the operator; tag it only if it actually changed the text."""
+        nonlocal text
+        if rng.random() < float(getattr(noise, name)):
+            changed = change(text)
+            if changed != text:
+                ops.append(name)
+                text = changed
+
+    def glue(value: str) -> str:
         if rng.random() < 0.5:
-            text = text.replace(", ", ",")
-        else:
-            text = re.sub(r"\b(BRGY\.?|BGY\.?|BARANGAY)\s+", r"\1", text, flags=re.IGNORECASE)
-    if chance("drop_comma"):
-        text = _sep_replace(text, rng, " ")
-    if chance("newline_separator"):
-        text = _sep_replace(text, rng, "\n")
-    if chance("underscore_separator"):
-        text = text.replace(" ", "_")
-    if chance("extra_spaces"):
-        text = text.replace(" ", "  ", 2)
+            return value.replace(", ", ",")
+        # only a dotted label glues on ("BRGY.SAN JOSE"); "BARANGAY 76" is part of a name
+        return re.sub(r"\b(BRGY\.|BGY\.)\s+", r"\1", value, flags=re.IGNORECASE)
+
+    apply("glued_words", glue)
+    apply("drop_comma", lambda value: _sep_replace(value, rng, " "))
+    apply("newline_separator", lambda value: _sep_replace(value, rng, "\n"))
+    apply("underscore_separator", lambda value: value.replace(" ", "_"))
+    apply("extra_spaces", lambda value: value.replace(" ", "  ", 2))
     if chance("trailing_comma"):
         text = f"{text},"
     if "Ñ" in text.upper() and chance("mojibake"):

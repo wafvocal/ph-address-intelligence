@@ -126,7 +126,7 @@ TOWN_SHORT_FORMS = {
     "City of San Jose Del Monte": ["SJDM"],
 }
 # how a previous address gets left in the same cell; the label tells the reader it's old
-OLD_ADDRESS_FORMS = ["(OLD ADDRESS: {a})", "/ PREV: {a}", "FORMERLY {a}", "(OLD: {a})"]
+OLD_ADDRESS_FORMS = ["(OLD ADDRESS: {a})", "(PREV. ADDRESS: {a})", "(OLD: {a})"]
 # whole entries that say nothing about the place
 PLACEHOLDERS = [
     "N/A",

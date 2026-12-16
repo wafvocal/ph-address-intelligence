@@ -25,10 +25,10 @@ from ph_address.synth.compose import Written, compose
 from ph_address.synth.config import Suite, SynthConfig
 from ph_address.synth.expectations import Oracle
 from ph_address.synth.render import add_surface_noise, render
-from ph_address.synth.sampler import GoldSampler
+from ph_address.synth.sampler import GoldSampler, Truth
 from ph_address.synth.staff import StaffSimulator
 
-GENERATOR_VERSION = "6"  # bump when the same seed would produce different cases
+GENERATOR_VERSION = "7"  # bump when the same seed would produce different cases
 
 
 def _code_state() -> dict[str, Any]:
@@ -58,6 +58,9 @@ def _code_state() -> dict[str, Any]:
     return {"git_commit": commit, "git_dirty": bool(status.strip())}
 
 
+OLD_ADDRESS_ATTEMPTS = 5
+
+
 def case_rng(seed: int, suite: str, index: int) -> random.Random:
     return random.Random(f"{GENERATOR_VERSION}:{seed}:{suite}:{index}")
 
@@ -82,8 +85,10 @@ class Generator:
         rng = case_rng(self.seed, self.suite, index)
         truth = self.sampler.sample(rng)
         written = compose(truth, rng, self.config, self.suite, self.oracle.is_place)
-        self._old_address(written, rng)
-        rendered = render(written, rng, self.config.surface.form_labels)
+        self._old_address(truth, written, rng)
+        rendered = render(
+            written, rng, self.config.surface.form_labels, self.config.surface.zip_joined
+        )
         rendered = add_surface_noise(rendered, rng, self.config)
         expect = self.oracle.expect(truth, written)
         staff = self.staff.simulate(truth, expect, rng)
@@ -120,12 +125,17 @@ class Generator:
             "expected_action": staff.expected_action,
         }
 
-    def _old_address(self, written: Written, rng: random.Random) -> None:
+    def _old_address(self, truth: Truth, written: Written, rng: random.Random) -> None:
         """Leave a labeled previous address, another real place, in the same cell. The label
         tells a careful reader it's old, so the expectations don't change."""
         if rng.random() >= self.config.content.old_address or "placeholder" in written.ops:
             return
-        other = self.sampler.sample(rng).town
+        for _ in range(OLD_ADDRESS_ATTEMPTS):  # a different town, not just a different code
+            other = self.sampler.sample(rng).town
+            if other.base != truth.town.base:
+                break
+        else:
+            return
         place = other.base.upper() + (f", {other.province.upper()}" if other.province else "")
         written.ops.append("old_address")
         form = rng.choice(vocab.OLD_ADDRESS_FORMS)
