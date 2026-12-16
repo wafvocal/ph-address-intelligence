@@ -103,3 +103,25 @@ def test_a_wrongly_added_metro_manila_makes_the_town_optional(
     codes = oracle.candidates(written)
     assert _names(gaz, codes) == {"City of Calamba (Laguna)"}
     assert oracle.metro_conflict(written, codes)
+
+
+@pytest.mark.parametrize(
+    ("short", "city"),
+    [
+        ("QC", "Quezon City"),
+        ("Q.C.", "Quezon City"),
+        ("GENSAN", "City of General Santos"),
+        ("GEN. SANTOS", "City of General Santos"),
+        ("CDO", "City of Cagayan De Oro"),
+        ("SJDM", "City of San Jose Del Monte"),
+    ],
+)
+def test_a_short_form_names_its_city(
+    oracle: Oracle, gaz: Gazetteer, short: str, city: str
+) -> None:
+    written = Written(style="formal", town_status="exact", town_text=short, town_city_form=True)
+    assert _names(gaz, oracle.candidates(written)) == {f"{city} ({gaz_province(gaz, city)})"}
+
+
+def gaz_province(gaz: Gazetteer, name: str) -> str | None:
+    return next(town.province for town in gaz.towns.values() if town.name == name)

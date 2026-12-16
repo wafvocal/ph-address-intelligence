@@ -118,6 +118,13 @@ BARANGAY_LABELS = ["BRGY.", "BRGY", "BGY.", "BARANGAY", "BRGY"]
 NCR_FORMS = ["METRO MANILA", "METRO MANILA", "NCR", "M.M."]
 COUNTRY_FORMS = ["PHILIPPINES", "PHILIPPINES", "PHILS.", "PH"]
 NULL_FILLERS = ["N/A", "NA", "-", "NONE", ".", ""]
+# short forms everyone reads as one city, by PSGC name
+TOWN_SHORT_FORMS = {
+    "Quezon City": ["QC", "Q.C."],
+    "City of General Santos": ["GENSAN", "GEN. SANTOS"],
+    "City of Cagayan De Oro": ["CDO"],
+    "City of San Jose Del Monte": ["SJDM"],
+}
 # whole entries that say nothing about the place
 PLACEHOLDERS = [
     "N/A",

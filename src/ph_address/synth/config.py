@@ -50,6 +50,8 @@ class ContentNoise(_Strict):
     reduplication_variant: Probability = 0.5  # LAPU-LAPU -> LAPU LAPU / LAPULAPU
     wrong_metro_manila: Probability = 0.01  # "..., METRO MANILA" on a provincial address
     placeholder: Probability = 0.01  # the whole entry is "N/A", "TO FOLLOW", "SAME AS ABOVE"...
+    town_short_form: Probability = 0.3  # QUEZON CITY -> QC, GENERAL SANTOS -> GENSAN
+    repeated_part: Probability = 0.02  # the town written twice: "..., LIPA CITY, BATANGAS, LIPA"
 
 
 class SurfaceNoise(_Strict):
@@ -70,6 +72,7 @@ class SurfaceNoise(_Strict):
     url: Probability = 0.003
     feasibility_note: Probability = 0.002
     form_labels: Probability = 0.03  # typed into a template: "BRGY: ..., CITY/MUN: ..."
+    glued_words: Probability = 0.05  # "SAN JOSE,BATANGAS" or "BRGY.SAN JOSE"
 
 
 class StaffConfig(_Strict):

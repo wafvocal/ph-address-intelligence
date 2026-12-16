@@ -19,6 +19,8 @@ content:
   reduplication_variant: 0.5
   wrong_metro_manila: 0.01
   placeholder: 0.01
+  town_short_form: 0.3
+  repeated_part: 0.02
 surface:
   upper: 0.6
   lower: 0.05
@@ -35,6 +37,7 @@ surface:
   url: 0.003
   feasibility_note: 0.002
   form_labels: 0.03
+  glued_words: 0.05
 staff:
   weights:
     correct: 0.55

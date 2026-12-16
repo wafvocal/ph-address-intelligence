@@ -128,6 +128,11 @@ def add_surface_noise(rendered: Rendered, rng: random.Random, config: SynthConfi
         text, case = text.title(), "title"
     ops.append(case)
 
+    if chance("glued_words"):
+        if rng.random() < 0.5:
+            text = text.replace(", ", ",")
+        else:
+            text = re.sub(r"\b(BRGY\.?|BGY\.?|BARANGAY)\s+", r"\1", text, flags=re.IGNORECASE)
     if chance("drop_comma"):
         text = _sep_replace(text, rng, " ")
     if chance("newline_separator"):

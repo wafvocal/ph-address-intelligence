@@ -12,6 +12,14 @@ import re
 import unicodedata
 
 _SAINTS = {"STA": "SANTA", "STO": "SANTO"}
+# the oracle's own list of short forms that name exactly one city
+_SHORT_FORMS = {
+    "QC": "QUEZON",
+    "GENSAN": "GENERALSANTOS",
+    "GENSANTOS": "GENERALSANTOS",
+    "CDO": "CAGAYANDEORO",
+    "SJDM": "SANJOSEDELMONTE",
+}
 _CITY_WORDS = re.compile(r"^(?:CITY OF|MUNICIPALITY OF)\s+|\s+CITY$")
 _BRACKETS = re.compile(r"\([^)]*\)")
 _ROMAN = {
@@ -40,8 +48,10 @@ def plain(text: str) -> str:
 
 
 def town(text: str) -> str:
-    """Comparison key of a written or official town name: city wording dropped, no spaces."""
-    return _CITY_WORDS.sub("", plain(text)).replace(" ", "")
+    """Comparison key of a written or official town name: city wording dropped, no spaces, and
+    a well-known short form ("QC", "GENSAN") read as the city it names."""
+    key = _CITY_WORDS.sub("", plain(text)).replace(" ", "")
+    return _SHORT_FORMS.get(key, key)
 
 
 def barangay(text: str) -> str:

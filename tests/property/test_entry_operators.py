@@ -55,3 +55,23 @@ def test_form_labels_never_change_the_labels() -> None:
     labeled = cases(forced(surface={"form_labels": 1.0}))
     fields = ("expect_town", "expect_barangay", "expect_province")
     assert [[c[f] for f in fields] for c in plain] == [[c[f] for f in fields] for c in labeled]
+
+
+def test_glued_words_and_a_repeated_town_never_change_the_labels() -> None:
+    fields = ("expect_town", "expect_barangay", "expect_province")
+    plain = cases(forced(content={"repeated_part": 0.0}, surface={"glued_words": 0.0}))
+    noisy = cases(forced(content={"repeated_part": 1.0}, surface={"glued_words": 1.0}))
+    assert [[c[f] for f in fields] for c in plain] == [[c[f] for f in fields] for c in noisy]
+    assert all("glued_words" in case["surface_noise"] for case in noisy)
+
+
+def test_a_short_form_is_read_as_its_city() -> None:
+    config = forced(content={"town_short_form": 1.0, "typo_town": 0.0, "drop_town": 0.0})
+    generator = Generator(seed=5, config=config)
+    found = [generator.case(index) for index in range(4000)]
+    short = [case for case in found if "town_short_form" in case["content_noise"]]
+    assert short, "Quezon City is common enough to appear"
+    # nothing else about the place is lost, so the town is settled
+    plain = [c for c in short if c["content_noise"] == "town_short_form"]
+    assert plain
+    assert all(case["expect_town"] == "fill" for case in plain)

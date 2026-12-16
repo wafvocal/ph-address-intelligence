@@ -87,13 +87,31 @@ class Written:
 TYPO_ATTEMPTS = 5
 
 
-def typo(word: str, rng: random.Random) -> str:
-    """One-character mistake (drop, double, vowel swap) in a word of 6+ letters, after letter 1."""
+# spellings that sound alike in Filipino usage
+PHONETIC = [("PH", "F"), ("F", "PH"), ("V", "B"), ("B", "V"), ("C", "K"), ("Z", "S"), ("J", "H")]
+
+
+def typo(word: str, rng: random.Random, edits: int = 1) -> str:
+    """A spelling mistake in a word of 6+ letters, never in letter 1: a dropped, doubled or
+    swapped letter, a sound-alike spelling (PH -> F, V -> B), or two mistakes at once."""
     letters = [idx for idx, char in enumerate(word) if char.isalpha() and idx > 0]
     if len(word) < 6 or not letters:
         return word
+    kind = rng.choice(["drop", "double", "swap", "swap", "phonetic", "two"])
+    if kind == "two" and edits == 1:
+        return typo(typo(word, rng, edits=2), rng, edits=2)
+    if kind == "phonetic":
+        options = [
+            (at, old, new)
+            for old, new in PHONETIC
+            for at in range(1, len(word))
+            if word.startswith(old, at)
+        ]
+        if options:
+            at, old, new = rng.choice(options)
+            return word[:at] + new + word[at + len(old) :]
+        kind = "swap"
     idx = rng.choice(letters)
-    kind = rng.choice(["drop", "double", "swap"])
     if kind == "drop":
         return word[:idx] + word[idx + 1 :]
     if kind == "double":
@@ -127,9 +145,14 @@ def _reduplication(name: str, rng: random.Random, config: SynthConfig, ops: list
     return name
 
 
-def _town_text(truth: Truth, rng: random.Random, written: Written) -> str:
+def _town_text(truth: Truth, rng: random.Random, config: SynthConfig, written: Written) -> str:
     town = truth.town
     base = town.base.upper()
+    short = vocab.TOWN_SHORT_FORMS.get(town.name)
+    if short and rng.random() < config.content.town_short_form:
+        written.ops.append("town_short_form")
+        written.town_city_form = True  # a short form names the city, never a namesake
+        return rng.choice(short)
     if town.is_manila_district:
         form = rng.choice(["{d}, MANILA", "{d}, CITY OF MANILA", "MANILA", "CITY OF MANILA"])
         return form.format(d=base)
@@ -214,7 +237,7 @@ def compose(
     if drop_town:
         written.ops.append("drop_town")
     elif rng.random() < probs["town"]:
-        text = _town_text(truth, rng, written)
+        text = _town_text(truth, rng, config, written)
         text = _reduplication(_saint(text, rng, config, written.ops), rng, config, written.ops)
         written.town_status = "exact"
         if rng.random() < config.content.typo_town and not truth.town.is_manila_district:
@@ -254,6 +277,11 @@ def compose(
     parts.extend(tail)
     if rng.random() < probs["country"]:
         parts.append(("country", rng.choice(vocab.COUNTRY_FORMS)))
+    town_parts = [item for item in parts if item[0] == "town"]
+    if town_parts and rng.random() < config.content.repeated_part:
+        # the same town again at the end: the facts don't change, the text gets longer
+        written.ops.append("repeated_part")
+        parts.append(town_parts[0])
     if style == "reversed":
         parts.reverse()
     return written
