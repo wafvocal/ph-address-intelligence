@@ -208,6 +208,28 @@ def ingest(
         typer.echo(f"warning: {warning}", err=True)
 
 
+@app.command("fetch-philhealth")
+def fetch_philhealth(
+    out: Annotated[Path, typer.Option(help="Output folder.")] = Path("data/real/philhealth"),
+) -> None:
+    """Fetch PhilHealth's facility lists (checksummed) and extract the address columns."""
+    from ph_address.reference.gazetteer import load_gazetteer
+    from ph_address.sources import philhealth
+
+    with _input_errors():
+        try:
+            paths = philhealth.fetch()
+        except philhealth.SourceError as error:
+            raise InputError(str(error)) from error
+        extracted = philhealth.extract(paths, load_gazetteer())
+        folder = philhealth.write(extracted, out)
+    typer.echo(f"{len(extracted.rows):,} addresses -> {folder}")
+    for reason, count in extracted.dropped.items():
+        typer.echo(f"dropped {count:,}: {reason}")
+    if extracted.unmatched_headings:
+        typer.echo(f"headings not matched to a PSGC province: {extracted.unmatched_headings}")
+
+
 @app.command()
 def baseline(
     cases: Annotated[Path, typer.Argument(help="cases.parquet from `synth`.", **EXISTING_FILE)],

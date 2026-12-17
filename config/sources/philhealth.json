@@ -1,0 +1,29 @@
+{
+  "source": "PhilHealth accredited health facilities",
+  "listing": "https://www.philhealth.gov.ph/partners/providers/facilities/accredited/",
+  "terms": "https://www.philhealth.gov.ph/disclaimer/",
+  "terms_quote": "may be used for educational or informative purposes and may be reproduced, copied, or downloaded without the written permission from PhilHealth",
+  "files": [
+    {
+      "name": "hospitals",
+      "url": "https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf",
+      "list_date": "2026-09-30",
+      "bytes": 4294314,
+      "sha256": "9ef34056f893a5aa485619e71d8481f02da149ce61a1ca1d75686a2f4c81c0b4"
+    },
+    {
+      "name": "ambulatory_surgical_clinics",
+      "url": "https://www.philhealth.gov.ph/partners/providers/facilities/accredited/ASC_093026.pdf",
+      "list_date": "2026-09-30",
+      "bytes": 2449997,
+      "sha256": "999c2225b9a0858220e930f7223f11e9d0a1fdd09042c761ee7ec409c4827d3d"
+    },
+    {
+      "name": "yakap_clinics",
+      "url": "https://www.philhealth.gov.ph/partners/providers/facilities/accredited/YAKAP.pdf",
+      "list_date": "2026-11-30",
+      "bytes": 4186159,
+      "sha256": "2c81c7ed79760f6761c100514471d69b18d8c091fc898d0a5ccbaf40e0273c3f"
+    }
+  ]
+}

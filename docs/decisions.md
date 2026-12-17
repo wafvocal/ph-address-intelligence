@@ -20,3 +20,14 @@ it did.
 - Revisited the same day after an audit: the data-handling rules (checksums, a scan of the
   street text for personal data, deduplication, matching header rows to PSGC) were added to
   DATA_SOURCES.md before any code reads the data.
+
+## 17 December 2026: gate 0's rule, written before measuring
+
+- Question: does the generator's text look like real typed addresses?
+- Rule, fixed before any real data was profiled: ten text features are measured the same way
+  on both sets (`ph_address.eval.profile`), such as barangay labels, "POB.", purok or sitio
+  parts, stray commas and damaged letters. A feature agrees when the synthetic rate is within
+  a factor of two of the real rate, or both are under 1%. Each feature that disagrees is an
+  operator to recalibrate before the resolver is built.
+- Compared on: the street column of the calibration half of the PhilHealth set, never the
+  scoring half, against the street-level parts of the realistic suite.
