@@ -81,3 +81,39 @@ def test_a_missing_column_is_an_input_error(tmp_path: Path) -> None:
         app, ["ingest", str(_csv(tmp_path)), "--out", str(tmp_path / "o"), "--column", "x"]
     )
     assert result.exit_code == 2
+
+
+def test_a_source_column_named_like_an_output_field_is_refused(tmp_path: Path) -> None:
+    path = tmp_path / "clash.csv"
+    pd.DataFrame({"full": ["REAL ADDRESS"], "address": ["OTHER"]}).to_csv(path, index=False)
+    with pytest.raises(IngestError, match="rename them"):
+        read_addresses(path, column="full")
+
+
+def test_a_stray_byte_falls_back_to_windows_1252_with_a_warning(tmp_path: Path) -> None:
+    path = tmp_path / "mixed.csv"
+    path.write_bytes("address\nSto. Niño, Parañaque\n".encode() + b"DO\xd1A, MANILA\n")
+    ingested = read_addresses(path)
+    assert ingested.source["encoding"] == "cp1252"
+    assert any("line 3" in warning for warning in ingested.warnings)
+    assert any("mix encodings" in warning for warning in ingested.warnings)
+
+
+def test_utf16_and_blank_lines_keep_their_row_numbers(tmp_path: Path) -> None:
+    path = tmp_path / "utf16.csv"
+    path.write_text("address\nLIPA CITY\n\n12345\n", encoding="utf-16")
+    ingested = read_addresses(path)
+    assert ingested.source["encoding"] == "utf-16"
+    assert ingested.quarantine["row_number"].tolist() == [3, 4]  # the blank line counts
+
+
+def test_extra_sheets_and_code_columns_are_flagged(tmp_path: Path) -> None:
+    path = tmp_path / "book.xlsx"
+    with pd.ExcelWriter(path) as writer:
+        pd.DataFrame({"address": ["LIPA", "BAUAN"], "zip": [4217, 400]}).to_excel(
+            writer, sheet_name="S1", index=False
+        )
+        pd.DataFrame({"address": ["X"]}).to_excel(writer, sheet_name="S2", index=False)
+    warnings = read_addresses(path).warnings
+    assert any("2 sheets" in warning for warning in warnings)
+    assert any("different lengths" in warning for warning in warnings)

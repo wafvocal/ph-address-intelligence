@@ -42,31 +42,62 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _read_csv(path: Path) -> tuple[pd.DataFrame, str]:
-    """CSV as text. UTF-8 (with or without a byte-order mark) first, then Windows-1252, which
-    is what Excel on Windows writes; the encoding used is recorded."""
-    for encoding in ("utf-8-sig", "cp1252"):
+_BOMS = {b"\xff\xfe": "utf-16", b"\xfe\xff": "utf-16"}
+_MOJIBAKE = "Ã"  # what UTF-8 Ñ, ñ, é... look like when read as Windows-1252
+
+
+def _read_csv(path: Path, encoding: str | None = None) -> tuple[pd.DataFrame, str, list[str]]:
+    """CSV as text, blank lines kept (so row numbers match the file). A given `encoding` is
+    used as is; otherwise a UTF-16 byte-order mark is honored, then UTF-8 is tried, then
+    Windows-1252, which is what Excel on Windows writes. Falling back is reported, with where
+    UTF-8 failed, because one stray byte switches the whole file."""
+    raw = path.read_bytes()
+    notes: list[str] = []
+    if encoding is None:
+        encoding = next((name for bom, name in _BOMS.items() if raw.startswith(bom)), None)
+    if encoding is None:
         try:
-            frame = pd.read_csv(path, dtype=str, keep_default_na=False, encoding=encoding)
-        except UnicodeDecodeError:
-            continue
-        return frame, "utf-8" if encoding == "utf-8-sig" else encoding
-    raise IngestError(f"{path} is neither UTF-8 nor Windows-1252 text")
+            raw.decode("utf-8-sig")
+            encoding = "utf-8-sig"
+        except UnicodeDecodeError as error:
+            line = raw[: error.start].count(b"\n") + 1
+            encoding = "cp1252"
+            notes.append(
+                f"not valid UTF-8 (first bad byte on line {line}), so the whole file was read "
+                "as Windows-1252; pass --encoding if that's wrong"
+            )
+    try:
+        frame = pd.read_csv(
+            path, dtype=str, keep_default_na=False, encoding=encoding, skip_blank_lines=False
+        )
+    except (UnicodeDecodeError, LookupError) as error:
+        raise IngestError(f"{path} can't be read as {encoding} ({error})") from error
+    if encoding == "cp1252" and frame.apply(lambda col: col.str.contains(_MOJIBAKE)).any().any():
+        notes.append(
+            "some text looks like UTF-8 read as Windows-1252 (Ã...), so the file may mix encodings"
+        )
+    return frame, "utf-8" if encoding == "utf-8-sig" else encoding, notes
 
 
-def _read(path: Path) -> tuple[pd.DataFrame, str | None]:
+def _read(path: Path, encoding: str | None) -> tuple[pd.DataFrame, str | None, list[str]]:
     suffix = path.suffix.lower()
     if suffix == ".csv":
-        return _read_csv(path)
+        return _read_csv(path, encoding)
     if suffix == ".xlsx":
         try:
-            frame = pd.read_excel(path, dtype=str, keep_default_na=False)
+            sheets = pd.read_excel(path, dtype=str, keep_default_na=False, sheet_name=None)
         except ImportError as error:
             raise IngestError("reading XLSX needs openpyxl: install the `io` extra") from error
-        return frame, None
+        names = list(sheets)
+        notes = (
+            [f"the workbook has {len(names)} sheets; only the first ({names[0]!r}) was read"]
+            if len(names) > 1
+            else []
+        )
+        return sheets[names[0]], None, notes
     if suffix == ".parquet":
         frame = pd.read_parquet(path)
-        return frame.astype(object).where(frame.notna(), "").astype(str), None
+        return frame.astype(object).where(frame.notna(), "").astype(str), None, []
     raise IngestError(f"{path} isn't one of {', '.join(READERS)}")
 
 
@@ -82,8 +113,13 @@ def _quarantine_reason(address: str) -> str | None:
     return None
 
 
+_CODE_NAME = re.compile(r"zip|psgc|code|postal", re.IGNORECASE)
+
+
 def _column_warnings(frame: pd.DataFrame, address: str) -> list[str]:
-    """Signs that Excel changed a column before it reached us."""
+    """Signs that Excel changed a column before it reached us: numbers ending in ".0", dates,
+    and code columns (by name) whose all-digit values vary in length, which is what codes
+    look like once their leading zeros are gone."""
     warnings = []
     for column in frame.columns:
         if column == address:
@@ -96,6 +132,12 @@ def _column_warnings(frame: pd.DataFrame, address: str) -> list[str]:
             )
         if len(values) and values.map(lambda v: bool(_EXCEL_DATE.match(v))).mean() > 0.5:
             warnings.append(f"column {column!r} looks like dates Excel made from other values")
+        digits = values[values.str.fullmatch(r"\d+")]
+        if _CODE_NAME.search(str(column)) and len(digits) and digits.str.len().nunique() > 1:
+            warnings.append(
+                f"column {column!r} holds codes of different lengths: leading zeros may have "
+                "been lost (Excel stores codes as numbers)"
+            )
     return warnings
 
 
@@ -113,16 +155,27 @@ def record_ids(frame: pd.DataFrame) -> list[str]:
     return ids
 
 
-def read_addresses(path: str | Path, column: str = "address") -> Ingested:
+RESERVED = ("record_id", "row_number", "address")
+
+
+def read_addresses(
+    path: str | Path, column: str = "address", encoding: str | None = None
+) -> Ingested:
     """Read an address table; `column` names the free-text address column."""
     source = Path(path)
     if not source.exists():
         raise IngestError(f"{source} doesn't exist")
-    frame, encoding = _read(source)
+    frame, used, notes = _read(source, encoding)
     if column not in frame.columns:
         raise IngestError(
             f"{source} has no column {column!r}; its columns are "
             f"{', '.join(map(str, frame.columns))}"
+        )
+    clashes = [name for name in RESERVED if name in frame.columns and name != column]
+    if clashes:
+        raise IngestError(
+            f"{source} has columns named {', '.join(clashes)}, which the output uses for its "
+            "own fields; rename them first"
         )
     frame = frame.astype(str).reset_index(drop=True)
     frame.columns = [str(name) for name in frame.columns]
@@ -148,8 +201,8 @@ def read_addresses(path: str | Path, column: str = "address") -> Ingested:
     return Ingested(
         records=records,
         quarantine=quarantine,
-        source={"file": source.name, "sha256": _sha256(source), "encoding": encoding},
-        warnings=_column_warnings(frame, column),
+        source={"file": source.name, "sha256": _sha256(source), "encoding": used},
+        warnings=notes + _column_warnings(frame, column),
     )
 
 

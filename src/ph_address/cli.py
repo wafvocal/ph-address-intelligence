@@ -191,13 +191,16 @@ def ingest(
     source: Annotated[Path, typer.Argument(help="CSV, XLSX or Parquet file.", **EXISTING_FILE)],
     out: Annotated[Path, typer.Option(help="Output folder.")],
     column: Annotated[str, typer.Option(help="The free-text address column.")] = "address",
+    encoding: Annotated[
+        str | None, typer.Option(help="CSV encoding, if detection gets it wrong.")
+    ] = None,
 ) -> None:
     """Read an address file as text; rows that can't be an address go to quarantine.csv."""
     from ph_address.io import IngestError, read_addresses, write_ingested
 
     with _input_errors():
         try:
-            ingested = read_addresses(source, column)
+            ingested = read_addresses(source, column, encoding)
         except IngestError as error:
             raise InputError(str(error)) from error
         folder = write_ingested(ingested, out)
