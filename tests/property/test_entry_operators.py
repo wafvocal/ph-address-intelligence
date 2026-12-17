@@ -172,7 +172,7 @@ def test_every_written_fact_can_still_be_read_in_the_final_text() -> None:
     )
     surface = dict.fromkeys(noisy, 0.5)
     # mojibake and a lost Ñ damage letters on purpose; they're checked by their own tests
-    surface.update(mojibake=0.0, question_mark_loss=0.0)
+    surface.update(mojibake=0.0, question_mark_loss=0.0, replacement_char=0.0)
     config = forced(content={"repeated_part": 0.5, "old_address": 0.5}, surface=surface)
     generator = Generator(seed=6, config=config)
     for index in range(1500):

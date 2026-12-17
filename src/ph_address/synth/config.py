@@ -71,8 +71,11 @@ class SurfaceNoise(_Strict):
     underscore_separator: Probability = 0.02
     trailing_comma: Probability = 0.10
     leading_null: Probability = 0.05
-    mojibake: Probability = 0.006
-    question_mark_loss: Probability = 0.005
+    # damage to Ñ, given the text has one; together about half of such texts, which matches the
+    # 1.7% of real PhilHealth entries with damaged letters (gate 0, docs/decisions.md)
+    mojibake: Probability = 0.2
+    question_mark_loss: Probability = 0.1
+    replacement_char: Probability = 0.2  # Ñ shown as the replacement character, as in PDFs
     landmark: Probability = 0.06
     pii_contact: Probability = 0.004
     url: Probability = 0.003

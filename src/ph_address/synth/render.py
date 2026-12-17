@@ -172,5 +172,7 @@ def add_surface_noise(rendered: Rendered, rng: random.Random, config: SynthConfi
         text = text.replace("Ñ", MOJIBAKE["Ñ"]).replace("ñ", MOJIBAKE["ñ"])
     elif re.search("[Ñ']", text, re.IGNORECASE) and chance("question_mark_loss"):
         text = re.sub("[Ññ']", "?", text)
+    elif "Ñ" in text.upper() and chance("replacement_char"):
+        text = text.replace("Ñ", "\ufffd").replace("ñ", "\ufffd")
     rendered.text = text
     return rendered

@@ -74,3 +74,7 @@ joined, B0's precision is 98.6%: that reading is the project's own construction 
 trivial, as expected.
 
 Decision: build the resolver on the generator, after recalibrating damaged letters.
+
+Done the same day: damage to Ñ now hits about half of the texts that have one, in three forms
+(mojibake, a question mark, the replacement character seen in the PhilHealth PDFs), which puts
+the synthetic rate at 1.4% against the real 1.7%. Generator version 10.

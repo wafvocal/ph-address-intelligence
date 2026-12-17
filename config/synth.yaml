@@ -31,8 +31,9 @@ surface:
   underscore_separator: 0.02
   trailing_comma: 0.1
   leading_null: 0.05
-  mojibake: 0.006
-  question_mark_loss: 0.005
+  mojibake: 0.2
+  question_mark_loss: 0.1
+  replacement_char: 0.2
   landmark: 0.06
   pii_contact: 0.004
   url: 0.003
