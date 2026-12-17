@@ -76,6 +76,7 @@ class Written:
     town_text: str = ""  # the town as written ("CITY OF STA. ROSA"); "MANILA" for its districts
     town_city_form: bool = False
     barangay_status: str = "none"  # exact | typo | none
+    barangay_labeled: bool = False  # "BRGY SAN ROQUE": the part can only be a barangay
     barangay_text: str = ""  # the barangay as written, without its label
     province: str | None = None
     ncr_written: bool = False
@@ -204,8 +205,11 @@ def _barangay_text(
             name, written.barangay_status = typed, "typo"
             written.ops.append("typo_barangay")
     written.barangay_text = name
-    if not name.startswith(("BARANGAY", "BRGY", "BGY")) and rng.random() < 0.35:
+    if name.startswith(("BARANGAY", "BRGY", "BGY")):
+        written.barangay_labeled = True  # the label is part of the name ("BARANGAY 76")
+    elif rng.random() < 0.35:
         name = f"{rng.choice(vocab.BARANGAY_LABELS)} {name}"
+        written.barangay_labeled = True
     return name
 
 

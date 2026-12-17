@@ -65,14 +65,26 @@ province or the barangay:
 8. If no town fits every part, the barangay part is dropped (it may be one the reader can't
    place) and the rest is read again.
 
-Because roles come from position, the same text has the same readings whatever place
-produced it. When those readings leave exactly one place and it isn't the true one, the text
-points elsewhere: `BALETE, BATANGAS` written for barangay Balete of Batangas City, with the
-province left out, reads as the town of Balete. No answer can be scored as right or wrong
-there, so the case is labeled `conflict`, left out of every rate and counted. About 0.2% of
-realistic and 0.7% of adversarial cases are conflicts. A barangay name shared by several
-barangays of its town is `abstain`, unless a bracket that tells them apart was written
-(`SAN JOSE (JARO)` in Iloilo City).
+The labels come from the text alone, so the same text gets the same label whatever place
+produced it. The oracle reads the text twice: once with no convention about order (any part may
+be any place type, except that a part written with a barangay label is only a barangay and city
+wording only a city), and once with the usual convention above.
+
+- If the text settles one town without the convention, the town is `fill`.
+- If only the convention singles out a town, the town is `either`: filling the town the
+  convention picks is reasonable, and so is a blank. `BALETE, BATANGAS` reads as the town of
+  Balete by convention, but could be barangay Balete of Batangas City with the province left
+  out; it's `either` whichever it really is, and a resolver that fills Balete for the barangay
+  case is scored with a false fill.
+- Otherwise the town is `abstain`.
+
+A barangay name shared by several barangays of its town is `abstain`, unless a bracket that
+tells them apart was written (`SAN JOSE (JARO)` in Iloilo City). A lone province name that is
+also a town's (`..., ISABELA`, maybe the City of Isabela) gives the province as `either`.
+
+An earlier version (generator versions 8 to 10) set such texts aside as `conflict` and left
+them out of every rate. A review showed that hid exactly the errors a resolver following the
+convention makes, so they are scored again.
 
 The oracle compares names with its own normalizer (`synth/oracle_keys.py`), not with the
 resolver's `ph_address.text`, so a wrong equivalence in either one can't hide; a differential
@@ -85,7 +97,7 @@ test checks they agree on every PSGC name. Roman numerals and digits name the sa
 | barangay | written exactly, unique in a settled town | a typo or OCR numeral in a name unique in its town, or the town has one barangay | not written, the town is unsettled, or a typo in a name shared in the town |
 | province | written, or follows from a settled town | follows from an inferred town | candidates span several provinces |
 
-`conflict`, for every field: the readings leave one place, and it isn't the true one.
+
 
 In scoring (`eval/metrics.py`), a filled value where the oracle expected `abstain` counts as a
 lucky guess. A blank where it expected `either` is acceptable. Metro Manila has no province,
@@ -126,19 +138,20 @@ a name (`II` or `2`, `STA.` or `SANTA`, `QC` or `QUEZON CITY`) aren't noise, so 
 fixed. Each stage of a case draws from its own random stream, so every level has the same
 places, layouts and staff values, and only the noise differs.
 
-On generator version 8, 5,000 realistic cases per level, conflict cases left out:
+On generator version 11, 5,000 realistic cases per level:
 
 | Noise | Town recall | Town false-fill rate | Wrong towns: province read as town | Wrong towns: other |
 |---|---|---|---|---|
-| 0.5× | 74.0% [72.7, 75.2] | 17.3% [16.2, 18.5] | 666 | 39 |
-| 1× | 70.7% [69.3, 72.0] | 17.0% [15.8, 18.3] | 585 | 52 |
-| 2× | 64.4% [62.9, 65.9] | 16.7% [15.5, 18.1] | 453 | 76 |
+| 0.5× | 71.9% [70.5, 73.2] | 19.9% [18.7, 21.1] | 744 | 73 |
+| 1× | 67.9% [66.5, 69.3] | 20.0% [18.8, 21.4] | 667 | 87 |
+| 2× | 61.7% [60.1, 63.2] | 19.5% [18.1, 20.9] | 498 | 107 |
 
 Doubling the noise from 1× costs B0 about six points of town recall. Its false-fill rate
 stays flat, but only because two trends cancel: with fewer towns filled, fewer provinces get
-read as towns, while errors caused by the noise itself grow from 8% to 14% of the wrong towns.
-The province-as-town flaw is still most of B0's errors, and noise is a growing part of the
-rest. One seed is shown, with Wilson intervals; the cases cluster by town, so the true
+read as towns, while errors caused by the noise itself grow from 11% to 18% of the wrong towns.
+Most of B0's wrong towns are one bug in B0: reading a province whose name is also a town's
+(`CANDELARIA, QUEZON` as the town of Quezon), so B0's false-fill rate mostly measures that bug.
+One seed is shown, with Wilson intervals; the cases cluster by town, so the true
 uncertainty is wider.
 
 Seed 7 is the hold-out seed for published numbers: `ph-address synth` refuses it unless
@@ -208,8 +221,8 @@ expectations and staff errors.
 - Manila's districts are scored as the City of Manila; a predicted district code counts as
   the city.
 - The published hold-out numbers (generator version 3, tag `bench-holdout-g3`) predate the
-  `conflict` label and the position-based reading, so a few of their cases carry labels the
-  current oracle would call conflicts. The 23 December release re-runs them.
+  position-based reading, so some of their labels differ from the current oracle's. The
+  23 December release re-runs them.
 - The oracle assumes the usual order (barangay, town, province). For the province-first layout
   it relies on the part next to the province being the town, which holds for this generator
   but not for every real entry.

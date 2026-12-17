@@ -12,15 +12,11 @@ For each case and field the prediction is compared with the truth and the expect
 | blank     | a value                | fill          | missed           |
 | blank     | a value                | either        | acceptable_blank |
 | blank     | a value                | abstain       | right_blank      |
-| anything  | any                    | conflict      | conflict         |
 
 Metrics: precision = right / filled; false-fill rate = wrong / filled; recall = (right +
 right_empty) on `fill` cases / `fill` cases; either coverage = (right + right_empty) on
 `either` cases / `either` cases; guess rate = filled `abstain` cases / `abstain` cases (any fill
 where the text settles nothing is a guess, right or wrong); abstention = blank / all.
-
-`conflict` cases, where the text reads as one place that isn't the true one, are left out of
-every rate: no answer can be scored as right or wrong there. Their number is reported.
 """
 
 from __future__ import annotations
@@ -49,8 +45,6 @@ def _blank(value: object) -> bool:
 
 
 def outcome(predicted: object, truth: object, expectation: str) -> str:
-    if expectation == "conflict":
-        return "conflict"
     if _blank(predicted):
         if _blank(truth):
             return "right_empty"
@@ -100,8 +94,7 @@ def outcomes(
 
 def summarize(table: pd.DataFrame, by: Iterable[str] = ("field",)) -> pd.DataFrame:
     rows = []
-    for keys, everything in table.groupby(list(by), sort=True):
-        group = everything[everything["outcome"] != "conflict"]  # unscorable, counted apart
+    for keys, group in table.groupby(list(by), sort=True):
         counts = group["outcome"].value_counts()
         right, wrong, lucky = (
             int(counts.get(name, 0)) for name in ("right", "wrong", "lucky_guess")
@@ -128,7 +121,6 @@ def summarize(table: pd.DataFrame, by: Iterable[str] = ("field",)) -> pd.DataFra
                 "abstention": str(wilson(blanks, len(group))),
                 "wrong": wrong,
                 "missed": int(counts.get("missed", 0)),
-                "conflict": len(everything) - len(group),
             }
         )
     return pd.DataFrame(rows)

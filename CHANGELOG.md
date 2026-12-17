@@ -33,13 +33,13 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 - `ph_address.eval.plots`, replaced by `ph_address.viz`.
 
 ### Fixed
-- The oracle no longer uses the truth to decide which written part is the town or the
-  province: roles come from position, so the same text always gets the same readings. A
-  reading that leaves one place other than the true one is a new `conflict` label, left out
-  of every rate and counted; a resolver that fills whenever the oracle's own reading is unique
-  now shows a guess rate of 0% (it was 2.5% and 5.6%). A written bracket that tells shared
-  barangay names apart ("SAN JOSE (JARO)") is read. A lone province name settles no town
-  ("..., ILOILO" may be the province or the city). Generator version 9.
+- The oracle's labels come from the text alone: it no longer uses the truth to decide which
+  written part is the town. A town that only the order convention singles out is `either`
+  for every place that could have produced the text, so a resolver following the convention
+  is scored on the times it's wrong. A part with a barangay label is only a barangay; a lone
+  province name settles no town; a written bracket that tells shared barangay names apart is
+  read. (Versions 8 to 10 briefly set such texts aside as `conflict`; a review showed that hid
+  real errors.) Generator version 11.
 - From a review of the 15 December fixes: the cases fingerprint no longer depends on the pandas
   version and includes the address text; predictions carry the cases they were made for in
   their own Parquet metadata, and that record is required (`--unchecked` for other tools);

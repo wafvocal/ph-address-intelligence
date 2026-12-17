@@ -16,17 +16,11 @@ OUTCOME_GROUPS = {
     "Wrong or guessed": ["wrong", "lucky_guess"],
 }
 FILLED = ("right", "wrong", "lucky_guess")
-UNSCORABLE = "conflict"  # the text reads as another place: left out of every rate
-
-
-def scorable(table: pd.DataFrame) -> pd.DataFrame:
-    return table[table["outcome"] != UNSCORABLE]
 
 
 def outcome_shares(table: pd.DataFrame, by: Sequence[str]) -> pd.DataFrame:
     """Long frame: one row per `by` combination and outcome group, with its share (sums to 1)."""
     group_of = {outcome: group for group, items in OUTCOME_GROUPS.items() for outcome in items}
-    table = scorable(table)
     counts = (
         table.assign(group=table["outcome"].map(group_of))
         .groupby([*by, "group"])
@@ -47,7 +41,7 @@ def rate_table(
     `among` restricts the denominator, e.g. to filled outcomes for a false-fill rate.
     """
     rows = []
-    for key, group in scorable(table).groupby(by, sort=False):
+    for key, group in table.groupby(by, sort=False):
         pool = group if among is None else group[group["outcome"].isin(among)]
         count, total = int(pool["outcome"].isin(hits).sum()), len(pool)
         interval = wilson(count, total)
@@ -67,7 +61,7 @@ def rate_table(
 def metric_table(table: pd.DataFrame, by: Sequence[str]) -> pd.DataFrame:
     """Long frame of the headline metrics per `by` group, each with Wilson 95% bounds."""
     rows = []
-    for keys, group in scorable(table).groupby(list(by), sort=True):
+    for keys, group in table.groupby(list(by), sort=True):
         key_values = keys if isinstance(keys, tuple) else (keys,)
         filled = group["outcome"].isin(FILLED)
         on_fill = group[group["expectation"] == "fill"]

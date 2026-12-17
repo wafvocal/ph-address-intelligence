@@ -152,31 +152,50 @@ def test_the_same_text_reads_the_same_whatever_it_really_is(
     assert _names(gaz, first) == {"Balete (Batangas)"}
 
 
-def test_a_unique_reading_of_another_place_is_a_conflict(oracle: Oracle, gaz: Gazetteer) -> None:
+def test_a_town_only_the_convention_picks_is_inferred_whatever_it_really_is(
+    oracle: Oracle, gaz: Gazetteer
+) -> None:
     import dataclasses
     import random
 
     from ph_address.synth.generator import Generator
 
     city = next(t for t in gaz.towns.values() if t.name == "Batangas City")
-    balete = next(
+    balete_town = next(t for t in gaz.towns.values() if t.name == "Balete")
+    balete_bgy = next(
         b for b in gaz.barangays.values() if b.town_code == city.code and b.name == "Balete"
     )
     sampled = Generator(seed=3).sampler.sample(random.Random(0))
-    truth = dataclasses.replace(
-        sampled, town=city, city_code=city.code, barangay=balete, province=city.province
+    as_barangay = dataclasses.replace(
+        sampled, town=city, city_code=city.code, barangay=balete_bgy, province=city.province
     )
-    # barangay Balete of Batangas City, province left out: the text reads as Balete town
+    as_town = dataclasses.replace(
+        sampled, town=balete_town, city_code=balete_town.code, province=balete_town.province
+    )
+    # "BALETE, BATANGAS" read by the usual order is the town of Balete; read without it, it
+    # may also be barangay Balete of Batangas City. Only the convention decides, so it's
+    # `either` for both: the same text, the same label
     written = Written(
         style="formal",
-        components=[("barangay", "BALETE"), ("town", "BATANGAS")],
-        barangay_status="exact",
-        barangay_text="BALETE",
+        components=[("town", "BALETE"), ("province", "BATANGAS")],
         town_status="exact",
-        town_text="BATANGAS",
+        town_text="BALETE",
+        province="Batangas",
     )
-    expectation = oracle.expect(truth, written)
-    assert (expectation.town, expectation.barangay) == ("conflict", "conflict")
+    assert oracle.expect(as_town, written).town == "either"
+    assert oracle.expect(as_barangay, written).town == "either"
+
+
+def test_a_labeled_barangay_is_read_only_as_a_barangay(oracle: Oracle, gaz: Gazetteer) -> None:
+    written = Written(
+        style="formal",
+        components=[("barangay", "BRGY SAN ROQUE")],
+        barangay_status="exact",
+        barangay_text="SAN ROQUE",
+        barangay_labeled=True,
+    )
+    # San Roque in Northern Samar is a town; a labeled part can't be read as it
+    assert "San Roque (Northern Samar)" not in _names(gaz, oracle.candidates(written))
 
 
 def test_a_written_bracket_tells_shared_barangay_names_apart(
