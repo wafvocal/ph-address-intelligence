@@ -12,7 +12,9 @@ check the generator (gate 0), the other to score resolvers.
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
+import os
 import re
 import time
 import urllib.request
@@ -24,13 +26,25 @@ import pandas as pd
 from ph_address.reference.gazetteer import Gazetteer
 from ph_address.text import key
 
-MANIFEST = Path(__file__).resolve().parents[3] / "config" / "sources" / "philhealth.json"
+MANIFEST = Path(__file__).with_name("philhealth.json")  # package data: works when installed
 RAW = Path("data/raw/philhealth")
 USER_AGENT = "ph-address-intelligence (research; fetches public lists)"
 PAUSE_SECONDS = 3.0  # between downloads, to be polite to the server
-_PHONE = re.compile(r"(\+?63|0)9\d{2}[\s-]?\d{3}[\s-]?\d{4}|\b\d{3}[\s-]\d{4}\b|\(0\d{1,3}\)")
+# a mobile number (09xx..., +63 9xx...), a Manila landline (8xxx-xxxx, optionally 02 first) or
+# any number after TEL/CEL/PHONE; unit and lot ranges ("UNIT 101-1023") aren't phones
+_PHONE = re.compile(
+    r"(\+?63|0)9\d{2}[\s-]?\d{3}[\s-]?\d{4}"
+    r"|\b(02[\s-]?)?8\d{3}[\s-]\d{4}\b"
+    r"|\b(TEL|CEL|CELL|PHONE|MOBILE)\b\.?\s*(NO\.?)?\s*[:#]?\s*\d",
+    re.IGNORECASE,
+)
 _EMAIL = re.compile(r"\S+@\S+\.\w+")
 _PERSONAL_TITLE = re.compile(r"\b(DR|DRA|ATTY|ENGR)\.?\s+[A-Z]", re.IGNORECASE)
+# a title followed by one of these is a place named after a person ("DR. SIXTO ANTONIO AVE.")
+_PLACE_WORD = re.compile(
+    r"\b(ST|STREET|AVE|AVENUE|RD|ROAD|DRIVE|BLVD|HIGHWAY|HOSPITAL|BLDG|BUILDING|EXT)\b",
+    re.IGNORECASE,
+)
 REGION_WORDS = ("REGION", "AUTONOMOUS", "CORDILLERA", "NATIONAL CAPITAL", "MIMAROPA", "CALABARZON")
 
 
@@ -47,23 +61,41 @@ def _verified(path: Path, entry: dict[str, object]) -> bool:
     return path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == entry["sha256"]
 
 
+def _download(entry: dict[str, object], path: Path) -> None:
+    """Download to a side file, check it, and only then put it in place, so a failed or wrong
+    download never sits where a verified copy should be."""
+    partial = path.with_name(path.name + ".part")
+    request = urllib.request.Request(str(entry["url"]), headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            partial.write_bytes(response.read())
+    except (OSError, http.client.HTTPException) as error:  # URLError is an OSError
+        partial.unlink(missing_ok=True)
+        raise SourceError(f"downloading {entry['url']} failed ({error})") from error
+    data = partial.read_bytes()
+    if not data.startswith(b"%PDF-"):
+        partial.unlink()
+        raise SourceError(f"{entry['url']} didn't return a PDF (an error page, perhaps)")
+    if len(data) != entry["bytes"] or not _verified(partial, entry):
+        partial.unlink()
+        raise SourceError(
+            f"{entry['url']} no longer matches the recorded version ({entry['list_date']}); "
+            "PhilHealth may have republished it. Review the new file and update "
+            "src/ph_address/sources/philhealth.json before using it."
+        )
+    os.replace(partial, path)
+
+
 def fetch(raw_dir: Path = RAW) -> list[Path]:
     """Download each list unless a verified copy is already there; refuse a changed file."""
+    entries = manifest()["files"]
     raw_dir.mkdir(parents=True, exist_ok=True)
     paths = []
-    for entry in manifest()["files"]:  # type: ignore[attr-defined]
+    for entry in entries:  # type: ignore[attr-defined]
         path = raw_dir / f"{entry['name']}.pdf"
         if not _verified(path, entry):
-            request = urllib.request.Request(entry["url"], headers={"User-Agent": USER_AGENT})
-            with urllib.request.urlopen(request, timeout=120) as response:
-                path.write_bytes(response.read())
+            _download(entry, path)
             time.sleep(PAUSE_SECONDS)
-            if not _verified(path, entry):
-                raise SourceError(
-                    f"{entry['url']} no longer matches the recorded version "
-                    f"({entry['list_date']}); PhilHealth may have republished it. Review the new "
-                    "file and update config/sources/philhealth.json before using it."
-                )
         paths.append(path)
     return paths
 
@@ -84,7 +116,12 @@ def _rows(path: Path, list_name: str) -> list[dict[str, str | None]]:
         for page in pdf.pages:
             for row in page.extract_table() or []:
                 cells = [(cell or "").replace("\n", " ").strip() for cell in row]
-                if not cells or (len(cells) > 1 and cells[1] == "NAME OF HEALTH FACILITY"):
+                if len(cells) > 1 and cells[1] == "NAME OF HEALTH FACILITY":
+                    # the column header: check the address columns are where they're read from
+                    if (cells[-4], cells[-3]) != ("STREET", "MUNICIPALITY"):
+                        raise SourceError(f"{path.name}: unexpected columns {cells}")
+                    continue
+                if not cells:
                     continue
                 first = cells[0]
                 if first and not first.isdigit() and not any(cells[1:]):
@@ -148,7 +185,8 @@ def _personal(street: str) -> str | None:
         return "email in the street text"
     if _PHONE.search(street):
         return "phone number in the street text"
-    if _PERSONAL_TITLE.search(street):
+    title = _PERSONAL_TITLE.search(street)
+    if title and not _PLACE_WORD.search(street, title.end()):
         return "personal title in the street text"
     return None
 
@@ -166,22 +204,36 @@ def extract(paths: list[Path], gaz: Gazetteer) -> Extracted:
     frame["province"] = frame["heading"].map(lambda h: _province_of(h, gaz))
     unmatched = sorted({h for h in frame.loc[frame["province"].isna(), "heading"] if h})
     before = len(frame)
-    frame = frame.drop_duplicates(["street", "town", "province"])
-    dropped["duplicate of another row"] = before - len(frame)
-    # half by province, from a hash, so the split never depends on row order or on the data
-    frame["half"] = (
-        frame["province"]
-        .fillna(frame["heading"].fillna(""))
-        .map(
-            lambda p: (
-                "calibration"
-                if int(hashlib.sha256(str(p).encode()).hexdigest(), 16) % 2
-                else "scoring"
-            )
-        )
+    # the same facility on several lists, also when only spacing, case or punctuation differ
+    same = (
+        frame["street"].map(key)
+        + "|"
+        + frame["town"].map(key)
+        + "|"
+        + frame["province"].fillna("")
     )
+    frame = frame[~same.duplicated()]
+    dropped["duplicate of another row"] = before - len(frame)
+    frame["half"] = frame.apply(lambda row: half_of(split_group(row)), axis=1)
     columns = ["list", "region", "heading", "province", "street", "town", "half"]
     return Extracted(frame[columns].reset_index(drop=True), dropped, unmatched)
+
+
+def split_group(row: pd.Series) -> str:
+    """What the split assigns as a unit: the province, or the city for Metro Manila, which
+    PSGC gives no province and which would otherwise land in one half whole."""
+    if row["province"] == METRO_MANILA or pd.isna(row["province"]):
+        return f"heading: {row['heading']}"
+    return f"province: {row['province']}"
+
+
+def half_of(group: str) -> str:
+    """The group's half, from the table committed in philhealth.json. A group the table doesn't
+    know is refused, so a renamed heading or a new alias can't move rows between halves."""
+    halves: dict[str, str] = manifest()["halves"]  # type: ignore[assignment]
+    if group not in halves:
+        raise SourceError(f"{group!r} has no half in philhealth.json; assign it there")
+    return halves[group]
 
 
 def write(extracted: Extracted, out_dir: Path) -> Path:
@@ -198,6 +250,6 @@ def write(extracted: Extracted, out_dir: Path) -> Path:
         "files": manifest()["files"],
     }
     (out_dir / "extract.json").write_text(
-        json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
     )
     return out_dir

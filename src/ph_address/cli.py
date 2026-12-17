@@ -224,7 +224,14 @@ def fetch_philhealth(
             paths = philhealth.fetch()
         except philhealth.SourceError as error:
             raise InputError(str(error)) from error
-        extracted = philhealth.extract(paths, load_gazetteer())
+        try:
+            extracted = philhealth.extract(paths, load_gazetteer())
+        except ImportError as error:
+            raise InputError(
+                "reading the PDFs needs pdfplumber: install the `sources` extra"
+            ) from error
+        except philhealth.SourceError as error:
+            raise InputError(str(error)) from error
         folder = philhealth.write(extracted, out)
     typer.echo(f"{len(extracted.rows):,} addresses -> {folder}")
     for reason, count in extracted.dropped.items():
