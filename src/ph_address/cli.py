@@ -1,4 +1,4 @@
-"""Command line: `ph-address synth | baseline | evaluate | compare | gate`.
+"""Command line: `ph-address synth | ingest | baseline | evaluate | compare | gate`.
 
 Exit codes: 0 success; 1 the gate found a regression or a missed target; 2 the input is
 invalid (a missing or unreadable file, predictions that break the contract or don't record
@@ -184,6 +184,28 @@ def synth(  # noqa: PLR0917
     manifest["config_path"] = str(config) if config else None
     folder = save(cases, manifest, out)
     typer.echo(f"{len(cases):,} {suite} cases -> {folder} (PSGC {manifest['psgc_edition']})")
+
+
+@app.command()
+def ingest(
+    source: Annotated[Path, typer.Argument(help="CSV, XLSX or Parquet file.", **EXISTING_FILE)],
+    out: Annotated[Path, typer.Option(help="Output folder.")],
+    column: Annotated[str, typer.Option(help="The free-text address column.")] = "address",
+) -> None:
+    """Read an address file as text; rows that can't be an address go to quarantine.csv."""
+    from ph_address.io import IngestError, read_addresses, write_ingested
+
+    with _input_errors():
+        try:
+            ingested = read_addresses(source, column)
+        except IngestError as error:
+            raise InputError(str(error)) from error
+        folder = write_ingested(ingested, out)
+    typer.echo(
+        f"{len(ingested.records):,} records, {len(ingested.quarantine):,} quarantined -> {folder}"
+    )
+    for warning in ingested.warnings:
+        typer.echo(f"warning: {warning}", err=True)
 
 
 @app.command()

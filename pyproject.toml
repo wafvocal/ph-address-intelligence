@@ -32,6 +32,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+io = ["openpyxl>=3.1"]  # reading XLSX address files
 report = [
     "matplotlib>=3.9",
     "plotnine>=0.15",
