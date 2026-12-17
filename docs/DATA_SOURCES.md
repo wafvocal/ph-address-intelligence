@@ -23,8 +23,10 @@ facility addresses in 119 provinces, as of the lists updated 30 November 2026.
 
 Why this source, compared with the others considered:
 
-- It's real typed text. About 31% of the street entries carry a barangay label, 21% say "POB."
-  for Poblacion, 40% end in a stray comma, and some have encoding damage ("DO�A"). That's the
+- It's real typed text. About 32% of the street entries carry a barangay label, 20% mention
+  Poblacion (only 0.7% as "POB."), 38% end in a stray comma, and some have encoding damage
+  ("DO�A"). An earlier version of this page said 21% wrote "POB.": that count also matched
+  the full word. That's the
   kind of noise the generator imitates, so it can test the generator as well as the resolver.
 - The town and province are recorded apart from the street text, which gives a truth for the
   town to score against. That truth was typed by people too, so the hand-checked gold set is
