@@ -64,10 +64,13 @@ the 20 December sign-off:
 
 B0 on the same rows, with the town column matched to PSGC (89.7% of rows match exactly):
 reading the street text alone, B0 fills 2.8% of towns and 72% of those fills are wrong (61% to
-81%), because a place name in a street ("RIZAL ST.") is read as the town. That's real evidence
-for an operator the generator doesn't have yet: streets named like towns and provinces, which
-is added before the resolver is built. Reading street, town and province joined, B0's precision
-is 98.6%: that reading is the project's own construction and nearly trivial, as expected.
+81%). Reading the wrong fills one by one shows why: the street text ends with a barangay whose
+name is also a town's ("SAN ROQUE", "SAMPALOC", "BAGUMBAYAN", "SAN PEDRO"), and without the
+separate town column B0 reads it as that town. The generator already makes this ambiguity (it's
+what the adversarial suite is built on), so it needs no new operator. A first reading of these
+numbers, pushed a few minutes earlier, blamed streets named after places ("RIZAL ST."); the
+rows themselves don't support that, and it's corrected here. Reading street, town and province
+joined, B0's precision is 98.6%: that reading is the project's own construction and nearly
+trivial, as expected.
 
-Decision: build the resolver on the generator, after adding damaged letters and streets named
-like places.
+Decision: build the resolver on the generator, after recalibrating damaged letters.
