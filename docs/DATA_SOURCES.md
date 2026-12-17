@@ -48,7 +48,7 @@ Its limits:
   test. Several generator rates (a dropped town or province, ZIP order, short forms) can't be
   measured from the street column at all.
 - Some of the "noise" is the PDF's, not the typist's: wrapped cells, merged lines and the
-  stray trailing comma in 40% of entries probably come from splitting the address into
+  stray trailing comma in 38% of entries probably come from splitting the address into
   columns or from the PDF export.
 - The header rows name 119 groups, more than the country's 82 provinces, so some are cities,
   Metro Manila districts or PhilHealth's own groupings. Every header is matched to PSGC before
