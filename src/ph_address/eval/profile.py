@@ -44,10 +44,18 @@ def rates(texts: Iterable[str]) -> dict[str, tuple[float, float, float, int]]:
     return out
 
 
+def odds_ratio(real: float, synthetic: float, n_real: int, n_synthetic: int) -> float:
+    """Odds ratio of synthetic to real, with half a case added to every cell, so 0% and 100%
+    stay finite. Unlike a ratio of rates it treats 99% vs 60% as the big gap it is."""
+    a, b = synthetic * n_synthetic + 0.5, (1 - synthetic) * n_synthetic + 0.5
+    c, d = real * n_real + 0.5, (1 - real) * n_real + 0.5
+    return float((a / b) / (c / d))
+
+
 def compare(real: Iterable[str], synthetic: Iterable[str]) -> pd.DataFrame:
     """One row per feature: both rates and whether they agree under the pre-registered rule
     (within a factor of two, or both below 1%)."""
-    real_rates, synthetic_rates = rates(real), rates(synthetic)
+    real_rates, synthetic_rates = rates(list(real)), rates(list(synthetic))
     rows = []
     for name in DETECTORS:
         r, s = real_rates[name][0], synthetic_rates[name][0]
@@ -60,9 +68,13 @@ def compare(real: Iterable[str], synthetic: Iterable[str]) -> pd.DataFrame:
                 "synthetic": s,
                 "ratio": (s / r) if r else float("inf"),
                 "agrees": rare or within,
+                # the rule pre-registered for later gates: odds ratio within a factor of two
+                "odds_ratio": odds_ratio(r, s, real_rates[name][3], synthetic_rates[name][3]),
             }
         )
-    return pd.DataFrame(rows)
+    frame = pd.DataFrame(rows)
+    frame["agrees_by_odds"] = frame["odds_ratio"].between(1 / FACTOR, FACTOR)
+    return frame
 
 
 STYLE = (

@@ -59,21 +59,27 @@ Its limits:
   them. To avoid tuning and testing on the same rows, the set is split by province once,
   before anything is measured: one half for gate 0 and calibration, the other for scoring.
 
-How it will be handled (the fetch script arrives with gate 0, planned for 18 December):
+How it's handled (`ph-address fetch-philhealth`, `ph_address.sources.philhealth`):
 
-- The fetch script records each file's URL, list date, retrieval time, size and SHA-256 in a
-  committed sources manifest, and stops if a file changes; a new list becomes a new version on
-  purpose, never silently. The PDF parser's version is pinned, and the extracted table is
-  checksummed too.
-- Downloads go to `data/raw/philhealth/`, which is ignored by git along with every `*.pdf`.
-  Requests are spaced out, use a generic client name, and respect `robots.txt`.
-- Phone numbers, emails and facility names are dropped at extraction. The street text itself
-  can still hold personal data (a doctor's name, a phone number, a clinic in a residence), so
-  it's scanned for phones, emails and personal names, and such rows are dropped and counted,
-  with a test that the scan works.
-- A dated copy of the disclaimer's text and its hash are kept with the sources manifest.
-- The gold set's labels are published keyed by a hash of each row, without the address text,
-  so anyone can rebuild the full set with the fetch script and the published labels.
+- `src/ph_address/sources/philhealth.json` records each list's URL, list date, size and
+  SHA-256, the terms' URL and the sentence quoted from them, and which half every group
+  belongs to. A download goes to a side file and is checked for a PDF header, its size and its
+  checksum before it replaces anything; a changed list is refused until the manifest is updated
+  on purpose. Downloads are spaced three seconds apart and send a generic client name.
+- Downloads go to `data/raw/philhealth/`, and the extracted table to `data/real/philhealth/`;
+  both are ignored by git, along with every `*.pdf`.
+- Extraction checks the column header before reading the street and town columns, and keeps
+  nothing else: names, phone numbers and emails never leave the PDF. Street text that still
+  holds a phone number (a mobile number, a Manila landline, or a number after TEL or CEL), an
+  email address, or a personal title that isn't part of a street or building name is dropped
+  and counted. There's no scan for personal names beyond titles.
+- Rows are deduplicated on normalized text, so the same facility on two lists counts once.
+- The split is by province, and by city in Metro Manila, which PSGC gives no province. The
+  table of halves is committed, so a renamed heading can't move rows between halves.
+- The extracted table is deterministic for a given lock file and operating system: Parquet
+  files record the pandas and pyarrow versions that wrote them.
+- The gold set's labels will be published keyed by a hash of each row, without the address
+  text, so anyone can rebuild the full set with the fetch command and the published labels.
 
 The planned sources below will be downloaded at run time and never committed:
 

@@ -24,7 +24,9 @@ it did.
 ## 17 December 2026: gate 0's rule, written before measuring
 
 - Question: does the generator's text look like real typed addresses?
-- Rule, fixed before any real data was profiled: ten text features are measured the same way
+- Rule, committed before the ten-feature comparison was run (a review later pointed out that
+  some real rates, such as the barangay-label share, were already quoted in DATA_SOURCES.md
+  on 16 December, so "before any real data was seen" would overstate it): ten text features are measured the same way
   on both sets (`ph_address.eval.profile`), such as barangay labels, "POB.", purok or sitio
   parts, stray commas and damaged letters. A feature agrees when the synthetic rate is within
   a factor of two of the real rate, or both are under 1%. Each feature that disagrees is an
@@ -78,3 +80,51 @@ Decision: build the resolver on the generator, after recalibrating damaged lette
 Done the same day: damage to Ñ now hits about half of the texts that have one, in three forms
 (mojibake, a question mark, the replacement character seen in the PhilHealth PDFs), which puts
 the synthetic rate at 1.4% against the real 1.7%. Generator version 10.
+
+## 17 December 2026, evening: gate 0 redone after review
+
+A review of gate 0 found four problems, now fixed: the factor-of-two rule on rates can't fail
+when both rates are high (99.9% upper case against 60% "agreed"); the damage comparison set
+the whole synthetic entry against the real street column; the B0 figures depended on a text
+layout that wasn't recorded; and the split put all of Metro Manila in the calibration half.
+`scripts/gate0.py` now reproduces every number, on the corrected split (3,019 calibration
+entries) and generator version 11.
+
+| Feature | Real | Synthetic | Rates within 2× | Odds within 2× |
+|---|---|---|---|---|
+| barangay label | 32.5% | 33.3% | agrees | agrees |
+| Poblacion as "POB." | 0.9% | 0.4% | agrees | disagrees |
+| purok, sitio or zone | 13.5% | 26.4% | agrees | disagrees |
+| a house or lot number | 39.5% | 87.1% | disagrees | disagrees |
+| block and lot | 1.7% | 13.1% | disagrees | disagrees |
+| street word | 49.2% | 56.4% | agrees | agrees |
+| subdivision or village | 3.3% | 20.5% | disagrees | disagrees |
+| all upper case | 99.9% | 60.3% | agrees | disagrees |
+| ends with a stray comma | 32.8% | 10.6% | disagrees | disagrees |
+| damaged letters | 1.5% | 1.9% | agrees | agrees |
+
+Damaged letters given an Ñ: 59% of real entries and 51% of synthetic ones, so the
+recalibration holds when compared like for like.
+
+The odds-ratio rule is the one used from now on; it was registered here before being applied
+to any later data. By it, three of ten features agree. The pattern is one finding, not several:
+the generator writes far more site detail (house numbers, blocks and lots, puroks,
+subdivisions) than these entries hold. The earlier record explained the gaps one by one as
+traits of facility addresses; the review was right that this was decided after seeing the
+numbers and applied one-sidedly, so it's withdrawn. What's left is a question for the
+20 December sign-off: is the generator meant to imitate residential customer addresses (keep
+it, and say these real entries are a different kind), or should the realistic suite add an
+institutional profile calibrated to these entries? Until then the generator is unchanged.
+
+B0 on the same rows, with the layout stated (the town column matches PSGC for 95.4%):
+
+| Text given to B0 | Fills | False-fill rate |
+|---|---|---|
+| street only | 3.6% | 76.7% (67.7% to 83.8%) |
+| street, town, province heading | 91.9% | 18.4% (17.0% to 20.0%) |
+| street, town | 75.1% | 0.8% (0.5% to 1.3%) |
+
+With the province written after the town, B0 makes wrong towns 18.4% of the time on real
+entries, about its rate on the synthetic suites (18% to 20%): its main error, reading a province
+whose name is also a town's as that town, occurs in real text at the rate the benchmark
+measures. That's the strongest evidence so far that the benchmark's central difficulty is real.
