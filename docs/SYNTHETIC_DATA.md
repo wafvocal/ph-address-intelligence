@@ -43,7 +43,9 @@ province or the barangay:
 
 1. A part's role comes from its position, never from what it really is: the last place part
    is the province if it's a province name, the part before it is the town, and earlier parts
-   are barangays (a province-first layout is read in reverse). A town is a candidate when
+   are barangays (a province-first layout is read in reverse). A lone province name is the
+   province, so `…, ILOILO` settles no town by itself; with city wording (`ILOILO CITY`) it
+   can only be the city. A town is a candidate when
    every written part has a consistent reading under it: the part is the town's name, its
    province's name, or one of its barangays.
 2. A part written with city wording (`QUEZON CITY`) can only be a city's name.
@@ -67,8 +69,8 @@ Because roles come from position, the same text has the same readings whatever p
 produced it. When those readings leave exactly one place and it isn't the true one, the text
 points elsewhere: `BALETE, BATANGAS` written for barangay Balete of Batangas City, with the
 province left out, reads as the town of Balete. No answer can be scored as right or wrong
-there, so the case is labeled `conflict`, left out of every rate and counted. About 0.5% of
-realistic and 0.9% of adversarial cases are conflicts. A barangay name shared by several
+there, so the case is labeled `conflict`, left out of every rate and counted. About 0.2% of
+realistic and 0.7% of adversarial cases are conflicts. A barangay name shared by several
 barangays of its town is `abstain`, unless a bracket that tells them apart was written
 (`SAN JOSE (JARO)` in Iloilo City).
 

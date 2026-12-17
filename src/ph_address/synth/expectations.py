@@ -111,10 +111,17 @@ class Oracle:
             else town_key,
             "province": oracle_keys.province(written.province) if written.province else None,
         }
-        last_is_province = len(facts) >= 2 and keys[facts[-1]] in self.province_names
+        # a part with city wording ("ILOILO CITY") names the city, never the province
+        city_worded = bool(facts) and facts[-1] == "town" and written.town_city_form
+        last_is_province = (
+            bool(facts) and keys[facts[-1]] in self.province_names and not city_worded
+        )
         roles = ["barangay"] * len(facts)
         if last_is_province:
-            roles[-1], roles[-2] = "province", "town"
+            # a lone province name ("..., ILOILO") is the province: it settles no town alone
+            roles[-1] = "province"
+            if len(facts) >= 2:
+                roles[-2] = "town"
         elif facts:
             roles[-1] = "town"
         return [

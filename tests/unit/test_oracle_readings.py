@@ -211,3 +211,20 @@ def test_a_written_bracket_tells_shared_barangay_names_apart(
 
     assert oracle.expect(truth, written(jaro.name.upper())).barangay == "fill"
     assert oracle.expect(truth, written("SAN JOSE")).barangay == "abstain"
+
+
+def test_a_lone_province_name_settles_no_town(oracle: Oracle, gaz: Gazetteer) -> None:
+    # "220 AGUINALDO RD., ILOILO": the last part may be the province or the city, so a reader
+    # can't settle the town; with city wording it can only be the city
+    alone = Written(
+        style="formal", components=[("town", "ILOILO")], town_status="exact", town_text="ILOILO"
+    )
+    assert len(oracle.candidates(alone)) != 1
+    worded = Written(
+        style="formal",
+        components=[("town", "ILOILO CITY")],
+        town_status="exact",
+        town_text="ILOILO CITY",
+        town_city_form=True,
+    )
+    assert _names(gaz, oracle.candidates(worded)) == {"City of Iloilo (Iloilo)"}

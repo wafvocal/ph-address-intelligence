@@ -38,7 +38,8 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
   reading that leaves one place other than the true one is a new `conflict` label, left out
   of every rate and counted; a resolver that fills whenever the oracle's own reading is unique
   now shows a guess rate of 0% (it was 2.5% and 5.6%). A written bracket that tells shared
-  barangay names apart ("SAN JOSE (JARO)") is read. Generator version 8.
+  barangay names apart ("SAN JOSE (JARO)") is read. A lone province name settles no town
+  ("..., ILOILO" may be the province or the city). Generator version 9.
 - From a review of the 15 December fixes: the cases fingerprint no longer depends on the pandas
   version and includes the address text; predictions carry the cases they were made for in
   their own Parquet metadata, and that record is required (`--unchecked` for other tools);
