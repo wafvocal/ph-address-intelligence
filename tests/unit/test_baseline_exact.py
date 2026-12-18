@@ -47,3 +47,16 @@ def test_a_blank_address_gives_blank_fields(resolver: ExactResolver, blank: obje
         "pred_barangay_code": None,
         "pred_province": None,
     }
+
+
+def test_b0_prime_doesnt_read_the_province_as_a_town() -> None:
+    from ph_address.baselines.exact import ExactResolver
+
+    text = "PUROK 2, CANDELARIA, QUEZON"
+    b0, prime = ExactResolver(), ExactResolver(skip_province_part=True)
+    gaz = b0.gaz
+    name = lambda code: gaz.towns[code].name if code else None  # noqa: E731
+    assert name(b0.resolve(text)["pred_city_code"]) == "Quezon"  # the flaw, kept in B0
+    assert name(prime.resolve(text)["pred_city_code"]) == "Candelaria"
+    # a tautonym written alone still resolves: the province part is the last resort
+    assert name(prime.resolve("POBLACION, BULACAN, BULACAN")["pred_city_code"]) == "Bulacan"

@@ -244,17 +244,24 @@ def fetch_philhealth(
 def baseline(
     cases: Annotated[Path, typer.Argument(help="cases.parquet from `synth`.", **EXISTING_FILE)],
     out: Annotated[Path, typer.Option(help="Predictions parquet.")],
+    without_province_flaw: Annotated[
+        bool,
+        typer.Option(
+            "--prime", help="B0': skip the part read as the province when finding the town."
+        ),
+    ] = False,
 ) -> None:
-    """Run the B0 exact-match baseline."""
+    """Run the B0 exact-match baseline (or B0' with --prime)."""
     from ph_address.baselines.exact import ExactResolver
     from ph_address.eval.gate import cases_fingerprint
 
     with _input_errors():
         frame, manifest = _read_cases(cases)
-        predictions = ExactResolver().resolve_frame(frame)
+        resolver = ExactResolver(skip_province_part=without_province_flaw)
+        predictions = resolver.resolve_frame(frame)
         out.parent.mkdir(parents=True, exist_ok=True)
         provenance = {
-            "resolver": "B0",
+            "resolver": resolver.name,
             "package_version": __version__,
             "cases": cases_fingerprint(frame),
             **{key: manifest.get(key) for key in ("suite", "seed", "n", "generator_version")},

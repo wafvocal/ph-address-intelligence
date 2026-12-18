@@ -5,6 +5,10 @@ name (after removing "CITY OF", "CITY" or "MUNICIPALITY OF"), and, if a province
 the town is in that province. It accepts a barangay only when a part is exactly one barangay
 name of that town. There is no fuzzy matching and no inference, so it does well on clean input
 and misses a lot on messy input.
+
+B0 has one flaw that causes most of its wrong towns: the part it read as the province is also
+tried as a town, so `CANDELARIA, QUEZON` becomes the town of Quezon. B0' (`skip_province_part`)
+is the same resolver without that flaw, a fairer floor for comparing real resolvers.
 """
 
 from __future__ import annotations
@@ -28,8 +32,13 @@ def _compact(text: str) -> str:
 
 
 class ExactResolver:
-    def __init__(self, gaz: Gazetteer | None = None) -> None:
+    name = "B0"
+
+    def __init__(self, gaz: Gazetteer | None = None, skip_province_part: bool = False) -> None:
         self.gaz = gaz or load_gazetteer()
+        self.skip_province_part = skip_province_part
+        if skip_province_part:
+            self.name = "B0'"
         manila = [town for town in self.gaz.towns.values() if town.name == "City of Manila"]
         self.manila = manila[0] if manila else None
         self.towns: dict[str, list[Town]] = defaultdict(list)
@@ -46,14 +55,18 @@ class ExactResolver:
     def resolve(self, text: object) -> dict[str, str | None]:
         text = text if isinstance(text, str) else ""  # None, NaN and pd.NA are a blank address
         parts = [fold(part) for part in _SEPARATORS.split(text) if fold(part)]
-        province = None
-        for part in parts:
+        province, province_at = None, None
+        for index, part in enumerate(parts):
             found = self.provinces.get(_compact(re.sub(r"^PROVINCE OF\s+", "", part)))
             if found:
-                province = found
+                province, province_at = found, index
+        order = list(reversed(range(len(parts))))
+        if self.skip_province_part and province_at is not None:
+            # B0': the province part is tried last, only if no other part names a town
+            order = [i for i in order if i != province_at] + [province_at]
         town: Town | None = None
-        for part in reversed(parts):
-            candidates = self.towns.get(_compact(_TOWN_LABEL.sub("", part)), [])
+        for index in order:
+            candidates = self.towns.get(_compact(_TOWN_LABEL.sub("", parts[index])), [])
             if province:
                 candidates = [cand for cand in candidates if cand.province == province]
             if len(candidates) == 1:
