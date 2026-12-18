@@ -37,24 +37,119 @@ def test_normalization_repairs_damage_and_drops_labels_and_fillers() -> None:
     )
 
 
+# Written by hand, not taken from the generator's word lists: how people really add things to
+# an address cell. (address as it should come out, cell as typed)
+HAND_WRITTEN = [
+    ("PUROK 3, LIPA, BATANGAS", "PUROK 3, MALAPIT SA SIMBAHAN, LIPA, BATANGAS"),
+    ("123 MABINI ST, BAUAN", "123 MABINI ST, TAPAT NG PALENGKE, BAUAN"),
+    ("ZONE 4, CALAMBA, LAGUNA", "ZONE 4, LIKOD NG MUNISIPYO, CALAMBA, LAGUNA"),
+    ("SITIO KABILA, TANAY, RIZAL", "SITIO KABILA, TABI NG ILOG, TANAY, RIZAL"),
+    ("BRGY STA. CRUZ, NAGA", "INFRONT OF 7-11, BRGY STA. CRUZ, NAGA"),
+    ("5 RIZAL AVE, DAGUPAN", "5 RIZAL AVE, OPP. CITY HALL, DAGUPAN"),
+    ("LOT 2 BLK 7, IMUS, CAVITE", "LOT 2 BLK 7, NEXT TO SARI-SARI STORE, IMUS, CAVITE"),
+    ("MAGALLANES ST, CEBU CITY", "MAGALLANES ST, LM: JOLLIBEE, CEBU CITY"),
+    ("2 LUNA ST, ILOILO CITY", "2 LUNA ST, ILOILO CITY | MOBILE: 0917 555 0101"),
+    ("PUROK 1, TAGUM", "PUROK 1, TAGUM, LANDLINE (082) 555-0101"),
+    ("8 BONIFACIO ST, BAGUIO", "8 BONIFACIO ST, BAGUIO https://maps.app.goo.gl/AbC123"),
+    ("POBLACION, ALAMINOS", "POBLACION, ALAMINOS, 7Q63+XJ"),
+    ("KM 5, LA TRINIDAD", "KM 5, LA TRINIDAD 16.4567, 120.5912"),
+    ("12 OSMENA BLVD, CEBU CITY", "12 OSMENA BLVD - PLS CALL BEFORE DELIVERY, CEBU CITY"),
+    ("BRGY SAN ROQUE, LIPA", "OLD ADDRESS: BAUAN, NEW ADDRESS: BRGY SAN ROQUE, LIPA"),
+    ("123 RIZAL ST, LIPA CITY", "CONTACT PERSON: ANA REYES 0917-123-4567 123 RIZAL ST, LIPA CITY"),
+    ("3 RIZAL ST, LIPA CITY", "3 RIZAL ST - FOR SURVEY, LIPA CITY"),
+    ("BRGY X, LIPA", "BRGY X,www.site.com,LIPA"),
+    ("3 RIZAL ST, LIPA", "3 RIZAL ST, LIPA (032) 234-5678"),
+]
+# address text that looks like noise and must stay: (cell)
+KEEP = [
+    "45 CP GARCIA AVE., DILIMAN, QUEZON CITY",
+    "12 TEL-AVIV ST., MARIKINA",
+    "UNIT 5 CONTACT CENTER BLDG, PASIG",
+    "NEAR EAST SUBD, BRGY 4, LIPA",
+    "ACROSS THE RIVER ST, MARIKINA",
+    "MATAAS NA KAHOY, BATANGAS",
+    "CP GARCIA AVE., DILIMAN, QUEZON CITY",
+    "TEL AVIV ST, MARIKINA",
+    "BRGY BEHIND THE CLOUDS, BATUAN, BOHOL",
+    "C/O CITY HALL ANNEX, BAUAN",
+    "LOT 8123-4567, LIPA",
+    "OLD ROAD, BRGY CATANGNAN",
+]
+
+
+@pytest.mark.parametrize(("expected", "cell"), HAND_WRITTEN)
+def test_hand_written_noise_comes_out(expected: str, cell: str) -> None:
+    assert normalize(extract(cell).address) == normalize(expected)
+
+
+@pytest.mark.parametrize("cell", KEEP)
+def test_address_text_that_looks_like_noise_stays(cell: str) -> None:
+    assert normalize(extract(cell).address) == normalize(cell)
+
+
+def test_a_lost_apostrophe_is_restored_where_a_name_has_one() -> None:
+    assert repair("IBA O?ESTE") == "IBA O'ESTE"
+    assert repair("PARA?AQUE") == "PARAÑAQUE"
+    assert repair("PARA\u00c3\u0091AQUE") == "PARAÑAQUE"  # read as Latin-1
+    assert repair("D?ANGELO ST") == "D?ANGELO ST"  # not between vowels: left as is
+    assert repair("bi?an") == "biñan"
+    assert (
+        normalize("\uff22\uff32\uff27\uff39 SAN\u00a0JOSE,\u200bN/A, LIPA")
+        == "BRGY SAN JOSE, LIPA"
+    )
+    assert (
+        normalize("QUEZON CITY: BRGY X") == "QUEZON CITY: BRGY X"
+    )  # a label only at a part's start
+
+
 def _letters(text: str) -> str:
-    return re.sub(r"[^A-Z0-9]", "", key(text).upper())
+    """Letters and digits only. A fused "NA" (a filler, or the linker in names like MATAAS NA
+    KAHOY) is dropped on both sides: normalization keeps it, since it can't tell them apart."""
+    words = [w for w in key(text).upper().split() if w != "NA"]
+    return re.sub(r"[^A-Z0-9]", "", "".join(words))
+
+
+def _cases(suite: str, n: int = 1500):
+    from ph_address.synth.generator import Generator
+
+    generator = Generator(seed=5, suite=suite)
+    return [generator.build(index) for index in range(n)]
 
 
 @pytest.mark.slow
 @pytest.mark.parametrize("suite", ["realistic", "shifted"])
-def test_noise_never_changes_what_the_address_says(suite: str) -> None:
-    """Metamorphic: after extraction and normalization, the noisy text and the clean text
-    read the same, letter for letter. Texts with an apostrophe are skipped: a lost apostrophe
-    and a lost Ñ both become "?", and only the Ñ can be restored."""
-    from ph_address.synth.generator import Generator
+def test_every_written_fact_survives_extraction_and_normalization(suite: str) -> None:
+    """Not circular: each fact the generator wrote (town, barangay, province, ZIP) must still be
+    in the processed text. A note is also put in the middle of each cell, since the generator
+    only ever appends notes, and a note must never take the rest of the address with it."""
+    import random
 
-    generator = Generator(seed=5, suite=suite)
+    rng = random.Random(1)
+    notes = [" - PLS CALL FIRST", " - FOR SITE SURVEY", " - VERIFY ADDRESS"]
+    missing = []
+    for _truth, written, rendered, _expect, _staff in _cases(suite):
+        parts = rendered.text.split(", ")
+        cut = rng.randrange(1, len(parts)) if len(parts) > 1 else 1
+        cell = ", ".join(parts[:cut]) + rng.choice(notes) + ", " + ", ".join(parts[cut:])
+        text = _letters(normalize(extract(cell).address))
+        facts = [written.province, written.zip_code]
+        facts += [written.town_text] if written.town_status != "none" else []
+        facts += [written.barangay_text] if written.barangay_status != "none" else []
+        damaged = any(op in rendered.surface_ops for op in ("mojibake", "replacement_char"))
+        for fact in filter(None, facts):
+            if not damaged and _letters(fact) not in text:
+                missing.append((fact, cell))
+    assert not missing, missing[:3]
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("suite", ["realistic", "shifted"])
+def test_noise_never_changes_the_letters_of_the_address(suite: str) -> None:
+    """Metamorphic: after extraction and normalization, noisy and clean text match letter for
+    letter (2 x 1,500 cases, seed 5). Part boundaries can still differ, since a dropped comma
+    merges two parts; that rate is measured separately."""
     failures = []
-    for index in range(1500):
-        _truth, _written, rendered, _expect, _staff = generator.build(index)
-        if "'" in rendered.clean_text:
-            continue
+    for _truth, _written, rendered, _expect, _staff in _cases(suite):
         noisy = _letters(normalize(extract(rendered.text).address))
         clean = _letters(normalize(extract(rendered.clean_text).address))
         if noisy != clean:

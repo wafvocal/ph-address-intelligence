@@ -89,6 +89,8 @@ def render(
             label = f"{rng.choice(vocab.FORM_LABELS[slot])} "
             pieces.append(label)
             cursor += len(label)
+            if slot == "barangay":
+                written.barangay_labeled = True  # "BRGY: ..." says what the part is
             if "form_labels" not in ops:
                 ops.append("form_labels")
         pieces.append(text)
