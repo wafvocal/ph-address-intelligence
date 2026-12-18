@@ -128,3 +128,23 @@ With the province written after the town, B0 makes wrong towns 18.4% of the time
 entries, about its rate on the synthetic suites (18% to 20%): its main error, reading a province
 whose name is also a town's as that town, occurs in real text at the rate the benchmark
 measures. That's the strongest evidence so far that the benchmark's central difficulty is real.
+
+## 18 December 2026: a second real source on site detail
+
+OpenStreetMap's addresses (calibration half, 24,129 addresses; site parts only) against the
+generator's site parts, by the odds-ratio rule (`scripts/gate0.py`):
+
+| Feature | OSM | Generator | Odds ratio |
+|---|---|---|---|
+| purok, sitio or zone | 1.8% | 26.0% | 18.7 |
+| block and lot | 0.9% | 13.1% | 16.6 |
+| subdivision or village | 5.6% | 21.3% | 4.5 |
+| a house or lot number | 65.9% | 87.3% | 3.6 |
+
+(The street-word share can't be compared: the query selects features with a street.)
+
+Two real sources of different kinds, facility addresses typed by PhilHealth and residential
+addresses mapped by volunteers, now agree that the generator writes far more site detail than
+real addresses carry. OSM leans urban, where puroks are rarer, so the purok gap may be smaller
+in the provinces; the block-and-lot and subdivision gaps don't have that excuse. This weakens
+the option of keeping the generator as it is. The decision stays with the 20 December sign-off.

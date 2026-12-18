@@ -1,0 +1,12 @@
+{
+  "source": "OpenStreetMap, via the Overpass API",
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "license": "Open Database License (ODbL) 1.0; © OpenStreetMap contributors",
+  "license_url": "https://www.openstreetmap.org/copyright",
+  "osm_base": "2026-12-18T07:31:51Z",
+  "retrieved": "2026-12-18",
+  "rows": 126995,
+  "bytes": 7829373,
+  "sha256": "cb7803b1147ffb8660df85d766b082351867dbdae3d244e731a158a24669ebd2",
+  "note": "one query; the query text is ph_address.sources.osm.QUERY"
+}

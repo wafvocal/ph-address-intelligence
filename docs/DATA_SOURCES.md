@@ -6,6 +6,7 @@
 | PHLPost ZIP list (bundled in `psgc`) | ZIP ↔ town | same | as above | `reference/zips.py` (unambiguous matches only) |
 | Independent cities' geographic provinces | `reference/data/independent_city_provinces.csv` | PSGC 2026 | curated from PSA PSGC | CSV with a source column |
 | PhilHealth accredited-facility lists (R1) | the real public set | lists updated 30 Nov 2026 | PhilHealth disclaimer: educational and informative use | fetched at run time, checksummed; see below |
+| OpenStreetMap addresses (R2) | real residential site detail | Overpass query, OSM data of 18 Dec 2026 | ODbL: derived data stays ODbL; only code and aggregates are published | fetched at run time, checksummed; see below |
 
 ## The real public set (R1)
 
@@ -80,6 +81,33 @@ How it's handled (`ph-address fetch-philhealth`, `ph_address.sources.philhealth`
   files record the pandas and pyarrow versions that wrote them.
 - The gold set's labels will be published keyed by a hash of each row, without the address
   text, so anyone can rebuild the full set with the fetch command and the published labels.
+
+## OpenStreetMap addresses (R2)
+
+A single Overpass API query (`ph_address.sources.osm.QUERY`) returns the address tags of every
+Philippine feature with a street and a city: 126,995 features, 54,115 distinct addresses, with
+the OSM data timestamp, size and checksum recorded in `src/ph_address/sources/osm.json`. The town
+tag is matched to PSGC by name, with city wording keeping only cities and a tagged province or
+the postcode choosing among towns of the same name; 96% match, and the rest ("SAN JUAN" with no
+province, villages and freeports that aren't PSGC towns) stay unmatched, not guessed.
+
+What it is and isn't:
+
+- Volunteers enter OSM addresses field by field, so this is a source of real site detail
+  (house numbers, blocks and lots, puroks, subdivisions), not of how people type an address.
+- The query selects features that have a street, so the share with a street word can't be
+  compared; and OSM's addresses lean urban (Imus, Marikina, Quezon City, Baguio).
+- Bulk OSM files from Geofabrik are not fetched: its robots.txt disallows scripted downloads
+  of them. HDX's OSM exports were tried first and dropped: they keep almost no address tags.
+- The Open Database License means anything derived from these rows and published must stay
+  under the ODbL. The project publishes the code and aggregate figures, never the rows.
+
+## A source that didn't work: FDA licensed drugstores
+
+The FDA verification portal used to list licensed drugstores with their addresses in pages a
+script could read. As of 18 December 2026 it's a JavaScript application: the old list pages
+return 404 and there's no published export. Reading its internal API would mean relying on an
+undocumented interface with no stated terms for reuse, so the source is set aside.
 
 The planned sources below will be downloaded at run time and never committed:
 

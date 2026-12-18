@@ -80,3 +80,52 @@ for name, texts in layouts.items():
     wrong = sum(p != t for p, t in filled)
     share = len(filled) / len(scored)
     print(f"B0, {name}: fills {share:.1%}; false-fill {wilson(wrong, len(filled))}")
+
+# OpenStreetMap: real residential site detail (house numbers, blocks and lots, subdivisions)
+# against the generator's site parts. Volunteers enter OSM addresses field by field, so only
+# the structural features are compared, never typing style (case, commas, damage).
+import json  # noqa: E402
+
+from ph_address.eval.profile import compare  # noqa: E402
+
+osm = pd.read_parquet("data/real/osm/addresses.parquet")
+osm_cal = osm[osm["half"] == "calibration"]
+SITE_SLOTS = {
+    "house_no",
+    "unit",
+    "floor",
+    "building",
+    "establishment",
+    "street",
+    "block_lot",
+    "phase",
+    "subdivision",
+    "purok",
+    "sitio",
+}
+
+
+def site_text(clean: str, spans: str) -> str:
+    return ", ".join(clean[s:e] for s, e, slot in json.loads(spans) if slot in SITE_SLOTS)
+
+
+synthetic_site = [
+    site_text(t, s) for t, s in zip(cases["clean_text"], cases["spans"], strict=True)
+]
+structural = [
+    "a house or lot number",
+    "block and lot (BLK, LOT)",
+    "purok, sitio or zone",
+    "street word (ST., AVE., RD., HI-WAY)",
+    "subdivision or village",
+]
+osm_table = compare(osm_cal["site"].tolist(), synthetic_site)
+osm_table = osm_table[osm_table["feature"].isin(structural)]
+print(f"\nOpenStreetMap calibration half: {len(osm_cal):,} addresses (site parts only)")
+print(
+    osm_table.assign(
+        real=osm_table["real"].map("{:.1%}".format),
+        synthetic=osm_table["synthetic"].map("{:.1%}".format),
+        odds_ratio=osm_table["odds_ratio"].map("{:.2f}".format),
+    )[["feature", "real", "synthetic", "odds_ratio", "agrees_by_odds"]].to_string(index=False)
+)
