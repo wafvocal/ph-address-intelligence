@@ -7,6 +7,7 @@
 | Independent cities' geographic provinces | `reference/data/independent_city_provinces.csv` | PSGC 2026 | curated from PSA PSGC | CSV with a source column |
 | PhilHealth accredited-facility lists (R1) | the real public set | lists updated 30 Nov 2026 | PhilHealth disclaimer: educational and informative use | fetched at run time, checksummed; see below |
 | OpenStreetMap addresses (R2) | real residential site detail | Overpass query, OSM data of 18 Dec 2026 | ODbL: derived data stays ODbL; only code and aggregates are published | fetched at run time, checksummed; see below |
+| Overture Maps places (R3) | street lines typed by businesses | release 2026-12-16.0 | per record: CDLA-Permissive-2.0, Apache-2.0 (Foursquare) or CC0 (AllThePlaces) | downloaded with the `overturemaps` tool, checksummed; see below |
 
 ## The real public set (R1)
 
@@ -101,6 +102,23 @@ What it is and isn't:
   of them. HDX's OSM exports were tried first and dropped: they keep almost no address tags.
 - The Open Database License means anything derived from these rows and published must stay
   under the ODbL. The project publishes the code and aggregate figures, never the rows.
+
+## Overture Maps places (R3)
+
+Overture's places theme for the Philippines (release 2026-12-16.0, downloaded with
+`overturemaps download -t place --bbox=116.9,4.5,126.7,21.2`; checksum in
+`src/ph_address/sources/overture.json`) gives 777,362 places with a typed street line, after
+dropping 827 lines that held a phone number, an email or a personal title. The locality matches a
+PSGC town 94% of the time.
+
+- The `freeform` line is typed by the business itself, mostly on its Meta page, so this is the
+  first source here that shows how people really type the street part of an address.
+- Only the address fields and each record's source and license are read; names, phone numbers,
+  emails, websites and social links in the same file are never loaded.
+- The license follows each record's provider: CDLA-Permissive-2.0 for most, Apache-2.0 for
+  Foursquare (whose NOTICE must be kept), CC0 for AllThePlaces. No share-alike applies, but
+  joining these records with OSM data could create one, so the two sources are kept apart.
+- It's business addresses, not homes, and businesses on Meta pages lean urban.
 
 ## A source that didn't work: FDA licensed drugstores
 

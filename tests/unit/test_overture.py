@@ -1,0 +1,57 @@
+"""The Overture source: only address fields are read, personal data is dropped, towns match."""
+
+from pathlib import Path
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+from ph_address.reference.gazetteer import Gazetteer
+from ph_address.sources import overture
+
+SOURCE = {"dataset": "meta", "license": "CDLA-Permissive-2.0"}
+
+
+def _place(place_id: str, freeform: str, locality: str, country: str = "PH") -> dict[str, object]:
+    return {
+        "id": place_id,
+        "addresses": [
+            {
+                "freeform": freeform,
+                "locality": locality,
+                "postcode": "",
+                "region": None,
+                "country": country,
+            }
+        ],
+        "sources": [SOURCE],
+        "phones": ["0917 000 0000"],  # in the file, but never read
+    }
+
+
+def test_extraction_keeps_ph_address_lines_and_drops_personal_data(
+    gaz: Gazetteer, tmp_path: Path
+) -> None:
+    raw = tmp_path / "places.parquet"
+    pq.write_table(
+        pa.Table.from_pylist(
+            [
+                _place("a", "12 Rizal St", "Marikina"),
+                _place("b", "Jalan Keningau", "Tongod", country="MY"),
+                _place("c", "Purok 2, call 0917-123-4567", "Imus"),
+                _place("d", "", "Imus"),
+            ]
+        ),
+        raw,
+    )
+    rows = overture.extract(raw, gaz)
+    assert rows["overture_id"].tolist() == ["a"]
+    assert gaz.towns[rows.loc[0, "town_code"]].name == "City of Marikina"
+    assert rows.loc[0, "license"] == "CDLA-Permissive-2.0"
+    assert "phones" not in rows.columns
+    assert rows.attrs["dropped"] == {"phone number in the street text": 1}
+
+
+def test_the_manifest_records_the_release_and_checksum() -> None:
+    manifest = overture.manifest()
+    assert "2026-12-16" in str(manifest["release_state"])
+    assert len(str(manifest["sha256"])) == 64

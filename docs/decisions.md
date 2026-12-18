@@ -148,3 +148,28 @@ addresses mapped by volunteers, now agree that the generator writes far more sit
 real addresses carry. OSM leans urban, where puroks are rarer, so the purok gap may be smaller
 in the provinces; the block-and-lot and subdivision gaps don't have that excuse. This weakens
 the option of keeping the generator as it is. The decision stays with the 20 December sign-off.
+
+## 18 December 2026: a third real source, typed by people
+
+Overture's place addresses (calibration half, a sample of 20,000 street lines typed by
+businesses) against the generator, by the odds-ratio rule:
+
+| Feature | Overture | Generator | Odds ratio |
+|---|---|---|---|
+| street word | 58.4% | 56.6% | 0.93 (agrees) |
+| Poblacion as "POB." | 0.1% | 0.3% | 1.77 (agrees) |
+| barangay label | 9.9% | 31.8% | 4.24 |
+| purok, sitio or zone | 6.9% | 26.1% | 4.78 |
+| a house or lot number | 58.4% | 88.1% | 5.24 |
+| block and lot | 3.0% | 13.1% | 4.81 |
+| subdivision or village | 5.0% | 21.7% | 5.27 |
+| all upper case | 1.7% | 60.3% | 89.5 |
+| ends with a stray comma | 0.8% | 10.7% | 15.3 |
+| damaged letters | 0.1% | 1.6% | 17.5 |
+
+All three real sources (facility lists, volunteer mapping, typed business lines) agree that the
+generator writes four to five times too much site detail and too many barangay labels. On
+style they disagree with each other: PhilHealth's lists are 99.9% upper case and Overture's
+lines 1.7%, because each system stores text its own way. Style is a property of the source,
+which argues for a generator that can match a given source's style rather than one fixed mix.
+Both questions go to the 20 December sign-off.

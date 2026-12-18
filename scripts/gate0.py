@@ -129,3 +129,17 @@ print(
         odds_ratio=osm_table["odds_ratio"].map("{:.2f}".format),
     )[["feature", "real", "synthetic", "odds_ratio", "agrees_by_odds"]].to_string(index=False)
 )
+
+# Overture: street lines typed by businesses themselves (mostly on their Meta pages), a sample
+# of 20,000 from the calibration half, compared like the PhilHealth street column
+overture = pd.read_parquet("data/real/overture/addresses.parquet")
+overture_cal = overture[overture["half"] == "calibration"].sample(20000, random_state=1)
+overture_table = compare_with_generator(overture_cal["freeform"].tolist(), cases)
+print(f"\nOverture calibration half: a sample of {len(overture_cal):,} typed address lines")
+print(
+    overture_table.assign(
+        real=overture_table["real"].map("{:.1%}".format),
+        synthetic=overture_table["synthetic"].map("{:.1%}".format),
+        odds_ratio=overture_table["odds_ratio"].map("{:.2f}".format),
+    )[["feature", "real", "synthetic", "odds_ratio", "agrees_by_odds"]].to_string(index=False)
+)

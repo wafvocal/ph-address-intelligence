@@ -1,0 +1,10 @@
+{
+  "source": "Overture Maps Foundation, places theme",
+  "tool": "overturemaps 2.1.2 download -t place -f geoparquet --bbox=116.9,4.5,126.7,21.2",
+  "release_state": "{\n  \"last_release\": \"2026-12-16.0\",\n  \"last_run\": \"2026-12-18T08:19:44.882627+00:00\",\n  \"theme\": \"places\",\n  \"type\": \"place\",\n  \"bbox\": {\n    \"xmin\": 116.9,\n    \"ymin\": 4.5,\n    \"xmax\": 126.7,\n    \"ymax\": 21.2\n  },\n  \"backend\": \"geoparquet\",\n  \"output\": \"C:\\\\dev\\\\ph-address-intelligence\\\\data\\\\raw\\\\",
+  "retrieved": "2026-12-18",
+  "bytes": 236492189,
+  "sha256": "562126ba3f52d471ff47748581255f68a4828a26ba851fa113208383c8be4067",
+  "licenses": "per record, from sources[].license: mostly CDLA-Permissive-2.0; Apache-2.0 (Foursquare); CC0-1.0 (AllThePlaces)",
+  "attribution": "Overture Maps Foundation, overturemaps.org; per-provider credits at https://docs.overturemaps.org/attribution"
+}
