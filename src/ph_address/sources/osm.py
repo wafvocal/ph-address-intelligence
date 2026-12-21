@@ -44,12 +44,27 @@ TAGS = (
 )
 QUERY = (
     "[out:csv(::type,::id," + ",".join(f'"{tag}"' for tag in TAGS) + ';true;"\\t")]'
-    "[timeout:900];"
+    '[timeout:900][date:"2026-12-18T07:31:51Z"];'  # the recorded snapshot, so it can be rebuilt
     'area["ISO3166-1"="PH"][admin_level=2]->.ph;'
     'nwr["addr:street"]["addr:city"](area.ph);out tags;'
 )
 # parts that sit below the barangay in an address: what a form's street column would hold
-SITE_TAGS = ("addr:housenumber", "addr:street", "addr:place", "addr:neighbourhood")
+SITE_TAGS = (
+    "addr:housenumber",
+    "addr:street",
+    "addr:place",
+    "addr:neighbourhood",
+    "addr:quarter",
+    "addr:subdistrict",
+)
+# names a locality tag uses that PSGC spells otherwise
+ALIASES = {
+    "SAMAL": "ISLAND GARDEN CITY OF SAMAL",
+    "CALOOCAN CITY NORTH": "CALOOCAN",
+    "CALOOCAN CITY SOUTH": "CALOOCAN",
+    "NORTH CALOOCAN": "CALOOCAN",
+    "SOUTH CALOOCAN": "CALOOCAN",
+}
 
 
 class SourceError(ValueError):
@@ -104,12 +119,18 @@ def _town_code(
     postcode: str,
     index: dict[str, list[tuple[str, str | None, bool]]],
     zip_town: dict[str, str],
+    *,
+    province_names: frozenset[str] = frozenset(),
+    zip_province: dict[str, str | None] | None = None,
+    town_province: dict[str, str | None] | None = None,
 ) -> str | None:
     """The PSGC town an OSM city tag names: matched by name; city wording ("QUEZON CITY") keeps
     only cities; a tagged province, then the postcode, choose among towns of the same name.
     None unless exactly one town fits. Manila districts count as the City of Manila."""
-    upper = city.strip().upper()
+    upper = ALIASES.get(key(city), city.strip().upper())
     name = re.sub(r"^CITY OF\s+|\s+CITY$", "", upper)
+    if name == upper and key(name) in province_names:
+        return None  # "CEBU" or "SORSOGON" alone may be the province or its namesake town
     found = {
         (code, is_city)
         for code, town_province, is_city in index.get(key(name), [])
@@ -120,7 +141,38 @@ def _town_code(
     codes = {code for code, _ in found}
     if len(codes) > 1 and zip_town.get(postcode) in codes:
         codes = {zip_town[postcode]}
-    return codes.pop() if len(codes) == 1 else None
+    if len(codes) != 1:
+        return None
+    code = codes.pop()
+    # a known postcode of another province vetoes the match
+    if (
+        zip_province is not None
+        and town_province is not None
+        and postcode in zip_province
+        and zip_province[postcode] != town_province.get(code)
+    ):
+        return None
+    return code
+
+
+def matching_tables(gaz: Gazetteer) -> dict[str, object]:
+    """The keyword arguments `_town_code` needs, built once."""
+    from ph_address.reference.zips import load_zip_index
+
+    zips = load_zip_index().towns_by_zip
+    return {
+        "province_names": frozenset(key(p) for p in gaz.towns_by_province),
+        "zip_province": {z: gaz.towns[c].province for z, c in zips.items()},
+        "town_province": {t.code: t.province for t in gaz.towns.values()},
+    }
+
+
+def split_groups(codes: pd.Series, provinces: pd.Series, localities: pd.Series) -> pd.Series:
+    """What the split assigns as a unit: the province; in Metro Manila (no province) the town
+    code, so spelling variants of one city land in one half; unmatched rows by locality."""
+    by_code = codes.where(codes.notna(), None)
+    group = provinces.where(provinces.notna(), "town:" + by_code.astype(str))
+    return group.where(codes.notna() | provinces.notna(), "loc:" + localities.map(key))
 
 
 def extract(raw: Path, gaz: Gazetteer) -> pd.DataFrame:
@@ -137,8 +189,9 @@ def extract(raw: Path, gaz: Gazetteer) -> pd.DataFrame:
         zip_code: manila if gaz.towns[code].is_manila_district and manila else code
         for zip_code, code in load_zip_index().towns_by_zip.items()
     }
+    tables = matching_tables(gaz)
     frame["town_code"] = [
-        _town_code(city, province, postcode, index, zip_town)
+        _town_code(city, province, postcode, index, zip_town, **tables)  # type: ignore[arg-type]
         for city, province, postcode in zip(
             frame["addr:city"], frame["province"], frame["addr:postcode"], strict=True
         )
@@ -151,8 +204,7 @@ def extract(raw: Path, gaz: Gazetteer) -> pd.DataFrame:
     town_province = frame["town_code"].map(
         lambda code: gaz.towns[code].province if isinstance(code, str) else None
     )
-    group = town_province.fillna(frame["addr:city"].map(key))
-    frame["half"] = group.map(
+    frame["half"] = split_groups(frame["town_code"], town_province, frame["addr:city"]).map(
         lambda g: (
             "calibration"
             if int(hashlib.sha256(str(g).encode()).hexdigest(), 16) % 2

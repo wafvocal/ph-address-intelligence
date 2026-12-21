@@ -44,14 +44,29 @@ def test_extraction_keeps_ph_address_lines_and_drops_personal_data(
         raw,
     )
     rows = overture.extract(raw, gaz)
-    assert rows["overture_id"].tolist() == ["a"]
+    assert len(rows) == 1
+    assert "overture_id" not in rows.columns  # Overture's own ID would link back to names
     assert gaz.towns[rows.loc[0, "town_code"]].name == "City of Marikina"
     assert rows.loc[0, "license"] == "CDLA-Permissive-2.0"
-    assert "phones" not in rows.columns
     assert rows.attrs["dropped"] == {"phone number in the street text": 1}
 
 
 def test_the_manifest_records_the_release_and_checksum() -> None:
     manifest = overture.manifest()
-    assert "2026-12-16" in str(manifest["release_state"])
+    assert manifest["release"] == "2026-12-16.0"
     assert len(str(manifest["sha256"])) == 64
+
+
+def test_only_address_fields_are_read(gaz: Gazetteer, tmp_path: Path, monkeypatch) -> None:
+    raw = tmp_path / "places.parquet"
+    pq.write_table(pa.Table.from_pylist([_place("a", "12 Rizal St", "Marikina")]), raw)
+    asked: list[list[str]] = []
+    real = pq.read_table
+
+    def spy(path: object, columns: list[str]) -> object:
+        asked.append(columns)
+        return real(path, columns=columns)
+
+    monkeypatch.setattr(pq, "read_table", spy)
+    overture.extract(raw, gaz)
+    assert asked == [overture.READ]

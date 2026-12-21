@@ -45,3 +45,14 @@ def test_the_manifest_records_the_license_and_checksum() -> None:
     manifest = osm.manifest()
     assert "ODbL" in str(manifest["license"])
     assert len(str(manifest["sha256"])) == 64
+
+
+def test_a_locality_named_like_a_province_or_with_another_provinces_postcode_is_not_matched(
+    gaz: Gazetteer,
+) -> None:
+    index = osm._town_index(gaz)
+    tables = osm.matching_tables(gaz)
+    assert osm._town_code("Cebu", None, "", index, {}, **tables) is None  # type: ignore[arg-type]
+    samal = osm._town_code("Samal", None, "", index, {}, **tables)  # type: ignore[arg-type]
+    assert samal is not None
+    assert gaz.towns[samal].province == "Davao del Norte"

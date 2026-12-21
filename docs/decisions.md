@@ -173,3 +173,45 @@ style they disagree with each other: PhilHealth's lists are 99.9% upper case and
 lines 1.7%, because each system stores text its own way. Style is a property of the source,
 which argues for a generator that can match a given source's style rather than one fixed mix.
 Both questions go to the 20 December sign-off.
+
+## 21 December 2026: the 18 December source comparisons, corrected after review
+
+A review found that the 18 December entries overstated what OpenStreetMap and Overture show.
+Every number reproduced, but:
+
+- The calibration halves were mostly Metro Manila (56% of OSM's, 44% of Overture's), where
+  puroks are rare and house numbers common, and Metro Manila's cities were split by their raw
+  spelling. Groups now use the matched town, and the comparison is shown inside and outside
+  Metro Manila separately.
+- The OSM comparison wasn't like for like: OSM's query keeps only features with a street, its
+  site text left out the quarter and subdistrict tags, and the generator side included cases
+  with no street. All three are fixed. OSM's features aren't limited to homes, so "residential"
+  is withdrawn.
+- "All three sources agree on barangay labels" was wrong: PhilHealth's rate matches the
+  generator's (32.5% against 31.8%), and OSM doesn't measure labels. "Four to five times"
+  quoted odds ratios as if they were rate ratios.
+- Town matching read "Samal" as the town in Bataan rather than Samal in Davao del Norte, and a
+  locality that is a province's name ("CEBU", "SORSOGON") as the namesake town; a postcode of
+  another province now vetoes a match. The personal-data scan now also drops links,
+  honorifics and "c/o" names, and Overture's own place IDs, which link back to names and
+  phones, are replaced by a one-way hash.
+- The OSM query is pinned to its snapshot date, and `scripts/build_real_sets.py` rebuilds both
+  sets after checking their checksums.
+
+Corrected comparison, outside Metro Manila (`scripts/gate0.py`), rate ratios (generator ÷ real):
+
+| Feature | OSM (site tags) | Overture (typed lines) |
+|---|---|---|
+| a house or lot number | 2.0 (92.5% vs 45.4%) | 2.1 (87.2% vs 42.2%) |
+| purok, sitio or zone | 3.2 | 2.4 |
+| block and lot | 17.0 | 4.8 |
+| subdivision or village | 2.6 | 4.1 |
+| barangay label | not measured | 2.1 (30.1% vs 14.6%) |
+
+What still holds: two sources of different kinds show the generator writing too much site
+detail, about twice too many house numbers and puroks and four to five times too many blocks,
+lots and subdivisions. PhilHealth's facility lists show the same direction except for barangay
+labels. The recalibration proposal for the sign-off stands, with these smaller figures.
+
+OSM figures: © OpenStreetMap contributors (ODbL). Overture figures: Overture Maps Foundation,
+overturemaps.org.

@@ -21,7 +21,7 @@ from pathlib import Path
 import pandas as pd
 
 from ph_address.reference.gazetteer import Gazetteer
-from ph_address.sources.osm import _town_code, _town_index
+from ph_address.sources.osm import _town_code, _town_index, matching_tables, split_groups
 
 MANIFEST = Path(__file__).with_name("overture.json")
 RAW = Path("data/raw/overture/places.parquet")
@@ -57,7 +57,8 @@ def extract(raw: Path, gaz: Gazetteer) -> pd.DataFrame:
                 continue
             rows.append(
                 {
-                    "overture_id": record["id"],
+                    # a one-way hash: Overture's own ID would link back to names and phones
+                    "place_key": hashlib.sha256(str(record["id"]).encode()).hexdigest()[:16],
                     "freeform": address["freeform"],
                     "locality": address.get("locality") or "",
                     "postcode": address.get("postcode") or "",
@@ -80,8 +81,11 @@ def extract(raw: Path, gaz: Gazetteer) -> pd.DataFrame:
         zip_code: manila if gaz.towns[code].is_manila_district and manila else code
         for zip_code, code in load_zip_index().towns_by_zip.items()
     }
+    tables = matching_tables(gaz)
     frame["town_code"] = [
-        _town_code(locality, None, postcode, index, zip_town) if locality else None
+        _town_code(locality, None, postcode, index, zip_town, **tables)  # type: ignore[arg-type]
+        if locality
+        else None
         for locality, postcode in zip(frame["locality"], frame["postcode"], strict=True)
     ]
     same = frame["freeform"].map(key) + "|" + frame["locality"].map(key)
@@ -89,8 +93,7 @@ def extract(raw: Path, gaz: Gazetteer) -> pd.DataFrame:
     province = frame["town_code"].map(
         lambda code: gaz.towns[code].province if isinstance(code, str) else None
     )
-    group = province.fillna(frame["locality"].map(key))
-    frame["half"] = group.map(
+    frame["half"] = split_groups(frame["town_code"], province, frame["locality"]).map(
         lambda g: (
             "calibration"
             if int(hashlib.sha256(str(g).encode()).hexdigest(), 16) % 2

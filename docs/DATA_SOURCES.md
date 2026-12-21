@@ -6,7 +6,7 @@
 | PHLPost ZIP list (bundled in `psgc`) | ZIP ↔ town | same | as above | `reference/zips.py` (unambiguous matches only) |
 | Independent cities' geographic provinces | `reference/data/independent_city_provinces.csv` | PSGC 2026 | curated from PSA PSGC | CSV with a source column |
 | PhilHealth accredited-facility lists (R1) | the real public set | lists updated 30 Nov 2026 | PhilHealth disclaimer: educational and informative use | fetched at run time, checksummed; see below |
-| OpenStreetMap addresses (R2) | real residential site detail | Overpass query, OSM data of 18 Dec 2026 | ODbL: derived data stays ODbL; only code and aggregates are published | fetched at run time, checksummed; see below |
+| OpenStreetMap addresses (R2) | real site detail (any mapped feature with a street) | Overpass query, OSM data of 18 Dec 2026 | ODbL: derived data stays ODbL; only code and aggregates are published | fetched at run time, checksummed; see below |
 | Overture Maps places (R3) | street lines typed by businesses | release 2026-12-16.0 | per record: CDLA-Permissive-2.0, Apache-2.0 (Foursquare) or CC0 (AllThePlaces) | downloaded with the `overturemaps` tool, checksummed; see below |
 
 ## The real public set (R1)
@@ -86,7 +86,7 @@ How it's handled (`ph-address fetch-philhealth`, `ph_address.sources.philhealth`
 ## OpenStreetMap addresses (R2)
 
 A single Overpass API query (`ph_address.sources.osm.QUERY`) returns the address tags of every
-Philippine feature with a street and a city: 126,995 features, 54,115 distinct addresses, with
+Philippine feature with a street and a city, pinned to the OSM snapshot of 18 December 2026: 126,995 features, 54,857 distinct addresses, with
 the OSM data timestamp, size and checksum recorded in `src/ph_address/sources/osm.json`. The town
 tag is matched to PSGC by name, with city wording keeping only cities and a tagged province or
 the postcode choosing among towns of the same name; 96% match, and the rest ("SAN JUAN" with no
@@ -100,16 +100,19 @@ What it is and isn't:
   compared; and OSM's addresses lean urban (Imus, Marikina, Quezon City, Baguio).
 - Bulk OSM files from Geofabrik are not fetched: its robots.txt disallows scripted downloads
   of them. HDX's OSM exports were tried first and dropped: they keep almost no address tags.
-- The Open Database License means anything derived from these rows and published must stay
-  under the ODbL. The project publishes the code and aggregate figures, never the rows.
+- Under the Open Database License a derived database must stay ODbL; aggregate figures are
+  produced works and need only the notice "© OpenStreetMap contributors". The project
+  publishes the code and aggregate figures with that notice, never the rows.
 
 ## Overture Maps places (R3)
 
 Overture's places theme for the Philippines (release 2026-12-16.0, downloaded with
 `overturemaps download -t place --bbox=116.9,4.5,126.7,21.2`; checksum in
-`src/ph_address/sources/overture.json`) gives 777,362 places with a typed street line, after
-dropping 827 lines that held a phone number, an email or a personal title. The locality matches a
-PSGC town 94% of the time.
+`src/ph_address/sources/overture.json`) gives 776,086 distinct typed street lines (from about 1.1 million places with one; identical
+lines in the same locality count once), after dropping 2,199 lines that held a link, a phone
+number, an email, a personal title or a person's name. The locality matches a PSGC town 93% of
+the time. Overture's own place IDs are replaced by a one-way hash, since they link back to
+names and phones.
 
 - The `freeform` line is typed by the business itself, mostly on its Meta page, so this is the
   first source here that shows how people really type the street part of an address.

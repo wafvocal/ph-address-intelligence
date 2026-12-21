@@ -180,10 +180,22 @@ def _province_of(heading: str | None, gaz: Gazetteer) -> str | None:
     return found.pop() if len(found) == 1 else None
 
 
+_CARE_OF = re.compile(
+    r"\bC/O\b|\b(?:MR|MRS|MS|SIR|MAAM|MA'AM|ALING|MANG|KUYA|ATE|LOLA|LOLO)\.?\s+[A-Z]",
+    re.IGNORECASE,
+)
+_LINK = re.compile(r"https?://|www\.|\bfacebook\.com|\bfb\.com|\bgoo\.gl", re.IGNORECASE)
+_PLUS63 = re.compile(r"\+63\s?9\d{2}")
+
+
 def _personal(street: str) -> str | None:
     if _EMAIL.search(street):
         return "email in the street text"
-    if _PHONE.search(street):
+    if _LINK.search(street):
+        return "link in the street text"
+    if _CARE_OF.search(street):
+        return "person's name or honorific in the street text"
+    if _PHONE.search(street) or _PLUS63.search(street):
         return "phone number in the street text"
     title = _PERSONAL_TITLE.search(street)
     if title and not _PLACE_WORD.search(street, title.end()):

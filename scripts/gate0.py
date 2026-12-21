@@ -81,15 +81,12 @@ for name, texts in layouts.items():
     share = len(filled) / len(scored)
     print(f"B0, {name}: fills {share:.1%}; false-fill {wilson(wrong, len(filled))}")
 
-# OpenStreetMap: real residential site detail (house numbers, blocks and lots, subdivisions)
-# against the generator's site parts. Volunteers enter OSM addresses field by field, so only
-# the structural features are compared, never typing style (case, commas, damage).
+# OpenStreetMap and Overture, compared like for like and separately inside and outside Metro
+# Manila (the halves are unbalanced, and site detail differs sharply between the two).
 import json  # noqa: E402
 
 from ph_address.eval.profile import compare  # noqa: E402
 
-osm = pd.read_parquet("data/real/osm/addresses.parquet")
-osm_cal = osm[osm["half"] == "calibration"]
 SITE_SLOTS = {
     "house_no",
     "unit",
@@ -103,43 +100,59 @@ SITE_SLOTS = {
     "purok",
     "sitio",
 }
-
-
-def site_text(clean: str, spans: str) -> str:
-    return ", ".join(clean[s:e] for s, e, slot in json.loads(spans) if slot in SITE_SLOTS)
-
-
-synthetic_site = [
-    site_text(t, s) for t, s in zip(cases["clean_text"], cases["spans"], strict=True)
-]
-structural = [
+STRUCTURAL = [
     "a house or lot number",
     "block and lot (BLK, LOT)",
     "purok, sitio or zone",
-    "street word (ST., AVE., RD., HI-WAY)",
     "subdivision or village",
+    "barangay label (BRGY, BGY, BARANGAY)",
 ]
-osm_table = compare(osm_cal["site"].tolist(), synthetic_site)
-osm_table = osm_table[osm_table["feature"].isin(structural)]
-print(f"\nOpenStreetMap calibration half: {len(osm_cal):,} addresses (site parts only)")
-print(
-    osm_table.assign(
-        real=osm_table["real"].map("{:.1%}".format),
-        synthetic=osm_table["synthetic"].map("{:.1%}".format),
-        odds_ratio=osm_table["odds_ratio"].map("{:.2f}".format),
-    )[["feature", "real", "synthetic", "odds_ratio", "agrees_by_odds"]].to_string(index=False)
-)
+spans = [json.loads(s) for s in cases["spans"]]
+has_street = [any(slot == "street" for _a, _b, slot in sp) for sp in spans]
+ncr_synth = cases["truth_province"].isna().tolist()
 
-# Overture: street lines typed by businesses themselves (mostly on their Meta pages), a sample
-# of 20,000 from the calibration half, compared like the PhilHealth street column
-overture = pd.read_parquet("data/real/overture/addresses.parquet")
-overture_cal = overture[overture["half"] == "calibration"].sample(20000, random_state=1)
-overture_table = compare_with_generator(overture_cal["freeform"].tolist(), cases)
-print(f"\nOverture calibration half: a sample of {len(overture_cal):,} typed address lines")
-print(
-    overture_table.assign(
-        real=overture_table["real"].map("{:.1%}".format),
-        synthetic=overture_table["synthetic"].map("{:.1%}".format),
-        odds_ratio=overture_table["odds_ratio"].map("{:.2f}".format),
-    )[["feature", "real", "synthetic", "odds_ratio", "agrees_by_odds"]].to_string(index=False)
-)
+
+def site_text(clean: str, sp: list) -> str:
+    return ", ".join(clean[a:b] for a, b, slot in sp if slot in SITE_SLOTS)
+
+
+def show(title: str, real_texts: list[str], synth_texts: list[str], features: list[str]) -> None:
+    table = compare(real_texts, synth_texts)
+    table = table[table["feature"].isin(features)]
+    print(f"\n{title}: real {len(real_texts):,}, synthetic {len(synth_texts):,}")
+    print(
+        table.assign(
+            real=table["real"].map("{:.1%}".format),
+            synthetic=table["synthetic"].map("{:.1%}".format),
+            rate_ratio=(table["synthetic"] / table["real"]).map("{:.1f}".format),
+            odds_ratio=table["odds_ratio"].map("{:.2f}".format),
+        )[
+            ["feature", "real", "synthetic", "rate_ratio", "odds_ratio", "agrees_by_odds"]
+        ].to_string(index=False)
+    )
+
+
+def is_ncr(codes: pd.Series) -> pd.Series:
+    return codes.map(lambda c: isinstance(c, str) and gaz.towns[c].province is None)
+
+
+for name in ("osm", "overture"):
+    real_set = pd.read_parquet(f"data/real/{name}/addresses.parquet")
+    cal = real_set[real_set["half"] == "calibration"]
+    column = "site" if name == "osm" else "freeform"
+    for area, real_mask, synth_mask in (
+        ("Metro Manila", is_ncr(cal["town_code"]), ncr_synth),
+        ("outside Metro Manila", ~is_ncr(cal["town_code"]), [not n for n in ncr_synth]),
+    ):
+        # OSM's query keeps features with a street, so compare with generated cases that have one
+        keep = [m and (h or name != "osm") for m, h in zip(synth_mask, has_street, strict=True)]
+        # OSM's site tags hold no barangay, so its site text is compared with the generator's
+        # site parts; Overture's lines run up to the town, so with the text before the town
+        from ph_address.eval.profile import street_part
+
+        piece = site_text if name == "osm" else street_part
+        synth = [
+            piece(t, sp) for t, sp, k in zip(cases["clean_text"], spans, keep, strict=True) if k
+        ]
+        features = [f for f in STRUCTURAL if name != "osm" or not f.startswith("barangay")]
+        show(f"{name}, {area}", cal.loc[real_mask, column].tolist(), synth, features)
