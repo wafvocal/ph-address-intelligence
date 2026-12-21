@@ -1,4 +1,4 @@
-"""Command line: `ph-address synth | ingest | baseline | evaluate | compare | gate`.
+"""Command line: `ph-address synth | ingest | baseline | resolve | evaluate | compare | gate`.
 
 Exit codes: 0 success; 1 the gate found a regression or a missed target; 2 the input is
 invalid (a missing or unreadable file, predictions that break the contract or don't record
@@ -268,6 +268,31 @@ def baseline(
         }
         _write_predictions(predictions, out, provenance)
     typer.echo(f"{len(predictions):,} predictions -> {out}")
+
+
+@app.command()
+def resolve(
+    cases: Annotated[Path, typer.Argument(help="cases.parquet from `synth`.", **EXISTING_FILE)],
+    out: Annotated[Path, typer.Option(help="Predictions parquet.")],
+) -> None:
+    """Run the resolver (R1): fill a field only when the evidence leaves one place."""
+    from ph_address.eval.gate import cases_fingerprint
+    from ph_address.resolve import Resolver
+
+    with _input_errors():
+        frame, manifest = _read_cases(cases)
+        resolver = Resolver()
+        predictions = resolver.resolve_frame(frame)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        provenance = {
+            "resolver": resolver.name,
+            "package_version": __version__,
+            "cases": cases_fingerprint(frame),
+            **{key: manifest.get(key) for key in ("suite", "seed", "n", "generator_version")},
+        }
+        _write_predictions(predictions, out, provenance)
+    counts = predictions["evidence"].value_counts().to_dict()
+    typer.echo(f"{len(predictions):,} predictions -> {out} (evidence: {counts})")
 
 
 @app.command()
