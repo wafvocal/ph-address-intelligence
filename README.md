@@ -10,13 +10,13 @@ region, and when the text doesn't settle a field, it leaves the field blank and 
 
 ```
 "PRK 2, BRGY TAGUMPAY, MUNICIPALITY OF GABALDON, 3131, NUEVA ECIJA, PHILIPPINES,"
-        ↓   (target output of the resolver, in progress)
+        ↓   ph-address resolve (R1)
 barangay: Tagumpay (PSGC 03…)   town: Gabaldon   province: Nueva Ecija   region: III
 evidence: town written + its province + its ZIP        expectation: fill
 ```
 
-> Status: v0.2 in development, alpha. The synthetic benchmark, the evaluation tools and a
-> baseline resolver work today, and the evidence-based resolver is being built on top of them.
+> Status: v0.2 in development, alpha. The synthetic benchmark, the evaluation tools, two
+> baselines and the evidence-based resolver R1 work today; report 02 compares them.
 
 ## Who this is for
 
@@ -92,6 +92,9 @@ uv run ph-address evaluate data/dev/realistic/cases.parquet data/dev/b0.parquet 
 # B0′, the fairer baseline, and reading your own address file as text
 uv run ph-address baseline data/dev/realistic/cases.parquet --out data/dev/b0p.parquet --prime
 uv run ph-address ingest my_addresses.csv --column address --out data/ingested
+
+# the resolver, R1
+uv run ph-address resolve data/dev/realistic/cases.parquet --out data/dev/r1.parquet
 ```
 
 `make benchmark` runs all three development suites and `make gate` checks them against
@@ -129,9 +132,12 @@ src/ph_address/
   io.py         reading address files as text, with a quarantine file
   extract.py    contacts, links, notes, landmarks and old addresses out of a cell
   normalize.py  encoding repair, labels, separators
+  parse.py      roles read from the end: province, town, barangay, site
+  resolve.py    R1: fills a field only when one place explains the text
   sources/      real public sets: PhilHealth, OpenStreetMap, Overture (manifests only)
-  cli.py        ph-address synth | ingest | baseline | evaluate | compare | gate | fetch-philhealth
-scripts/        gate0.py, the real-versus-synthetic comparison
+  cli.py        ph-address synth | ingest | baseline | resolve | evaluate | compare | gate | fetch-philhealth
+scripts/        gate0.py (real versus synthetic), score_real.py (resolvers on real addresses),
+                build_real_sets.py
 config/         generator settings (YAML, validated by pydantic)
 reports/        technical reports (notebooks with outputs) and their figures
 docs/           architecture, evaluation protocol, data sources, decisions, reviews

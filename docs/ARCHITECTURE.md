@@ -33,8 +33,8 @@ Every output row will carry `run_id`, `code_version` (the git SHA), `psgc_editio
 | `ph_address.baselines` | B0 and B0′ done | baselines the resolver must beat; B0′ is B0 without its province-as-town flaw |
 | `ph_address.extract` | done | separate PII, links, notes, old address from the address |
 | `ph_address.normalize` | done | mojibake, form labels, glued words, line breaks |
-| `ph_address.parse` | planned | tail-first admin read, head parsing into parts |
-| `ph_address.resolve` | planned | candidates, evidence levels, rivals, settle; barangay ladder |
+| `ph_address.parse` | done | tail-first admin read, head parsing into parts |
+| `ph_address.resolve` | R1 done | candidates, evidence levels (named, named+zip, named+barangay, barangay, zip); fills only what one place explains; barangay from the town |
 | `ph_address.verdicts` | planned | check typed values: keep / respell / fill / correct / flag |
 | `ph_address.triage` | planned | route each record by its worst field: ready (with the basis: address-backed or only not contradicted), not verified, needs checking, missing; a review queue grouped by unique address; a verdict counts as ready only if its audited Wilson lower bound clears the adoption bar |
 | `ph_address.io` | done (run report planned) | readers (csv/xlsx/parquet, cp1252), a quarantine file, content-hash record IDs |

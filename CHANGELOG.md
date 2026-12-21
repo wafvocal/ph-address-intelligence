@@ -5,6 +5,15 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 ### Added
+- R1, the evidence-based resolver (`ph-address resolve`, `ph_address.resolve`), and the parser
+  it reads with (`ph_address.parse`). Each fill records its evidence; a field is filled only when
+  one place explains the text. Report 02 compares it with B0 and B0′; `make gate1` rebuilds
+  its data and `scripts/score_real.py` scores it on real addresses.
+- `ORACLE_VERSION`, recorded in every run and checked by the gate, so a change in labeling
+  rules can't pass as the same benchmark.
+### Changed
+- Labeling (oracle versions 2 and 3, after the blind label review): a misspelled barangay that
+  points to one town makes the town `either`, and so does a ZIP the written province agrees with.
 - `ph-address ingest` (`ph_address.io`): reads CSV, XLSX and Parquet as text, detects the
   encoding, quarantines rows that can't be an address, gives content-hash record IDs.
 - `ph_address.extract` and `ph_address.normalize`: separate contacts, links, notes, landmarks and
