@@ -52,3 +52,38 @@ def test_the_development_suite_stays_under_the_targets(resolver: Resolver) -> No
 def test_a_zip_alone_names_the_town_unless_the_province_disagrees(resolver: Resolver) -> None:
     assert _town(resolver, "SITIO WALING-WALING, 4027, LAGUNA") == "City of Calamba"
     assert _town(resolver, "SITIO WALING-WALING, 4027, CEBU") is None
+
+
+@pytest.mark.parametrize(
+    ("text", "town"),
+    [
+        ("TONDO, MANILA", "City of Manila"),
+        ("123 RIZAL ST, MALATE, MANILA", "City of Manila"),
+        ("PASIG", "City of Pasig"),
+        ("LAS PIÑAS", "City of Las Piñas"),
+        ("Q.C.", "Quezon City"),
+        ("12 MABINI ST, GEN. SANTOS", "City of General Santos"),
+        ("STA. ANA, BULACAN, BULACAN", "Bulacan"),
+        ("RIZAL ST, DARAGA (LOCSIN), ALBAY", "Daraga"),
+        ("LIPA CITY, BATANGAS, LIPA CITY", "City of Lipa"),
+    ],
+)
+def test_settled_towns(resolver: Resolver, text: str, town: str) -> None:
+    assert _town(resolver, text) == town
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "BATANGAS",  # a lone province name names no town, as in the oracle
+        "ILOILO, PHILIPPINES",
+        "HALANG, SAN PEDRO",  # a name shared by many barangays, nothing backing the town
+        "SAN PEDRO, 4406",  # the ZIP belongs to another province
+        "ERMITA",  # a Manila district alone is weighed by the district, not the city
+        None,
+        12345,
+        ",,,,",
+    ],
+)
+def test_unsettled_entries_stay_blank(resolver: Resolver, text: object) -> None:
+    assert resolver.resolve(text).town_code is None

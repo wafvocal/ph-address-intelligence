@@ -64,8 +64,8 @@ def parse(text: str) -> Parsed:
         elif (joined := _ZIP_PROVINCE.match(last)) and key(joined.group(2)) in _provinces():
             parts.pop()
             out.zip_code, out.province = joined.group(1), joined.group(2)
-        elif folded in _provinces() and out.province is None and len(parts) > 1:
-            out.province = parts.pop()  # a lone part stays: it may be the town
+        elif folded in _provinces() and out.province is None:
+            out.province = parts.pop()  # as in the oracle: a lone province name names no town
         else:
             break
     if parts and not _BARANGAY_LABEL.match(parts[-1]) and not _SITE_WORD.search(parts[-1]):

@@ -42,6 +42,7 @@ SHORT_FORMS = {
     "SJDM": "SANJOSEDELMONTE",
 }
 SHORT_FORMS_COMPACT = {form.replace(" ", ""): city for form, city in SHORT_FORMS.items()}
+BARANGAY_SHARE = 0.1  # see _likely_a_barangay
 _CITY_WORDING = re.compile(r"^CITY OF\s|\sCITY$")
 _METRO = re.compile(r"^(?:METRO MANILA|NCR|M M|NATIONAL CAPITAL REGION)$")
 
@@ -109,11 +110,48 @@ class Resolver:
         found = self.towns_by_name.get(name, [])
         return [t for t in found if t.is_city] if worded else list(found)
 
-    def _also_a_barangay(self, text: str) -> bool:
+    @cached_property
+    def barangay_population(self) -> dict[str, int]:
+        """Barangay name key -> combined population of every barangay with that name."""
+        totals: dict[str, int] = defaultdict(int)
+        for bgy in self.gaz.barangays.values():
+            totals[_compact(re.sub(r"\s*\([^)]*\)", "", bgy.name))] += bgy.population
+        return dict(totals)
+
+    def _likely_a_barangay(self, text: str, town: Town) -> bool:
+        """Whether a lone name is about as likely a barangay elsewhere as this town: their
+        combined population is at least BARANGAY_SHARE of the town's ("SAN PEDRO" yes,
+        "MANILA" or "PASIG" no). City wording ("LIPA CITY", "QC") always names the city."""
         if _CITY_WORDING.search(text) or SHORT_FORMS_COMPACT.get(_compact(text)):
-            return False  # "LIPA CITY", "QC": city wording names the city
+            return False
         name = _compact(re.sub(r"\s*\([^)]*\)", "", text))
-        return any(name in names for names in self.barangays.values())
+        own = sum(  # the town's own barangays of that name ("POBLACION") don't count
+            self.gaz.barangays[code].population
+            for code in self.barangays.get(town.code, {}).get(name, [])
+        )
+        elsewhere = self.barangay_population.get(name, 0) - own
+        # a Manila district ("ERMITA") is weighed by the district's own population, not the
+        # whole city's
+        size = next(
+            (
+                t.population
+                for t in self.gaz.towns.values()
+                if t.is_manila_district and _compact(t.name) == name
+            ),
+            town.population,
+        )
+        return elsewhere >= BARANGAY_SHARE * max(size, 1)
+
+    def _part_of(self, town: Town, part: str | None) -> bool:
+        """A barangay of the town, or (for the City of Manila) one of its districts."""
+        if not part:
+            return False
+        if self._with_barangay([town], part):
+            return True
+        return town is self.manila and any(
+            t.is_manila_district and _compact(t.name) == _compact(part)
+            for t in self.gaz.towns.values()
+        )
 
     def _with_barangay(self, towns: list[Town], barangay: str | None) -> list[Town]:
         if not barangay:
@@ -158,8 +196,8 @@ class Resolver:
                 zip_says = self.city(self.gaz.towns[zip_code]) if zip_code else None
                 if zip_says and zip_says.province != only.province:
                     named = []  # the ZIP is another province's ("SAN PEDRO, 4406")
-                elif self._also_a_barangay(parsed.town) and not (
-                    zip_says == only or self._with_barangay([only], parsed.barangay)
+                elif self._likely_a_barangay(parsed.town, only) and not (
+                    zip_says == only or self._part_of(only, parsed.barangay)
                 ):
                     # a lone name that is also a barangay's elsewhere ("..., SAN PEDRO"): real
                     # entries often end at the barangay and leave the town out, so unless the
