@@ -249,3 +249,13 @@ the others are ignored. This stays a limitation unless public official records w
 assignments become available to support training and evaluation. Since each Manila barangay
 belongs to one district, a resolved barangay would give Manila's district for free if it's
 ever needed.
+
+## 21 December 2026: a ZIP alone may name the town
+
+Signed off after the blind label review, in which the reviewer settled 8 of 300 towns from the
+ZIP. The oracle now marks a town `either` when the written ZIP names it and the written
+province agrees (or, with no province, nothing else contradicts it). It is `either`, not
+`fill`, because reading a ZIP needs a lookup, so a blank stays acceptable. R1 fills such towns
+with evidence `zip`. Gate 1, re-run on regenerated data: town false-fill 0.17% / 0.66% / 0.25%,
+guess 0.42% / 0.54% / 0.36%, recall 90.9% / 88.2% / 84.6% (realistic / adversarial / shifted);
+all targets hold.

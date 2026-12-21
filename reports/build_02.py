@@ -103,13 +103,13 @@ The disagreements, sorted by cause:
   which the reviewer read as settled. "Either" accepts a fill, so these aren't errors.
 - 17 towns the benchmark left blank although a misspelled barangay, once corrected, points to
   one town. The reviewer was right; the oracle now marks these "either".
-- 8 towns the reviewer settled with the ZIP. Whether a ZIP counts as evidence from the text
-  is a design decision, still open.
+- 8 towns the reviewer settled with the ZIP. It was signed off that a ZIP the province agrees
+  with names the town; the oracle marks these "either" and R1 fills them.
 - 6 names the benchmark accepts as a town that the reviewer left blank because a barangay
   elsewhere has the same name; "either" accepts a blank too.
 - 5 to look at case by case.
 
-So the review found one real class of oracle error, which is fixed, and no case where the
+So the review found one real class of oracle error and one design gap, both fixed, and no case where the
 benchmark demands a fill a careful reader would refuse.
 """),
     md("""## 5. Limits
