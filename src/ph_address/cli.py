@@ -264,7 +264,10 @@ def baseline(
             "resolver": resolver.name,
             "package_version": __version__,
             "cases": cases_fingerprint(frame),
-            **{key: manifest.get(key) for key in ("suite", "seed", "n", "generator_version")},
+            **{
+                key: manifest.get(key)
+                for key in ("suite", "seed", "n", "generator_version", "oracle_version")
+            },
         }
         _write_predictions(predictions, out, provenance)
     typer.echo(f"{len(predictions):,} predictions -> {out}")
@@ -288,7 +291,10 @@ def resolve(
             "resolver": resolver.name,
             "package_version": __version__,
             "cases": cases_fingerprint(frame),
-            **{key: manifest.get(key) for key in ("suite", "seed", "n", "generator_version")},
+            **{
+                key: manifest.get(key)
+                for key in ("suite", "seed", "n", "generator_version", "oracle_version")
+            },
         }
         _write_predictions(predictions, out, provenance)
     counts = predictions["evidence"].value_counts().to_dict()

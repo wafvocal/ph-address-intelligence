@@ -37,7 +37,15 @@ CODES = {
     "right_empty": "e",
 }
 OUTCOMES = {code: name for name, code in CODES.items()}
-RUN_KEYS = ("generator_version", "psgc_edition", "seed", "n", "config_fingerprint", "holdout")
+RUN_KEYS = (
+    "generator_version",
+    "oracle_version",
+    "psgc_edition",
+    "seed",
+    "n",
+    "config_fingerprint",
+    "holdout",
+)
 CEILINGS = {("town", "False-fill rate"): 0.02, ("town", "Guess rate"): 0.02}  # upper bound
 FLOORS = {("town", "Recall"): 0.70}
 COST_WRONG = 49  # a wrong value against a blank's one manual lookup (docs/EVALUATION.md)

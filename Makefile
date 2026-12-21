@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test cov benchmark gate record-baseline release sweep demo clean
+.PHONY: gate1 install lint format typecheck test cov benchmark gate record-baseline release sweep demo clean
 
 install:        ## create the virtual env with dev tools
 	uv sync --all-groups
@@ -42,6 +42,19 @@ gate:           ## fail if B0 got worse than benchmarks/b0_dev.json on any devel
 record-baseline: ## re-record benchmarks/b0_dev.json after an intended change (RECORD_FLAGS=--force if it's worse)
 	@for suite in $(SUITES); do \
 	  uv run ph-address gate data/dev/$$suite/cases.parquet data/dev/predictions/b0_$$suite.parquet --baseline benchmarks/b0_dev.json --record $(RECORD_FLAGS) || exit 1; \
+	done
+
+# Report 02's data: every resolver on a large development run (GATE1_SEED, GATE1_N).
+# Refuses a dirty tree, so the recorded commit is the code that produced the numbers.
+GATE1_SEED ?= 2
+GATE1_N ?= 50000
+gate1:          ## B0, B0' and R1 on GATE1_N cases per suite of GATE1_SEED, into data/gate1 (report 02)
+	@git diff --quiet HEAD || { echo "commit your changes first: gate 1 records the commit"; exit 1; }
+	@for suite in $(SUITES); do \
+	  uv run ph-address synth --n $(GATE1_N) --seed $(GATE1_SEED) --suite $$suite --out data/gate1/$$suite && \
+	  uv run ph-address baseline data/gate1/$$suite/cases.parquet --out data/gate1/b0_$$suite.parquet && \
+	  uv run ph-address baseline data/gate1/$$suite/cases.parquet --out data/gate1/b0p_$$suite.parquet --prime && \
+	  uv run ph-address resolve data/gate1/$$suite/cases.parquet --out data/gate1/r1_$$suite.parquet || exit 1; \
 	done
 
 # Noise sweep: how B0 degrades as every noise rate is halved and doubled (development seed 2).

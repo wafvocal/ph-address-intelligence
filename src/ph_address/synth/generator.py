@@ -23,7 +23,7 @@ from ph_address.reference.zips import load_zip_index
 from ph_address.synth import vocab
 from ph_address.synth.compose import Written, compose
 from ph_address.synth.config import Suite, SynthConfig
-from ph_address.synth.expectations import Expectation, Oracle
+from ph_address.synth.expectations import ORACLE_VERSION, Expectation, Oracle
 from ph_address.synth.render import Rendered, add_surface_noise, render
 from ph_address.synth.sampler import GoldSampler, Truth
 from ph_address.synth.staff import StaffSimulator, StaffValues
@@ -181,6 +181,7 @@ class Generator:
     def manifest(self, cases: pd.DataFrame) -> dict[str, Any]:
         return {
             "generator_version": GENERATOR_VERSION,
+            "oracle_version": ORACLE_VERSION,
             "package_version": __version__,
             **_code_state(),
             "psgc_edition": self.gaz.edition,

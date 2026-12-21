@@ -26,6 +26,12 @@ from ph_address.synth import oracle_keys
 from ph_address.synth.compose import Written
 from ph_address.synth.sampler import Truth
 
+# The labeling rules' version, apart from GENERATOR_VERSION (which also seeds the texts, so
+# bumping it would change every address). Bump it whenever the same text gets a different label.
+# 1: generator version 12 as first released; 2: a misspelled barangay that points to one town;
+# 3: a ZIP the written province agrees with names the town.
+ORACLE_VERSION = "3"
+
 FILL, EITHER, ABSTAIN = "fill", "either", "abstain"
 LABELED = "barangay_fixed"  # role of a part written with a barangay label: only a barangay
 ADMIN_FACTS = ("barangay", "town", "province")
