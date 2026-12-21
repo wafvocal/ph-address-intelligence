@@ -88,12 +88,18 @@ uv sync --all-groups --all-extras
 uv run ph-address synth --n 5000 --seed 1 --out data/dev/realistic
 uv run ph-address baseline data/dev/realistic/cases.parquet --out data/dev/b0.parquet
 uv run ph-address evaluate data/dev/realistic/cases.parquet data/dev/b0.parquet --slices town
+
+# B0′, the fairer baseline, and reading your own address file as text
+uv run ph-address baseline data/dev/realistic/cases.parquet --out data/dev/b0p.parquet --prime
+uv run ph-address ingest my_addresses.csv --column address --out data/ingested
 ```
 
 `make benchmark` runs all three development suites and `make gate` checks them against
 `benchmarks/b0_dev.json`, which is what CI does on every push. `make release` produces the
 published hold-out numbers, 50,000 cases per suite, and takes a few minutes. Open
 `reports/01_baseline_benchmark.ipynb` in VS Code or Jupyter to rerun the analysis.
+`ph-address fetch-philhealth` and `scripts/gate0.py` rebuild the real-data checks; the data
+itself is downloaded at run time, never committed (see [DATA_SOURCES.md](docs/DATA_SOURCES.md)).
 
 ## How the benchmark works
 
@@ -119,8 +125,13 @@ src/ph_address/
   synth/        sampler → compose → render → noise → oracle → staff simulator
   eval/         intervals, outcome metrics, tidy aggregations
   viz/          house chart theme, chart catalog (plotnine, Altair), results tables
-  baselines/    B0 exact match
-  cli.py        ph-address synth | baseline | evaluate
+  baselines/    B0 exact match and B0′
+  io.py         reading address files as text, with a quarantine file
+  extract.py    contacts, links, notes, landmarks and old addresses out of a cell
+  normalize.py  encoding repair, labels, separators
+  sources/      real public sets: PhilHealth, OpenStreetMap, Overture (manifests only)
+  cli.py        ph-address synth | ingest | baseline | evaluate | compare | gate | fetch-philhealth
+scripts/        gate0.py, the real-versus-synthetic comparison
 config/         generator settings (YAML, validated by pydantic)
 reports/        technical reports (notebooks with outputs) and their figures
 docs/           architecture, evaluation protocol, data sources, decisions, reviews
@@ -146,7 +157,9 @@ and commit messages follow [Conventional Commits](https://www.conventionalcommit
 
 ## Data and privacy
 
-The repository has no real addresses or personal data. The synthetic contact lines use
+The repository has no real addresses or personal data. The real public sets used for checks
+(PhilHealth's facility lists, OpenStreetMap, Overture places) are downloaded at run time,
+keep only address fields, and are never committed; only aggregate figures are published. The synthetic contact lines use
 placeholder names and phone numbers that are mostly zeros. If you run the resolver on real
 data, you need the authority to process it under the Philippine Data Privacy Act (RA 10173).
 

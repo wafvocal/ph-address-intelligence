@@ -5,6 +5,17 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 ### Added
+- `ph-address ingest` (`ph_address.io`): reads CSV, XLSX and Parquet as text, detects the
+  encoding, quarantines rows that can't be an address, gives content-hash record IDs.
+- `ph_address.extract` and `ph_address.normalize`: separate contacts, links, notes, landmarks and
+  old addresses from a cell, and repair encoding damage, labels and separators; tested for fact
+  survival with notes placed mid-cell, and on hand-written English, Tagalog and Taglish examples.
+- B0′ (`ph-address baseline --prime`): B0 without its province-as-town flaw; town false-fill
+  5.0% against B0's 19.2% on the realistic development suite.
+- Three real public sets, downloaded at run time with checksummed manifests: PhilHealth's
+  accredited-facility lists (`ph-address fetch-philhealth`), OpenStreetMap addresses and
+  Overture places. `scripts/gate0.py` compares each with the generator; the decisions log
+  records the results.
 - Real-world entry errors in the generator: placeholder entries, form-template labels, city short
   forms (QC, GENSAN, CDO, SJDM) that the oracle reads as their city, sound-alike and two-letter
   misspellings, glued words, a repeated town, a labeled old address in the same cell, and

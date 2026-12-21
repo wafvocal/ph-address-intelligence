@@ -30,14 +30,15 @@ Every output row will carry `run_id`, `code_version` (the git SHA), `psgc_editio
 | `ph_address.reference` | done | PSGC gazetteer (pinned), ZIP index, homonym index, curated facts as CSV |
 | `ph_address.synth` | done | synthetic benchmark (see [SYNTHETIC_DATA.md](SYNTHETIC_DATA.md)) |
 | `ph_address.eval` | done | intervals, outcome table, metrics |
-| `ph_address.baselines` | B0 done | baselines the resolver must beat |
-| `ph_address.extract` | planned | separate PII, links, notes, old address from the address |
-| `ph_address.normalize` | planned | mojibake, form labels, glued words, line breaks |
+| `ph_address.baselines` | B0 and B0′ done | baselines the resolver must beat; B0′ is B0 without its province-as-town flaw |
+| `ph_address.extract` | done | separate PII, links, notes, old address from the address |
+| `ph_address.normalize` | done | mojibake, form labels, glued words, line breaks |
 | `ph_address.parse` | planned | tail-first admin read, head parsing into parts |
 | `ph_address.resolve` | planned | candidates, evidence levels, rivals, settle; barangay ladder |
 | `ph_address.verdicts` | planned | check typed values: keep / respell / fill / correct / flag |
 | `ph_address.triage` | planned | route each record by its worst field: ready (with the basis: address-backed or only not contradicted), not verified, needs checking, missing; a review queue grouped by unique address; a verdict counts as ready only if its audited Wilson lower bound clears the adoption bar |
-| `ph_address.io` | planned | readers (csv/xlsx/parquet, cp1252), writers, run report |
+| `ph_address.io` | done (run report planned) | readers (csv/xlsx/parquet, cp1252), a quarantine file, content-hash record IDs |
+| `ph_address.sources` | done | real public sets: PhilHealth lists, OpenStreetMap, Overture places, each with a checksummed manifest (see [DATA_SOURCES.md](DATA_SOURCES.md)) |
 
 ## Engineering choices
 
