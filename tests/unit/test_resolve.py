@@ -47,3 +47,8 @@ def test_the_development_suite_stays_under_the_targets(resolver: Resolver) -> No
     table = metric_table(outcomes(cases, predictions), by=["field"]).set_index(["field", "metric"])
     assert table.loc[("town", "False-fill rate"), "high"] < 0.02
     assert table.loc[("town", "Recall"), "low"] > 0.70
+
+
+def test_a_zip_alone_names_the_town_unless_the_province_disagrees(resolver: Resolver) -> None:
+    assert _town(resolver, "SITIO WALING-WALING, 4027, LAGUNA") == "City of Calamba"
+    assert _town(resolver, "SITIO WALING-WALING, 4027, CEBU") is None

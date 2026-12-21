@@ -8,6 +8,8 @@ carries the evidence it rests on:
 * `named`: a part names the town (within the written province, if any);
 * `named+zip`: several towns share the name and the written ZIP chooses one;
 * `named+barangay`: several towns share the name and only one has the written barangay;
+* `zip`: nothing else settles the town, and the written ZIP names one that the province
+  and town parts don't contradict;
 * `barangay`: no town is written, and the barangay exists in exactly one town (of the
   province, if written).
 
@@ -163,6 +165,14 @@ class Resolver:
             hits = self._with_barangay(list(dict.fromkeys(pool)), parsed.barangay)
             if len(hits) == 1:
                 town, evidence = hits[0], "barangay"
+        if town is None and parsed.zip_code in self.zip_town:
+            # nothing else settles it: the ZIP names the town, unless the province disagrees
+            zip_named = self.city(self.gaz.towns[self.zip_town[parsed.zip_code]])
+            written_town = self._towns_named(parsed.town) if parsed.town else []
+            if (province is None or zip_named.province == province) and (
+                not written_town or zip_named in written_town
+            ):
+                town, evidence = zip_named, "zip"
         barangay = None
         if town and parsed.barangay:
             codes = self.barangays.get(town.code, {}).get(_compact(parsed.barangay), [])

@@ -279,6 +279,17 @@ class Oracle:
             fixed, _ = self.readings(written, town_key, barangay_key=corrected)
             if fixed == {truth.city_code}:
                 town = EITHER
+        zip_city = self._zip_city(written.zip_code)
+        if town == ABSTAIN and zip_city:
+            # a ZIP names its town (signed off after the blind review: a reader who knows the
+            # ZIP infers it; a lookup, so `either`, not `fill`) when the written province
+            # agrees, which also settles a province name that is a town's too ("1900, RIZAL"),
+            # or, with no province, when the parts allow it
+            zip_province = self.gaz.towns[zip_city].province
+            if (written.province and zip_province == written.province) or (
+                not written.province and (not free or zip_city in free)
+            ):
+                town = EITHER
         return town, free
 
     def _barangay_unique(self, truth: Truth, written: Written) -> bool:
