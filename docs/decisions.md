@@ -233,3 +233,8 @@ Barangay false fills stay at or below 0.11%. Decision: proceed to the v0.2 relea
 Caveats: these labels come from the oracle, which the blind label review is checking now; the
 same author wrote the generator, the oracle and the resolver; and real-data performance is
 untested until the PhilHealth scoring half is scored at release.
+
+Re-run the same day after two R1 fixes that report 02's charts exposed (dotted short forms such
+as "Q.C." weren't recognized; a town written twice made the parser read the province as a
+barangay): town false-fill 0.17% / 0.70% / 0.26%, guess 0.43% / 0.52% / 0.35%, recall
+89.2% / 85.5% / 82.6% (realistic / adversarial / shifted). Gate 1 still passes.

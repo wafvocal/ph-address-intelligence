@@ -39,6 +39,7 @@ SHORT_FORMS = {
     "CDO": "CAGAYANDEORO",
     "SJDM": "SANJOSEDELMONTE",
 }
+SHORT_FORMS_COMPACT = {form.replace(" ", ""): city for form, city in SHORT_FORMS.items()}
 _CITY_WORDING = re.compile(r"^CITY OF\s|\sCITY$")
 _METRO = re.compile(r"^(?:METRO MANILA|NCR|M M|NATIONAL CAPITAL REGION)$")
 
@@ -99,8 +100,9 @@ class Resolver:
     def _towns_named(self, text: str) -> list[Town]:
         worded = bool(_CITY_WORDING.search(text))
         name = _compact(re.sub(r"^CITY OF\s+|\s+CITY$", "", text))
-        if key(text) in SHORT_FORMS:  # a short form names the city, never a namesake town
-            name, worded = SHORT_FORMS[key(text)], True
+        short = SHORT_FORMS_COMPACT.get(_compact(text))
+        if short:  # "QC", "Q.C.", "GEN. SANTOS": the city, never a namesake town
+            name, worded = short, True
         found = self.towns_by_name.get(name, [])
         return [t for t in found if t.is_city] if worded else list(found)
 
@@ -112,6 +114,15 @@ class Resolver:
 
     def resolve(self, cell: object) -> Resolution:
         text = normalize(extract(cell).address)
+        # a part written twice ("..., LIPA CITY, BATANGAS, LIPA CITY") is read once, where it
+        # first appears
+        seen: set[str] = set()
+        parts = []
+        for part in text.split(", "):
+            if _compact(part) not in seen:
+                seen.add(_compact(part))
+                parts.append(part)
+        text = ", ".join(parts)
         found = self._resolve(parse(text))
         if found.town_code is None:
             # some entries put the province first ("BATANGAS, LIPA CITY, BRGY ..."): read the
