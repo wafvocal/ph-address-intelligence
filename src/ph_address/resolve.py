@@ -100,6 +100,7 @@ class Resolver:
         return index
 
     def _towns_named(self, text: str) -> list[Town]:
+        text = re.sub(r"\s*\([^)]*\)", "", text).strip()  # "DARAGA (LOCSIN)": the old name
         worded = bool(_CITY_WORDING.search(text))
         name = _compact(re.sub(r"^CITY OF\s+|\s+CITY$", "", text))
         short = SHORT_FORMS_COMPACT.get(_compact(text))
@@ -107,6 +108,12 @@ class Resolver:
             name, worded = short, True
         found = self.towns_by_name.get(name, [])
         return [t for t in found if t.is_city] if worded else list(found)
+
+    def _also_a_barangay(self, text: str) -> bool:
+        if _CITY_WORDING.search(text) or SHORT_FORMS_COMPACT.get(_compact(text)):
+            return False  # "LIPA CITY", "QC": city wording names the city
+        name = _compact(re.sub(r"\s*\([^)]*\)", "", text))
+        return any(name in names for names in self.barangays.values())
 
     def _with_barangay(self, towns: list[Town], barangay: str | None) -> list[Town]:
         if not barangay:
@@ -121,7 +128,8 @@ class Resolver:
         seen: set[str] = set()
         parts = []
         for part in text.split(", "):
-            if _compact(part) not in seen:
+            if _compact(part) not in seen or _compact(part) in self.provinces:
+                # "BULACAN, BULACAN" is the town Bulacan in Bulacan province: keep both
                 seen.add(_compact(part))
                 parts.append(part)
         text = ", ".join(parts)
@@ -144,6 +152,19 @@ class Resolver:
                 named = [t for t in named if t.province == province]
             elif metro and any(t.province is None for t in named):
                 named = [t for t in named if t.province is None]
+            if len(named) == 1 and not (province or metro):
+                only = named[0]
+                zip_code = self.zip_town.get(parsed.zip_code or "")
+                zip_says = self.city(self.gaz.towns[zip_code]) if zip_code else None
+                if zip_says and zip_says.province != only.province:
+                    named = []  # the ZIP is another province's ("SAN PEDRO, 4406")
+                elif self._also_a_barangay(parsed.town) and not (
+                    zip_says == only or self._with_barangay([only], parsed.barangay)
+                ):
+                    # a lone name that is also a barangay's elsewhere ("..., SAN PEDRO"): real
+                    # entries often end at the barangay and leave the town out, so unless the
+                    # ZIP or a barangay of that town backs it, it stays blank
+                    named = []
             if len(named) == 1:
                 town, evidence = named[0], "named"
             elif len(named) > 1:

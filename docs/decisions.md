@@ -259,3 +259,30 @@ province agrees (or, with no province, nothing else contradicts it). It is `eith
 with evidence `zip`. Gate 1, re-run on regenerated data: town false-fill 0.17% / 0.66% / 0.25%,
 guess 0.42% / 0.54% / 0.36%, recall 90.9% / 88.2% / 84.6% (realistic / adversarial / shifted);
 all targets hold.
+
+## 21 December 2026: first real-data scoring, PhilHealth scoring half
+
+`scripts/score_real.py`: 2,506 facility addresses whose listed municipality matches one PSGC
+town; every fill other than the listed town counts as wrong (real data has no ambiguity
+labels). Town false-fill rate and recall, 95% Wilson intervals:
+
+| Layout | B0 | B0′ | R1 |
+|---|---|---|---|
+| street, town, province | 11.7% wrong, 86.2% recall | 0.3%, 97.3% | **0.1% (0.0 to 0.3), 94.4%** |
+| street, town | 1.0%, 81.1% | 1.0%, 81.1% | **0.3% (0.1 to 0.6), 84.2%** |
+| street only (town left out) | 77.5%, 0.6% | 77.5%, 0.6% | **3.3% (1.7 to 6.1), 10.6%** |
+
+**The scoring half is contaminated.** The first run showed R1 filling a wrong town 19.6% of the
+time on the street column alone, and I diagnosed two causes on the scoring half itself before
+moving to the calibration half: bracketed old names ("DARAGA (LOCSIN)") and a lone name that is
+also a barangay's elsewhere, read as the town when entries end at the barangay. A third fix (a
+ZIP or barangay that contradicts the named town no longer counts as support) came from the
+calibration half only. All three are general rules, not row patches, but the figures above
+are optimistic for that reason and need confirming on fresh real data (the gold set).
+
+Findings: on a full address R1 is as accurate as B0′ with fewer fills (94.4% against 97.3%
+recall); it leaves more blanks when only a town is written, because a lone town name that is
+also a common barangay name now needs a province, ZIP or barangay to back it. With the town
+left out, R1's 3.3% false-fill misses the 2% target: entries without a town are where its risk
+lives. On the synthetic gate 1 data the same fixes cut false fills (0.17% to 0.07% realistic)
+for 0.4 points of recall.
