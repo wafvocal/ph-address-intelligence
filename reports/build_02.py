@@ -101,13 +101,16 @@ The disagreements, sorted by cause:
 
 - 70 towns the benchmark calls "either" (only the usual order says which part is the town),
   which the reviewer read as settled. "Either" accepts a fill, so these aren't errors.
-- 17 towns the benchmark left blank although a misspelled barangay, once corrected, points to
-  one town. The reviewer was right; the oracle now marks these "either".
+- 21 towns the benchmark left blank although a misspelled barangay, once corrected, and the
+  town or province written point to one town. Each was checked against PSGC rather than taken
+  on the reviewer's word; the reviewer was right in all 21, and the oracle now marks these
+  "either".
 - 8 towns the reviewer settled with the ZIP. It was signed off that a ZIP the province agrees
   with names the town; the oracle marks these "either" and R1 fills them.
 - 6 names the benchmark accepts as a town that the reviewer left blank because a barangay
   elsewhere has the same name; "either" accepts a blank too.
-- 5 to look at case by case.
+- 1 town the reviewer inferred (Pagadian) where the barangay exists in two towns; the
+  benchmark's blank was right (the address was in Zamboanga City).
 
 So the review found one real class of oracle error and one design gap, both fixed, and no case where the
 benchmark demands a fill a careful reader would refuse.
