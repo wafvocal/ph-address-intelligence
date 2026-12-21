@@ -238,3 +238,14 @@ Re-run the same day after two R1 fixes that report 02's charts exposed (dotted s
 as "Q.C." weren't recognized; a town written twice made the parser read the province as a
 barangay): town false-fill 0.17% / 0.70% / 0.26%, guess 0.43% / 0.52% / 0.35%, recall
 89.2% / 85.5% / 82.6% (realistic / adversarial / shifted). Gate 1 still passes.
+
+## 21 December 2026: districts stay out of scope
+
+The resolver fills barangay, town and province, the levels every Philippine address has.
+"District" means several things in addresses (Manila's 14 sub-municipalities, Davao City's
+administrative districts, congressional and NCR statistical districts, and loosely, zones and
+puroks), and PSGC records only Manila's. Manila's districts are scored as the City of Manila;
+the others are ignored. This stays a limitation unless public official records with district
+assignments become available to support training and evaluation. Since each Manila barangay
+belongs to one district, a resolved barangay would give Manila's district for free if it's
+ever needed.
