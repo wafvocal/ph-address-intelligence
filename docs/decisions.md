@@ -215,3 +215,21 @@ labels. The recalibration proposal for the sign-off stands, with these smaller f
 
 OSM figures: © OpenStreetMap contributors (ODbL). Overture figures: Overture Maps Foundation,
 overturemaps.org.
+
+## 21 December 2026: gate 1, the resolver on a large development run
+
+R1 (`ph-address resolve`) on 50,000 cases per suite, development seed 2 (never used while
+building it), generator version 12. Town results with 95% Wilson intervals:
+
+| Suite | False-fill rate | Guess rate | Recall |
+|---|---|---|---|
+| realistic | 0.19% (0.15 to 0.24) | 0.46% (0.28 to 0.75) | 88.9% (88.6 to 89.2) |
+| adversarial | 0.73% (0.64 to 0.82) | 0.75% (0.57 to 0.99) | 85.3% (84.9 to 85.6) |
+| shifted | 0.28% (0.23 to 0.34) | 0.37% (0.24 to 0.58) | 82.4% (82.0 to 82.7) |
+
+All three targets hold on all three suites (upper bounds below 2%, recall lower bound above 70%).
+Barangay false fills stay at or below 0.11%. Decision: proceed to the v0.2 release.
+
+Caveats: these labels come from the oracle, which the blind label review is checking now; the
+same author wrote the generator, the oracle and the resolver; and real-data performance is
+untested until the PhilHealth scoring half is scored at release.
