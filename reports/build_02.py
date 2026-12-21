@@ -80,7 +80,39 @@ convention."""),
 R1 records the evidence behind every town it fills. Precision by kind of evidence says which
 fills can go straight into a record and which deserve a second look."""),
     code('show("r1_evidence")'),
-    md("""## 4. Limits
+    md("""## 4. Are the benchmark's labels right? A blind human review
+
+A reviewer labeled 300 generated addresses (stratified by the benchmark's label, generator
+version 11) from the text alone, without seeing the benchmark's answers, and a second rater
+did the same independently. Reduced to the decision that matters (fill the town or leave it
+blank):
+
+| Pair | Agreement | Cohen's kappa |
+|---|---|---|
+| reviewer and benchmark | 88.0% | 0.69 |
+| second rater and benchmark | 85.7% | 0.66 |
+| reviewer and second rater | 85.0% | 0.62 |
+
+The benchmark agrees with each person about as often as the two people agree with each other.
+Weighted back to the benchmark's own mix of labels, the reviewer agrees on 86.6% (84.0% to
+89.1%).
+
+The disagreements, sorted by cause:
+
+- 70 towns the benchmark calls "either" (only the usual order says which part is the town),
+  which the reviewer read as settled. "Either" accepts a fill, so these aren't errors.
+- 17 towns the benchmark left blank although a misspelled barangay, once corrected, points to
+  one town. The reviewer was right; the oracle now marks these "either".
+- 8 towns the reviewer settled with the ZIP. Whether a ZIP counts as evidence from the text
+  is a design decision, still open.
+- 6 names the benchmark accepts as a town that the reviewer left blank because a barangay
+  elsewhere has the same name; "either" accepts a blank too.
+- 5 to look at case by case.
+
+So the review found one real class of oracle error, which is fixed, and no case where the
+benchmark demands a fill a careful reader would refuse.
+"""),
+    md("""## 5. Limits
 
 - Synthetic data from a generator, an oracle and a resolver written by the same author: their
   blind spots can agree. The blind label review and the real-data check are the counterweights.
