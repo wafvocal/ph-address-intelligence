@@ -103,3 +103,21 @@ def test_the_province_label_depends_on_the_text_not_the_truth(
     )
     labels.add(oracle.expect(ncr_truth, written).province)
     assert labels == {ABSTAIN}
+
+
+def test_a_misspelled_barangay_that_points_to_one_town_makes_the_town_inferable() -> None:
+    """Found by the blind label review: "MANGILUG SUR" (Mangilag Sur) with no town written
+    points to Candelaria, Quezon, as a careful reader corrects it."""
+    from ph_address.synth.generator import Generator
+
+    generator = Generator(seed=3)
+    inferred = 0
+    for index in range(4000):
+        _truth, written, _rendered, expect, _staff = generator.build(index)
+        if (
+            written.barangay_status == "typo"
+            and written.town_status == "none"
+            and expect.town == "either"
+        ):
+            inferred += 1
+    assert inferred > 0

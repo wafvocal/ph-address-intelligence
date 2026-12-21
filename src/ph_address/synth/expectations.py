@@ -85,7 +85,11 @@ class Oracle:
         return self.manila_code if town.is_manila_district else town.code
 
     def _parts(
-        self, written: Written, town_key: str | None = None, positional: bool = True
+        self,
+        written: Written,
+        town_key: str | None = None,
+        positional: bool = True,
+        barangay_key: str | None = None,
     ) -> list[Part]:
         """(role, key, city wording) of each admin part a reader can read, with the role taken
         from the part's position, never from what the part really is: by convention the last
@@ -108,7 +112,7 @@ class Oracle:
         keys = {
             "barangay": oracle_keys.barangay(written.barangay_text)
             if written.barangay_status == "exact"
-            else None,
+            else barangay_key,
             "town": oracle_keys.town(written.town_text)
             if written.town_status == "exact"
             else town_key,
@@ -227,13 +231,19 @@ class Oracle:
             return None
         return self.city(self.gaz.towns[self.zips.towns_by_zip[zip_code]])
 
-    def readings(self, written: Written, town_key: str | None = None) -> tuple[set[str], set[str]]:
+    def readings(
+        self, written: Written, town_key: str | None = None, barangay_key: str | None = None
+    ) -> tuple[set[str], set[str]]:
         """(role-free readings, positional readings). Role-free: any part may be any place type
         (a labeled barangay only a barangay, city wording only a city), with no convention
         about order. Positional: the usual convention that the last place part is the province
         and the one before it the town."""
-        free = self.candidates(written, self._parts(written, town_key, positional=False))
-        positional = self.candidates(written, self._parts(written, town_key))
+        free = self.candidates(
+            written, self._parts(written, town_key, positional=False, barangay_key=barangay_key)
+        )
+        positional = self.candidates(
+            written, self._parts(written, town_key, barangay_key=barangay_key)
+        )
         return free, positional
 
     def _town_label(self, truth: Truth, written: Written) -> tuple[str, set[str]]:
@@ -262,6 +272,13 @@ class Oracle:
             town = EITHER
         else:
             town = ABSTAIN
+        if town == ABSTAIN and written.barangay_status == "typo":
+            # a misspelled barangay that, once corrected, points to one town: a careful reader
+            # infers the town, as with a misspelled town (found by the blind label review)
+            corrected = oracle_keys.barangay(truth.barangay.name)
+            fixed, _ = self.readings(written, town_key, barangay_key=corrected)
+            if fixed == {truth.city_code}:
+                town = EITHER
         return town, free
 
     def _barangay_unique(self, truth: Truth, written: Written) -> bool:
