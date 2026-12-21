@@ -1,38 +1,75 @@
-"""Build report 02 (resolver R1 against B0 and B0'), then execute it:
+"""Build report 02 (resolver R1 against B0 and B0′) from the data in data/gate1, then execute it:
 
+    make gate1
     uv run python -I reports/build_02.py
     uv run jupyter nbconvert --to notebook --execute --inplace reports/02_resolver_r1.ipynb
+
+Every number in the text is computed from report02_data, so the prose can't drift from the data.
 """
+
+import sys
 
 import nbformat as nbf
 
+sys.path.insert(0, "reports")
+from report02_data import (  # noqa: E402
+    MANIFEST,
+    by_noise,
+    by_profile,
+    by_region,
+    evidence,
+    town_metric,
+    wrong_by_region,
+)
+
+PRIME = "B0\u2032"
+SUITES = ("realistic", "adversarial", "shifted")
 md, code = nbf.v4.new_markdown_cell, nbf.v4.new_code_cell
+
+
+def span(resolver: str, metric: str, digits: int = 1) -> str:
+    values = [town_metric(resolver, s, metric) for s in SUITES]
+    return f"{min(values):.{digits}%} to {max(values):.{digits}%}"
+
+
+def flagged(table, key):  # noqa: ANN001, ANN201
+    low = table[table["differs"] & (table["rate"] < table["rest"])].sort_values("rate")
+    return ", ".join(f"{r[key]} ({r['rate']:.0%} against {r['rest']:.0%})"
+                     for _, r in low.iterrows()) or "none"
+
+
+wrong_hi = wrong_by_region[wrong_by_region["differs"] & (wrong_by_region["rate"] > wrong_by_region["rest"])]
+wrong_untested = wrong_by_region[wrong_by_region["untested_gap"] & (wrong_by_region["rate"] > wrong_by_region["rest"])]
+ev = evidence.set_index("evidence")
+seed, n, oracle = MANIFEST["seed"], f"{MANIFEST['n']:,}", MANIFEST.get("oracle_version")
 cells = [
-    md("""# Technical report 02: the resolver fills 1 town in 500 wrong, against 1 in 5 for exact matching
+    md(f"""# Technical report 02: R1 fills a wrong town {span("R1", "False-fill rate", 2)} of the time; the fairest baseline, {span(PRIME, "False-fill rate")}
 
 | | |
 |---|---|
 | Resolver under test | R1, rules with evidence levels (`ph-address resolve`) |
-| Baselines | B0, exact match; B0′, exact match without its province-as-town flaw |
-| Data | development seed 2, 50,000 synthetic addresses per suite, generator version 12 |
-| Status | development results; the hold-out run comes with the v0.2 release |
+| Baselines | B0, exact match; B0\u2032, exact match without its province-as-town flaw |
+| Data | development seed {seed}, {n} synthetic addresses per suite, generator version {MANIFEST["generator_version"]}, oracle version {oracle} (`make gate1`, commit {MANIFEST.get("git_commit", "?")[:7]}) |
+| Status | development results; the hold-out runs once, at the v0.2 release |
 
 ## Summary
 
-1. On all three suites, R1's town false-fill rate stays below 0.8% and its guess rate below
-   0.6%, under the 2% targets, while it fills 83% to 89% of the towns the text settles.
-2. B0′, the fairest baseline, still fills a wrong town 4.5% to 7.3% of the time and guesses on
-   about 6% to 9% of ambiguous addresses. R1's gain over it is avoiding guesses and reading
-   messy text, not a fix to one bug.
-3. R1 serves some places slightly worse: rural addresses (88% town recall against 90% for
-   commercial ones) and two regions, BARMM and MIMAROPA (87% and 84%). No kind of content noise
-   costs it significant recall.
-4. Every kind of evidence R1 fills on is right at least 98.8% of the time; a barangay written
-   alone is the weakest.
+1. R1's town false-fill rate is {span("R1", "False-fill rate", 2)} across the three suites and
+   its guess rate {span("R1", "Guess rate", 2)}, under the 2% targets, while it fills
+   {span("R1", "Recall")} of the towns the text settles.
+2. B0\u2032, the fairest baseline, fills a wrong town {span(PRIME, "False-fill rate")} of the
+   time and guesses on {span(PRIME, "Guess rate")} of ambiguous addresses.
+3. Groups with significantly lower recall (towns resampled, adjusted for the number of groups):
+   regions: {flagged(by_region, "region")}; kinds of place: {flagged(by_profile, "profile")};
+   noise: {flagged(by_noise, "noise")}.
+{"4. Wrong fills concentrate in " + ", ".join(f"{r.region} ({r.rate:.2%} of fills against {r.rest:.2%})" for r in wrong_hi.itertuples()) + "." if len(wrong_hi) else "4. No testable region gets significantly more wrong fills."}{" " + "; ".join(f"{r.region} has too few towns ({r.towns}) to test, but shows {r.rate:.2%} wrong fills against {r.rest:.2%} elsewhere" for r in wrong_untested.itertuples()) + "." if len(wrong_untested) else ""}
+5. Fills on a named town are right {ev.loc["named", "precision"]:.1%} of the time. ZIP fills
+   can't be wrong in this benchmark, because generated ZIPs come from the same index R1 reads;
+   on real data they're right about 93% of the time (section 4).
 
-What this report can't show yet: whether the benchmark's labels are right (a blind human
-review is in progress), how R1 does on real addresses (scored at the v0.2 release), and
-whether it generalizes beyond a generator written by the same author.
+What this report can't show: how R1 does on real addresses beyond a first, partly contaminated
+check (section 4), and whether it generalizes beyond a generator, an oracle and a resolver
+written by the same author.
 """),
     code("""import sys
 from pathlib import Path
@@ -49,38 +86,45 @@ def show(name: str) -> None:
     display(Image(filename=str(ROOT / "reports" / "figures" / f"{name}.png")))"""),
     md("""## 1. Errors and coverage
 
-The first question is how often each resolver puts a wrong town in the field, and how often it
-fills one where the text doesn't say which town is meant."""),
+How often each resolver puts a wrong town in the field, and how often it fills one where the
+text doesn't say which town is meant."""),
     code('show("r1_error_rates")'),
     md("""Errors alone would reward a resolver that fills nothing, so recall has to be read with them.
 The target is the shaded corner: false fills under 2% and recall over 70%."""),
     code('show("r1_tradeoff")'),
     code("""from report02_data import M
 table = (M[M.field == "town"].pivot_table(index=["suite", "resolver"], columns="metric",
-                                          values="rate").round(4))
-table.style.format("{:.1%}")"""),
-    md("""## 2. Where R1 still falls short
+                                          values="rate"))
+table.style.format("{:.2%}")"""),
+    md("""## 2. Who R1 serves worse
 
-R1 leaves about 11% of the towns the text settles blank. The breakdowns below look for groups
-it serves worse; in each, a group is colored only when its whole 95% interval lies below the
-average."""),
+Each group is set against the rest of the addresses, with intervals from resampling whole towns
+(addresses from one town aren't independent) at a level adjusted for the number of groups
+compared at once. Blue marks a group that differs; gray is context. Groups with fewer than 20
+towns get a plain Wilson interval, which is too narrow, and say so in the data."""),
     code('show("r1_recall_by_region")'),
-    md("""BARMM and MIMAROPA, both largely rural and island regions, are a few points below the
-rest. The generator's addresses there aren't measured against real ones yet, so this is a
-finding about the benchmark first, and a question for the real-data check."""),
+    code('show("r1_wrong_by_region")'),
     code('show("r1_recall_by_profile")'),
     code('show("r1_recall_by_noise")'),
-    md("""Building this chart found two faults in R1, fixed before these numbers: dotted short forms
-("Q.C.", "GEN. SANTOS") weren't recognized, and a town written twice made the parser read the
-province as a barangay. With both fixed, no kind of noise stands out; the remaining misses are
-mostly towns whose name is shared and that the text doesn't settle without the order
-convention."""),
     md("""## 3. How far to trust each fill
 
 R1 records the evidence behind every town it fills. Precision by kind of evidence says which
 fills can go straight into a record and which deserve a second look."""),
     code('show("r1_evidence")'),
-    md("""## 4. Are the benchmark's labels right? A blind human review
+    md("""## 4. Real addresses: a first check
+
+R1 was scored on PhilHealth's accredited-facility lists, against each facility's listed
+municipality (`scripts/score_real.py`, `docs/decisions.md`, 21 December). On a full address it
+was as accurate as B0\u2032 (about 0.1% wrong fills) with somewhat fewer fills. With the town
+left out, it filled a wrong town 3% to 7% of the time, above the 2% target: entries that end at
+the barangay, where many barangays share a town's name, are where R1's risk lives.
+
+Both halves of that set were used to diagnose fixes, so these figures are optimistic. Rows
+whose listing didn't match one PSGC town (about 10%) were left out, and in two of the three
+layouts the listed town is part of the input, so those check that street text doesn't derail
+R1 rather than that it infers the town. The gold set is the clean test.
+"""),
+    md("""## 5. Are the benchmark's labels right? A blind human review
 
 A reviewer labeled 300 generated addresses (stratified by the benchmark's label, generator
 version 11) from the text alone, without seeing the benchmark's answers, and a second rater
@@ -115,16 +159,17 @@ The disagreements, sorted by cause:
 So the review found one real class of oracle error and one design gap, both fixed, and no case where the
 benchmark demands a fill a careful reader would refuse.
 """),
-    md("""## 5. Limits
+    md("""## 6. Limits
 
 - Synthetic data from a generator, an oracle and a resolver written by the same author: their
-  blind spots can agree. The blind label review and the real-data check are the counterweights.
-- The generator writes more site detail than real addresses do (`docs/decisions.md`); a
-  recalibration is up for sign-off.
-- Development seed 2 was never used to build R1, but the other development seeds were. The
-  hold-out seed runs once, at release.
-- Intervals assume independent cases; addresses from the same town aren't, so for claims about
-  places in general they are too narrow (report 01, section 3).
+  blind spots can agree. The blind label review found one such class (misspelled barangays,
+  fixed) and real data another (a barangay that shares a town's name, partly fixed).
+- Generated ZIPs always match their town, so the benchmark can't test ZIP evidence.
+- The development seeds, including this one, were used while building R1; a fresh seed gives
+  the same figures (docs/decisions.md), and the hold-out seed runs once, at release.
+- The generator writes more site detail than real addresses do (docs/decisions.md).
+- Districts (Manila's, Iloilo City's JARO and others) are out of scope; a district written
+  alone is left blank.
 """),
 ]
 nb = nbf.v4.new_notebook(cells=cells, metadata={

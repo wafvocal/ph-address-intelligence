@@ -286,3 +286,36 @@ also a common barangay name now needs a province, ZIP or barangay to back it. Wi
 left out, R1's 3.3% false-fill misses the 2% target: entries without a town are where its risk
 lives. On the synthetic gate 1 data the same fixes cut false fills (0.17% to 0.07% realistic)
 for 0.4 points of recall.
+
+## 21 December 2026: corrections from the end-of-day review
+
+Two reviewers checked today's work; these entries above need correcting.
+
+- **"Seed 2 was never used to build R1" (gate 1 entry) is false.** R1 was fixed today while
+  looking at seed 2 (short forms, repeated towns, the ZIP rule, the barangay guard). Seed 2 is a
+  development seed, so that is allowed, but gate 1 on it is not an untouched check. A
+  confirmation run on seed 6, never used before, at 20,000 cases per suite, oracle version 3,
+  gives town false-fill 0.05% / 0.12% / 0.15%, guess 0.08% / 0.41% / 0.57% and recall
+  91.5% / 88.4% / 85.4% (realistic / adversarial / shifted): every target holds. The hold-out
+  seed still decides the release.
+- **The ZIP rule grades itself.** Generated ZIPs come from the same index R1 reads, so a ZIP
+  fill can't be wrong in the benchmark (1,553 right, 0 wrong on gate 1). On real data ZIP fills
+  are right about 93% of the time. Until the generator writes wrong or stale ZIPs, ZIP-evidence
+  precision is quoted from real data only, and report 02 shows ZIP fills apart.
+- **Labels changed without a version.** The misspelled-barangay and ZIP rules relabeled the same
+  texts under generator version 12. `ORACLE_VERSION` (now 3) is recorded and gated from now on.
+- **126dec8 blanked Manila and other big cities** ("TONDO, MANILA", "PASIG"); fixed by weighing
+  a lone name against the population of its namesake barangays.
+- **Real-data figures:** both PhilHealth halves have now been used to diagnose fixes. On the
+  calibration half the street-only layout gives 6.7% wrong fills; the two layouts that include
+  the listed town mostly test that street text doesn't derail R1. About 10% of rows (no single
+  PSGC match for the listing) are left out.
+- **Group comparisons** in report 02 now resample towns, adjust for the number of groups and
+  compare each group with the rest. With that, the rural gap stays (90% against 92%) and the
+  BARMM and MIMAROPA gaps don't. NCR has too few towns to test; it holds a disproportionate
+  share of R1's wrong fills (0.30% against 0.05%).
+
+Open from the review, not done today: the misspelled-barangay rule reads the true barangay
+instead of checking that the misspelling is closest to one barangay; the oracle and R1 check
+the ZIP against a written town slightly differently; the generator should write wrong ZIPs;
+CI doesn't execute report 02.
