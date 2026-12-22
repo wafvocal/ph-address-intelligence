@@ -96,3 +96,19 @@ def test_resolve_records_whether_it_was_cautious(tmp_path: Path) -> None:
         assert "review_city_code" in frame.columns
         filled[name] = frame["pred_city_code"].notna().sum()
     assert filled["permissive"] >= filled["cautious"]
+
+
+def test_check_writes_verdicts_and_groups(tmp_path: Path) -> None:
+    import pandas as pd
+
+    out = tmp_path / "cases"
+    assert (
+        runner.invoke(app, ["synth", "--n", "200", "--seed", "3", "--out", str(out)]).exit_code
+        == 0
+    )
+    checked = tmp_path / "checked.parquet"
+    result = runner.invoke(app, ["check", str(out / "cases.parquet"), "--out", str(checked)])
+    assert result.exit_code == 0, result.output
+    frame = pd.read_parquet(checked)
+    assert {"case_id", "verdict", "basis", "town_code", "group"} <= set(frame.columns)
+    assert set(frame["group"]) <= {"ready", "not verified", "needs checking", "missing"}

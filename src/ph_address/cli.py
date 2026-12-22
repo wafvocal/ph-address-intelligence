@@ -274,6 +274,37 @@ def baseline(
 
 
 @app.command()
+def check(
+    cases: Annotated[Path, typer.Argument(help="cases.parquet from `synth`.", **EXISTING_FILE)],
+    out: Annotated[Path, typer.Option(help="Verdicts parquet (one row per case).")],
+    typed: Annotated[str, typer.Option(help="Column with the town typed by hand.")] = "staff_town",
+) -> None:
+    """Check a typed town column against the addresses, and triage each row.
+
+    Verdicts (keep, respell, fill, correct, flag) are audited against the true town of the
+    synthetic run; a verdict and basis count as ready only if the audit's lower 95% bound
+    clears the adoption bar (98%).
+    """
+    from ph_address.triage import audit, review_queue, triage
+    from ph_address.verdicts import TownChecker
+
+    with _input_errors():
+        frame, _manifest = _read_cases(cases)
+        if typed not in frame.columns:
+            raise InputError(f"{cases} has no column {typed!r}")
+        checked = TownChecker().check_frame(frame, typed=typed)
+        table = audit(checked, frame["truth_city_code"])
+        cleared = set(table.index[table["cleared"]])
+        checked["group"] = triage(checked, frame["text"], frame[typed], cleared)
+        checked.insert(0, "case_id", frame["case_id"].to_numpy())
+        out.parent.mkdir(parents=True, exist_ok=True)
+        checked.reset_index(drop=True).to_parquet(out)
+    typer.echo(table.round(4).to_string())
+    typer.echo(checked["group"].value_counts().to_string())
+    typer.echo(f"review queue: {len(review_queue(checked['group'], frame['text'])):,} addresses")
+
+
+@app.command()
 def resolve(
     cases: Annotated[Path, typer.Argument(help="cases.parquet from `synth`.", **EXISTING_FILE)],
     out: Annotated[Path, typer.Option(help="Predictions parquet.")],
