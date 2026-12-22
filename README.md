@@ -71,9 +71,11 @@ filled. Entries that leave the town out are R1's weak spot: 1.8% wrong fills on 
 used to design that rule (upper bound 4.2%; both halves were used to diagnose earlier fixes, so
 these figures are optimistic), so by default R1 sends a lone, unsupported town name
 to a review column instead of filling it. **On a hand-checked gold set** of 200 real business
-addresses (Overture), cautious R1 got 5 of 116 typed-line towns wrong, 0.5% [0.2, 0.9] weighted to
-the whole source; four of the five were a bug, since fixed, that read a leading house number as a
-ZIP. The towns cautious mode withholds were wrong 43% of the time, which is why it withholds them.
+addresses (Overture), cautious R1 as released got 5 of 116 typed-line towns wrong; weighted to the
+whole source that is about 1.3%, with an upper bound of 5.1%, so 200 addresses can't show the 2%
+target is met. Four of the five were a bug, since fixed, that read a leading house number as a
+ZIP; the gold set found the bug, so it can't confirm the fix. The towns cautious mode withholds
+were wrong 43% of the time, which is why it withholds them.
 
 **What the numbers can't show:** the generator, the labels and the resolver were written by the
 same author, so their blind spots can agree; a blind human review of 300 labels (generator 11, oracle 2 to
@@ -158,8 +160,11 @@ src/ph_address/
   normalize.py  encoding repair, labels, separators
   parse.py      roles read from the end: province, town, barangay, site
   resolve.py    R1: fills a field only when one place explains the text
+  verdicts.py   value checking: a verdict on a typed town against the address
+  triage.py     routes each row (ready, not verified, needs checking, missing)
+  api.py        a small JSON API over resolve and check (`ph-address serve`)
   sources/      real public sets: PhilHealth, OpenStreetMap, Overture (manifests only)
-  cli.py        ph-address synth | ingest | baseline | resolve | evaluate | compare | gate | fetch-philhealth
+  cli.py        ph-address synth | ingest | baseline | resolve | check | serve | evaluate | gate | ...
 scripts/        gate0.py (real versus synthetic), score_real.py (resolvers on real addresses),
                 build_real_sets.py
 config/         generator settings (YAML, validated by pydantic)

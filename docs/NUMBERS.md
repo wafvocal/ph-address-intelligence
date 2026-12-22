@@ -20,7 +20,7 @@ Kinds of number:
 | Town false-fill ceiling | upper 95% bound < 2% | `eval/gate.py` `CEILINGS` | policy | A wrong town costs 49 times a blank (below), which puts the break-even precision at 98%. |
 | Town guess-rate ceiling | upper 95% bound < 2% | `eval/gate.py` `CEILINGS` | policy | Same bar for fills where the text doesn't say which town. |
 | Town recall floor | lower 95% bound ≥ 70% | `eval/gate.py` `FLOORS` | policy | Stops a resolver that fills nothing from passing. Kept at 70% for v0.2 on 22 December 2026 although R1 clears it by far: a target raised after seeing results would be moved goalposts. The real-data floor is set at gate 2, after measuring. |
-| Real-data target (gate 2) | upper 95% bound < 2% of wrong town fills, pool-weighted, cautious R1 on the typed line; no real-data recall floor | [decisions.md](decisions.md), 23 December | policy, set after measuring | The gold set gives 0.5% [0.2, 0.9]: passes. Recall on typed lines mostly measures how often a source writes the town. |
+| Real-data target (gate 2) | upper 95% bound < 2% of wrong town fills, pool-weighted, cautious R1 on the typed line; no real-data recall floor | [decisions.md](decisions.md), 23 December | policy, set after measuring | Not shown: the gold set gives about 1.3% with an upper bound of 5.1% (stratified Jeffreys). An earlier "0.5% [0.2, 0.9], passes" used a bootstrap that can't see uncertainty in error-free strata. Recall on typed lines mostly measures how often a source writes the town. |
 | Cost of a wrong value | 49 (a blank costs 1) | `eval/gate.py` `COST_WRONG` | assumption | A failed visit against a two-minute lookup. Replace with the measured cost of a manual lookup ([EVALUATION.md](EVALUATION.md), "Rule adoption bar"). |
 | Rule adoption bar | precision lower bound ≥ 98% | [EVALUATION.md](EVALUATION.md), `triage.py` `ADOPTION_BAR` | policy | 49 / (49 + 1). Triage counts a verdict as ready only when its audited accuracy clears it. |
 
@@ -273,9 +273,12 @@ not on real staff.
 ## 11. Gold set results (23 December 2026)
 
 Scored once by the rules in section 9 (`docs/decisions.md`, 23 December, has the table).
-Cautious R1 on the typed line: 5 of 116 wrong fills, pool-weighted 0.5% [0.2, 0.9]. Rule 1: 16 of
+Cautious R1 on the typed line, as released (sealed answers): 5 of 116 wrong fills; pool-weighted,
+a median of 1.3% with a 95% interval of [0.5%, 5.1%] (stratified Jeffreys; P(above 2%) 0.27).
+The point estimate is 0.5%. Rule 1: 16 of
 37 withheld towns wrong, so cautious stays the default. Rule 2: 17 of 19 candidates right where
-the line names its town, below the bar. Rule 4: same true town as the model rater on 193 of 193,
+the line names its town, below the bar. Rule 4: same true town as the model rater on all 193 the
+human could place (on 5 of the 7 the human couldn't, the rater named one),
 κ 0.88 on whether the town is written. Postcode field: 8 of 144 wrong, 5.6% [2.8, 10.6],
 overlapping the measured rate, so `wrong_zip` stays at 1.3%.
 

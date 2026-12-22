@@ -588,3 +588,25 @@ used for diagnosis, so optimistic). Lower bounds at a Bonferroni-adjusted level 
   [94.49, 96.56] of the time on synthetic data and 57% (21 of 37) on the gold set. A model would
   have to reach 98% and be shown to on real data, and 37 hand-checked candidates can't show it.
   The gap stays a finding: building a model needs a larger hand-checked sample first.
+
+## 23 December 2026, evening: gate 2 corrected, and the review of the day
+
+**Gate 2 isn't shown to pass.** The entries above give the default's gold-set figure as 0.5%
+[0.2, 0.9] and say gate 2 passes. That interval came from a stratified bootstrap, which can never
+draw an error from a stratum that has none; all five wrong fills are in the ZIP stratum (5 of 19),
+while the error-free strata hold almost all the weight (named, 0 of 45, is 76% of it). A
+stratified Jeffreys posterior gives a median of 1.3% and a 95% interval of [0.5%, 5.1%], with a
+27% chance that the rate is above 2%. So 200 addresses can't show the target is met, and can't
+show it is missed. The target stands as signed off; the result is "not shown", and the owner
+decides how to proceed. Also corrected:
+
+- The scorer scored the default on R1 as it is now; it now scores the sealed answers (5 of 116, as
+  published). The other layouts weren't sealed, so their figures are R1 after fc31ff2, on items
+  that found that bug, and are context only.
+- Gate 3: "barangay-only fills clear on the gold set" is wrong; 35 of 35 has a lower bound of about
+  90%, which clears nothing. ZIP-only fills fall below the bar at the lower bound (97.26%); their
+  point estimate is 98.38%. On PhilHealth, named+barangay fills (lower bound 95.97%) are below too.
+- The plan in section 9 expected gate 2 to set a real-data recall floor; it set none, as argued
+  above. Rule 4 was added on 23 December while the labels were being made; it governs reporting
+  only.
+- The model rater named a town on 5 of the 7 items the human couldn't place.

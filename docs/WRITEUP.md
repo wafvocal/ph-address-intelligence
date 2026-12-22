@@ -41,7 +41,8 @@ to diagnose fixes, so their figures are described as optimistic.
 **A hand-checked gold set.** 200 Overture business addresses, drawn in strata and weighted back
 to the source, labeled by a person who read each entry first and checked with references
 afterward, with a model rater labeling the same entries blind. The rules for reading it were
-written down before anyone labeled it.
+written down before anyone labeled it; the real-data target itself (gate 2) was set after
+measuring, as planned, and its first reading used an interval that was too narrow (below).
 
 Three numbers decide each release: the share of filled towns that are wrong, the share of
 ambiguous addresses that get a town anyway, and the share of settled towns that get filled. The
@@ -87,16 +88,21 @@ R1 meets every target on all three suites, including one built only from ambiguo
 with every noise rate doubled.
 
 **Real addresses.** On PhilHealth's lists with the full address, R1 fills 94% of towns with 0.0%
-to 0.2% wrong. On the gold set, R1's default reading of the typed line got 5 of 116 towns wrong,
-0.5% [0.2, 0.9] once weighted to the whole source, which passes the real-data target set after
-measuring. Four of the five were one bug, a leading house number read as a ZIP, fixed since. The
-towns R1 withholds were wrong 16 times in 37, which is the case for withholding them. The person
-labeling and the model rater named the same town on all 193 items both could place.
+to 0.2% wrong. On the gold set, R1's default reading of the typed line, as released, got 5 of 116
+towns wrong. Weighted to the whole source that is about 1.3%, with a 95% upper bound of 5.1%: all
+five errors sit in one small stratum, and the strata with no errors are too small to bound below
+2%, so 200 addresses can't show the real-data target is met (an early reading said they did,
+from a bootstrap that can't see uncertainty in error-free strata). Four of the five were one bug,
+a leading house number read as a ZIP, fixed since; the gold set found it, so it can't confirm the
+fix. The towns R1 withholds were wrong 16 times in 37, which is the case for withholding them, and
+where the line names its town they were right 17 times in 19, short of the bar for filling them.
+The person labeling and the model rater named the same town on all 193 items the person could
+place (on 5 of the 7 the person couldn't, the rater named one).
 
 **Where R1 is weak.** Entries that leave the town out: even with the cautious default, R1's
 upper bound there is about 4%, above the target. ZIP-only fills are right about 98.4% of the time
-on synthetic data, with a lower bound just under the bar. And barangay-only fills, perfect on
-the gold set, were 96.9% right on PhilHealth.
+on synthetic data, with a lower bound just under the bar. And barangay-only fills, 35 of 35 on
+the gold set, were 96.9% right on PhilHealth, a set used for diagnosis and small.
 
 ## What was learned
 
