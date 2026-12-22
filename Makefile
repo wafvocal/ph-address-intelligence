@@ -76,7 +76,6 @@ release:        ## hold-out suites: B0, B0' and R1; records benchmarks/b0_holdou
 	  uv run ph-address gate data/holdout/$$suite/cases.parquet data/holdout/r1_$$suite.parquet --baseline benchmarks/r1_holdout.next.json --record --force && \
 	  uv run ph-address gate data/holdout/$$suite/cases.parquet data/holdout/r1_$$suite.parquet --baseline benchmarks/r1_holdout.next.json --targets || exit 1; \
 	done
-	@mv benchmarks/r1_holdout.next.json benchmarks/r1_holdout.json
 	@rm -f benchmarks/b0_holdout.next.json
 	@for suite in $(SUITES); do \
 	  uv run ph-address synth --n $(RELEASE_N) --seed $(HOLDOUT_SEED) --holdout --suite $$suite --out data/synthetic/$$suite && \
@@ -85,7 +84,9 @@ release:        ## hold-out suites: B0, B0' and R1; records benchmarks/b0_holdou
 	  uv run ph-address gate data/synthetic/$$suite/cases.parquet data/predictions/b0_$$suite.parquet --baseline benchmarks/b0_holdout.next.json --record || exit 1; \
 	done
 	@# all three suites are recorded before the published baseline is replaced, in one step
+	@# both published baselines are replaced at the end, so the B0 runs see a clean tree
 	@mv benchmarks/b0_holdout.next.json benchmarks/b0_holdout.json
+	@mv benchmarks/r1_holdout.next.json benchmarks/r1_holdout.json
 
 demo: benchmark ## alias for the development benchmark
 
