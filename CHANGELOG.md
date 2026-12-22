@@ -20,6 +20,10 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 - Labeling (oracle version 4): a misspelled barangay is corrected to the nearest barangay name
   the other parts allow (at most two letters off, and no tie), never to the true one; and
   "MUNICIPALITY OF" names a municipality only, as city wording names a city.
+- Labeling (oracle version 5, from the end-of-day review): a misspelled town is corrected the
+  same way, to the nearest town name in the written province, never to the true one; and a
+  barangay counts as knowable only in the town a reader lands on, not in the true town when
+  the order convention or a wrong ZIP points elsewhere.
 - `ph-address ingest` (`ph_address.io`): reads CSV, XLSX and Parquet as text, detects the
   encoding, quarantines rows that can't be an address, gives content-hash record IDs.
 - `ph_address.extract` and `ph_address.normalize`: separate contacts, links, notes, landmarks and
@@ -62,8 +66,10 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 - R1 found few barangays beyond exact names: it now reads numbered names ("BRGY 7" is
   "Barangay 7", "BRGY 61" is "Bgy. No. 61, Cataban"), a barangay glued to the part before it or
   to the town, and misspellings of up to two letters, within the settled town. Barangay recall
-  on development seed 3 rises from 82.4% to 90.9% (realistic). A number never chooses the town,
+  on development seed 3 rises from 82.4% to 90.9% (realistic); recall counts only names the
+  text settles, so the gain comes from numbered and glued names, not from misspellings. A number never chooses the town,
   and a lone province name also brings in its namesake city ("..., ISABELA").
+- R1 skipped a labeled barangay written before a Manila district ("BRGY 649, TONDO, MANILA").
 - R1 read no town written as "MUNICIPALITY OF BAUAN"; it now does, as a municipality only.
 - R1 no longer fills the ZIP's town when the text names another town it can't read
   ("CITY OF CGAYAN DE ORO, 9001").

@@ -42,6 +42,17 @@ def town_metric(resolver: str, suite: str, metric: str) -> float:
     return float(M[pick & (M.metric == metric)]["rate"].iloc[0])
 
 
+def either_coverage(resolver: str, field: str = "barangay") -> list[float]:
+    """Per suite, the share of `either` labels (recoverable by inference, mostly misspellings)
+    that the resolver fills with the true value. Recall counts `fill` labels only."""
+    shares = []
+    for suite in SUITES:
+        _, _, frame = tables[(resolver, suite)]
+        pick = frame[(frame.field == field) & (frame.expectation == "either")]
+        shares.append(float(pick.outcome.isin(["right", "right_empty"]).mean()))
+    return shares
+
+
 # R1 on the realistic suite, by group
 cases, predictions, table = tables[("R1", "realistic")]
 town = table[table.field == "town"].merge(

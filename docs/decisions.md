@@ -332,8 +332,8 @@ CI doesn't execute report 02.
 - **"MUNICIPALITY OF" names a municipality only**, in the oracle and in R1, as city wording
   names a city. R1 didn't read the wording at all before, and missed every such town.
 - **The generator writes wrong ZIPs** (version 13): 5% of written ZIPs are replaced by one of
-  the five nearest ZIP codes that belongs to another town, as a stale or misremembered ZIP would
-  be. The rate is an assumption: real data puts ZIP-only fills at about 93% right. On seed 3,
+  the ZIP codes up to five places on either side that belong to another town, as a stale or
+  misremembered ZIP would be. The rate is an assumption: real data puts ZIP-only fills at about 93% right. On seed 3,
   R1's ZIP-only fills are now wrong 2.9%, 6.0% and 8.8% of the time (realistic, adversarial,
   shifted), where before they couldn't be wrong.
 - **The oracle's and R1's ZIP checks.** Before the wrong ZIPs, R1 never filled a town from the
@@ -366,7 +366,9 @@ CI doesn't execute report 02.
   a numbered barangay never chooses the town, because outside Manila such numbers are often
   informal ("BRGY. 2, SAN NICOLAS" on the calibration half became Manila). A lone province name
   now also brings in its namesake city for a barangay-only reading ("BARANGAY 3, ISABELA" may
-  be the City of Isabela). Seed 3, 20,000 per suite, before and after: barangay recall 82.4% to
+  be the City of Isabela). Recall counts `fill` labels only, and misspelled barangays are never
+  `fill`, so the recall gain below comes from numbered and glued names; misspellings show only
+  in `either` coverage. Seed 3, 20,000 per suite, before and after: barangay recall 82.4% to
   90.9%, 81.6% to 88.4%, 73.9% to 83.0%; barangay false-fill 0.07% to 0.01%, 0.05% to 0.02%,
   0.03% to 0.00%; town guess rate 0.48% to 0.16%, 0.54% to 0.37%, 0.69% to 0.59%; town recall
   92.5% to 93.6%, 90.4% to 91.5%, 86.4% to 87.7%. On the PhilHealth calibration half: street

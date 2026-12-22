@@ -23,7 +23,7 @@ says what that means for the scores.
 | Step | Module | Input → output | What it does |
 |---|---|---|---|
 | 1. Sample truth | `synth/sampler.py` | seed → `Truth` | Draws a barangay weighted by population (the PSA census figures in the PSGC data), so Metro Manila and CALABARZON come up about as often as they would in a customer base. `population_power: 0` makes the draw uniform. The site details (unit, building, street, block/lot, purok, sitio) follow a commercial, residential or rural profile picked from the barangay's urban/rural class. |
-| 2. Compose | `synth/compose.py` | `Truth` → `Written` | Chooses what gets written and how: the layout style (formal, form export, minimal), which admin parts appear, the town form (`CITY OF X`, `X CITY`, `X`, or a short form such as `QC`, `GENSAN`, `CDO` or `SJDM`), barangay labels, numerals (`II` as `2`, or the OCR misreading `11`), `STA.`, reduplicated spellings, typos (a dropped, doubled or swapped letter, a sound-alike spelling such as `PH` for `F` or `V` for `B`, or two mistakes at once), a dropped town or province, a town written twice, a wrongly added `METRO MANILA`, and a labeled previous address left in the same cell (`(OLD ADDRESS: LIPA, BATANGAS)`), which names another real place but doesn't change the labels. About 1% of entries are only a placeholder (`N/A`, `TO FOLLOW`, `SAME AS ABOVE`) and say nothing about the place. `Written` keeps a record of each fact that made it into the text. |
+| 2. Compose | `synth/compose.py` | `Truth` → `Written` | Chooses what gets written and how: the layout style (formal, form export, minimal), which admin parts appear, the town form (`CITY OF X`, `X CITY`, `X`, or a short form such as `QC`, `GENSAN`, `CDO` or `SJDM`), barangay labels, numerals (`II` as `2`, or the OCR misreading `11`), `STA.`, reduplicated spellings, typos (a dropped, doubled or swapped letter, a sound-alike spelling such as `PH` for `F` or `V` for `B`, or two mistakes at once), a dropped town or province, a town written twice, a wrongly added `METRO MANILA`, and a labeled previous address left in the same cell (`(OLD ADDRESS: LIPA, BATANGAS)`), which names another real place but doesn't change the labels, and a wrong ZIP: 5% of written ZIPs are replaced by a code up to five places away that belongs to another town, as a stale or misremembered ZIP would be. About 1% of entries are only a placeholder (`N/A`, `TO FOLLOW`, `SAME AS ABOVE`) and say nothing about the place. `Written` keeps a record of each fact that made it into the text. |
 | 3. Render | `synth/render.py` | `Written` → `clean_text`, `spans` | Joins the parts. In form-export style, empty slots are filled with `N/A`, `-` or `.`. Some entries were typed into a template, so each part carries its label (`BRGY:`, `CITY/MUN:`, `PROVINCE:`); the spans cover the values, not the labels. The spans give the character range of each part, which can later serve as gold segmentation for a sequence tagger. |
 | 4. Surface noise | `synth/render.py` | `clean_text` → `text` | Changes formatting only: case, dropped commas, glued words (`SAN JOSE,BATANGAS`, `BRGY.SAN JOSE`), a ZIP joined to the province the way map apps write it (`4027 LAGUNA`), newlines, underscores, extra spaces, trailing commas, mojibake (`Ã‘`), `?` in place of `Ñ`, landmark text, fake contact lines with placeholder phone numbers, map links and survey notes. The intent is that the address says the same thing afterwards; dropped commas and mojibake can still change how a parser splits it, which a metamorphic test has yet to check. |
 | 5. Oracle | `synth/expectations.py` | `Truth`, `Written` → expectation per field | See §2. |
@@ -195,7 +195,8 @@ expectations and staff errors.
   labels alone can't catch a damaged address, because the oracle reads the written facts,
   not the text; this test reads the text, and fails if the address is wiped;
 - a placeholder leaves every field to abstain and always sends the row to review;
-- form labels stay outside the spans; a joined ZIP is the real ZIP, right before the province;
+- form labels stay outside the spans; a joined ZIP is the written ZIP (the true one unless it was made wrong), right before the
+  province;
 - a short form is read as its city;
 - operators fire at their configured rates, the conditional ones among the cases they can
   apply to (exact binomial test), and an operator is tagged only when it changed the text;
@@ -215,8 +216,10 @@ expectations and staff errors.
   data-quality profile of your own data, copying the rates and never the content.
 - The ZIP index matches about 75% of PHLPost entries to a single town and drops the rest, so
   about 330 towns never get a ZIP. The generator and the oracle share that index, which means a
-  written ZIP always points to exactly one town here. Real ZIPs are messier, so the benefit of a
-  ZIP is overstated, and the "ZIP written" slice is confounded with the kind of town.
+  written ZIP always points to exactly one town here. Since generator version 13, 5% of written
+  ZIPs are another town's; that rate is a guess, not a measurement, and every wrong ZIP is a
+  valid code near the true one, so ZIP typos that name no town aren't generated. The "ZIP
+  written" slice is still confounded with the kind of town.
 - Fake contact lines use the `0900-000-NNNN` pattern, which no Philippine network assigns.
 - Manila's districts are scored as the City of Manila; a predicted district code counts as
   the city.

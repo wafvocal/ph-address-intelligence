@@ -15,6 +15,7 @@ sys.path.insert(0, "reports")
 from report02_data import (  # noqa: E402
     MANIFEST,
     M,
+    either_coverage,
     by_noise,
     by_profile,
     by_region,
@@ -71,11 +72,14 @@ cells = [
    noise: {flagged(by_noise, "noise")}.
 {"4. Wrong fills concentrate in " + ", ".join(f"{r.region} ({r.rate:.2%} of fills against {r.rest:.2%})" for r in wrong_hi.itertuples()) + "." if len(wrong_hi) else "4. No testable region gets significantly more wrong fills."}{" " + "; ".join(f"{r.region} has too few towns ({r.towns}) to test, but shows {r.rate:.2%} wrong fills against {r.rest:.2%} elsewhere" for r in wrong_untested.itertuples()) + "." if len(wrong_untested) else ""}
 5. Fills on a named town are right {ev.loc["named", "precision"]:.1%} of the time; fills from
-   the ZIP alone, {ev.loc["zip", "precision"]:.1%} ({ev.loc["zip", "fills"]:,} fills), because 5% of
-   written ZIPs are a nearby town's. That rate is an assumption; on real data ZIP fills are right
-   about 93% of the time (section 4).
-6. Within the town it settles, R1 fills {barangay_span("Recall")} of the barangays the text
-   settles, with a barangay false-fill rate of {barangay_span("False-fill rate", 2)}.
+   the ZIP alone, {ev.loc["zip", "precision"]:.1%} ({ev.loc["zip", "fills"]:,} fills). Every
+   wrong ZIP-only fill comes from the generator's wrong ZIPs, whose rate (5% of those written)
+   is an assumption, not fitted to real data, so this figure mostly restates it; its interval
+   covers sampling only. On real data ZIP fills are right about 93% of the time (section 4).
+6. R1 fills the true barangay on {barangay_span("Recall")} of the addresses whose text settles
+   it, and on {min(either_coverage("R1")):.0%} to {max(either_coverage("R1")):.0%} of those it
+   only allows (mostly misspelled names, which recall doesn't count), with a barangay
+   false-fill rate of {barangay_span("False-fill rate", 2)}.
 
 What this report can't show: how R1 does on real addresses beyond a first, partly contaminated
 check (section 4), and whether it generalizes beyond a generator, an oracle and a resolver
@@ -176,8 +180,14 @@ benchmark demands a fill a careful reader would refuse.
   fixed) and real data another (a barangay that shares a town's name, partly fixed).
 - The generator's wrong-ZIP rate (5% of written ZIPs, a nearby town's) is an assumption, so
   the ZIP-only precision above is only as good as that guess.
-- The development seeds, including this one, were used while building R1; a fresh seed gives
-  the same figures (docs/decisions.md), and the hold-out seed runs once, at release.
+- The development seeds, including this one, were used while building R1; an unused seed (4)
+  confirms the targets after the 22 December changes (docs/decisions.md), and the hold-out
+  seed runs once, at release.
+- The oracle and R1 now apply the same rules in places (correcting a misspelling by at most two
+  letters, reading "MUNICIPALITY OF"), so the benchmark can't grade those rules; the gold set
+  of real addresses can.
+- The blind review in section 5 was scored against labels of generator version 11 and oracle
+  version 2 or 3; it hasn't been re-scored under the current oracle.
 - The generator writes more site detail than real addresses do (docs/decisions.md).
 - Districts (Manila's, Iloilo City's JARO and others) are out of scope; a district written
   alone is left blank.
