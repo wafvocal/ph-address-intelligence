@@ -11,7 +11,11 @@ carries the evidence it rests on:
 * `zip`: nothing else settles the town, and the written ZIP names one that the province
   and town parts don't contradict;
 * `barangay`: no town is written, and the barangay exists in exactly one town (of the
-  province, if written).
+  province, if written). A numbered barangay ("BRGY 2") never chooses the town.
+
+Once the town is settled, the barangay is the one barangay of that town the text names: as
+written, after a label, glued to a site part or to the town when a comma was dropped, or
+misspelled by at most two letters. A name the town's barangays share stays blank.
 
 It uses `ph_address.text` for name keys, never the synthetic oracle's own normalizer, so the
 benchmark doesn't grade the resolver with its own code. The short forms below were written by
@@ -26,7 +30,8 @@ from dataclasses import dataclass
 from functools import cached_property
 
 import pandas as pd
-from rapidfuzz import fuzz
+from rapidfuzz import fuzz, process
+from rapidfuzz.distance import Levenshtein
 
 from ph_address.extract import extract
 from ph_address.normalize import normalize
@@ -47,11 +52,82 @@ BARANGAY_SHARE = 0.1  # see _likely_a_barangay
 _CITY_WORDING = re.compile(r"^CITY OF\s|\sCITY$")
 _TOWN_WORDING = re.compile(r"^MUNICIPALITY OF\s+")
 ZIP_TOWN_MATCH = 85  # how close a misspelled written town must be to the ZIP's town (0-100)
+_BRACKET = re.compile(r"\s*\([^)]*\)")
+_ROMAN = {
+    "I": "1",
+    "II": "2",
+    "III": "3",
+    "IV": "4",
+    "V": "5",
+    "VI": "6",
+    "VII": "7",
+    "VIII": "8",
+    "IX": "9",
+    "X": "10",
+}
+_BARANGAY_LABEL = re.compile(r"\b(?:BARANGAY|BRGY|BGY)\b\.?:?\s*(.+)$")
+# words that end a site part, so a barangay written right after one without a comma can be
+# split off ("PEACE STREET GUADALUPE")
+_SITE_ENDINGS = frozenset(
+    [
+        "ST",
+        "STREET",
+        "AVE",
+        "AVENUE",
+        "RD",
+        "ROAD",
+        "DR",
+        "DRIVE",
+        "HWY",
+        "HIGHWAY",
+        "EXT",
+        "EXTENSION",
+        "BLVD",
+        "VILLAGE",
+        "VILL",
+        "HOMES",
+        "ESTATE",
+        "ESTATES",
+        "SUBD",
+        "SUBDIVISION",
+        "HEIGHTS",
+        "HTS",
+        "COMPOUND",
+        "CMPD",
+    ]
+)
+MAX_BARANGAY_EDITS = 2  # the most letters R1 corrects in a misspelled barangay name
+MIN_FUZZY_LENGTH = 6  # shorter names are too close to each other to correct
 _METRO = re.compile(r"^(?:METRO MANILA|NCR|M M|NATIONAL CAPITAL REGION)$")
 
 
 def _compact(text: str) -> str:
     return key(text).replace(" ", "")
+
+
+def _barangay_key(text: str, bracket: bool = False) -> str:
+    """A barangay name's key: Roman numerals as digits ("BARANGAY IV" and "BARANGAY 4" are the
+    same name), the bracketed part dropped unless `bracket`."""
+    words = key(text if bracket else _BRACKET.sub(" ", text)).split()
+    if words and words[0] in ("BARANGAY", "BRGY", "BGY"):  # "Bgy. No. 61" is "Barangay 61"
+        words = ["BARANGAY", *words[2:]] if words[1:2] == ["NO"] else ["BARANGAY", *words[1:]]
+    return "".join(_ROMAN.get(word, word) for word in words)
+
+
+def _numbered(text: str) -> bool:
+    """A numbered barangay ("BRGY 2", "ZONE 4-A" aside): outside Manila such numbers are often
+    informal, so they never choose the town, only the barangay of a town already settled."""
+    return bool(re.match(r"^(?:BARANGAY)?\d", _barangay_key(text)))
+
+
+def _barangay_keys(text: str, labeled: bool = False) -> set[str]:
+    """Every key the written barangay may be filed under: with and without its bracket, and,
+    when a barangay label was written, with the word BARANGAY that numbered names carry ("BRGY
+    7" is "Barangay 7"; a bare "384" is a house number)."""
+    keys = {_barangay_key(text), _barangay_key(text, bracket=True)}
+    if labeled:
+        keys |= {f"BARANGAY{k}" for k in keys if not k.startswith("BARANGAY")}
+    return keys
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,9 +174,12 @@ class Resolver:
         index: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
         for bgy in self.gaz.barangays.values():
             city = self.city(self.gaz.towns[bgy.town_code])
-            plain = _compact(re.sub(r"\s*\([^)]*\)", "", bgy.name))
-            index[city.code][plain].append(bgy.code)
-            index[city.code][_compact(bgy.name)].append(bgy.code)
+            names = {_barangay_key(bgy.name), _barangay_key(bgy.name, bracket=True)}
+            if "," in bgy.name:  # "Bgy. No. 61, Cataban" is also written "BRGY 61" or "CATABAN"
+                number, _, place = bgy.name.partition(",")
+                names |= {_barangay_key(number), _barangay_key(place)}
+            for name in names:
+                index[city.code][name].append(bgy.code)
         return index
 
     def _towns_named(self, text: str) -> list[Town]:
@@ -172,11 +251,13 @@ class Resolver:
             for t in self.gaz.towns.values()
         )
 
-    def _with_barangay(self, towns: list[Town], barangay: str | None) -> list[Town]:
+    def _with_barangay(
+        self, towns: list[Town], barangay: str | None, labeled: bool = False
+    ) -> list[Town]:
         if not barangay:
             return []
-        name = _compact(barangay)
-        return [t for t in towns if name in self.barangays.get(t.code, {})]
+        names = _barangay_keys(barangay, labeled)
+        return [t for t in towns if names & self.barangays.get(t.code, {}).keys()]
 
     def resolve(self, cell: object) -> Resolution:
         text = normalize(extract(cell).address)
@@ -207,6 +288,14 @@ class Resolver:
             named = self._towns_named(parsed.town)
             if province:
                 named = [t for t in named if t.province == province]
+                words = parsed.town.split()
+                for cut in range(1, len(words)):
+                    if named:
+                        break
+                    # a barangay glued to the town when a comma was dropped ("ASTURIAS JOLO,
+                    # SULU"): the end of the part names a town of the written province
+                    tail = self._towns_named(" ".join(words[cut:]))
+                    named = [t for t in tail if t.province == province]
             elif metro and any(t.province is None for t in named):
                 named = [t for t in named if t.province is None]
             if len(named) == 1 and not (province or metro):
@@ -229,18 +318,28 @@ class Resolver:
                 by_zip = [
                     t for t in named if zip_town and self.city(self.gaz.towns[zip_town]) == t
                 ]
-                with_bgy = self._with_barangay(named, parsed.barangay)
+                with_bgy = (
+                    []
+                    if parsed.barangay and _numbered(parsed.barangay)
+                    else self._with_barangay(named, parsed.barangay, parsed.barangay_labeled)
+                )
                 if len(by_zip) == 1:
                     town, evidence = by_zip[0], "named+zip"
                 elif len(with_bgy) == 1:
                     town, evidence = with_bgy[0], "named+barangay"
-        if town is None and not parsed.town and parsed.barangay:
+        if town is None and not parsed.town and parsed.barangay and not _numbered(parsed.barangay):
             pool = [
                 self.city(t)
                 for t in self.gaz.towns.values()
                 if province is None or t.province == province
             ]
-            hits = self._with_barangay(list(dict.fromkeys(pool)), parsed.barangay)
+            if province and parsed.province:
+                # a lone province name may also be its capital's ("..., ISABELA": the City of
+                # Isabela too), so a barangay of that city competes
+                pool += self._towns_named(parsed.province)
+            hits = self._with_barangay(
+                list(dict.fromkeys(pool)), parsed.barangay, parsed.barangay_labeled
+            )
             if len(hits) == 1:
                 town, evidence = hits[0], "barangay"
         if town is None and parsed.zip_code in self.zip_town:
@@ -253,16 +352,60 @@ class Resolver:
                 agrees = not parsed.town or self._agrees_with_zip(parsed.town, zip_named)
             if (province is None or zip_named.province == province) and agrees:
                 town, evidence = zip_named, "zip"
-        barangay = None
-        if town and parsed.barangay:
-            codes = self.barangays.get(town.code, {}).get(_compact(parsed.barangay), [])
-            barangay = codes[0] if len(set(codes)) == 1 else None
+        barangay = self._find_barangay(town, parsed) if town else None
         return Resolution(
             town_code=town.code if town else None,
             barangay_code=barangay,
             province=town.province if town else province,
             evidence=evidence,
         )
+
+    def _find_barangay(self, town: Town, parsed: Parsed) -> str | None:
+        """The one barangay of the town the text names, tried from the surest reading to the
+        least sure: the barangay part as written; the part after a barangay label, or a barangay
+        glued to the part before it or to the town ("PEACE STREET GUADALUPE", "ASTURIAS JOLO");
+        then the barangay part with up to two letters corrected. A name the town's barangays
+        share stops the search with a blank."""
+        index = self.barangays.get(town.code, {})
+
+        def codes(text: str, labeled: bool) -> set[str]:
+            return {code for k in _barangay_keys(text, labeled) for code in index.get(k, [])}
+
+        readings = [(parsed.barangay, parsed.barangay_labeled)] if parsed.barangay else []
+        for part in [parsed.barangay, *parsed.site[-1:]]:
+            if not part:
+                continue
+            labeled = _BARANGAY_LABEL.search(part)
+            if labeled and labeled.start() > 0:  # "DAMA DE NOCHE HOMES BRGY: SIDEM"
+                readings.append((labeled.group(1), True))
+            words = key(part).split()
+            for cut in range(1, len(words)):  # "HARMONY ESTATE SAN FRANCISCO"
+                if words[cut - 1] in _SITE_ENDINGS:
+                    readings.append((" ".join(words[cut:]), False))
+        if parsed.town:
+            words, base = key(parsed.town).split(), key(town_key(town.name)).split()
+            if len(words) > len(base) and words[-len(base) :] == base:  # "ASTURIAS JOLO"
+                readings.append((" ".join(words[: -len(base)]), False))
+        for text, is_labeled in readings:
+            found = codes(text, is_labeled)
+            if found:
+                return found.pop() if len(found) == 1 else None
+        typed = _barangay_key(parsed.barangay) if parsed.barangay else ""
+        if len(typed) < MIN_FUZZY_LENGTH or any(char.isdigit() for char in typed):
+            return None  # numbered names differ by one digit: never corrected
+        near = process.extract(
+            typed,
+            list(index),
+            scorer=Levenshtein.distance,
+            score_cutoff=MAX_BARANGAY_EDITS,
+            limit=None,
+        )
+        if not near:
+            return None
+        best = min(distance for _, distance, _ in near)
+        # every name at the nearest distance, which may be two keys of the same barangay
+        found = {code for name, distance, _ in near if distance == best for code in index[name]}
+        return found.pop() if len(found) == 1 else None
 
     def resolve_frame(self, cases: pd.DataFrame, text_col: str = "text") -> pd.DataFrame:
         rows = []

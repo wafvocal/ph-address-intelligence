@@ -105,3 +105,39 @@ def test_settled_towns(resolver: Resolver, text: str, town: str) -> None:
 )
 def test_unsettled_entries_stay_blank(resolver: Resolver, text: object) -> None:
     assert resolver.resolve(text).town_code is None
+
+
+def _barangay(resolver: Resolver, text: str) -> str | None:
+    code = resolver.resolve(text).barangay_code
+    return resolver.gaz.barangays[code].name if code else None
+
+
+@pytest.mark.parametrize(
+    ("text", "barangay"),
+    [
+        # numbered names carry the word BARANGAY, and "Bgy. No. 61, Cataban" has three spellings
+        ("EVERGREEN HIGHWAY, BARANGAY 7, NASIPIT, AGUSAN DEL NORTE", "Barangay 7"),
+        ("PUROK 2, BRGY 61, LAOAG CITY", "Bgy. No. 61, Cataban"),
+        ("PUROK 2, BRGY NO. 61, CATABAN, LAOAG CITY", "Bgy. No. 61, Cataban"),
+        # glued to the part before it, or to the town, when a comma was dropped
+        ("3699 PEACE STREET GUADALUPE, ALEGRIA, CEBU", "Guadalupe"),
+        ("DAMA DE NOCHE HOMES BRGY: SIDEM, MUNICIPALITY: GATTARAN", "Sidem"),
+        ("SITIO MOLAVE, ASTURIAS JOLO, SULU", "Asturias"),
+        # misspelled, up to two letters off
+        ("STALL 40, BARANGAY BIBINCAAAN, CITY OF SORSOGON, SORSOGON", "Bibincahan"),
+    ],
+)
+def test_barangays_r1_finds(resolver: Resolver, text: str, barangay: str) -> None:
+    assert _barangay(resolver, text) == barangay
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "384, SANTA CRUZ",  # a house number, not Barangay 384 of Manila's Santa Cruz
+        "GOMEZ STREET, BRGY. 2, SAN NICOLAS",  # a number doesn't choose among the San Nicolases
+        "7998 DAMA DE NOCHE ST, BARANGAY 3, ISABELA",  # the province, or the City of Isabela
+    ],
+)
+def test_numbers_never_choose_the_town(resolver: Resolver, text: str) -> None:
+    assert resolver.resolve(text).town_code is None
