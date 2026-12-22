@@ -75,6 +75,7 @@ class Written:
     town_status: str = "none"  # exact | typo | none
     town_text: str = ""  # the town as written ("CITY OF STA. ROSA"); "MANILA" for its districts
     town_city_form: bool = False
+    town_municipality_form: bool = False  # "MUNICIPALITY OF BAUAN": never a city
     barangay_status: str = "none"  # exact | typo | none
     barangay_labeled: bool = False  # "BRGY SAN ROQUE": the part can only be a barangay
     barangay_text: str = ""  # the barangay as written, without its label
@@ -171,6 +172,7 @@ def _town_form(
         written.town_city_form = form != "{b}"
     else:
         form = "MUNICIPALITY OF {b}" if rng.random() < 0.05 else "{b}"
+        written.town_municipality_form = form != "{b}"
     return form, base
 
 

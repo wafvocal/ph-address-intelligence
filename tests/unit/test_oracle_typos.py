@@ -121,3 +121,38 @@ def test_a_misspelled_barangay_that_points_to_one_town_makes_the_town_inferable(
         ):
             inferred += 1
     assert inferred > 0
+
+
+def test_a_misspelled_barangay_is_corrected_to_the_nearest_name_never_to_the_true_one(
+    oracle: Oracle,
+) -> None:
+    """The correction can't read the truth: a misspelling equally near two names, or more than
+    two letters off, is not corrected."""
+    assert (
+        oracle.nearest_barangay("MANGILUG SUR", {"MANGILAGSUR", "MANGILAGNORTE"}) == "MANGILAGSUR"
+    )
+    assert oracle.nearest_barangay("SIOALAN", {"SIBULAN", "SIPALAN"}) == "SIPALAN"
+    assert oracle.nearest_barangay("SIOALAN", {"SIBULAN", "SHIOLAN", "SIGAYAN"}) is None
+    assert oracle.nearest_barangay("MAEAGOK", {"MANAGOK"}) == "MANAGOK"
+    assert oracle.nearest_barangay("LIOGOS", {"LONGOS", "LIGAS"}) is None
+
+
+def test_the_town_label_of_a_misspelled_barangay_does_not_read_the_true_barangay() -> None:
+    """Swap the true barangay for another of the same town: the same text keeps its town label."""
+    import dataclasses
+
+    generator = Generator(seed=3)
+    checked = 0
+    for index in range(6000):
+        truth, written, _rendered, expect, _staff = generator.build(index)
+        if written.barangay_status != "typo":
+            continue
+        others = [
+            b for b in generator.gaz.barangays_by_town[truth.town.code] if b != truth.barangay
+        ]
+        if not others:
+            continue
+        swapped = dataclasses.replace(truth, barangay=others[0])
+        assert generator.oracle.expect(swapped, written).town == expect.town
+        checked += 1
+    assert checked > 50

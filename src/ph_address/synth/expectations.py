@@ -20,6 +20,9 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass
 
+from rapidfuzz import process
+from rapidfuzz.distance import Levenshtein
+
 from ph_address.reference.gazetteer import Gazetteer, Town
 from ph_address.reference.zips import ZipIndex
 from ph_address.synth import oracle_keys
@@ -29,13 +32,18 @@ from ph_address.synth.sampler import Truth
 # The labeling rules' version, apart from GENERATOR_VERSION (which also seeds the texts, so
 # bumping it would change every address). Bump it whenever the same text gets a different label.
 # 1: generator version 12 as first released; 2: a misspelled barangay that points to one town;
-# 3: a ZIP the written province agrees with names the town.
-ORACLE_VERSION = "3"
+# 3: a ZIP the written province agrees with names the town; 4: a misspelled barangay is
+# corrected to the nearest barangay name the other parts allow, never to the true one, and
+# "MUNICIPALITY OF" names a municipality only.
+ORACLE_VERSION = "4"
+# the most letters a careful reader corrects in a misspelled barangay name
+MAX_BARANGAY_EDITS = 2
 
 FILL, EITHER, ABSTAIN = "fill", "either", "abstain"
 LABELED = "barangay_fixed"  # role of a part written with a barangay label: only a barangay
 ADMIN_FACTS = ("barangay", "town", "province")
-Part = tuple[str, str, bool]  # (role read from its position, comparison key, city wording)
+Part = tuple[str, str, str]  # (role read from its position, comparison key, town wording)
+CITY, MUNICIPALITY = "city", "municipality"  # wording that says which kind of town is named
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,6 +94,9 @@ class Oracle:
             city = self.city(gaz.towns[bgy.town_code])
             self.bgy_full_keys[city][oracle_keys.barangay_with_bracket(bgy.name)] += 1
         self.province_names = {key for key in self.province_key.values() if key}
+        self.bgy_keys_by_province: dict[str, set[str]] = defaultdict(set)
+        for city, keys in self.bgy_keys.items():
+            self.bgy_keys_by_province[self.province_key.get(city, "")].update(keys)
 
     def city(self, town: Town) -> str:
         return self.manila_code if town.is_manila_district else town.code
@@ -97,7 +108,7 @@ class Oracle:
         positional: bool = True,
         barangay_key: str | None = None,
     ) -> list[Part]:
-        """(role, key, city wording) of each admin part a reader can read, with the role taken
+        """(role, key, town wording) of each admin part a reader can read, with the role taken
         from the part's position, never from what the part really is: by convention the last
         place part is the province if it's a province name, the part before it is the town, and
         earlier parts are barangays. A misspelled part keeps its position but can't be read;
@@ -124,15 +135,22 @@ class Oracle:
             else town_key,
             "province": oracle_keys.province(written.province) if written.province else None,
         }
+        wording = (
+            CITY
+            if written.town_city_form
+            else MUNICIPALITY
+            if written.town_municipality_form
+            else ""
+        )
         labeled = {"barangay"} if written.barangay_labeled else set()
         open_facts = [fact for fact in facts if fact not in labeled]  # not yet given a role
         roles = dict.fromkeys(labeled, LABELED)
         roles.update(dict.fromkeys(open_facts, "barangay"))  # "barangay" reads as anything
         if positional and open_facts:
-            # a part with city wording ("ILOILO CITY") names the city, never the province
+            # a part with town wording ("ILOILO CITY") names the town, never the province
             last = open_facts[-1]
-            city_worded = last == "town" and written.town_city_form
-            if keys[last] in self.province_names and not city_worded:
+            worded = last == "town" and bool(wording)
+            if keys[last] in self.province_names and not worded:
                 # a lone province name ("..., ILOILO") is the province: no town by itself
                 roles[last] = "province"
                 if len(open_facts) >= 2:
@@ -140,7 +158,7 @@ class Oracle:
             else:
                 roles[last] = "town"
         return [
-            (roles[fact], key, fact == "town" and written.town_city_form)
+            (roles[fact], key, wording if fact == "town" else "")
             for fact in facts
             if (key := keys[fact]) is not None
         ]
@@ -150,7 +168,8 @@ class Oracle:
 
         Three rules a careful reader applies, in order:
 
-        1. A part written with city wording ("QUEZON CITY") can only be a city's name.
+        1. A part written with city wording ("QUEZON CITY") can only be a city's name, and one
+           with "MUNICIPALITY OF" only a municipality's.
         2. By convention the last place part before the province is the town; if some
            consistent town is named by that part, only those towns remain.
         3. A ZIP may choose among the towns named in the text, or narrow an unnamed reading,
@@ -175,19 +194,18 @@ class Oracle:
             return {zip_city} if zip_city else set()
         town_key = next((k for role, k, _ in parts if role == "town"), None)
         pool: set[str] = set()
-        for role, part_key, name_only in parts:
+        for role, part_key, wording in parts:
             if role == "province":
                 continue
             if role != LABELED:
                 pool |= self.cities_by_name.get(part_key, set())
-            if not name_only:
+            if not wording:
                 pool |= self.cities_by_barangay.get(part_key, set())
         found = {
             city
             for city in pool
             if all(
-                self._explains(city, part_key, role, name_only)
-                for role, part_key, name_only in parts
+                self._explains(city, part_key, role, wording) for role, part_key, wording in parts
             )
         }
         if self._metro_written(written) and any(self.is_ncr.get(city) for city in found):
@@ -213,12 +231,15 @@ class Oracle:
         """Metro Manila is written, whether it belongs there or was wrongly appended."""
         return written.ncr_written or written.wrong_metro_manila
 
-    def _explains(self, city: str, part_key: str, role: str, name_only: bool = False) -> bool:
+    def _explains(self, city: str, part_key: str, role: str, wording: str = "") -> bool:
+        """Whether the city explains the part. A part with town wording is only a name, and only
+        of that kind of town: a city for city wording, a municipality for MUNICIPALITY OF."""
         if role == LABELED:
             return part_key in self.bgy_keys[city]
-        if part_key == self.name_key.get(city) and (not name_only or self.is_city.get(city)):
+        kind_fits = not wording or bool(self.is_city.get(city)) == (wording == CITY)
+        if part_key == self.name_key.get(city) and kind_fits:
             return True
-        if name_only:
+        if wording:
             return False
         if part_key == self.province_key.get(city):
             return True
@@ -241,9 +262,9 @@ class Oracle:
         self, written: Written, town_key: str | None = None, barangay_key: str | None = None
     ) -> tuple[set[str], set[str]]:
         """(role-free readings, positional readings). Role-free: any part may be any place type
-        (a labeled barangay only a barangay, city wording only a city), with no convention
-        about order. Positional: the usual convention that the last place part is the province
-        and the one before it the town."""
+        (a labeled barangay only a barangay, town wording only that kind of town), with no
+        convention about order. Positional: the usual convention that the last place part is the
+        province and the one before it the town."""
         free = self.candidates(
             written, self._parts(written, town_key, positional=False, barangay_key=barangay_key)
         )
@@ -280,11 +301,16 @@ class Oracle:
             town = ABSTAIN
         if town == ABSTAIN and written.barangay_status == "typo":
             # a misspelled barangay that, once corrected, points to one town: a careful reader
-            # infers the town, as with a misspelled town (found by the blind label review)
-            corrected = oracle_keys.barangay(truth.barangay.name)
-            fixed, _ = self.readings(written, town_key, barangay_key=corrected)
-            if fixed == {truth.city_code}:
-                town = EITHER
+            # infers the town, as with a misspelled town (found by the blind label review). The
+            # correction is the nearest name the other parts allow, which may not be the true
+            # one: then the town it points to is wrong, and the label stays `abstain`
+            corrected = self.nearest_barangay(
+                written.barangay_text, self._barangay_pool(written, free)
+            )
+            if corrected:
+                fixed, _ = self.readings(written, town_key, barangay_key=corrected)
+                if fixed == {truth.city_code}:
+                    town = EITHER
         zip_city = self._zip_city(written.zip_code)
         if town == ABSTAIN and zip_city:
             # a ZIP names its town (signed off after the blind review: a reader who knows the
@@ -297,6 +323,27 @@ class Oracle:
             ):
                 town = EITHER
         return town, free
+
+    def _barangay_pool(self, written: Written, free: set[str]) -> set[str] | list[str]:
+        """The barangay names a reader would try a misspelling against: those of the towns the
+        other parts allow and of the written province ("..., BATANGAS" may be Batangas City or
+        any town of the province), else every barangay name."""
+        pool = {key for city in free for key in self.bgy_keys[city]}
+        if written.province:
+            pool |= self.bgy_keys_by_province[oracle_keys.province(written.province)]
+        return pool or list(self.cities_by_barangay)
+
+    @staticmethod
+    def nearest_barangay(text: str, pool: set[str] | list[str]) -> str | None:
+        """The one barangay key in `pool` nearest to the written text, within
+        `MAX_BARANGAY_EDITS`; None when there is none or two are equally near."""
+        typed = oracle_keys.barangay(text)
+        best = process.extract(
+            typed, pool, scorer=Levenshtein.distance, score_cutoff=MAX_BARANGAY_EDITS, limit=2
+        )
+        if not best or (len(best) == 2 and best[0][1] == best[1][1]):
+            return None
+        return str(best[0][0])
 
     def _barangay_unique(self, truth: Truth, written: Written) -> bool:
         """The written barangay names one barangay of the true town: by its name, or, when the
@@ -321,10 +368,12 @@ class Oracle:
         if written.barangay_status == "exact" and known and self._barangay_unique(truth, written):
             barangay = FILL if town == FILL else EITHER
         elif written.barangay_status == "typo" and known:
-            # recoverable only if the true name is unique in the town
+            # recoverable only if the nearest name in the town is the true one, and no other
+            # barangay of the town shares it
+            keys = self.bgy_keys[truth.city_code]
+            corrected = self.nearest_barangay(written.barangay_text, set(keys))
             true_key = oracle_keys.barangay(truth.barangay.name)
-            unique = self.bgy_keys[truth.city_code].get(true_key) == 1
-            barangay = EITHER if unique else ABSTAIN
+            barangay = EITHER if corrected == true_key and keys[true_key] == 1 else ABSTAIN
         elif written.barangay_status == "exact" and known:
             barangay = ABSTAIN  # the name is shared by several barangays of the town
         elif self.bgy_count.get(truth.city_code) == 1 and known:

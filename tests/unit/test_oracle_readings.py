@@ -50,6 +50,24 @@ def test_city_wording_rules_out_barangays_of_that_name(oracle: Oracle, gaz: Gaze
     assert _names(gaz, oracle.candidates(written)) == {"Quezon City (None)"}
 
 
+def test_municipality_wording_names_only_a_municipality(oracle: Oracle, gaz: Gazetteer) -> None:
+    # Tanauan is a city in Batangas and a municipality in Leyte; "BULACAN" is also a province
+    written = Written(
+        style="formal",
+        town_status="exact",
+        town_text="MUNICIPALITY OF TANAUAN",
+        town_municipality_form=True,
+    )
+    assert _names(gaz, oracle.candidates(written)) == {"Tanauan (Leyte)"}
+    written = Written(
+        style="formal",
+        town_status="exact",
+        town_text="MUNICIPALITY OF BULACAN",
+        town_municipality_form=True,
+    )
+    assert _names(gaz, oracle.candidates(written)) == {"Bulacan (Bulacan)"}
+
+
 def test_a_shared_town_name_without_province_stays_ambiguous(oracle: Oracle) -> None:
     written = Written(style="minimal", town_status="exact", town_text="SAN ISIDRO")
     assert len(oracle.candidates(written)) > 1
