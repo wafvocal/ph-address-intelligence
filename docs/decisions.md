@@ -374,3 +374,29 @@ CI doesn't execute report 02.
   92.5% to 93.6%, 90.4% to 91.5%, 86.4% to 87.7%. On the PhilHealth calibration half: street
   only 6.6% to 6.3% wrong fills, recall 9.1% to 9.6%; street and town recall 86.2% to 86.7%;
   full address unchanged (0.0%, 94.3%).
+
+## 22 December 2026: corrections from the end-of-day review
+
+- **The oracle still read the truth for misspelled towns.** It corrected a misspelled town to
+  the true town's name however far off ("BTUAN" is one letter from both Batuan and Bauan;
+  "SOO. TIMAS" is four from Santo Tomas). Oracle version 5 corrects it to the nearest town name
+  in the written province, at most two letters off, no tie. The barangay also counts as
+  knowable only in the town a reader lands on, not in the true town when the order convention
+  or a wrong ZIP points elsewhere. Labels only move from `either` to `abstain`.
+- **R1 missed most numbered Manila barangays** ("BRGY 649, TONDO, MANILA": 32 of 74 found on a
+  5,000-case run); fixed.
+- **Barangay recall counts `fill` labels only**, and misspelled barangays are never `fill`, so
+  the barangay recall gain above isn't from the misspelling correction; report 02 now gives
+  `either` coverage too.
+- **ZIP-only precision mostly restates the assumed 5% rate**: every wrong ZIP-only fill on gate
+  1 comes from an injected wrong ZIP. The rate wasn't fitted to real data, where ZIP fills are
+  right about 93% of the time, so the benchmark is more optimistic than the real data here.
+- **Calibration-half figures chose rules** (the ZIP veto, numbered barangays), so the street-only
+  change from 6.6% to 6.3% is a few cases in 286 and within noise.
+- **Confirmation on an unused seed.** Seed 4, never used before, 20,000 cases per suite,
+  generator 13, oracle 5, R1 at b15b3bd: town false-fill 0.14% / 0.34% / 0.48%, guess rate
+  0.32% / 0.41% / 0.47%, recall 93.9% / 91.5% / 87.7%; barangay false-fill 0.01% / 0.02% /
+  0.01%, recall 92.0% / 89.9% / 83.8% (realistic / adversarial / shifted). Every target holds.
+- **Left as they are:** a misspelled barangay can be corrected to a one-letter neighbor over the
+  true name two letters off (1 of 3,353 fills on a 5,000-case run); "MUNICIPALITY OF CEBU CITY"
+  is read as the city; wrong ZIPs are always valid nearby codes, never typos that name no town.
