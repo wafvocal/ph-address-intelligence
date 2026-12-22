@@ -288,7 +288,13 @@ class Resolver:
         if found.town_code is None:
             # some entries put the province first ("BATANGAS, LIPA CITY, BRGY ..."): read the
             # parts in the other order, and keep that reading only if it settles a town
-            reverse = self._resolve(parse(", ".join(reversed(text.split(", ")))))
+            parts_in_order = text.split(", ")
+            backwards = parse(", ".join(reversed(parts_in_order)))
+            if backwards.zip_code is not None and backwards.zip_code == parts_in_order[0]:
+                # a number that opens the entry is a unit or house number ("4213, F CASTRO
+                # ST"), not a ZIP, even when the reversed reading puts it at the end
+                backwards = dataclasses.replace(backwards, zip_code=None)
+            reverse = self._resolve(backwards)
             if reverse.town_code is not None:
                 return reverse
             if found.review_town_code is None and reverse.review_town_code is not None:

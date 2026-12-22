@@ -213,3 +213,17 @@ def test_resolve_frame_has_a_review_column(gaz: Gazetteer) -> None:
     assert cautious["review_city_code"].notna().tolist() == [True, False]
     permissive = Resolver(gaz, cautious=False).resolve_frame(cases)
     assert permissive["pred_city_code"].notna().all()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "5012, 5th Level, East Wing Building Shangri-la Mall, EDSA Corner, Shaw Blvd",
+        "4213, F Castro St",
+        "2000, 1004 Angel Linao St",
+    ],
+)
+def test_a_number_that_opens_the_entry_is_not_a_zip(resolver: Resolver, text: str) -> None:
+    """Found by the gold set: the reverse reading put a leading unit or house number at the end,
+    where a ZIP sits, and filled that ZIP's town."""
+    assert resolver.resolve(text).town_code is None
