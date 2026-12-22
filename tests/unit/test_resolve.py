@@ -117,6 +117,9 @@ def _barangay(resolver: Resolver, text: str) -> str | None:
     [
         # numbered names carry the word BARANGAY, and "Bgy. No. 61, Cataban" has three spellings
         ("EVERGREEN HIGHWAY, BARANGAY 7, NASIPIT, AGUSAN DEL NORTE", "Barangay 7"),
+        # a numbered Manila barangay written before its district
+        ("BRGY 649, TONDO, MANILA", "Barangay 649"),
+        ("BARANGAY 123, TONDO I/II, CITY OF MANILA", "Barangay 123"),
         ("PUROK 2, BRGY 61, LAOAG CITY", "Bgy. No. 61, Cataban"),
         ("PUROK 2, BRGY NO. 61, CATABAN, LAOAG CITY", "Bgy. No. 61, Cataban"),
         # glued to the part before it, or to the town, when a comma was dropped
@@ -141,3 +144,23 @@ def test_barangays_r1_finds(resolver: Resolver, text: str, barangay: str) -> Non
 )
 def test_numbers_never_choose_the_town(resolver: Resolver, text: str) -> None:
     assert resolver.resolve(text).town_code is None
+
+
+def test_a_numbered_barangay_is_recognized() -> None:
+    from ph_address.resolve import _numbered
+
+    assert _numbered("2")
+    assert _numbered("BRGY. 2")
+    assert _numbered("Bgy. No. 61, Cataban")
+    assert not _numbered("SAN NICOLAS")
+    assert not _numbered("ZONE 4-A")
+
+
+def test_a_number_alone_would_have_chosen_manila(resolver: Resolver) -> None:
+    """Without the rule, "BRGY 2" is Barangay 2 of Manila's San Nicolas district, the only
+    San Nicolas with one: the rule, not a missing match, keeps it blank."""
+    manila = resolver.manila
+    towns = resolver._towns_named("SAN NICOLAS")
+    assert manila in towns
+    assert resolver._with_barangay(towns, "2", labeled=True) == [manila]
+    assert resolver.resolve("GOMEZ STREET, BRGY. 2, SAN NICOLAS").town_code is None

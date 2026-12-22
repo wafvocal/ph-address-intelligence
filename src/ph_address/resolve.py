@@ -376,7 +376,7 @@ class Resolver:
             if not part:
                 continue
             labeled = _BARANGAY_LABEL.search(part)
-            if labeled and labeled.start() > 0:  # "DAMA DE NOCHE HOMES BRGY: SIDEM"
+            if labeled:  # "BRGY 649" before a district, "DAMA DE NOCHE HOMES BRGY: SIDEM"
                 readings.append((labeled.group(1), True))
             words = key(part).split()
             for cut in range(1, len(words)):  # "HARMONY ESTATE SAN FRANCISCO"
