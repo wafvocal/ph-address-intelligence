@@ -109,6 +109,8 @@ uv run ph-address ingest my_addresses.csv --column address --out data/ingested
 # the resolver, R1 (cautious: a town named by a lone, unsupported part goes to the
 # review_city_code column; add --permissive when every entry ends with its town)
 uv run ph-address resolve data/dev/realistic/cases.parquet --out data/dev/r1.parquet
+# check a typed town column against the addresses, and triage each row
+uv run ph-address check data/dev/realistic/cases.parquet --out data/dev/checked.parquet
 ```
 
 `make benchmark` runs all three development suites and `make gate` checks them against

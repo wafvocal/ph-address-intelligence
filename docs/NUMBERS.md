@@ -21,7 +21,7 @@ Kinds of number:
 | Town guess-rate ceiling | upper 95% bound < 2% | `eval/gate.py` `CEILINGS` | policy | Same bar for fills where the text doesn't say which town. |
 | Town recall floor | lower 95% bound ≥ 70% | `eval/gate.py` `FLOORS` | policy | Stops a resolver that fills nothing from passing. Kept at 70% for v0.2 on 22 December 2026 although R1 clears it by far: a target raised after seeing results would be moved goalposts. The real-data floor is set at gate 2, after measuring. |
 | Cost of a wrong value | 49 (a blank costs 1) | `eval/gate.py` `COST_WRONG` | assumption | A failed visit against a two-minute lookup. Replace with the measured cost of a manual lookup ([EVALUATION.md](EVALUATION.md), "Rule adoption bar"). |
-| Rule adoption bar | precision lower bound ≥ 98% | [EVALUATION.md](EVALUATION.md) | policy | 49 / (49 + 1). |
+| Rule adoption bar | precision lower bound ≥ 98% | [EVALUATION.md](EVALUATION.md), `triage.py` `ADOPTION_BAR` | policy | 49 / (49 + 1). Triage counts a verdict as ready only when its audited accuracy clears it. |
 
 ## 2. Statistics
 
