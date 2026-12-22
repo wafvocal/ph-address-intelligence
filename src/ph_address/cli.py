@@ -1,4 +1,4 @@
-"""Command line: `ph-address synth | ingest | baseline | resolve | evaluate | compare | gate`.
+"""Command line: `ph-address synth | ingest | resolve | check | serve | evaluate | gate` and more.
 
 Exit codes: 0 success; 1 the gate found a regression or a missed target; 2 the input is
 invalid (a missing or unreadable file, predictions that break the contract or don't record
@@ -321,6 +321,23 @@ def check(
     if "truth_city_code" in frame.columns:
         typer.echo("this file's own audit (a check only; readiness comes from the reference):")
         typer.echo(audit(checked, frame["truth_city_code"]).round(4).to_string())
+
+
+@app.command()
+def serve(
+    host: Annotated[str, typer.Option(help="Address to listen on.")] = "127.0.0.1",
+    port: Annotated[int, typer.Option(help="Port.")] = 8000,
+    audit_file: Annotated[
+        Path, typer.Option("--audit", help="Reference audit that decides readiness.")
+    ] = Path("benchmarks/verdict_audit.json"),
+) -> None:
+    """Serve R1 and value checking as a small JSON API (see `ph_address.api`)."""
+    from ph_address.api import serve as run
+
+    with _input_errors():
+        if not audit_file.exists():
+            raise InputError(f"{audit_file} is missing; build it with `make audit-verdicts`")
+    run(host, port, audit_file)
 
 
 @app.command()

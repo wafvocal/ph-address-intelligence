@@ -1,0 +1,10 @@
+# Only what the image needs; never local data or notebooks
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!src/
+!config/
+!benchmarks/verdict_audit.json
+**/__pycache__

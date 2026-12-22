@@ -122,3 +122,21 @@ jobs:
           reports/02_resolver_r1.ipynb --output-dir "$RUNNER_TEMP"
         env:
           PH_GATE1_DIR: ${{ runner.temp }}/gate1
+
+  docker:
+    # Builds the API image and checks that it answers, so the Dockerfile can't rot unnoticed.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: test
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: docker build -t ph-address .
+      - run: docker run -d --name api -p 8000:8000 ph-address
+      - run: |
+          for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 2; done
+          curl -sf localhost:8000/resolve -d '{"address": "123 RIZAL ST, BRGY SAN CARLOS, LIPA CITY, BATANGAS"}' \
+            | python3 -c "import json, sys; r = json.load(sys.stdin)['results'][0]; assert r['town']['name'] == 'City of Lipa', r"
+      - if: always()
+        run: docker logs api || true
