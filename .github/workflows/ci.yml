@@ -94,7 +94,7 @@ jobs:
           path: data/dev/predictions/
 
   report:
-    # Executes report 01 on a small development run, so a change that breaks the notebook
+    # Executes reports 01 and 02 on small development runs, so a change that breaks either notebook
     # fails here instead of at the next release. The committed notebook is not touched.
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -114,3 +114,11 @@ jobs:
         env:
           PH_REPORT_SEED: "1"
           PH_REPORT_N: "1000"
+      # report 02 on a small gate 1 run of its own (its committed text keeps the 50,000-case
+      # numbers; this only checks that the notebook and its figures still run)
+      - run: make gate1 GATE1_SEED=1 GATE1_N=1500 GATE1_OUT="$RUNNER_TEMP/gate1"
+      - run: >-
+          uv run jupyter nbconvert --to notebook --execute
+          reports/02_resolver_r1.ipynb --output-dir "$RUNNER_TEMP"
+        env:
+          PH_GATE1_DIR: ${{ runner.temp }}/gate1

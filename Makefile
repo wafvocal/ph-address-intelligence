@@ -48,13 +48,14 @@ record-baseline: ## re-record benchmarks/b0_dev.json after an intended change (R
 # Refuses a dirty tree, so the recorded commit is the code that produced the numbers.
 GATE1_SEED ?= 2
 GATE1_N ?= 50000
-gate1:          ## B0, B0' and R1 on GATE1_N cases per suite of GATE1_SEED, into data/gate1 (report 02)
+GATE1_OUT ?= data/gate1
+gate1:          ## B0, B0' and R1 on GATE1_N cases per suite of GATE1_SEED, into GATE1_OUT (report 02)
 	@git diff --quiet HEAD || { echo "commit your changes first: gate 1 records the commit"; exit 1; }
 	@for suite in $(SUITES); do \
-	  uv run ph-address synth --n $(GATE1_N) --seed $(GATE1_SEED) --suite $$suite --out data/gate1/$$suite && \
-	  uv run ph-address baseline data/gate1/$$suite/cases.parquet --out data/gate1/b0_$$suite.parquet && \
-	  uv run ph-address baseline data/gate1/$$suite/cases.parquet --out data/gate1/b0p_$$suite.parquet --prime && \
-	  uv run ph-address resolve data/gate1/$$suite/cases.parquet --out data/gate1/r1_$$suite.parquet || exit 1; \
+	  uv run ph-address synth --n $(GATE1_N) --seed $(GATE1_SEED) --suite $$suite --out $(GATE1_OUT)/$$suite && \
+	  uv run ph-address baseline $(GATE1_OUT)/$$suite/cases.parquet --out $(GATE1_OUT)/b0_$$suite.parquet && \
+	  uv run ph-address baseline $(GATE1_OUT)/$$suite/cases.parquet --out $(GATE1_OUT)/b0p_$$suite.parquet --prime && \
+	  uv run ph-address resolve $(GATE1_OUT)/$$suite/cases.parquet --out $(GATE1_OUT)/r1_$$suite.parquet || exit 1; \
 	done
 
 # Noise sweep: how B0 degrades as every noise rate is halved and doubled (development seed 2).

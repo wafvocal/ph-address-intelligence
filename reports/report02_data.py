@@ -9,6 +9,7 @@ the rest of the population, not against an average that includes it. A group wit
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -17,7 +18,7 @@ from ph_address.eval.aggregate import metric_table
 from ph_address.eval.intervals import MIN_CLUSTERS, cluster_bootstrap, wilson
 from ph_address.eval.metrics import outcomes
 
-DATA = Path("data/gate1")
+DATA = Path(os.environ.get("PH_GATE1_DIR", "data/gate1"))  # CI points it at a small run
 SUITES = ["realistic", "adversarial", "shifted"]
 RESOLVERS = {"B0": "b0", "B0\u2032": "b0p", "R1": "r1"}
 PRED = ["case_id", "pred_city_code", "pred_barangay_code", "pred_province"]
