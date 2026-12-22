@@ -1,4 +1,6 @@
-"""Build report 02 (resolver R1 against B0 and B0′) from the data in data/gate1, then execute it:
+"""Build report 02 (resolver R1 against B0 and B0′) from a gate 1 run, then execute it. The run is
+data/gate1 (`make gate1`) unless PH_GATE1_DIR names another; the release builds it from
+data/holdout:
 
     make gate1
     uv run python -I reports/build_02.py
@@ -113,7 +115,7 @@ ROOT = Path.cwd() if (Path.cwd() / "pyproject.toml").exists() else Path.cwd().pa
 sys.path.insert(0, str(ROOT / "reports"))
 import os
 os.chdir(ROOT)
-import report02_figures  # renders every figure from the data in data/gate1
+import report02_figures  # renders every figure from the gate 1 run (PH_GATE1_DIR)
 
 def show(name: str) -> None:
     display(Image(filename=str(ROOT / "reports" / "figures" / f"{name}.png")))"""),
