@@ -10,18 +10,22 @@
   row (keep, respell, fill, correct, flag), its basis, the town to write, and its triage group.
   Readiness comes from the reference audit (`benchmarks/verdict_audit.json`).
 
-Limits: a body of at most 1 MB and at most 1,000 addresses or rows a request. Nothing is
-logged except the request line, and addresses are never written anywhere. Meant to run behind
-a proxy or on localhost; it has no authentication of its own.
+Limits: a body of at most 1 MB with a declared Content-Length, at most 1,000 addresses or rows
+a request, each address a string of at most 1,000 characters and 50 comma-separated parts, and
+30 seconds to send a request. Nothing is logged, not even errors (which return a plain 500), and
+addresses are never written anywhere. Meant to run behind a proxy or on localhost; it has no
+authentication of its own.
 """
 
 from __future__ import annotations
 
 import json
+import sys
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from ph_address import __version__
 from ph_address.resolve import Resolver
@@ -30,6 +34,9 @@ from ph_address.verdicts import NOT_CONTRADICTED, TownChecker
 
 MAX_BODY = 1_000_000
 MAX_ITEMS = 1_000
+MAX_CHARACTERS = 1_000  # as `io.MAX_ADDRESS_LENGTH`: no address is longer
+MAX_PARTS = 50  # bounds the work per address: R1's time grows with the number of parts
+TIMEOUT_SECONDS = 30
 
 
 class Service:
@@ -87,9 +94,23 @@ def _items(body: dict[str, Any], many: str, one: str) -> list[Any]:
     return items
 
 
+def _address(value: object) -> object:
+    """An address as sent: a string within the limits, or null (read as blank)."""
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError("each address is a string (or null)")
+    if len(value) > MAX_CHARACTERS or value.count(",") >= MAX_PARTS:
+        raise ValueError(
+            f"an address has at most {MAX_CHARACTERS:,} characters and {MAX_PARTS} parts"
+        )
+    return value
+
+
 def make_handler(service: Service) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         server_version = f"ph-address/{__version__}"
+        timeout = TIMEOUT_SECONDS  # a client that stops sending doesn't hold a thread
 
         def _send(self, status: HTTPStatus, payload: object) -> None:
             data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -102,42 +123,68 @@ def make_handler(service: Service) -> type[BaseHTTPRequestHandler]:
         def log_message(self, format: str, *args: Any) -> None:
             pass  # requests carry addresses; nothing is logged
 
+        def log_error(self, format: str, *args: Any) -> None:
+            pass
+
         def do_GET(self) -> None:
-            if self.path == "/health":
+            if urlsplit(self.path).path == "/health":
                 self._send(HTTPStatus.OK, {"status": "ok", "version": __version__})
             else:
                 self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
         def do_POST(self) -> None:
-            length = int(self.headers.get("Content-Length") or 0)
+            declared = self.headers.get("Content-Length")
+            if declared is None or not declared.strip().isdigit():
+                self._send(HTTPStatus.LENGTH_REQUIRED, {"error": "send a numeric Content-Length"})
+                return
+            length = int(declared)
             if length > MAX_BODY:
                 self._send(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "body over 1 MB"})
                 return
             try:
-                body = json.loads(self.rfile.read(length) or b"{}")
+                raw = self.rfile.read(length)
+                if len(raw) < length:
+                    raise ValueError("the body is shorter than its Content-Length")
+                body = json.loads(raw.decode("utf-8") or "{}")
                 if not isinstance(body, dict):
                     raise ValueError("send a JSON object")
                 if self.path == "/resolve":
                     addresses = _items(body, "addresses", "address")
-                    self._send(HTTPStatus.OK, {"results": [service.resolve(a) for a in addresses]})
+                    results = [service.resolve(_address(a)) for a in addresses]
+                    self._send(HTTPStatus.OK, {"results": results})
                 elif self.path == "/check":
                     rows = _items(body, "rows", "row")
                     if not all(isinstance(row, dict) for row in rows):
                         raise ValueError("each row is an object with 'address' and 'typed_town'")
                     results = [
-                        service.check(row.get("address"), row.get("typed_town")) for row in rows
+                        service.check(_address(row.get("address")), row.get("typed_town"))
+                        for row in rows
                     ]
                     self._send(HTTPStatus.OK, {"results": results})
                 else:
                     self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
+            except UnicodeDecodeError:
+                self._send(HTTPStatus.BAD_REQUEST, {"error": "send the body as UTF-8 JSON"})
             except (ValueError, KeyError) as error:
                 self._send(HTTPStatus.BAD_REQUEST, {"error": str(error)})
+            except Exception:
+                self._send(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "the request failed"})
 
     return Handler
 
 
+class Server(ThreadingHTTPServer):
+    request_queue_size = 64
+    daemon_threads = True
+    # on Windows SO_REUSEADDR lets a second server share a port that is in use
+    allow_reuse_address = sys.platform != "win32"
+
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        pass  # a dropped client isn't logged: the log would carry its address
+
+
 def serve(host: str = "127.0.0.1", port: int = 8000, audit_file: Path = AUDIT_FILE) -> None:
-    server = ThreadingHTTPServer((host, port), make_handler(Service(audit_file)))
+    server = Server((host, port), make_handler(Service(audit_file)))
     print(f"ph-address {__version__} on http://{host}:{port}")
     try:
         server.serve_forever()

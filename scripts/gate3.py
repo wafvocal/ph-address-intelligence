@@ -9,6 +9,9 @@
    reach 98% precision; the candidates' precision bounds what is there to gain.
 
     uv run python scripts/gate3.py
+
+Needs the PhilHealth lists locally (`ph-address fetch-philhealth`, then
+`scripts/build_real_sets.py`); data/ isn't committed.
 """
 
 import re
