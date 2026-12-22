@@ -135,7 +135,7 @@ municipality (`scripts/score_real.py`, `docs/decisions.md`, 21 December). On a f
 was as accurate as B0\u2032 (about 0.1% wrong fills) with somewhat fewer fills. With the town
 left out, R1 used to fill a wrong town 6.3% of the time (calibration half), above the 2% target:
 such entries end at a barangay or district, which a lone part can't be told apart from. R1 is now
-cautious by default (`docs/decisions.md`, 23 December): a lone town name with nothing to back it
+cautious by default (`docs/decisions.md`, 22 December): a lone town name with nothing to back it
 goes to a review column instead of the field. That brings the town-left-out rate to 2.1% (95%
 interval 1.0% to 4.5%) and costs recall where entries do end with their town (street and town:
 86.7% to 73.7%, with all 468 withheld towns right). `--permissive` restores the old behavior
