@@ -115,6 +115,10 @@ uv run ph-address ingest my_addresses.csv --column address --out data/ingested
 uv run ph-address resolve data/dev/realistic/cases.parquet --out data/dev/r1.parquet
 # check a typed town column against the addresses, and triage each row
 uv run ph-address check data/dev/realistic/cases.parquet --out data/dev/checked.parquet
+
+# the same as a small JSON API (or: docker build -t ph-address . && docker run -p 8000:8000 ph-address)
+uv run ph-address serve --port 8000
+curl -s localhost:8000/resolve -d '{"address": "BRGY SAN CARLOS, LIPA CITY, BATANGAS"}'
 ```
 
 `make benchmark` runs all three development suites and `make gate` checks them against

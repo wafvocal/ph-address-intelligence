@@ -5,6 +5,11 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 ### Added
+- A minimal JSON API (`ph-address serve`, `ph_address.api`): `/health`, `/resolve` and `/check`,
+  on the standard library, with request limits and no logging of addresses; a Dockerfile, built
+  and smoke-tested in CI.
+- `scripts/gate3.py`: each kind of evidence R1 fills on against the 98% adoption bar, the gap R1
+  leaves, and what a model could add.
 - Value checking and triage (`ph_address.verdicts`, `ph_address.triage`, `ph-address check`):
   a typed town gets a verdict (keep, respell, fill, correct, flag) with its basis, each verdict
   is audited against the true town, and rows are routed to ready, not verified, needs checking
