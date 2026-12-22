@@ -446,3 +446,38 @@ every target holds. With the stricter statistics of report 02, cautious mode's r
 shows as small but significant gaps: addresses that leave the province out (87% against 91%),
 BARMM (87% against 91%), and residential and rural places (90% against 91%). They are where
 lone town names are most common; the withheld towns are in `review_city_code`.
+
+## 22 December 2026, evening: corrections from the review of the sign-offs
+
+- **The ZIP index misread shared ZIPs.** PHLPost gives 4606 to both Capalonga and Jose
+  Panganiban; the index took the first name, so R1 filled Capalonga for Jose Panganiban
+  addresses, and four of the seven "wrong ZIPs" behind the 3% rate were this error. A ZIP shared
+  by several towns now names none (13 ZIPs; generator version 15). The measured rate is 3 of
+  227, 1.3% (95% interval 0.5% to 3.8%), and the generator uses it. `scripts/measure_real.py`
+  reproduces it and the cautious-mode table.
+- **Cautious mode, reframed.** The 22 December entry said it lost no right fill and that "all
+  468 withheld towns are right". It costs one or two right fills on entries without a town, and
+  the withheld towns in the "street and town" layout are right by construction, so they are a
+  cost, not reassurance. On the scoring half, which wasn't used to design the rule, wrong fills
+  with the town left out fall from 3.2% (1.7% to 6.0%) to 1.8% (0.8% to 4.2%); both upper bounds
+  miss the 2% target. Street-and-town recall falls from 89.9% to 77.9%. Support for a lone town
+  name now needs a barangay written exactly, not one two letters off, and a review candidate
+  found only by the reverse reading is kept. Exempting cities from cautious mode was tried and
+  rejected: 3 more points of recall, but wrong fills with the town left out rose from 1.8% to
+  3.2% on the scoring half. "STA. MESA, MANILA" goes to review, since Santa Mesa isn't one of
+  Manila's districts.
+- **Oracle version 6**: a lone province name is doubted only when a town of that name lies in
+  another province ("BULACAN" is Bulacan province either way). A form label had changed a
+  province label, which surface formatting must never do.
+- **A lost Ñ next to a consonant** ("SAG?AY") is restored when that spells a PSGC name.
+- **The gold set comes from Overture**, not PhilHealth (both PhilHealth halves have been used to
+  diagnose); NUMBERS.md section 9 restates its rules for that source: weighted strata, the
+  adoption bar for any switch to permissive, and the postcode field for the ZIP check.
+- **Smaller figures corrected in NUMBERS.md**: the site-rate arithmetic (a joint solve for house
+  numbers, a union for puroks), the Metro Manila house-number ratio (0.8, not 0.7), the matched
+  share of PhilHealth rows (97.5% and 90.5%, not "about 90%"), damaged letters (1.5%).
+- **Confirmation on an unused seed.** Seed 8, 20,000 per suite, generator 15, oracle 6, cautious
+  R1 at 7285aa4: town false-fill 0.10% / 0.18% / 0.28%, guess 0.16% / 0.59% / 0.43%, recall
+  90.2% / 88.6% / 83.9%; barangay false-fill 0.01% / 0.02% / 0.00%, recall 91.3% / 89.4% /
+  83.9%; review candidates right 97.9% / 88.4% / 98.2% (realistic / adversarial / shifted).
+  Every target holds.

@@ -140,7 +140,7 @@ wasn't used to design that rule, wrong fills with the town left out fall from 3.
 interval 1.7% to 6.0%) to 1.8% (0.8% to 4.2%) for two right fills; on the calibration half,
 from 6.3% to 2.1% (1.0% to 4.5%). Both upper bounds still miss the 2% target, so entries
 without a town remain R1's weak spot. Where entries do end with their town, cautious mode
-throws right fills away: recall with street and town falls from 89.9% to 78.5% (scoring half).
+throws right fills away: recall with street and town falls from 89.9% to 77.9% (scoring half).
 Those towns go to the review column, and `--permissive` restores filling for a source known to
 end with its town (`scripts/measure_real.py`).
 

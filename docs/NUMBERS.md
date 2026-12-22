@@ -39,7 +39,7 @@ Kinds of number:
 | Number | Value | Where | Kind | Why |
 |---|---|---|---|---|
 | Hold-out seed | 7 | `synth/config.py` `HOLDOUT_SEED`, `Makefile` | policy | Published numbers only, once per release. |
-| Development seeds used | 1 (CI benchmark), 2 (gate 1, report 02), 3 (diagnosis), 4 (confirmation, 22 Dec), 5 (parser), 6 (confirmation, 21 Dec) | `Makefile`, [decisions.md](decisions.md) | record | A seed used to build or tune is no longer an untouched check. |
+| Development seeds used | 1 (CI benchmark), 2 (gate 1, report 02), 3 (diagnosis), 4 (confirmation, 22 Dec, generator 13), 5 (parser), 6 (confirmation, 21 Dec), 8 (confirmation, 22 Dec, generator 15, cautious R1) | `Makefile`, [decisions.md](decisions.md) | record | A seed used to build or tune is no longer an untouched check. |
 | Release size | 50,000 per suite | `Makefile` `RELEASE_N` | measured (power) | Passes a resolver with a true guess rate of 1% reliably ([EVALUATION.md](EVALUATION.md), power table). |
 | Gate 1 size | 50,000 per suite, seed 2 | `Makefile` `GATE1_N`, `GATE1_SEED` | policy | Same size as the release. |
 | CI benchmark | 5,000 per suite, seed 1 | `Makefile` `benchmark` | policy | Fast enough for every push. |
@@ -50,7 +50,7 @@ Kinds of number:
 | Number | Value | Where | Meaning |
 |---|---|---|---|
 | `GENERATOR_VERSION` | 15 | `synth/generator.py` | Seeds the texts; bump when the same seed would write different cases. 13: wrong ZIPs; 14: calibrated site detail; 15: a ZIP shared by several towns names none, wrong ZIPs at the measured 1.3%. |
-| `ORACLE_VERSION` | 5 | `synth/expectations.py` | The labeling rules; bump when the same text gets a different label. 2-3: blind-review fixes; 4: truth-free barangay correction, MUNICIPALITY OF; 5: truth-free town correction, barangay known only where the reader lands. |
+| `ORACLE_VERSION` | 6 | `synth/expectations.py` | The labeling rules; bump when the same text gets a different label. 2-3: blind-review fixes; 4: truth-free barangay correction, MUNICIPALITY OF; 5: truth-free town correction, barangay known only where the reader lands; 6: a lone province name doubted only when a town of that name lies in another province. |
 
 Both are recorded in every manifest and prediction file, and `ph-address gate` refuses a
 baseline recorded under other versions.
@@ -193,17 +193,17 @@ scoring half wasn't, so it is the fairer check. 95% intervals in brackets.
 |---|---|---|
 | calibration, street only: wrong fills | 19 of 301, 6.3% [4.1, 9.6] | 6 of 287, 2.1% [1.0, 4.5] |
 | calibration, street only: right fills | 282 | 281 |
-| calibration, street and town: recall | 86.7% | 73.7% (468 sent to review) |
+| calibration, street and town: recall | 86.7% | 72.9% (494 sent to review) |
 | scoring, street only: wrong fills | 9 of 279, 3.2% [1.7, 6.0] | 5 of 273, 1.8% [0.8, 4.2] |
 | scoring, street only: right fills | 270 | 268 |
-| scoring, street and town: recall | 89.9% | 78.5% (343 sent to review) |
+| scoring, street and town: recall | 89.9% | 77.9% (360 sent to review) |
 | both halves, full address | 0.0 to 0.2% wrong, 94.3 to 94.4% recall | unchanged |
 
 Read it this way: cautious mode cuts wrong fills on entries without a town by about half on
 both halves, for one or two right fills, but its upper bounds (4.5% and 4.2%) still miss the
 2% target, so entries without a town remain R1's weak spot. Where every entry ends with its
 town, the withheld towns are right fills thrown away (in the "street and town" layout the
-last part *is* the listed town, so they're right by construction): 13 and 11 points of recall.
+last part *is* the listed town, so they're right by construction): 14 and 12 points of recall.
 That is the cost. It is handled by the `review_city_code` column, by `--permissive` for a
 source known to end with its town, and it is 3 to 5 points of town recall on synthetic seed 3.
 
@@ -213,7 +213,7 @@ R1's cautious outcome on the typed line and weighted back to the pool by each st
 (the kit is private; its summary records the strata). Overture keeps the town in a separate
 field, so most typed lines leave it out: in a random 20,000, R1 finds no town in 90%.
 
-1. **The withheld stratum** (40 entries, a random sample of the 1.6% of lines where cautious
+1. **The withheld stratum** (40 entries, a random sample of the 1.8% of lines where cautious
    mode withholds a town) measures what permissive mode would fill there. If 3 or more of the
    40 withheld towns are wrong (Wilson lower bound above 2%), permissive mode is shown to miss
    the target on such lines. However few are wrong, 40 can't show it is safe: the adoption bar
