@@ -619,3 +619,14 @@ more first. Showing the target would take roughly 200 more error-free addresses 
 and barangay strata; that is future work. Everything else for v1.0 stands: the synthetic
 targets on the hold-out, the gold set's case for cautious mode, and the independent agreement
 with the model rater. The hold-out seed runs once more, for this release, on the code shipped.
+
+## 23 December 2026: release v1.0.0
+
+`make release` ran on the hold-out seed (7) at 3019ac5, 50,000 addresses per suite, generator 15,
+oracle 6. Two earlier attempts at 43be29f stopped with out-of-memory errors partway through the
+adversarial suite, caused by an unrelated process holding most of the machine's commit limit;
+they scored and recorded nothing, so the hold-out was still used once, by this run. R1:
+false-fill 0.08% / 0.13% / 0.23%, guess rate 0.29% / 0.40% / 0.43%, recall 90.0% / 88.4% /
+83.3%; every synthetic target is met (`ph-address gate --targets`). Against v0.2.0 only the
+shifted suite moved, from the leading-number ZIP fix (fc31ff2). The baseline files record
+version 1.0.0 and a clean tree. The real-data target is reported as not shown (entry above).

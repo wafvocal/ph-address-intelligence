@@ -1,6 +1,6 @@
 # Resolving messy Philippine addresses without guessing
 
-*Draft, 23 December 2026, for v1.0.*
+*23 December 2026, v1.0.*
 
 ## The problem
 
@@ -76,13 +76,13 @@ only when a reference audit shows it clears the 98% bar.
 
 ## Results
 
-**Synthetic hold-out** (v0.2.0, seed 7, run once, 50,000 addresses per suite):
+**Synthetic hold-out** (v1.0.0, seed 7, run once per release, 50,000 addresses per suite):
 
 | | Wrong towns | Guesses | Towns filled |
 |---|---|---|---|
 | B0, exact match | 16.2% to 19.5% | 5.9% to 8.8% | 51.5% to 68.8% |
 | B0′, B0 without its province flaw | 4.5% to 7.5% | 5.9% to 8.8% | 59.6% to 80.9% |
-| R1 | **0.08% to 0.23%** | **0.29% to 0.45%** | **83.5% to 90.0%** |
+| R1 | **0.08% to 0.23%** | **0.29% to 0.43%** | **83.3% to 90.0%** |
 
 R1 meets every target on all three suites, including one built only from ambiguous names and one
 with every noise rate doubled.

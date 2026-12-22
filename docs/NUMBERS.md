@@ -243,19 +243,19 @@ interval doesn't overlap 0.5% to 3.8%, the rate is re-measured on a larger sampl
 
 ## 10. Release results and the verdict audit
 
-**v0.2.0 hold-out** (seed 7, used once; 50,000 per suite; generator 15, oracle 6; code d3cf1bb;
+**v1.0.0 hold-out** (seed 7, run once per release; 50,000 per suite; generator 15, oracle 6; code 3019ac5;
 `benchmarks/r1_holdout.json`, `benchmarks/b0_holdout.json`), realistic / adversarial / shifted:
 
 | Figure | B0 | B0′ | R1 |
 |---|---|---|---|
 | town false-fill | 18.5% / 19.5% / 16.2% | 4.5% / 7.1% / 7.5% | 0.08% / 0.13% / 0.23% |
-| town guess rate | 8.8% / 5.9% / 6.6% | 8.8% / 5.9% / 6.6% | 0.29% / 0.40% / 0.45% |
-| town recall | 68.8% / 51.5% / 64.9% | 80.9% / 59.6% / 71.8% | 90.0% / 88.4% / 83.5% |
+| town guess rate | 8.8% / 5.9% / 6.6% | 8.8% / 5.9% / 6.6% | 0.29% / 0.40% / 0.43% |
+| town recall | 68.8% / 51.5% / 64.9% | 80.9% / 59.6% / 71.8% | 90.0% / 88.4% / 83.3% |
 | barangay recall (R1) | | | 91.1% / 89.3% / 83.6% |
 
-Both baseline files record `package_version` 0.2.0.dev0, since the version was set to 0.2.0
-after the run, and B0's records `git_dirty: true`, from a temporary file the release itself had
-written (`docs/decisions.md`, 22 December, release entry).
+The v1.0.0 run records version 1.0.0 and a clean tree. Against v0.2.0 only the shifted suite
+moved (recall 83.5% to 83.3%, guesses 0.45% to 0.43%), from the leading-number ZIP fix. The
+v0.2.0 files had recorded 0.2.0.dev0 and, for B0, a dirty tree (docs/decisions.md, 22 December).
 
 **Verdict audit** (`benchmarks/verdict_audit.json`, `make audit-verdicts`): development seed 1,
 20,000 cases per suite, pooled. Each (verdict, basis) is scored by whether the town written after

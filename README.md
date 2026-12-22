@@ -15,9 +15,10 @@ barangay: Tagumpay (PSGC 03…)   town: Gabaldon   province: Nueva Ecija   regio
 evidence: named (the town as written, in the written province)        expectation: fill
 ```
 
-> Status: v0.2, alpha. On 150,000 held-out synthetic addresses, R1 puts a wrong town in
-> 0.08% to 0.23% of the towns it fills, against 4.5% to 7.5% for the best baseline, and fills
-> 84% to 90% of the towns the text settles. Hand-checked real addresses come next (v1.0).
+> Status: v1.0. On 150,000 held-out synthetic addresses, R1 puts a wrong town in 0.08% to
+> 0.23% of the towns it fills, against 4.5% to 7.5% for the best baseline, and fills 83% to 90%
+> of the towns the text settles. On 200 hand-checked real addresses its error rate is about
+> 1.3%, too few addresses to show it is under the 2% target (see below).
 
 ## Who this is for
 
@@ -40,7 +41,7 @@ one place:
 | Formatting | `Sampaguita_Ave,_Prk-5,_…` · `ParaÃ±aque` · `BARANGAY 11` (for II) | Separators, encoding damage, OCR |
 | Text that isn't an address | `… \| CONTACT PERSON: … 0917…` · map links · survey notes | Personal data and notes typed into the address field |
 
-## Results (v0.2)
+## Results (v1.0)
 
 Hold-out seed 7, 50,000 synthetic addresses per suite, generator version 15, oracle version 6,
 run once for this release (`make release`; [technical report 02](reports/02_resolver_r1.ipynb)).
@@ -55,7 +56,7 @@ guess is a town filled where the text doesn't say which town is meant.
 | adversarial | B0′ | 7.1% [6.8, 7.4] | 5.9% [5.3, 6.5] | 59.6% |
 | adversarial | **R1** | **0.13% [0.10, 0.17]** | **0.40% [0.27, 0.60]** | **88.4%** |
 | shifted | B0′ | 7.5% [7.2, 7.8] | 6.6% [6.0, 7.4] | 71.8% |
-| shifted | **R1** | **0.23% [0.19, 0.29]** | **0.45% [0.29, 0.68]** | **83.5%** |
+| shifted | **R1** | **0.23% [0.18, 0.29]** | **0.43% [0.28, 0.66]** | **83.3%** |
 
 R1 meets every release target on every suite (wrong towns and guesses under 2% at the upper
 bound, towns filled over 70% at the lower bound). It also fills the barangay on 84% to 91% of
