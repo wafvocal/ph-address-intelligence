@@ -69,7 +69,7 @@ cells = [
    time and guesses on {span(PRIME, "Guess rate")} of ambiguous addresses.
 3. Groups with significantly lower recall (towns resampled, adjusted for the number of groups):
    regions: {flagged(by_region, "region")}; kinds of place: {flagged(by_profile, "profile")};
-   noise: {flagged(by_noise, "noise")}.
+   noise: {flagged(by_noise.assign(noise=by_noise["noise"].str.replace("_", " ").str.replace("zip", "ZIP")), "noise")}.
 {"4. Wrong fills concentrate in " + ", ".join(f"{r.region} ({r.rate:.2%} of fills against {r.rest:.2%})" for r in wrong_hi.itertuples()) + "." if len(wrong_hi) else "4. No testable region gets significantly more wrong fills."}{" " + "; ".join(f"{r.region} has too few towns ({r.towns}) to test, but shows {r.rate:.2%} wrong fills against {r.rest:.2%} elsewhere" for r in wrong_untested.itertuples()) + "." if len(wrong_untested) else ""}
 5. Fills on a named town are right {ev.loc["named", "precision"]:.1%} of the time; fills from
    the ZIP alone, {ev.loc["zip", "precision"]:.1%} ({ev.loc["zip", "fills"]:,} fills). Every
