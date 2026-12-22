@@ -400,3 +400,49 @@ CI doesn't execute report 02.
 - **Left as they are:** a misspelled barangay can be corrected to a one-letter neighbor over the
   true name two letters off (1 of 3,353 fills on a 5,000-case run); "MUNICIPALITY OF CEBU CITY"
   is read as the city; wrong ZIPs are always valid nearby codes, never typos that name no town.
+
+## 22 December 2026: the sign-offs
+
+Five decisions, all signed off on 22 December. Every number they set is listed, with its
+source, in [NUMBERS.md](NUMBERS.md).
+
+1. **The recall floor stays at 70% for v0.2.** R1 clears it by 14 points or more, but a target
+   raised after seeing the results would be a moved goalpost. Gate 2 sets the real-data floor
+   after measuring, on 28 December.
+2. **Site detail is recalibrated** (generator version 14). The sampler's hard-coded rates move
+   to `site:` in `config/synth.yaml`, each divided by the rate ratio measured against
+   Overture's typed lines outside Metro Manila. Outside Metro Manila the ratios are now 1.2
+   (house or lot numbers), 1.2 (puroks, sitios and zones), 1.0 (blocks and lots) and 1.0
+   (subdivisions), from 2.1, 2.4, 4.8 and 4.1. Against PhilHealth's lists, by the odds-ratio
+   rule, 7 of 10 features agree, from 3. (The commit message of 1d74649 says 8; it is 7.)
+   Barangay labels stay as they are, because the sources disagree. The shifted suite keeps the
+   first rates, so a resolver is still tested on heavy site detail.
+3. **Style stays one mix.** The resolver must ignore style, and tests check that formatting
+   doesn't change its answers. A style preset per source is future work.
+4. **R1 is cautious by default.** A town named by a lone part with nothing to back it (no
+   province, Metro Manila, ZIP, barangay of that town, or town wording) goes to a new
+   `review_city_code` column instead of the field. On the PhilHealth calibration half,
+   town-left-out wrong fills fall from 6.3% to 2.1% (95% interval 1.0% to 4.5%) with no right
+   fill lost there; where entries end with their town, recall falls from 86.7% to 73.7%, and
+   all 468 withheld towns are right. A sweep of the older barangay-share guard (0.1, 0.03,
+   0.01, any namesake barangay) found no middle setting: requiring any namesake barangay
+   left 4.7% wrong fills and still cost 6 points of recall. The cost is handled by the review
+   column and by `--permissive` for sources known to end with the town; on synthetic seed 3 it
+   is 3 to 5 points of town recall. A written "TONDO" now matches the district Tondo I/II. The rules the
+   gold set applies to this are fixed in NUMBERS.md, section 9, before it is labeled.
+5. **The wrong-ZIP rate is measured, 3%.** Of 236 ZIPs that end a PhilHealth entry (both
+   halves; this measures the data, not R1), 7 name another town than the listed one: 3.0%,
+   95% interval 1.4% to 6.0%. Counting any four-digit number gave 10.6% on the calibration half, but most of those
+   were house numbers ("2001 DOMINGA STREET"). This replaces "real ZIP fills are right about
+   93% of the time", which came from an earlier R1 and measured R1, not the ZIPs.
+
+Seed 3 (20,000 per suite, generator 14, oracle 5), cautious R1: town false-fill 0.14% /
+0.23% / 0.29%, guess 0.47% / 0.59% / 0.36%, recall 90.1% / 88.8% / 84.2%; review candidates
+right 99.2% / 92.1% / 98.2% (realistic / adversarial / shifted).
+
+Gate 1 after the sign-offs (seed 2, 50,000 per suite, generator 14, oracle 5, R1 cautious, data
+at 038fda0): town false-fill 0.13% to 0.33%, guess 0.31% to 0.46%, recall 84.3% to 90.5%;
+every target holds. With the stricter statistics of report 02, cautious mode's recall cost
+shows as small but significant gaps: addresses that leave the province out (87% against 91%),
+BARMM (87% against 91%), and residential and rural places (90% against 91%). They are where
+lone town names are most common; the withheld towns are in `review_city_code`.

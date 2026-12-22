@@ -149,7 +149,7 @@ class Resolver:
         """`cautious` (the default) withholds a town named by a lone part with nothing to back
         it: no province, Metro Manila, ZIP, barangay of that town, or city wording. Real entries
         often end at the barangay and leave the town out, and such a part is then a barangay or
-        a district, not the town (docs/decisions.md, 23 December). The withheld town goes to
+        a district, not the town (docs/decisions.md, 22 December). The withheld town goes to
         `review_town_code`. Turn it off when every entry is known to end with its town."""
         self.gaz = gaz or load_gazetteer()
         self.cautious = cautious

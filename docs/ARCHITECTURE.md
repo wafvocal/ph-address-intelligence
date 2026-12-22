@@ -34,7 +34,7 @@ Every output row will carry `run_id`, `code_version` (the git SHA), `psgc_editio
 | `ph_address.extract` | done | separate PII, links, notes, old address from the address |
 | `ph_address.normalize` | done | mojibake, form labels, glued words, line breaks |
 | `ph_address.parse` | done | tail-first admin read, head parsing into parts |
-| `ph_address.resolve` | R1 done | candidates, evidence levels (named, named+zip, named+barangay, barangay, zip); fills only what one place explains; barangay within the settled town (numbered names, glued parts, misspellings of up to two letters) |
+| `ph_address.resolve` | R1 done | candidates, evidence levels (named, named+zip, named+barangay, barangay, zip); fills only what one place explains; barangay within the settled town (numbered names, glued parts, misspellings of up to two letters); cautious by default: an unsupported lone town goes to `review_city_code` (`--permissive` to fill it) |
 | `ph_address.verdicts` | planned | check typed values: keep / respell / fill / correct / flag |
 | `ph_address.triage` | planned | route each record by its worst field: ready (with the basis: address-backed or only not contradicted), not verified, needs checking, missing; a review queue grouped by unique address; a verdict counts as ready only if its audited Wilson lower bound clears the adoption bar |
 | `ph_address.io` | done (run report planned) | readers (csv/xlsx/parquet, cp1252), a quarantine file, content-hash record IDs |

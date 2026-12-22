@@ -93,7 +93,8 @@ uv run ph-address evaluate data/dev/realistic/cases.parquet data/dev/b0.parquet 
 uv run ph-address baseline data/dev/realistic/cases.parquet --out data/dev/b0p.parquet --prime
 uv run ph-address ingest my_addresses.csv --column address --out data/ingested
 
-# the resolver, R1
+# the resolver, R1 (cautious: a town named by a lone, unsupported part goes to the
+# review_city_code column; add --permissive when every entry ends with its town)
 uv run ph-address resolve data/dev/realistic/cases.parquet --out data/dev/r1.parquet
 ```
 
@@ -151,6 +152,9 @@ tests/          unit · property-based (Hypothesis) · integration (CLI)
 - [Evaluation protocol](docs/EVALUATION.md): metrics, success criteria, hold-out policy, adoption bar
 - [Data sources](docs/DATA_SOURCES.md): each reference dataset with its version and license
 - [Visual style](docs/VISUAL_STYLE.md): chart rules, chart catalog and colors
+- [Numbers and settings](docs/NUMBERS.md): every number and setting that changes a result,
+  with where it lives and whether it was measured, chosen or assumed
+- [Decisions log](docs/decisions.md): dated decisions and results, including corrections
 - [Decision records](docs/adr/): the reasoning behind design choices
 - [Design reviews](docs/reviews/): independent reviews and what was done about each finding
 

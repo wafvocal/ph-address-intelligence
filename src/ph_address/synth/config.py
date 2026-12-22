@@ -46,7 +46,7 @@ class StyleConfig(_Strict):
 class SiteDetail(_Strict):
     """How much detail below the barangay a case carries, by profile. Not noise: the facts of the
     address. The defaults are the generator's first rates divided by the rate ratios measured
-    against Overture's typed lines outside Metro Manila (docs/decisions.md, 21 and 23 December;
+    against Overture's typed lines outside Metro Manila (docs/decisions.md, 21 and 22 December;
     docs/NUMBERS.md); `DETAILED_SITE` keeps the first rates for the shifted suite."""
 
     commercial_house_no: Probability = 0.33  # first rate 0.7; house numbers 2.1x too common

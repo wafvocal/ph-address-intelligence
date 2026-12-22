@@ -11,8 +11,16 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
   its data and `scripts/score_real.py` scores it on real addresses.
 - `ORACLE_VERSION`, recorded in every run and checked by the gate, so a change in labeling
   rules can't pass as the same benchmark.
-- Wrong ZIPs in the generator (version 13): 5% of written ZIPs are a nearby town's, as a stale
+- Wrong ZIPs in the generator (version 13): some written ZIPs are a nearby town's, as a stale
   or misremembered ZIP would be, so a fill from the ZIP alone can now be wrong in the benchmark.
+  The rate is 3% since version 14, measured on 236 ZIPs that end real PhilHealth entries.
+- R1's cautious mode, the default: a town named by a lone part with nothing to back it goes to
+  a new `review_city_code` column instead of the field; `ph-address resolve --permissive` fills
+  it as before.
+- `docs/NUMBERS.md`: every number and setting in the project, with where it lives and its source.
+- Site detail (generator version 14): the rates of house numbers, blocks and lots,
+  subdivisions, puroks and sitios move into `site:` in `config/synth.yaml`, divided by the rate
+  ratios measured against real typed addresses; the shifted suite keeps the earlier rates.
 - CI executes report 02 on a small gate 1 run of its own.
 ### Changed
 - Labeling (oracle versions 2 and 3, after the blind label review): a misspelled barangay that
