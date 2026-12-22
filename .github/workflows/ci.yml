@@ -108,15 +108,15 @@ jobs:
           enable-cache: true
           python-version: "3.12"
       - run: uv sync --all-groups --all-extras --locked
+      # report 02's data first: gate 1 refuses a tree that report 01 has written to. It is a
+      # small run of its own; the committed text keeps the 50,000-case numbers
+      - run: make gate1 GATE1_SEED=1 GATE1_N=1500 GATE1_OUT="$RUNNER_TEMP/gate1"
       - run: >-
           uv run jupyter nbconvert --to notebook --execute
           reports/01_baseline_benchmark.ipynb --output-dir "$RUNNER_TEMP"
         env:
           PH_REPORT_SEED: "1"
           PH_REPORT_N: "1000"
-      # report 02 on a small gate 1 run of its own (its committed text keeps the 50,000-case
-      # numbers; this only checks that the notebook and its figures still run)
-      - run: make gate1 GATE1_SEED=1 GATE1_N=1500 GATE1_OUT="$RUNNER_TEMP/gate1"
       - run: >-
           uv run jupyter nbconvert --to notebook --execute
           reports/02_resolver_r1.ipynb --output-dir "$RUNNER_TEMP"
