@@ -610,3 +610,12 @@ decides how to proceed. Also corrected:
   above. Rule 4 was added on 23 December while the labels were being made; it governs reporting
   only.
 - The model rater named a town on 5 of the 7 items the human couldn't place.
+
+## 23 December 2026: v1.0 ships with gate 2 not shown
+
+The project owner decided to release v1.0 with the real-data target reported as not shown
+(about 1.3%, 95% upper bound 5.1%, on 200 hand-checked addresses), rather than label about 200
+more first. Showing the target would take roughly 200 more error-free addresses from the named
+and barangay strata; that is future work. Everything else for v1.0 stands: the synthetic
+targets on the hold-out, the gold set's case for cautious mode, and the independent agreement
+with the model rater. The hold-out seed runs once more, for this release, on the code shipped.
