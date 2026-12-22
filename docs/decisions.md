@@ -551,3 +551,15 @@ bootstrap (2,000 draws) for pool-weighted rates.
   in fc31ff2 after scoring; the figures above are for the sealed, unfixed R1, and the gold set
   can't confirm the fix. The fifth wrong fill names both Naga, Cebu and Naga, Camarines Sur.
 - **Gate 2** (the real-data target) is set by the project owner from these figures.
+
+## 23 December 2026: gate 2, the real-data target
+
+Signed off by the project owner after the gold set was scored. The real-data target judges the
+default use: R1 in cautious mode on the typed address line, with the same bar as on synthetic
+data, an upper 95% bound under 2% for wrong town fills, weighted to the whole source. There is
+no real-data recall floor, since Overture's typed lines mostly leave the town out, so recall
+there measures the source more than R1.
+
+**Gate 2 passes:** 0.5% [0.2, 0.9] on the gold set (sealed R1, before fc31ff2). Recorded as
+context, not targets: typed line plus locality field, cautious, 1.2% [0.1, 3.3]; the same in
+permissive mode, 4.0% [0.5, 10.5], which would fail, and is why permissive stays opt-in.

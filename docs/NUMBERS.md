@@ -20,6 +20,7 @@ Kinds of number:
 | Town false-fill ceiling | upper 95% bound < 2% | `eval/gate.py` `CEILINGS` | policy | A wrong town costs 49 times a blank (below), which puts the break-even precision at 98%. |
 | Town guess-rate ceiling | upper 95% bound < 2% | `eval/gate.py` `CEILINGS` | policy | Same bar for fills where the text doesn't say which town. |
 | Town recall floor | lower 95% bound ≥ 70% | `eval/gate.py` `FLOORS` | policy | Stops a resolver that fills nothing from passing. Kept at 70% for v0.2 on 22 December 2026 although R1 clears it by far: a target raised after seeing results would be moved goalposts. The real-data floor is set at gate 2, after measuring. |
+| Real-data target (gate 2) | upper 95% bound < 2% of wrong town fills, pool-weighted, cautious R1 on the typed line; no real-data recall floor | [decisions.md](decisions.md), 23 December | policy, set after measuring | The gold set gives 0.5% [0.2, 0.9]: passes. Recall on typed lines mostly measures how often a source writes the town. |
 | Cost of a wrong value | 49 (a blank costs 1) | `eval/gate.py` `COST_WRONG` | assumption | A failed visit against a two-minute lookup. Replace with the measured cost of a manual lookup ([EVALUATION.md](EVALUATION.md), "Rule adoption bar"). |
 | Rule adoption bar | precision lower bound ≥ 98% | [EVALUATION.md](EVALUATION.md), `triage.py` `ADOPTION_BAR` | policy | 49 / (49 + 1). Triage counts a verdict as ready only when its audited accuracy clears it. |
 
