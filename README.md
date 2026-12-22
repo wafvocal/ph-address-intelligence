@@ -12,11 +12,12 @@ region, and when the text doesn't settle a field, it leaves the field blank and 
 "PRK 2, BRGY TAGUMPAY, MUNICIPALITY OF GABALDON, 3131, NUEVA ECIJA, PHILIPPINES,"
         ↓   ph-address resolve (R1)
 barangay: Tagumpay (PSGC 03…)   town: Gabaldon   province: Nueva Ecija   region: III
-evidence: town written + its province + its ZIP        expectation: fill
+evidence: named (the town as written, in the written province)        expectation: fill
 ```
 
-> Status: v0.2 in development, alpha. The synthetic benchmark, the evaluation tools, two
-> baselines and the evidence-based resolver R1 work today; report 02 compares them.
+> Status: v0.2, alpha. On 150,000 held-out synthetic addresses, R1 puts a wrong town in
+> 0.08% to 0.23% of the towns it fills, against 4.5% to 7.5% for the best baseline, and fills
+> 84% to 90% of the towns the text settles. Hand-checked real addresses come next (v1.0).
 
 ## Who this is for
 
@@ -39,44 +40,56 @@ one place:
 | Formatting | `Sampaguita_Ave,_Prk-5,_…` · `ParaÃ±aque` · `BARANGAY 11` (for II) | Separators, encoding damage, OCR |
 | Text that isn't an address | `… \| CONTACT PERSON: … 0917…` · map links · survey notes | Personal data and notes typed into the address field |
 
-## Results so far
+## Results (v0.2)
 
-The first resolver is B0, an exact-match baseline: it accepts a town when one comma-separated
-part is exactly a town name in the written province. The figures are 50,000 synthetic addresses
-per suite on the hold-out seed (7), generator version 3 (tag
-[`bench-holdout-g3`](https://github.com/wafvocal/ph-address-intelligence/tree/bench-holdout-g3)
-reproduces them; the generator has moved on since, and the next release re-runs them), with 95%
-Wilson intervals. The guess
-rate is the share of addresses whose town the text doesn't settle that still got a town.
+Hold-out seed 7, 50,000 synthetic addresses per suite, generator version 15, oracle version 6,
+run once for this release (`make release`; [technical report 02](reports/02_resolver_r1.ipynb)).
+Town figures with 95% Wilson intervals. "Wrong" is the share of filled towns that are wrong; a
+guess is a town filled where the text doesn't say which town is meant.
 
-| Suite | Field | Precision | False-fill rate | Recall | Guess rate |
-|---|---|---|---|---|---|
-| realistic | town | 81.3% [81.0, 81.7] | 18.6% [18.2, 19.0] | 73.4% | 9.2% [8.2, 10.4] |
-| realistic | barangay | 97.6% | 2.4% | 63.6% | 0.8% |
-| realistic | province | 97.9% | 2.1% | 91.8% | 5.3% |
-| adversarial | town | 80.7% [80.3, 81.2] | 19.1% [18.7, 19.6] | 54.6% | 6.9% [6.2, 7.5] |
-| shifted | town | 83.8% [83.4, 84.2] | 16.1% [15.7, 16.5] | 71.2% | 10.6% [9.7, 11.5] |
+| Suite | Resolver | Wrong towns | Guesses | Towns filled, of those the text settles |
+|---|---|---|---|---|
+| realistic | B0 (exact match) | 18.6% [18.2, 19.0] | 8.8% [7.8, 9.8] | 68.8% |
+| realistic | B0′ (B0 without its flaw) | 4.5% [4.3, 4.7] | 8.8% [7.8, 9.8] | 80.9% |
+| realistic | **R1** | **0.08% [0.05, 0.11]** | **0.29% [0.15, 0.55]** | **90.0%** |
+| adversarial | B0′ | 7.1% [6.8, 7.4] | 5.9% [5.3, 6.5] | 59.6% |
+| adversarial | **R1** | **0.13% [0.10, 0.17]** | **0.40% [0.27, 0.60]** | **88.4%** |
+| shifted | B0′ | 7.5% [7.2, 7.8] | 6.6% [6.0, 7.4] | 71.8% |
+| shifted | **R1** | **0.23% [0.19, 0.29]** | **0.45% [0.29, 0.68]** | **83.5%** |
 
-The intervals treat every address as independent, which holds for this generator's mix of
-places but not for claims about places in general. Addresses from the same town or province
-share their names, and B0's main error (reading a province as a town) works province by
-province. Resampling whole towns puts the realistic town false-fill rate between 15.6% and
-21.9%; resampling whole provinces puts it between 9.2% and 28.0%, about 24 times the width
-shown here. The release targets are judged on this generator, not on places in general.
+R1 meets every release target on every suite (wrong towns and guesses under 2% at the upper
+bound, towns filled over 70% at the lower bound). It also fills the barangay on 84% to 91% of
+addresses that settle it, with 0.02% or fewer wrong. The adversarial suite holds only ambiguous
+place names; the shifted suite doubles every noise rate, adds a province-first layout and
+heavier site detail.
 
-The adversarial suite holds only ambiguous place names, and the shifted suite doubles every
-noise rate and adds a province-first layout. CI checks every push against a separate
-development benchmark (`benchmarks/b0_dev.json`, seed 1), case by case, so the hold-out seed is
-only used for releases.
+![R1 against the baselines](reports/figures/r1_error_rates.png)
 
-![Most wrong towns come from provinces that share a town's name](reports/figures/b0_false_fill_by_name_kind.png)
+**On real addresses** (PhilHealth's facility lists, scored against each listed town;
+`scripts/measure_real.py`): with the full address, 0.0% to 0.2% wrong fills and 94% of towns
+filled. Entries that leave the town out are R1's weak spot: 1.8% wrong fills on the half not
+used to design the rule (upper bound 4.2%), so by default R1 sends a lone, unsupported town name
+to a review column instead of filling it. A hand-checked gold set of 200 real addresses is the
+next test.
 
-On the realistic suite, 90% of B0's wrong towns are a province read as the town of the same
-name. Towns in such provinces are filled wrongly about 56% of the time. Most of that is one
-flaw in B0 itself, so the resolver will also be compared with B0′ (B0 without that flaw) and
-an external tool, not just B0. The full analysis is in
-[technical report 01](reports/01_baseline_benchmark.ipynb), and the targets are in the
-[evaluation protocol](docs/EVALUATION.md#success-criteria-for-v02).
+**What the numbers can't show:** the generator, the labels and the resolver were written by the
+same author, so their blind spots can agree; a blind human review of 300 labels found agreement
+on 88% (κ 0.69), about as often as two people agree with each other.
+
+### Decisions in brief
+
+- **A blank beats a wrong answer.** A wrong town is priced at 49 blanks, which puts the bar for
+  any rule that fills a value at 98% precision ([EVALUATION.md](docs/EVALUATION.md)).
+- **Labels come from the text alone.** A field is `fill`, `either` or `abstain` depending on
+  what a careful reader could conclude; filling an ambiguous field counts as a guess even when
+  it happens to be right.
+- **Synthetic data is calibrated to real data.** Site detail and the wrong-ZIP rate are measured
+  on real entries; every other rate is listed as an assumption in
+  [NUMBERS.md](docs/NUMBERS.md), with its source.
+- **Districts are out of scope.** A Manila district counts as the City of Manila; other
+  districts are left blank.
+- **The hold-out seed runs once per release**; development uses other seeds, and each one used
+  to tune is recorded ([decisions.md](docs/decisions.md)).
 
 ## Quick start
 

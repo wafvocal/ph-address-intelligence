@@ -52,6 +52,22 @@ wrong_hi = wrong_by_region[wrong_by_region["differs"] & (wrong_by_region["rate"]
 wrong_untested = wrong_by_region[wrong_by_region["untested_gap"] & (wrong_by_region["rate"] > wrong_by_region["rest"])]
 ev = evidence.set_index("evidence")
 seed, n, oracle = MANIFEST["seed"], f"{MANIFEST['n']:,}", MANIFEST.get("oracle_version")
+HOLDOUT = bool(MANIFEST.get("holdout"))
+SEEDS_NOTE = (
+    "These figures are on the hold-out seed (7), used once, for this release. The development\n"
+    "  seeds were used while building R1, and an unused seed (8) confirmed the targets\n"
+    "  beforehand (docs/decisions.md)."
+    if HOLDOUT
+    else "The development seeds, including this one, were used while building R1; an unused\n"
+    "  seed (8) confirms the targets for the current generator and R1 (docs/decisions.md), and\n"
+    "  the hold-out seed runs once, at release."
+)
+SEED_KIND = "hold-out seed" if HOLDOUT else "development seed"
+STATUS = (
+    "v0.2 release results, on the hold-out seed, run once (`make release`)"
+    if HOLDOUT
+    else "development results; the hold-out runs once, at release"
+)
 cells = [
     md(f"""# Technical report 02: R1 fills a wrong town {span("R1", "False-fill rate", 2)} of the time; the fairest baseline, {span(PRIME, "False-fill rate")}
 
@@ -59,8 +75,8 @@ cells = [
 |---|---|
 | Resolver under test | R1, rules with evidence levels (`ph-address resolve`) |
 | Baselines | B0, exact match; B0\u2032, exact match without its province-as-town flaw |
-| Data | development seed {seed}, {n} synthetic addresses per suite, generator version {MANIFEST["generator_version"]}, oracle version {oracle} (`make gate1`, commit {MANIFEST.get("git_commit", "?")[:7]}) |
-| Status | development results; the hold-out runs once, at the v0.2 release |
+| Data | {SEED_KIND} {seed}, {n} synthetic addresses per suite, generator version {MANIFEST["generator_version"]}, oracle version {oracle} (commit {MANIFEST.get("git_commit", "?")[:7]}) |
+| Status | {STATUS} |
 
 ## Summary
 
@@ -185,7 +201,7 @@ The disagreements, sorted by cause:
 So the review found one real class of oracle error and one design gap, both fixed, and no case where the
 benchmark demands a fill a careful reader would refuse.
 """),
-    md("""## 6. Limits
+    md(f"""## 6. Limits
 
 - Synthetic data from a generator, an oracle and a resolver written by the same author: their
   blind spots can agree. The blind label review found one such class (misspelled barangays,
@@ -193,9 +209,7 @@ benchmark demands a fill a careful reader would refuse.
 - The generator's wrong-ZIP rate rests on 227 real ZIPs (interval 0.5% to 3.8%), and every
   wrong ZIP is a valid code near the true one; real wrong ZIPs can be far off (4213 for Ragay),
   and ZIP typos that name no town aren't generated.
-- The development seeds, including this one, were used while building R1; an unused seed (8)
-  confirms the targets for the current generator and R1 (docs/decisions.md), and the hold-out
-  seed runs once, at release.
+- {SEEDS_NOTE}
 - The oracle and R1 now apply the same rules in places (correcting a misspelling by at most two
   letters, reading "MUNICIPALITY OF"), so the benchmark can't grade those rules; the gold set
   of real addresses can.

@@ -481,3 +481,14 @@ lone town names are most common; the withheld towns are in `review_city_code`.
   90.2% / 88.6% / 83.9%; barangay false-fill 0.01% / 0.02% / 0.00%, recall 91.3% / 89.4% /
   83.9%; review candidates right 97.9% / 88.4% / 98.2% (realistic / adversarial / shifted).
   Every target holds.
+
+## 22 December 2026: release v0.2.0
+
+`make release` ran once on the hold-out seed (7), 50,000 addresses per suite, generator 15,
+oracle 6, code at d3cf1bb. R1 (cautious): town false-fill 0.08% / 0.13% / 0.23%, guess rate
+0.29% / 0.40% / 0.45%, recall 90.0% / 88.4% / 83.5% (realistic / adversarial / shifted); every
+release target is met (`ph-address gate --targets`). B0′: false-fill 4.5% / 7.1% / 7.5%. R1's
+run is recorded in `benchmarks/r1_holdout.json`, B0's in `benchmarks/b0_holdout.json`, and
+report 02 is rebuilt from it. The B0 manifests say `git_dirty: true` because the release had
+just written `r1_holdout.json`; the code was d3cf1bb in both. The release now writes both
+baselines at the end.

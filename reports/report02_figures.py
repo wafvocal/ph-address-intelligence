@@ -21,7 +21,8 @@ from ph_address.viz import charts  # noqa: E402
 from ph_address.viz import compare_charts as cc  # noqa: E402
 
 N = f"{MANIFEST['n']:,}"
-SRC = (f"Source: ph-address-intelligence synthetic benchmark, development seed {MANIFEST['seed']}, "
+SRC = (f"Source: ph-address-intelligence synthetic benchmark, "
+       f"{'hold-out' if MANIFEST.get('holdout') else 'development'} seed {MANIFEST['seed']}, "
        f"{N} addresses per suite, oracle version {MANIFEST.get('oracle_version')}")
 SRC_R = SRC.replace(f"{N} addresses per suite", f"realistic suite, {N} addresses")
 PRIME = "B0\u2032"

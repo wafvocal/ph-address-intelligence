@@ -4,6 +4,12 @@ Notable changes go here, in the [Keep a Changelog](https://keepachangelog.com/en
 format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.2.0] - 2026-12-22
+Hold-out results (seed 7, 50,000 per suite, generator 15, oracle 6): R1 town false-fill 0.08% /
+0.13% / 0.23%, guess rate 0.29% / 0.40% / 0.45%, recall 90.0% / 88.4% / 83.5% (realistic /
+adversarial / shifted), every release target met; `benchmarks/r1_holdout.json`, report 02.
+
 ### Added
 - R1, the evidence-based resolver (`ph-address resolve`, `ph_address.resolve`), and the parser
   it reads with (`ph_address.parse`). Each fill records its evidence; a field is filled only when
