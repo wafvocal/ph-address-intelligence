@@ -43,6 +43,30 @@ class StyleConfig(_Strict):
     )
 
 
+class SiteDetail(_Strict):
+    """How much detail below the barangay a case carries, by profile. Not noise: the facts of the
+    address. The defaults are the generator's first rates divided by the rate ratios measured
+    against Overture's typed lines outside Metro Manila (docs/decisions.md, 21 and 23 December;
+    docs/NUMBERS.md); `DETAILED_SITE` keeps the first rates for the shifted suite."""
+
+    commercial_house_no: Probability = 0.33  # first rate 0.7; house numbers 2.1x too common
+    residential_block_lot: Probability = 0.10  # first rate 0.5; blocks and lots 4.8x
+    residential_house_no: Probability = 0.42  # when no block and lot; first rate 1.0
+    residential_subdivision: Probability = 0.15  # first rate 0.6; subdivisions 4.1x
+    rural_purok: Probability = 0.29  # first rate 0.7; puroks, sitios and zones 2.4x
+    rural_sitio: Probability = 0.125  # first rate 0.3
+
+
+DETAILED_SITE = {  # the generator's first rates, about 2 to 5 times real site detail
+    "commercial_house_no": 0.7,
+    "residential_block_lot": 0.5,
+    "residential_house_no": 1.0,
+    "residential_subdivision": 0.6,
+    "rural_purok": 0.7,
+    "rural_sitio": 0.3,
+}
+
+
 class ContentNoise(_Strict):
     """Changes to *what* is written. These can make a field unrecoverable."""
 
@@ -58,7 +82,9 @@ class ContentNoise(_Strict):
     town_short_form: Probability = 0.3  # QUEZON CITY -> QC, GENERAL SANTOS -> GENSAN
     repeated_part: Probability = 0.02  # the town written twice: "..., LIPA CITY, BATANGAS, LIPA"
     old_address: Probability = 0.01  # a labeled previous address: "(OLD ADDRESS: LIPA, BATANGAS)"
-    wrong_zip: Probability = 0.05  # a written ZIP that is a nearby town's (stale or misremembered)
+    # a written ZIP that is a nearby town's: 7 of 236 ZIPs ending real PhilHealth entries disagree
+    # with the listed town, 3.0% (95% interval 1.4% to 6.0%; docs/NUMBERS.md)
+    wrong_zip: Probability = 0.03
 
 
 class SurfaceNoise(_Strict):
@@ -113,6 +139,7 @@ class StaffConfig(_Strict):
 class SynthConfig(_Strict):
     sampling: SamplingConfig = SamplingConfig()
     style: StyleConfig = StyleConfig()
+    site: SiteDetail = SiteDetail()
     content: ContentNoise = ContentNoise()
     surface: SurfaceNoise = SurfaceNoise()
     staff: StaffConfig = StaffConfig()
@@ -144,8 +171,10 @@ class SynthConfig(_Strict):
 
     def shifted(self) -> SynthConfig:
         """The distribution-shift variant: every noise rate doubled (capped at 1), a different
-        case mix, more minimal entries, and a layout with the province first."""
+        case mix, more minimal entries, a layout with the province first, and the generator's
+        first, heavier site detail (`DETAILED_SITE`)."""
         data = self.scaled(2).model_dump()
+        data["site"] = dict(DETAILED_SITE)
         data["surface"].update(upper=0.35, lower=0.15)
         data["style"] = {
             "weights": {"formal": 0.35, "form_export": 0.15, "minimal": 0.3, "reversed": 0.2}

@@ -277,6 +277,14 @@ def baseline(
 def resolve(
     cases: Annotated[Path, typer.Argument(help="cases.parquet from `synth`.", **EXISTING_FILE)],
     out: Annotated[Path, typer.Option(help="Predictions parquet.")],
+    permissive: Annotated[
+        bool,
+        typer.Option(
+            "--permissive",
+            help="Fill a town named by a lone part with nothing to back it; use only when every "
+            "entry is known to end with its town.",
+        ),
+    ] = False,
 ) -> None:
     """Run the resolver (R1): fill a field only when the evidence leaves one place."""
     from ph_address.eval.gate import cases_fingerprint
@@ -284,11 +292,12 @@ def resolve(
 
     with _input_errors():
         frame, manifest = _read_cases(cases)
-        resolver = Resolver()
+        resolver = Resolver(cautious=not permissive)
         predictions = resolver.resolve_frame(frame)
         out.parent.mkdir(parents=True, exist_ok=True)
         provenance = {
             "resolver": resolver.name,
+            "cautious": resolver.cautious,
             "package_version": __version__,
             "cases": cases_fingerprint(frame),
             **{

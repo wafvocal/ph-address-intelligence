@@ -103,7 +103,7 @@ def test_manifest_records_the_code_state() -> None:
 
 def test_a_wrong_zip_is_a_real_zip_of_another_town(realistic: Generator) -> None:
     checked = 0
-    for index in range(3000):
+    for index in range(6000):
         truth, written, rendered, _expect, _staff = realistic.build(index)
         if "wrong_zip" not in written.ops:
             continue
@@ -118,7 +118,7 @@ def test_a_wrong_zip_is_a_real_zip_of_another_town(realistic: Generator) -> None
 
 
 def test_some_written_zips_are_wrong(realistic: Generator) -> None:
-    built = [realistic.build(index)[1] for index in range(3000)]
+    built = [realistic.build(index)[1] for index in range(6000)]
     written = [w for w in built if w.zip_code]
     wrong = sum("wrong_zip" in w.ops for w in written)
-    assert 0.02 < wrong / len(written) < 0.09
+    assert 0.01 < wrong / len(written) < 0.06  # the configured rate is 3%

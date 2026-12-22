@@ -98,6 +98,7 @@ class GoldSampler:
 
     def _site(self, rng: random.Random, profile: str) -> dict[str, str | None]:
         site: dict[str, str | None] = {}
+        rates = self.config.site
         street_name = rng.choice(vocab.STREET_NAMES)
         if profile == "commercial":
             if rng.random() < 0.6:
@@ -115,26 +116,27 @@ class GoldSampler:
                     f"{rng.choice(vocab.ESTABLISHMENT_NAMES)} "
                     f"{rng.choice(vocab.ESTABLISHMENT_TYPES)}"
                 )
-            site["house_no"] = str(rng.randint(1, 9999)) if rng.random() < 0.7 else None
+            if rng.random() < rates.commercial_house_no:
+                site["house_no"] = str(rng.randint(1, 9999))
             site["street"] = f"{street_name} {_pick(rng, vocab.STREET_TYPES)}"
         elif profile == "residential":
-            if rng.random() < 0.5:
+            if rng.random() < rates.residential_block_lot:
                 site["block_lot"] = rng.choice(vocab.BLOCK_LOT_FORMS).format(
                     b=rng.randint(1, 40), lot=rng.randint(1, 60)
                 )
                 if rng.random() < 0.4:
                     site["phase"] = rng.choice(vocab.PHASE_FORMS).format(n=rng.randint(1, 5))
-            else:
+            elif rng.random() < rates.residential_house_no:
                 site["house_no"] = str(rng.randint(1, 999))
-            if rng.random() < 0.6:
+            if rng.random() < rates.residential_subdivision:
                 name = rng.choice(vocab.VIRTUES + vocab.TREES_FLOWERS)
                 site["subdivision"] = f"{name} {_pick(rng, vocab.SUBDIVISION_TYPES)}"
             if rng.random() < 0.8:
                 site["street"] = f"{street_name} {_pick(rng, vocab.STREET_TYPES)}"
         else:  # rural
-            if rng.random() < 0.7:
+            if rng.random() < rates.rural_purok:
                 site["purok"] = rng.choice(vocab.PUROK_FORMS).format(n=rng.randint(1, 9))
-            if rng.random() < 0.3:
+            if rng.random() < rates.rural_sitio:
                 site["sitio"] = rng.choice(vocab.SITIO_FORMS).format(
                     name=rng.choice(vocab.TREES_FLOWERS)
                 )

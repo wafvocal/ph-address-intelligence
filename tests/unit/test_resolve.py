@@ -77,8 +77,6 @@ def test_a_zip_must_agree_with_a_written_town_it_cannot_read(resolver: Resolver)
     [
         ("TONDO, MANILA", "City of Manila"),
         ("123 RIZAL ST, MALATE, MANILA", "City of Manila"),
-        ("PASIG", "City of Pasig"),
-        ("LAS PIÑAS", "City of Las Piñas"),
         ("Q.C.", "Quezon City"),
         ("12 MABINI ST, GEN. SANTOS", "City of General Santos"),
         ("STA. ANA, BULACAN, BULACAN", "Bulacan"),
@@ -164,3 +162,24 @@ def test_a_number_alone_would_have_chosen_manila(resolver: Resolver) -> None:
     assert manila in towns
     assert resolver._with_barangay(towns, "2", labeled=True) == [manila]
     assert resolver.resolve("GOMEZ STREET, BRGY. 2, SAN NICOLAS").town_code is None
+
+
+@pytest.mark.parametrize(
+    ("text", "town"), [("PASIG", "City of Pasig"), ("LAS PIÑAS", "City of Las Piñas")]
+)
+def test_a_lone_name_is_withheld_for_review_unless_permissive(
+    gaz: Gazetteer, resolver: Resolver, text: str, town: str
+) -> None:
+    """Cautious (the default): nothing backs a lone name, which on real entries is often a
+    barangay or district of a town left out, so it goes to review instead of the field."""
+    found = resolver.resolve(text)
+    assert found.town_code is None
+    assert found.review_town_code is not None
+    assert gaz.towns[found.review_town_code].name == town
+    assert _town(Resolver(gaz, cautious=False), text) == town
+
+
+def test_a_lone_name_with_support_is_filled_when_cautious(resolver: Resolver) -> None:
+    assert _town(resolver, "TONDO, MANILA") == "City of Manila"  # a district of the city
+    assert _town(resolver, "12 RIZAL ST, LIPA CITY") == "City of Lipa"  # city wording
+    assert _town(resolver, "BRGY SAN CARLOS, LIPA") == "City of Lipa"  # its own barangay

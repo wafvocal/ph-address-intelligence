@@ -50,6 +50,7 @@ SHORT_FORMS = {
 SHORT_FORMS_COMPACT = {form.replace(" ", ""): city for form, city in SHORT_FORMS.items()}
 BARANGAY_SHARE = 0.1  # see _likely_a_barangay
 _CITY_WORDING = re.compile(r"^CITY OF\s|\sCITY$")
+_DISTRICT_NUMBER = re.compile(r"(?:\s+[IVX0-9/]+)+$")
 _TOWN_WORDING = re.compile(r"^MUNICIPALITY OF\s+")
 ZIP_TOWN_MATCH = 85  # how close a misspelled written town must be to the ZIP's town (0-100)
 _BRACKET = re.compile(r"\s*\([^)]*\)")
@@ -136,13 +137,22 @@ class Resolution:
     barangay_code: str | None
     province: str | None
     evidence: str  # how the town was settled, or "none"
+    # a town that a lone name points to but that was withheld (cautious mode, or a name that is
+    # also a common barangay's): for a reviewer to confirm, never a fill
+    review_town_code: str | None = None
 
 
 class Resolver:
     name = "R1"
 
-    def __init__(self, gaz: Gazetteer | None = None) -> None:
+    def __init__(self, gaz: Gazetteer | None = None, cautious: bool = True) -> None:
+        """`cautious` (the default) withholds a town named by a lone part with nothing to back
+        it: no province, Metro Manila, ZIP, barangay of that town, or city wording. Real entries
+        often end at the barangay and leave the town out, and such a part is then a barangay or
+        a district, not the town (docs/decisions.md, 23 December). The withheld town goes to
+        `review_town_code`. Turn it off when every entry is known to end with its town."""
         self.gaz = gaz or load_gazetteer()
+        self.cautious = cautious
         self.manila = next(
             (t for t in self.gaz.towns.values() if t.name == "City of Manila"), None
         )
@@ -246,8 +256,10 @@ class Resolver:
             return False
         if self._with_barangay([town], part):
             return True
+        # "TONDO", "TONDO I" and "TONDO 2" all name the district Tondo I/II
+        written = _compact(_DISTRICT_NUMBER.sub("", part))
         return town is self.manila and any(
-            t.is_manila_district and _compact(t.name) == _compact(part)
+            t.is_manila_district and _compact(_DISTRICT_NUMBER.sub("", t.name)) == written
             for t in self.gaz.towns.values()
         )
 
@@ -283,7 +295,7 @@ class Resolver:
     def _resolve(self, parsed: Parsed) -> Resolution:
         province = self.provinces.get(_compact(parsed.province)) if parsed.province else None
         metro = bool(parsed.region and _METRO.match(key(parsed.region)))
-        town, evidence = None, "none"
+        town, evidence, withheld = None, "none", None
         if parsed.town:
             named = self._towns_named(parsed.town)
             if province:
@@ -310,7 +322,18 @@ class Resolver:
                     # a lone name that is also a barangay's elsewhere ("..., SAN PEDRO"): real
                     # entries often end at the barangay and leave the town out, so unless the
                     # ZIP or a barangay of that town backs it, it stays blank
-                    named = []
+                    withheld, named = only, []
+                elif self.cautious and not (
+                    zip_says == only
+                    or self._part_of(only, parsed.barangay)
+                    or self._find_barangay(only, parsed)  # "... BRGY: SIDEM, GATTARAN"
+                    or _CITY_WORDING.search(parsed.town)
+                    or _TOWN_WORDING.search(parsed.town)
+                    or SHORT_FORMS_COMPACT.get(_compact(parsed.town))
+                ):
+                    # cautious: nothing backs the lone name, so it may be a barangay or district
+                    # of a town left out; a reviewer confirms it
+                    withheld, named = only, []
             if len(named) == 1:
                 town, evidence = named[0], "named"
             elif len(named) > 1:
@@ -358,6 +381,7 @@ class Resolver:
             barangay_code=barangay,
             province=town.province if town else province,
             evidence=evidence,
+            review_town_code=withheld.code if withheld and not town else None,
         )
 
     def _find_barangay(self, town: Town, parsed: Parsed) -> str | None:
@@ -418,6 +442,7 @@ class Resolver:
                     "pred_barangay_code": found.barangay_code,
                     "pred_province": found.province,
                     "evidence": found.evidence,
+                    "review_city_code": found.review_town_code,
                 }
             )
         return pd.DataFrame(rows)

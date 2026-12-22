@@ -9,6 +9,13 @@ style:
     formal: 0.55
     form_export: 0.2
     minimal: 0.25
+site:  # detail below the barangay, calibrated to real typed addresses (docs/NUMBERS.md)
+  commercial_house_no: 0.33
+  residential_block_lot: 0.1
+  residential_house_no: 0.42
+  residential_subdivision: 0.15
+  rural_purok: 0.29
+  rural_sitio: 0.125
 content:
   typo_town: 0.03
   typo_barangay: 0.05
@@ -22,6 +29,7 @@ content:
   town_short_form: 0.3
   repeated_part: 0.02
   old_address: 0.01
+  wrong_zip: 0.03
 surface:
   upper: 0.6
   lower: 0.05

@@ -126,6 +126,6 @@ charts.save(cc.dot_ranking(
     # room on the left for the lowest interval's label
     lower=math.floor((float(evidence["low"].min()) - 0.02) * 100) / 100, labels_left=True,
     subtitle="Precision of R1's town fills on the realistic suite, by evidence, 95% intervals",
-    source="ZIP-only precision rests on the generator's assumed rate of wrong ZIPs (5% of those "
-           "written); on real data ZIP fills are right about 93% of the time.\n" + SRC_R),
+    source="ZIP-only precision mostly restates the generator's rate of wrong ZIPs (3% of those "
+           "written, measured on 236 real ZIPs).\n" + SRC_R),
     "reports/figures/r1_evidence.png")
