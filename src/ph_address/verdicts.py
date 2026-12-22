@@ -1,19 +1,26 @@
 """Value checking: a verdict on a town typed by hand, set against what the address says.
 
 A data team usually has a town column typed by staff next to the free-text address. Each row
-gets one verdict on that column:
+gets one verdict on that column, with its basis:
 
-- `keep`: the typed town is the one the address settles (address-backed), or the address
-  settles no town and the typed town is a real town it doesn't contradict (not contradicted);
-- `respell`: as keep, but written another way than PSGC writes it;
+- `keep`: the typed town is the one the address settles, written exactly as PSGC writes it
+  (address-backed); or the address settles no town and the typed town is a real town it
+  doesn't contradict (not contradicted);
+- `respell`: as keep, but written another way ("LIPA CITY" for City of Lipa, a Manila district
+  for the City of Manila);
 - `fill`: nothing was typed, and the address settles the town (address-backed);
-- `correct`: the address settles a different town than the one typed (address-backed);
+- `correct`: the address settles a town the typed value doesn't name: another town, a name
+  that isn't this town's ("QUEZON" for Quezon City: towns are named Quezon), or no town
+  (address-backed);
 - `flag`: nothing settles it: nothing typed and no town in the address, a typed value that is
   no town or names several, or one the address contradicts without settling another.
 
 "Not contradicted" means R1 left the town blank and the typed town is consistent with what was
 written: its province, if one was read, and R1's review candidate, if there is one. Such a keep
-rests on the typist alone, which `basis` says, so triage can treat it apart.
+rests on the typist alone, which `basis` says, so triage treats it apart.
+
+Typed values are read like R1 reads a town part: city wording ("CITY OF X", "X CITY") names a
+city only, "MUNICIPALITY OF X" a municipality only.
 """
 
 from __future__ import annotations
@@ -30,6 +37,8 @@ from ph_address.text import key
 VERDICTS = ("keep", "respell", "fill", "correct", "flag")
 ADDRESS_BACKED, NOT_CONTRADICTED, NO_BASIS = "address-backed", "not contradicted", "none"
 _CITY_WORDS = re.compile(r"^CITY OF\s+|\s+CITY$")
+_MUNICIPALITY = re.compile(r"^MUNICIPALITY OF\s+")
+_DISTRICT_NUMBER = re.compile(r"(?:\s+[IVX0-9]+(?:\s*/\s*[IVX0-9]+)*)+$")  # "TONDO I/II"
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,27 +54,44 @@ class TownChecker:
     def __init__(self, resolver: Resolver | None = None) -> None:
         self.resolver = resolver or Resolver()
         self.gaz: Gazetteer = self.resolver.gaz
-        # every way PSGC writes a town, folded -> the city-level towns it names; and each
-        # city's exact names (Manila's include its districts')
+        # every way PSGC writes a town, folded -> the city-level towns it names; a Manila
+        # district names the City of Manila, with or without its numbers ("TONDO")
+        # by_name: names as PSGC writes them (a city's name with its wording, a town's base
+        # name); by_city: a city's name without "CITY" ("LIPA"), used only when no town is
+        # named that way, so "QUEZON" is the towns named Quezon, not Quezon City
         self.by_name: dict[str, list[Town]] = {}
-        self.exact_names: dict[str, set[str]] = {}
+        self.by_city: dict[str, list[Town]] = {}
+        self.official: dict[str, str] = {}  # city code -> its PSGC name, upper case
         for town in self.gaz.towns.values():
             city = self.resolver.city(town)
-            for name in {key(town.name), _CITY_WORDS.sub("", key(town.name)), key(town.base)}:
-                found = self.by_name.setdefault(name, [])
-                if city not in found:
-                    found.append(city)
-            self.exact_names.setdefault(city.code, set()).add(town.name.upper())
+            names = {key(town.name)}
+            if town.is_manila_district:
+                names.add(_DISTRICT_NUMBER.sub("", key(town.name)))
+            elif not town.is_city:
+                names.add(key(town.base))
+            for index, keys in (
+                (self.by_name, names),
+                (self.by_city, {_CITY_WORDS.sub("", key(town.name))}),
+            ):
+                if index is self.by_city and not town.is_city:
+                    continue
+                for name in keys:
+                    found = index.setdefault(name, [])
+                    if city not in found:
+                        found.append(city)
+            if not town.is_manila_district:
+                self.official[city.code] = town.name.upper()
 
-    def _typed_towns(self, typed: str) -> list[Town]:
+    def typed_towns(self, typed: str) -> list[Town]:
         """The city-level towns a typed value can name (several for a shared name)."""
-        return self.by_name.get(_CITY_WORDS.sub("", key(typed)), []) or self.by_name.get(
-            key(typed), []
-        )
-
-    def _exact(self, typed: str, town: Town) -> bool:
-        """Written exactly as PSGC names it, or one of its districts (case aside)."""
-        return typed.strip().upper() in self.exact_names.get(town.code, set())
+        folded = key(typed)
+        if _MUNICIPALITY.search(folded):
+            name = _MUNICIPALITY.sub("", folded)
+            return [t for t in self.by_name.get(name, []) if not t.is_city]
+        if _CITY_WORDS.search(folded):
+            name = _CITY_WORDS.sub("", folded)
+            return list(self.by_city.get(name, []))
+        return list(self.by_name.get(folded, []) or self.by_city.get(folded, []))
 
     def check(self, address: object, typed: object) -> Verdict:
         found = self.resolver.resolve(address)
@@ -78,11 +104,11 @@ class TownChecker:
             if settled:
                 return Verdict("fill", ADDRESS_BACKED, settled.code)
             return Verdict("flag", NO_BASIS, None)
-        candidates = self._typed_towns(typed)
+        candidates = self.typed_towns(typed)
         if settled:
-            if settled in candidates:
-                verdict = "keep" if self._exact(typed, settled) else "respell"
-                return Verdict(verdict, ADDRESS_BACKED, settled.code)
+            if settled in candidates:  # a shared name ("SAN JOSE") the address settles
+                exact = typed.upper() == self.official.get(settled.code)
+                return Verdict("keep" if exact else "respell", ADDRESS_BACKED, settled.code)
             return Verdict("correct", ADDRESS_BACKED, settled.code)
         if len(candidates) != 1:
             return Verdict("flag", NO_BASIS, None)  # no town, or a name several towns share
@@ -92,21 +118,22 @@ class TownChecker:
         )
         if contradicted:
             return Verdict("flag", NO_BASIS, None)
-        verdict = "keep" if self._exact(typed, only) else "respell"
-        return Verdict(verdict, NOT_CONTRADICTED, only.code)
+        exact = typed.upper() == self.official.get(only.code)
+        return Verdict("keep" if exact else "respell", NOT_CONTRADICTED, only.code)
 
     def check_frame(
         self, frame: pd.DataFrame, address: str = "text", typed: str = "staff_town"
     ) -> pd.DataFrame:
-        rows = []
-        for record_id, text, value in zip(frame.index, frame[address], frame[typed], strict=True):
-            v = self.check(text, value)
-            rows.append(
-                {
-                    "row": record_id,
-                    "verdict": v.verdict,
-                    "basis": v.basis,
-                    "town_code": v.town_code,
-                }
-            )
-        return pd.DataFrame(rows).set_index("row")
+        """One verdict per row, in the frame's row order and with its index."""
+        verdicts = [
+            self.check(text, value)
+            for text, value in zip(frame[address], frame[typed], strict=True)
+        ]
+        return pd.DataFrame(
+            {
+                "verdict": [v.verdict for v in verdicts],
+                "basis": [v.basis for v in verdicts],
+                "town_code": [v.town_code for v in verdicts],
+            },
+            index=frame.index,
+        )

@@ -1,0 +1,66 @@
+{
+  "provenance": {
+    "seed": 1,
+    "n_per_suite": 20000,
+    "suites": 3,
+    "generator_version": "15",
+    "oracle_version": "6",
+    "git_commit": "c9d73ed2d76055c57227d2c30122ab4d3dbde838"
+  },
+  "pairs": [
+    {
+      "verdict": "correct",
+      "basis": "address-backed",
+      "rows": 7658,
+      "accuracy": 0.9922956385479237,
+      "low": 0.9891761184334174,
+      "high": 0.9945210704760568,
+      "cleared": true
+    },
+    {
+      "verdict": "fill",
+      "basis": "address-backed",
+      "rows": 5304,
+      "accuracy": 0.9979260935143288,
+      "low": 0.9955020243263808,
+      "high": 0.9990450256886796,
+      "cleared": true
+    },
+    {
+      "verdict": "keep",
+      "basis": "address-backed",
+      "rows": 29153,
+      "accuracy": 0.9999656982128768,
+      "low": 0.9996965926534189,
+      "high": 0.99999612292926,
+      "cleared": true
+    },
+    {
+      "verdict": "keep",
+      "basis": "not contradicted",
+      "rows": 8087,
+      "accuracy": 0.8517373562507728,
+      "low": 0.8410095884957893,
+      "high": 0.8618601709098939,
+      "cleared": false
+    },
+    {
+      "verdict": "respell",
+      "basis": "address-backed",
+      "rows": 2348,
+      "accuracy": 0.9991482112436116,
+      "low": 0.9955068230543151,
+      "high": 0.9998390004107651,
+      "cleared": true
+    },
+    {
+      "verdict": "respell",
+      "basis": "not contradicted",
+      "rows": 494,
+      "accuracy": 0.9412955465587044,
+      "low": 0.9067852955978766,
+      "high": 0.9635429753509066,
+      "cleared": false
+    }
+  ]
+}

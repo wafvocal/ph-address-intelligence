@@ -112,3 +112,25 @@ def test_check_writes_verdicts_and_groups(tmp_path: Path) -> None:
     frame = pd.read_parquet(checked)
     assert {"case_id", "verdict", "basis", "town_code", "group"} <= set(frame.columns)
     assert set(frame["group"]) <= {"ready", "not verified", "needs checking", "missing"}
+
+
+def test_check_runs_on_a_real_file_without_truth(tmp_path: Path) -> None:
+    import pandas as pd
+
+    rows = tmp_path / "rows.csv"
+    pd.DataFrame(
+        {
+            "address": [
+                "123 RIZAL ST, BRGY SAN CARLOS, LIPA CITY, BATANGAS",
+                "PUROK 2, SAN ISIDRO",
+            ],
+            "town": ["", "San Isidro"],
+        }
+    ).to_csv(rows, index=False)
+    out = tmp_path / "checked.parquet"
+    result = runner.invoke(
+        app, ["check", str(rows), "--out", str(out), "--address", "address", "--typed", "town"]
+    )
+    assert result.exit_code == 0, result.output
+    assert pd.read_parquet(out)["verdict"].tolist() == ["fill", "flag"]
+    assert "own audit" not in result.output  # no truth, no audit of this file
