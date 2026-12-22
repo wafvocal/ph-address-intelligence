@@ -269,7 +269,16 @@ not on real staff.
 | keep, not contradicted | 8,087 | 85.2% | never (rests on the typist alone) |
 | respell, not contradicted | 494 | 94.1% | never |
 
-## 11. Real-data figures quoted elsewhere
+## 11. Gold set results (23 December 2026)
+
+Scored once by the rules in section 9 (`docs/decisions.md`, 23 December, has the table).
+Cautious R1 on the typed line: 5 of 116 wrong fills, pool-weighted 0.5% [0.2, 0.9]. Rule 1: 16 of
+37 withheld towns wrong, so cautious stays the default. Rule 2: 17 of 19 candidates right where
+the line names its town, below the bar. Rule 4: same true town as the model rater on 193 of 193,
+κ 0.88 on whether the town is written. Postcode field: 8 of 144 wrong, 5.6% [2.8, 10.6],
+overlapping the measured rate, so `wrong_zip` stays at 1.3%.
+
+## 12. Real-data figures quoted elsewhere
 
 | Figure | Value | Source |
 |---|---|---|

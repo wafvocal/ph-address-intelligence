@@ -519,3 +519,35 @@ baselines at the end.
   01's text quoted generator 3 figures and a noise-chart title its own table contradicted, and
   now gives the hold-out figures with a computed title; EVALUATION.md's table gives the v0.2.0
   hold-out for B0 and R1; NUMBERS.md records the release figures and the verdict audit.
+
+## 23 December 2026: the gold set
+
+The hand-checked gold set was labeled on 23 December, three days early, and scored once by the
+rules fixed in NUMBERS.md, section 9, before labeling. 200 entries from Overture's business
+listings (scoring half, never used to diagnose R1), drawn in strata by R1's outcome on the typed
+line and weighted back to the pool. The human labeler found the true town for 193 (7 can't
+tell), reading each entry first and checking with references afterward. R1's sealed answers
+matched R1 at scoring time on all 200. Intervals are Wilson for counts and a stratified
+bootstrap (2,000 draws) for pool-weighted rates.
+
+| R1 on the gold set | Wrong fills (count) | Pool-weighted wrong fills | Pool-weighted recall |
+|---|---|---|---|
+| typed line, cautious (default) | 5 of 116, 4.3% | 0.5% [0.2, 0.9] | 8.8% |
+| typed line + locality field, cautious | 7 of 123, 5.7% | 1.2% [0.1, 3.3] | 27.9% [16.8, 39.3] |
+| typed line + locality field, permissive | 10 of 174, 5.7% | 4.0% [0.5, 10.5] | 76.1% [64.2, 87.4] |
+
+- **Rule 1, cautious mode stays the default:** 16 of the 37 towns cautious mode withheld were
+  wrong (43%, [29, 59]), so filling them, as permissive mode does, misses the target.
+- **Rule 2:** where the typed line names its town, withheld candidates were right 17 of 19
+  (89.5%, [68.6, 97.1]), far from the 98% that would justify recommending `--permissive`.
+- **Rule 4, the model rater:** labeled blind; the human labels were made without seeing it.
+  Same true town on 193 of 193 (lower bound 98.0%); "is the town written in the line?" agreed on
+  93% (κ 0.88). Reported as agreement with a model rater, not a second human.
+- **Wrong-ZIP check:** 8 of 144 postcodes in Overture's postcode field name another town than the
+  true one, 5.6% [2.8, 10.6]. The interval overlaps the measured 0.5% to 3.8%, so by the rule
+  the generator's rate stands.
+- **A bug the gold set found:** four of R1's five wrong fills read a leading unit or house number
+  as a ZIP ("4213, F CASTRO ST"), through the reverse reading for province-first entries. Fixed
+  in fc31ff2 after scoring; the figures above are for the sealed, unfixed R1, and the gold set
+  can't confirm the fix. The fifth wrong fill names both Naga, Cebu and Naga, Camarines Sur.
+- **Gate 2** (the real-data target) is set by the project owner from these figures.

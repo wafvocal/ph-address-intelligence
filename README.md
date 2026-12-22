@@ -70,8 +70,10 @@ heavier site detail.
 filled. Entries that leave the town out are R1's weak spot: 1.8% wrong fills on the half not
 used to design that rule (upper bound 4.2%; both halves were used to diagnose earlier fixes, so
 these figures are optimistic), so by default R1 sends a lone, unsupported town name
-to a review column instead of filling it. A hand-checked gold set of 200 real addresses is the
-next test.
+to a review column instead of filling it. **On a hand-checked gold set** of 200 real business
+addresses (Overture), cautious R1 got 5 of 116 typed-line towns wrong, 0.5% [0.2, 0.9] weighted to
+the whole source; four of the five were a bug, since fixed, that read a leading house number as a
+ZIP. The towns cautious mode withholds were wrong 43% of the time, which is why it withholds them.
 
 **What the numbers can't show:** the generator, the labels and the resolver were written by the
 same author, so their blind spots can agree; a blind human review of 300 labels (generator 11, oracle 2 to
