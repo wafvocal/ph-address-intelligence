@@ -24,6 +24,7 @@ the same author as the generator's, which is a shared blind spot to keep in mind
 
 from __future__ import annotations
 
+import dataclasses
 import re
 from collections import defaultdict
 from dataclasses import dataclass
@@ -290,6 +291,9 @@ class Resolver:
             reverse = self._resolve(parse(", ".join(reversed(text.split(", ")))))
             if reverse.town_code is not None:
                 return reverse
+            if found.review_town_code is None and reverse.review_town_code is not None:
+                # neither reading settles a town; keep the reverse reading's candidate for review
+                return dataclasses.replace(found, review_town_code=reverse.review_town_code)
         return found
 
     def _resolve(self, parsed: Parsed) -> Resolution:
@@ -326,7 +330,7 @@ class Resolver:
                 elif self.cautious and not (
                     zip_says == only
                     or self._part_of(only, parsed.barangay)
-                    or self._find_barangay(only, parsed)  # "... BRGY: SIDEM, GATTARAN"
+                    or self._find_barangay(only, parsed, correct=False)  # "BRGY: SIDEM, GATTARAN"
                     or _CITY_WORDING.search(parsed.town)
                     or _TOWN_WORDING.search(parsed.town)
                     or SHORT_FORMS_COMPACT.get(_compact(parsed.town))
@@ -384,12 +388,13 @@ class Resolver:
             review_town_code=withheld.code if withheld and not town else None,
         )
 
-    def _find_barangay(self, town: Town, parsed: Parsed) -> str | None:
+    def _find_barangay(self, town: Town, parsed: Parsed, correct: bool = True) -> str | None:
         """The one barangay of the town the text names, tried from the surest reading to the
         least sure: the barangay part as written; the part after a barangay label, or a barangay
         glued to the part before it or to the town ("PEACE STREET GUADALUPE", "ASTURIAS JOLO");
         then the barangay part with up to two letters corrected. A name the town's barangays
-        share stops the search with a blank."""
+        share stops the search with a blank. `correct=False` skips the correction (as support
+        for a lone town name, only a barangay written exactly counts)."""
         index = self.barangays.get(town.code, {})
 
         def codes(text: str, labeled: bool) -> set[str]:
@@ -414,6 +419,8 @@ class Resolver:
             found = codes(text, is_labeled)
             if found:
                 return found.pop() if len(found) == 1 else None
+        if not correct:
+            return None
         typed = _barangay_key(parsed.barangay) if parsed.barangay else ""
         if len(typed) < MIN_FUZZY_LENGTH or any(char.isdigit() for char in typed):
             return None  # numbered names differ by one digit: never corrected
