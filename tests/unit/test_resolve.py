@@ -227,3 +227,11 @@ def test_a_number_that_opens_the_entry_is_not_a_zip(resolver: Resolver, text: st
     """Found by the gold set: the reverse reading put a leading unit or house number at the end,
     where a ZIP sits, and filled that ZIP's town."""
     assert resolver.resolve(text).town_code is None
+
+
+def test_what_the_leading_number_rule_keeps_and_gives_up(resolver: Resolver) -> None:
+    """The trade-off of fc31ff2, pinned: a written town and a lone ZIP still settle the town; a
+    province-first entry whose only evidence is a leading ZIP no longer does."""
+    assert _town(resolver, "4217, BATANGAS, LIPA CITY") == "City of Lipa"  # the town is written
+    assert _town(resolver, "4217") == "City of Lipa"  # one part: read as it stands
+    assert resolver.resolve("4217, BATANGAS, SITIO MALINIS").town_code is None
