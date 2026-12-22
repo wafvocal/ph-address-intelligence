@@ -36,8 +36,9 @@ from ph_address.synth.sampler import Truth
 # corrected to the nearest barangay name the other parts allow, never to the true one, and
 # "MUNICIPALITY OF" names a municipality only; 5: a misspelled town is corrected the same way,
 # to the nearest town name, never to the true one, and the barangay is known only in the town
-# the reader lands on.
-ORACLE_VERSION = "5"
+# the reader lands on; 6: a lone province name is doubted only when a town of that name lies in
+# another province.
+ORACLE_VERSION = "6"
 # the most letters a careful reader corrects in a misspelled town or barangay name
 MAX_BARANGAY_EDITS = 2
 
@@ -409,9 +410,14 @@ class Oracle:
         provinces = {self.gaz.towns[code].province for code in codes}
         stated, alone = self._stated_province(written)
         if stated is not None:
-            # the part read as the province: plain, unless it stands alone and is also a town's
-            # name ("..., ISABELA" may be the City of Isabela), or Metro Manila contradicts it
-            named_like_town = alone and stated in self.cities_by_name
+            # the part read as the province: plain, unless it stands alone and is also the name
+            # of a town in another province ("..., ISABELA" may be the City of Isabela, in
+            # Basilan; "..., BULACAN" is Bulacan province either way), or Metro Manila
+            # contradicts it
+            named_like_town = alone and any(
+                self.province_key.get(city) != stated
+                for city in self.cities_by_name.get(stated, set())
+            )
             province = EITHER if self._metro_written(written) or named_like_town else FILL
         elif town == FILL:
             province = FILL

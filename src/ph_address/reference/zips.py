@@ -57,6 +57,12 @@ def build_zip_index(gaz: Gazetteer) -> ZipIndex:
     unmatched = 0
     for zip_code, entry in sorted(raw.items()):
         wanted = town_key(_entry_town_name(entry))
+        locations: list[dict[str, str]] = entry.get("locations", [])  # type: ignore[assignment]
+        places = {town_key(_entry_town_name(location)) for location in locations}
+        if not entry.get("city") and len(places) > 1:
+            # one ZIP for several towns ("Capalonga / Jose Panganiban"): it names no single town
+            unmatched += 1
+            continue
         pool: list[Town]
         if entry.get("province") == "NCR":
             pool = ncr_towns

@@ -114,11 +114,11 @@ def test_a_wrong_zip_is_a_real_zip_of_another_town(realistic: Generator) -> None
         assert realistic.oracle.city(town) != truth.city_code
         assert written.zip_code in rendered.text
         checked += 1
-    assert checked > 20
+    assert checked > 10  # about 1.3% of written ZIPs
 
 
 def test_some_written_zips_are_wrong(realistic: Generator) -> None:
     built = [realistic.build(index)[1] for index in range(6000)]
     written = [w for w in built if w.zip_code]
     wrong = sum("wrong_zip" in w.ops for w in written)
-    assert 0.01 < wrong / len(written) < 0.06  # the configured rate is 3%
+    assert 0.004 < wrong / len(written) < 0.03  # the configured rate is 1.3%

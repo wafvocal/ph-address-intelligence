@@ -183,3 +183,33 @@ def test_a_lone_name_with_support_is_filled_when_cautious(resolver: Resolver) ->
     assert _town(resolver, "TONDO, MANILA") == "City of Manila"  # a district of the city
     assert _town(resolver, "12 RIZAL ST, LIPA CITY") == "City of Lipa"  # city wording
     assert _town(resolver, "BRGY SAN CARLOS, LIPA") == "City of Lipa"  # its own barangay
+
+
+def test_cautious_mode_counts_only_real_support(gaz: Gazetteer, resolver: Resolver) -> None:
+    # support: a ZIP of that town, city wording, a short form
+    assert _town(resolver, "12 RIZAL ST, PASIG, 1600") == "City of Pasig"
+    assert _town(resolver, "12 RIZAL ST, PASIG CITY") == "City of Pasig"
+    assert _town(resolver, "12 RIZAL ST, QC") == "Quezon City"
+    # a misspelled barangay is not support: only one written exactly
+    found = resolver.resolve("SAN CARLSO, LIPA")
+    assert found.town_code is None
+    assert found.review_town_code is not None
+    # a place inside Manila that isn't one of its districts doesn't back "MANILA"
+    assert resolver.resolve("STA. MESA, MANILA").review_town_code == resolver.manila.code
+
+
+def test_the_reverse_reading_keeps_its_review_candidate(resolver: Resolver) -> None:
+    found = resolver.resolve("CAINTA, 5372 DEL PILAR DRIVE, TRIPLE A BAKERY, UNIT 1778")
+    assert found.town_code is None
+    assert found.review_town_code is not None
+
+
+def test_resolve_frame_has_a_review_column(gaz: Gazetteer) -> None:
+    import pandas as pd
+
+    cases = pd.DataFrame({"case_id": ["a", "b"], "text": ["PASIG", "12 RIZAL ST, PASIG CITY"]})
+    cautious = Resolver(gaz).resolve_frame(cases)
+    assert cautious["pred_city_code"].isna().tolist() == [True, False]
+    assert cautious["review_city_code"].notna().tolist() == [True, False]
+    permissive = Resolver(gaz, cautious=False).resolve_frame(cases)
+    assert permissive["pred_city_code"].notna().all()

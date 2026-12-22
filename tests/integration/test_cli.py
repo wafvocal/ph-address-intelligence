@@ -71,3 +71,28 @@ def test_evaluate_rejects_an_unknown_breakdown_column(tmp_path: Path) -> None:
     )
     assert result.exit_code == 2
     assert "--by can't use nope" in result.output
+
+
+def test_resolve_records_whether_it_was_cautious(tmp_path: Path) -> None:
+    import json
+
+    import pandas as pd
+
+    out = tmp_path / "cases"
+    assert (
+        runner.invoke(app, ["synth", "--n", "200", "--seed", "3", "--out", str(out)]).exit_code
+        == 0
+    )
+    filled = {}
+    for flags, name in (([], "cautious"), (["--permissive"], "permissive")):
+        preds = tmp_path / f"{name}.parquet"
+        result = runner.invoke(
+            app, ["resolve", str(out / "cases.parquet"), "--out", str(preds), *flags]
+        )
+        assert result.exit_code == 0, result.output
+        provenance = json.loads((tmp_path / f"{name}.parquet.provenance.json").read_text())
+        assert provenance["cautious"] is (name == "cautious")
+        frame = pd.read_parquet(preds)
+        assert "review_city_code" in frame.columns
+        filled[name] = frame["pred_city_code"].notna().sum()
+    assert filled["permissive"] >= filled["cautious"]

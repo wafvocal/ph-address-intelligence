@@ -29,7 +29,7 @@ content:
   town_short_form: 0.3
   repeated_part: 0.02
   old_address: 0.01
-  wrong_zip: 0.03
+  wrong_zip: 0.013
 surface:
   upper: 0.6
   lower: 0.05

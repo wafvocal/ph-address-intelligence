@@ -65,11 +65,30 @@ def _apostrophe_words() -> frozenset[str]:
     return frozenset(word.upper() for name in names for word in name.split() if "'" in word)
 
 
+@cache
+def _enye_words() -> frozenset[str]:
+    """Upper-case words with an Ñ in PSGC names, for an Ñ lost to "?" next to a consonant
+    (SAG?AY), which the vowel rule below leaves alone."""
+    from ph_address.reference.gazetteer import load_gazetteer
+
+    gaz = load_gazetteer()
+    names = [b.name for b in gaz.barangays.values()] + [t.name for t in gaz.towns.values()]
+    return frozenset(
+        word.upper() for name in names for word in name.split() if "Ñ" in word.upper()
+    )
+
+
+_ANY_LOST = re.compile(r"(?<=[A-Za-z])\?(?=[A-Za-z])")
+
+
 def _restore(match: re.Match[str]) -> str:
     word = match.group(0)
     as_apostrophe = _LOST_LETTER.sub("'", word)
     if "?" in word and as_apostrophe.upper() in _apostrophe_words():
         return as_apostrophe
+    as_enye = _ANY_LOST.sub("Ñ", word)
+    if "?" in word and as_enye.upper() in _enye_words():
+        return _ANY_LOST.sub(lambda m: "ñ" if word[m.end() : m.end() + 1].islower() else "Ñ", word)
     return _LOST_LETTER.sub(lambda m: "ñ" if word[m.end() : m.end() + 1].islower() else "Ñ", word)
 
 

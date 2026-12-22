@@ -51,9 +51,13 @@ class SiteDetail(_Strict):
 
     commercial_house_no: Probability = 0.33  # first rate 0.7; house numbers 2.1x too common
     residential_block_lot: Probability = 0.10  # first rate 0.5; blocks and lots 4.8x
-    residential_house_no: Probability = 0.42  # when no block and lot; first rate 1.0
+    # when there's no block and lot; first rate 1.0. Solved with the line above so that a number
+    # (block and lot, or house) appears 1/2.1 as often: 0.10 + 0.90 x = 0.476, x = 0.42
+    residential_house_no: Probability = 0.42
     residential_subdivision: Probability = 0.15  # first rate 0.6; subdivisions 4.1x
-    rural_purok: Probability = 0.29  # first rate 0.7; puroks, sitios and zones 2.4x
+    # puroks, sitios and zones were 2.4x; each draw is divided by 2.4, which cuts their union
+    # (0.79 to 0.38) by only 2.1x, so a ratio of about 1.2 is left, as gate 0 shows
+    rural_purok: Probability = 0.29  # first rate 0.7
     rural_sitio: Probability = 0.125  # first rate 0.3
 
 
@@ -82,9 +86,9 @@ class ContentNoise(_Strict):
     town_short_form: Probability = 0.3  # QUEZON CITY -> QC, GENERAL SANTOS -> GENSAN
     repeated_part: Probability = 0.02  # the town written twice: "..., LIPA CITY, BATANGAS, LIPA"
     old_address: Probability = 0.01  # a labeled previous address: "(OLD ADDRESS: LIPA, BATANGAS)"
-    # a written ZIP that is a nearby town's: 7 of 236 ZIPs ending real PhilHealth entries disagree
-    # with the listed town, 3.0% (95% interval 1.4% to 6.0%; docs/NUMBERS.md)
-    wrong_zip: Probability = 0.03
+    # a written ZIP that is another town's: 3 of 227 ZIPs ending real PhilHealth entries name
+    # another town than the listed one, 1.3% (95% interval 0.5% to 3.8%; scripts/measure_real.py)
+    wrong_zip: Probability = 0.013
 
 
 class SurfaceNoise(_Strict):
@@ -172,7 +176,8 @@ class SynthConfig(_Strict):
     def shifted(self) -> SynthConfig:
         """The distribution-shift variant: every noise rate doubled (capped at 1), a different
         case mix, more minimal entries, a layout with the province first, and the generator's
-        first, heavier site detail (`DETAILED_SITE`)."""
+        first, heavier site detail (`DETAILED_SITE`), which replaces any `site:` given in the
+        configuration."""
         data = self.scaled(2).model_dump()
         data["site"] = dict(DETAILED_SITE)
         data["surface"].update(upper=0.35, lower=0.15)

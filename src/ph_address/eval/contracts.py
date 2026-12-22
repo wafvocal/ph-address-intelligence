@@ -9,8 +9,10 @@ A predictions table has one row per case with these columns, all text or blank:
 | `pred_barangay_code` | a 10-digit PSGC barangay code, or blank |
 | `pred_province` | a province name spelled as in PSGC, or blank (Metro Manila has none) |
 
-Anything else is an error, raised before scoring: a scorer that silently treats a missing
-column, a missing case or a number-typed code as a blank would publish wrong numbers.
+Any other departure from these columns is an error, raised before scoring: a scorer that
+silently treats a missing column, a missing case or a number-typed code as a blank would publish
+wrong numbers. Extra columns are allowed and not scored, such as R1's `evidence` and
+`review_city_code` (a town withheld for review, never a fill).
 """
 
 from __future__ import annotations
