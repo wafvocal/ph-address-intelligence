@@ -319,3 +319,41 @@ Open from the review, not done today: the misspelled-barangay rule reads the tru
 instead of checking that the misspelling is closest to one barangay; the oracle and R1 check
 the ZIP against a written town slightly differently; the generator should write wrong ZIPs;
 CI doesn't execute report 02.
+
+## 22 December 2026: the review's open items
+
+- **The misspelled-barangay rule no longer reads the truth** (oracle version 4). A misspelled
+  barangay is corrected to the nearest barangay name among the towns the other parts allow and
+  the written province (every name, if neither is written), at most two letters off and with no
+  tie. The town is `either` only if that correction points to the true town. A test swaps the
+  true barangay for another of the same town and checks that no town label changes; it fails
+  under version 3. On development seed 3 (20,000 cases per suite) 4, 8 and 15 town labels go
+  from `either` to `abstain`.
+- **"MUNICIPALITY OF" names a municipality only**, in the oracle and in R1, as city wording
+  names a city. R1 didn't read the wording at all before, and missed every such town.
+- **The generator writes wrong ZIPs** (version 13): 5% of written ZIPs are replaced by one of
+  the five nearest ZIP codes that belongs to another town, as a stale or misremembered ZIP would
+  be. The rate is an assumption: real data puts ZIP-only fills at about 93% right. On seed 3,
+  R1's ZIP-only fills are now wrong 2.9%, 6.0% and 8.8% of the time (realistic, adversarial,
+  shifted), where before they couldn't be wrong.
+- **The oracle's and R1's ZIP checks.** Before the wrong ZIPs, R1 never filled a town from the
+  ZIP where the oracle said to leave it blank (seed 3, all suites), so the two checks agreed
+  wherever it mattered. With wrong ZIPs, R1 now refuses a ZIP whose town disagrees with a
+  written part that is plainly a town ("CITY OF CGAYAN DE ORO, 9001"). A plain name doesn't
+  veto the ZIP: on the PhilHealth calibration half such names are barangays and districts
+  ("ZONE 7, POBLACION, ILAOD, 4410"), and vetoing them lost 14 right fills to avoid 1 wrong one.
+- **Rejected: blanking a lone town when its barangay is only another town's.** It removed 7
+  of the 19 wrong street-only fills on the calibration half (mostly "BRGY. UNGKA, JARO", Jaro
+  district of Iloilo City), but cost 4.7 points of recall with the town listed, because real
+  barangay names often differ from PSGC's ("CENTRO 3", "DISTRICT II", "NOVALICHES").
+- **Street-only false fills stay open.** On the calibration half, R1 gives 6.6% wrong fills
+  with the town left out (19 of 286), unchanged by today's fixes. Seven are Jaro, which the
+  district decision of 21 December leaves out of scope. Both PhilHealth halves have been used
+  to diagnose, so the gold set decides whether the street-only layout gets its own threshold.
+- **Results, development seed 3, 20,000 cases per suite, generator 13, oracle 4**, R1 before
+  and after today's changes: town false-fill 0.21% to 0.15% (realistic), 0.48% to 0.41%
+  (adversarial), 0.66% to 0.53% (shifted); recall 90.5% to 92.5%, 88.0% to 90.4%, 84.4% to
+  86.4%; guess rate 0.48%, 0.58% to 0.54%, and 0.69%. The PhilHealth figures don't change:
+  no real entry writes "MUNICIPALITY OF".
+- **CI runs report 02** on a gate 1 run of 1,500 cases per suite (seed 1), so a change that
+  breaks the notebook fails on the push. The committed text keeps the 50,000-case numbers.

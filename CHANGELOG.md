@@ -11,9 +11,15 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
   its data and `scripts/score_real.py` scores it on real addresses.
 - `ORACLE_VERSION`, recorded in every run and checked by the gate, so a change in labeling
   rules can't pass as the same benchmark.
+- Wrong ZIPs in the generator (version 13): 5% of written ZIPs are a nearby town's, as a stale
+  or misremembered ZIP would be, so a fill from the ZIP alone can now be wrong in the benchmark.
+- CI executes report 02 on a small gate 1 run of its own.
 ### Changed
 - Labeling (oracle versions 2 and 3, after the blind label review): a misspelled barangay that
   points to one town makes the town `either`, and so does a ZIP the written province agrees with.
+- Labeling (oracle version 4): a misspelled barangay is corrected to the nearest barangay name
+  the other parts allow (at most two letters off, and no tie), never to the true one; and
+  "MUNICIPALITY OF" names a municipality only, as city wording names a city.
 - `ph-address ingest` (`ph_address.io`): reads CSV, XLSX and Parquet as text, detects the
   encoding, quarantines rows that can't be an address, gives content-hash record IDs.
 - `ph_address.extract` and `ph_address.normalize`: separate contacts, links, notes, landmarks and
@@ -53,6 +59,9 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 - `ph_address.eval.plots`, replaced by `ph_address.viz`.
 
 ### Fixed
+- R1 read no town written as "MUNICIPALITY OF BAUAN"; it now does, as a municipality only.
+- R1 no longer fills the ZIP's town when the text names another town it can't read
+  ("CITY OF CGAYAN DE ORO, 9001").
 - The oracle's labels come from the text alone: it no longer uses the truth to decide which
   written part is the town. A town that only the order convention singles out is `either`
   for every place that could have produced the text, so a resolver following the convention
