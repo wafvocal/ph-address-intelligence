@@ -226,6 +226,11 @@ field, so most typed lines leave it out: in a random 20,000, R1 finds no town in
    can't happen, so the gold set reports the figure and the advice waits for a larger sample.
 3. **Rates over the whole pool** (false fills, recall) are weighted by stratum; counts within a
    stratum are not, since each stratum is a simple random sample.
+4. **A second rater.** A model rater labeled the same 200 entries blind on 23 December, without
+   the resolver's answers, using PSGC and the entries' own fields, and its labels stay sealed
+   until the human labels are done. Agreement between the two is reported with Cohen's κ, as a
+   model rater, never as a second human. Where they disagree, the human label stands unless
+   the disagreement is settled against PSGC or another source, as in the label review.
 
 **Wrong-ZIP rate.** Set to the measured 1.3% (section 5). Overture keeps postcodes in a
 separate field, so the gold set checks that field instead: the share of postcodes, among those
