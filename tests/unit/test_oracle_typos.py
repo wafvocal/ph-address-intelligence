@@ -156,3 +156,17 @@ def test_the_town_label_of_a_misspelled_barangay_does_not_read_the_true_barangay
         assert generator.oracle.expect(swapped, written).town == expect.town
         checked += 1
     assert checked > 50
+
+
+def test_a_misspelled_town_is_corrected_to_the_nearest_name_never_to_the_true_one(
+    oracle: Oracle,
+) -> None:
+    """Found by the 22 December review: the correction used the true town's name."""
+    near_two = Written(style="minimal", town_status="typo", town_text="BTUAN")  # BATUAN, BAUAN
+    assert oracle.nearest_town(near_two) is None
+    far = Written(style="minimal", town_status="typo", town_text="SOO. TIMAS")  # 4 letters off
+    assert oracle.nearest_town(far) is None
+    in_province = Written(
+        style="formal", town_status="typo", town_text="BAYMBANG", province="Pangasinan"
+    )
+    assert oracle.nearest_town(in_province) == "BAYAMBANG"  # Bambang is in Nueva Vizcaya

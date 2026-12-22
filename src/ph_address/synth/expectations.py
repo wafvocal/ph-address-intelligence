@@ -34,9 +34,11 @@ from ph_address.synth.sampler import Truth
 # 1: generator version 12 as first released; 2: a misspelled barangay that points to one town;
 # 3: a ZIP the written province agrees with names the town; 4: a misspelled barangay is
 # corrected to the nearest barangay name the other parts allow, never to the true one, and
-# "MUNICIPALITY OF" names a municipality only.
-ORACLE_VERSION = "4"
-# the most letters a careful reader corrects in a misspelled barangay name
+# "MUNICIPALITY OF" names a municipality only; 5: a misspelled town is corrected the same way,
+# to the nearest town name, never to the true one, and the barangay is known only in the town
+# the reader lands on.
+ORACLE_VERSION = "5"
+# the most letters a careful reader corrects in a misspelled town or barangay name
 MAX_BARANGAY_EDITS = 2
 
 FILL, EITHER, ABSTAIN = "fill", "either", "abstain"
@@ -94,6 +96,10 @@ class Oracle:
             city = self.city(gaz.towns[bgy.town_code])
             self.bgy_full_keys[city][oracle_keys.barangay_with_bracket(bgy.name)] += 1
         self.province_names = {key for key in self.province_key.values() if key}
+        self.town_keys_by_province: dict[str, set[str]] = defaultdict(set)
+        for city, name in self.name_key.items():
+            self.town_keys_by_province[self.province_key[city]].add(name)
+        self.all_town_keys = set(self.name_key.values())
         self.bgy_keys_by_province: dict[str, set[str]] = defaultdict(set)
         for city, keys in self.bgy_keys.items():
             self.bgy_keys_by_province[self.province_key.get(city, "")].update(keys)
@@ -273,7 +279,7 @@ class Oracle:
         )
         return free, positional
 
-    def _town_label(self, truth: Truth, written: Written) -> tuple[str, set[str]]:
+    def _town_label(self, truth: Truth, written: Written) -> tuple[str, set[str], str | None]:
         """The town's label, from the text alone (the same text gets the same label whatever
         place produced it):
 
@@ -286,17 +292,20 @@ class Oracle:
         """
         town_key = None
         if written.town_status == "typo":
-            # recoverable only if the corrected name would settle the town
-            town_key = self.name_key.get(truth.city_code, "")
+            # recoverable only if the corrected name would settle the town. The correction is
+            # the nearest town name in the written province (or anywhere, with none written),
+            # never the true one; "" (unreadable) when none is near enough or two are as near
+            town_key = self.nearest_town(written) or ""
         free, positional = self.readings(written, town_key)
         settled_label = FILL if written.town_status == "exact" else EITHER
+        landed: str | None = None  # the town a reader who fills it would land on
         if free == {truth.city_code}:
-            town = settled_label
+            town, landed = settled_label, truth.city_code
             if town == FILL and self.metro_conflict(written, free):
                 # the other parts settle the town but "Metro Manila" contradicts them
                 town = EITHER
         elif truth.city_code in free and len(positional) == 1:
-            town = EITHER
+            town, landed = EITHER, next(iter(positional))  # maybe not the true town
         else:
             town = ABSTAIN
         if town == ABSTAIN and written.barangay_status == "typo":
@@ -310,7 +319,7 @@ class Oracle:
             if corrected:
                 fixed, _ = self.readings(written, town_key, barangay_key=corrected)
                 if fixed == {truth.city_code}:
-                    town = EITHER
+                    town, landed = EITHER, truth.city_code
         zip_city = self._zip_city(written.zip_code)
         if town == ABSTAIN and zip_city:
             # a ZIP names its town (signed off after the blind review: a reader who knows the
@@ -321,8 +330,21 @@ class Oracle:
             if (written.province and zip_province == written.province) or (
                 not written.province and (not free or zip_city in free)
             ):
-                town = EITHER
-        return town, free
+                town, landed = EITHER, zip_city  # a wrong ZIP lands elsewhere
+        return town, free, landed
+
+    def nearest_town(self, written: Written) -> str | None:
+        """The one town name nearest to a misspelled town, within `MAX_BARANGAY_EDITS`, among
+        the towns of the written province (every town, with none written)."""
+        province = oracle_keys.province(written.province) if written.province else None
+        pool = self.town_keys_by_province.get(province, set()) if province else self.all_town_keys
+        typed = oracle_keys.town(written.town_text)
+        best = process.extract(
+            typed, pool, scorer=Levenshtein.distance, score_cutoff=MAX_BARANGAY_EDITS, limit=2
+        )
+        if not best or (len(best) == 2 and best[0][1] == best[1][1]):
+            return None
+        return str(best[0][0])
 
     def _barangay_pool(self, written: Written, free: set[str]) -> set[str] | list[str]:
         """The barangay names a reader would try a misspelling against: those of the towns the
@@ -362,8 +384,9 @@ class Oracle:
         return stated, not any(role == "town" for role, _, _ in parts)
 
     def expect(self, truth: Truth, written: Written) -> Expectation:
-        town, codes = self._town_label(truth, written)
-        known = town in (FILL, EITHER)
+        town, codes, landed = self._town_label(truth, written)
+        # the barangay is known only in the town a reader lands on, if that is the true one
+        known = town in (FILL, EITHER) and landed == truth.city_code
 
         if written.barangay_status == "exact" and known and self._barangay_unique(truth, written):
             barangay = FILL if town == FILL else EITHER
