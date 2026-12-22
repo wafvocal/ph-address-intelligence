@@ -75,9 +75,9 @@ cells = [
 {"4. Wrong fills concentrate in " + ", ".join(f"{r.region} ({r.rate:.2%} of fills against {r.rest:.2%})" for r in wrong_hi.itertuples()) + "." if len(wrong_hi) else "4. No testable region gets significantly more wrong fills."}{" " + "; ".join(f"{r.region} has too few towns ({r.towns}) to test, but shows {r.rate:.2%} wrong fills against {r.rest:.2%} elsewhere" for r in wrong_untested.itertuples()) + "." if len(wrong_untested) else ""}
 5. Fills on a named town are right {ev.loc["named", "precision"]:.1%} of the time; fills from
    the ZIP alone, {ev.loc["zip", "precision"]:.1%} ({ev.loc["zip", "fills"]:,} fills). Every
-   wrong ZIP-only fill comes from the generator's wrong ZIPs, whose rate ({SynthConfig().content.wrong_zip:.0%} of those
-   written) was measured on real entries (7 of 236 ZIPs ending a PhilHealth entry name another
-   town than the listed one; 95% interval 1.4% to 6.0%), so this figure mostly restates that
+   wrong ZIP-only fill comes from the generator's wrong ZIPs, whose rate ({SynthConfig().content.wrong_zip:.1%} of those
+   written) was measured on real entries (3 of 227 ZIPs ending a PhilHealth entry name another
+   town than the listed one; 95% interval 0.5% to 3.8%), so this figure mostly restates that
    rate; its interval covers sampling only.
 6. R1 fills the true barangay on {barangay_span("Recall")} of the addresses whose text settles
    it, and on {min(either_coverage("R1")):.0%} to {max(either_coverage("R1")):.0%} of those it
@@ -132,17 +132,21 @@ fills can go straight into a record and which deserve a second look."""),
 
 R1 was scored on PhilHealth's accredited-facility lists, against each facility's listed
 municipality (`scripts/score_real.py`, `docs/decisions.md`, 21 December). On a full address it
-was as accurate as B0\u2032 (about 0.1% wrong fills) with somewhat fewer fills. With the town
-left out, R1 used to fill a wrong town 6.3% of the time (calibration half), above the 2% target:
-such entries end at a barangay or district, which a lone part can't be told apart from. R1 is now
-cautious by default (`docs/decisions.md`, 22 December): a lone town name with nothing to back it
-goes to a review column instead of the field. That brings the town-left-out rate to 2.1% (95%
-interval 1.0% to 4.5%) and costs recall where entries do end with their town (street and town:
-86.7% to 73.7%, with all 468 withheld towns right). `--permissive` restores the old behavior
-for sources known to end with the town.
+was as accurate as B0\u2032 (0.0% to 0.2% wrong fills) with somewhat fewer fills. With the town
+left out, such entries end at a barangay or district, which a lone part can't be told apart
+from. R1 is now cautious by default (`docs/decisions.md`, 22 December): a lone town name with
+nothing to back it goes to a review column instead of the field. On the scoring half, which
+wasn't used to design that rule, wrong fills with the town left out fall from 3.2% (95%
+interval 1.7% to 6.0%) to 1.8% (0.8% to 4.2%) for two right fills; on the calibration half,
+from 6.3% to 2.1% (1.0% to 4.5%). Both upper bounds still miss the 2% target, so entries
+without a town remain R1's weak spot. Where entries do end with their town, cautious mode
+throws right fills away: recall with street and town falls from 89.9% to 78.5% (scoring half).
+Those towns go to the review column, and `--permissive` restores filling for a source known to
+end with its town (`scripts/measure_real.py`).
 
-Both halves of that set were used to diagnose fixes, so these figures are optimistic. Rows
-whose listing didn't match one PSGC town (about 10%) were left out, and in two of the three
+Both halves of that set were used to diagnose earlier fixes, so these figures are optimistic.
+Rows whose listing didn't match one PSGC town (2.5% of the calibration half, 9.5% of the
+scoring half) were left out, and in two of the three
 layouts the listed town is part of the input, so those check that street text doesn't derail
 R1 rather than that it infers the town. The gold set is the clean test.
 """),
@@ -186,17 +190,19 @@ benchmark demands a fill a careful reader would refuse.
 - Synthetic data from a generator, an oracle and a resolver written by the same author: their
   blind spots can agree. The blind label review found one such class (misspelled barangays,
   fixed) and real data another (a barangay that shares a town's name, partly fixed).
-- The generator's wrong-ZIP rate rests on 236 real ZIPs (interval 1.4% to 6.0%), and every
-  wrong ZIP is a valid code near the true one; ZIP typos that name no town aren't generated.
-- The development seeds, including this one, were used while building R1; an unused seed (4)
-  confirms the targets after the 22 December changes (docs/decisions.md), and the hold-out
+- The generator's wrong-ZIP rate rests on 227 real ZIPs (interval 0.5% to 3.8%), and every
+  wrong ZIP is a valid code near the true one; real wrong ZIPs can be far off (4213 for Ragay),
+  and ZIP typos that name no town aren't generated.
+- The development seeds, including this one, were used while building R1; an unused seed (8)
+  confirms the targets for the current generator and R1 (docs/decisions.md), and the hold-out
   seed runs once, at release.
 - The oracle and R1 now apply the same rules in places (correcting a misspelling by at most two
   letters, reading "MUNICIPALITY OF"), so the benchmark can't grade those rules; the gold set
   of real addresses can.
 - The blind review in section 5 was scored against labels of generator version 11 and oracle
   version 2 or 3; it hasn't been re-scored under the current oracle.
-- The generator writes more site detail than real addresses do (docs/decisions.md).
+- Site detail is calibrated to Overture's typed lines outside Metro Manila; inside Metro Manila,
+  and against OSM, some features are still off by a factor of up to 3.7 (docs/NUMBERS.md).
 - Districts (Manila's, Iloilo City's JARO and others) are out of scope; a district written
   alone is left blank.
 """),

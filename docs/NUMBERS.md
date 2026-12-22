@@ -49,7 +49,7 @@ Kinds of number:
 
 | Number | Value | Where | Meaning |
 |---|---|---|---|
-| `GENERATOR_VERSION` | 14 | `synth/generator.py` | Seeds the texts; bump when the same seed would write different cases. 13: wrong ZIPs; 14: calibrated site detail, 3% wrong ZIPs. |
+| `GENERATOR_VERSION` | 15 | `synth/generator.py` | Seeds the texts; bump when the same seed would write different cases. 13: wrong ZIPs; 14: calibrated site detail; 15: a ZIP shared by several towns names none, wrong ZIPs at the measured 1.3%. |
 | `ORACLE_VERSION` | 5 | `synth/expectations.py` | The labeling rules; bump when the same text gets a different label. 2-3: blind-review fixes; 4: truth-free barangay correction, MUNICIPALITY OF; 5: truth-free town correction, barangay known only where the reader lands. |
 
 Both are recorded in every manifest and prediction file, and `ph-address gate` refuses a
@@ -64,20 +64,25 @@ All rates are probabilities per case, in `config/synth.yaml` unless a file is na
 
 Each rate is the generator's first rate divided by the rate ratio measured against
 Overture's typed address lines outside Metro Manila (231,620 lines; `scripts/gate0.py`).
-After the change the ratios are 1.0 to 1.2, and by the pre-registered odds-ratio rule 7 of 10
-features agree with PhilHealth's lists (3 of 10 before).
+After the change the ratios are 1.0 to 1.2, measured on the same Overture lines the rates were
+fitted to, so that is a fit, not a check. The independent check is PhilHealth's lists: by the
+pre-registered odds-ratio rule 7 of 10 features agree (3 of 10 before). Dividing a rate by a
+ratio is exact only for a feature drawn once: house numbers also come from slots that weren't
+changed, and "purok, sitio or zone" is the union of two draws, which is why a ratio of about
+1.2 is left for both.
 
 | Setting | Value | First rate | Ratio measured |
 |---|---|---|---|
 | `commercial_house_no` | 0.33 | 0.7 | house or lot number 2.1 |
 | `residential_block_lot` | 0.10 | 0.5 | block and lot 4.8 |
-| `residential_house_no` (when no block and lot) | 0.42 | 1.0 | house or lot number 2.1 |
+| `residential_house_no` (when no block and lot) | 0.42 | 1.0 | house or lot number 2.1, solved with the block-and-lot rate: 0.10 + 0.90 × 0.42 = 1 / 2.1 |
 | `residential_subdivision` | 0.15 | 0.6 | subdivision 4.1 |
 | `rural_purok` | 0.29 | 0.7 | purok, sitio or zone 2.4 |
 | `rural_sitio` | 0.125 | 0.3 | purok, sitio or zone 2.4 |
 
-The shifted suite keeps the first rates (`DETAILED_SITE` in `synth/config.py`). Inside
-Metro Manila the generator now writes somewhat fewer house numbers than Overture (ratio 0.7);
+The shifted suite keeps the first rates (`DETAILED_SITE` in `synth/config.py`). Still off:
+inside Metro Manila the generator writes fewer house numbers than Overture (ratio 0.8) and more
+puroks (3.3); against OSM outside Metro Manila, blocks and lots are still 3.7 times too common;
 barangay labels were left as they are because the sources disagree (PhilHealth 32.5% against
 31.6% generated; Overture outside Metro Manila 14.6% against 29.7%).
 
@@ -116,7 +121,7 @@ Kind: measured. Revisit: when the gold set gives a feature profile of the target
 | `placeholder` | 0.01 | assumption |
 | `repeated_part` | 0.02 | assumption |
 | `old_address` | 0.01 | assumption |
-| `wrong_zip` | 0.03 | **measured**: 7 of 236 ZIPs that end a PhilHealth entry name another town than the listed one (3.0%, 95% interval 1.4% to 6.0%; both halves; counting only a ZIP at the end of the entry, since a leading four-digit number is usually a house number). Decided 22 December 2026. |
+| `wrong_zip` | 0.013 | **measured** (`scripts/measure_real.py`): 3 of 227 ZIPs that end a PhilHealth entry and name one town name another town than the listed one (1.3%, 95% interval 0.5% to 3.8%; both halves; only a ZIP at the end counts, since a four-digit number elsewhere is usually a house number; 26 ending ZIPs not in the index are left out). A first count gave 3.0%, but four of its seven were our index's error: it read 4606, a ZIP PHLPost gives to both Capalonga and Jose Panganiban, as Capalonga's (fixed in generator 15). Entries aren't fully independent: a facility can appear on more than one list. One of the three wrong ZIPs (4213 for Ragay) is far from the true one, which the generator's nearby-only wrong ZIPs don't produce. |
 | Wrong ZIP reach | up to 5 codes on either side (`WRONG_ZIP_REACH`, `generator.py`) | assumption: a stale or misremembered ZIP is a nearby one |
 | "MUNICIPALITY OF" wording | 5% of municipalities (`compose.py`) | assumption |
 | "(POB.)" left out | 50% (`compose.py`) | assumption |
@@ -129,7 +134,7 @@ Kind: measured. Revisit: when the gold set gives a feature profile of the target
 | Setting | Value | Kind and source |
 |---|---|---|
 | `upper` / `lower` (rest title case) | 0.6 / 0.05 | assumption; real sources disagree (PhilHealth 99.9% upper, Overture 1.7%), and the style of a source is left as a property of that source (decision of 22 December 2026, below) |
-| `mojibake`, `question_mark_loss`, `replacement_char` | 0.2 / 0.1 / 0.2, given an Ñ | **measured**: together about half of texts with an Ñ, as in the 1.7% of PhilHealth entries with damaged letters (gate 0) |
+| `mojibake`, `question_mark_loss`, `replacement_char` | 0.2 / 0.1 / 0.2, given an Ñ | **measured**: together about half of texts with an Ñ, as in the 1.5% of PhilHealth calibration entries with damaged letters (`scripts/gate0.py`) |
 | `drop_comma`, `extra_spaces`, `trailing_comma`, `newline_separator`, `underscore_separator`, `leading_null` | 0.15, 0.10, 0.10, 0.05, 0.02, 0.05 | assumption (PhilHealth ends 32.8% of entries with a stray comma against 10.1% generated) |
 | `landmark`, `pii_contact`, `url`, `feasibility_note`, `form_labels`, `glued_words`, `zip_joined` | 0.06, 0.004, 0.003, 0.002, 0.03, 0.05, 0.1 | assumption |
 | Contact after the address | 70% (`render.py`) | assumption |
@@ -165,7 +170,7 @@ only, not for the resolver's scores).
 | Number | Value | Where | Kind |
 |---|---|---|---|
 | ZIP index province match | fuzz ratio ≥ 85 | `reference/zips.py` `PROVINCE_MATCH_MIN` | assumption |
-| ZIP entries matched to one town | about 75% (about 330 towns have no ZIP) | [SYNTHETIC_DATA.md](SYNTHETIC_DATA.md) | measured |
+| ZIP entries matched to one town | 1,316 of 1,783 (74%); a ZIP PHLPost gives to several towns names none | `reference/zips.py` | measured |
 | Longest cell read | 2,000 characters | `extract.py` `MAX_LENGTH` | policy: bounds the work |
 | Longest address ingested | 1,000 characters | `io.py` `MAX_ADDRESS_LENGTH` | policy |
 | Pause between downloads | 3 s | `sources/philhealth.py` `PAUSE_SECONDS` | policy: polite to the server |
@@ -180,48 +185,60 @@ after measuring.
 **Style per source.** One generator mix, and the resolver must ignore style; tests check that
 formatting doesn't change its answers. A style preset per source is future work.
 
-**Entries without a town (cautious mode).** On the PhilHealth calibration half (which was
-used to diagnose, so these are optimistic):
+**Entries without a town (cautious mode).** PhilHealth's lists, scored against each facility's
+listed town (`scripts/measure_real.py`). The calibration half was used to design the rule; the
+scoring half wasn't, so it is the fairer check. 95% intervals in brackets.
 
-| Layout | Permissive | Cautious (default) |
+| Half, layout | Permissive | Cautious (default) |
 |---|---|---|
-| street only: wrong fills | 6.3% (4.1 to 9.6) | 2.1% (1.0 to 4.5) |
-| street only: recall | 9.6% | 9.6% |
-| street and town: recall | 86.7% | 73.7%, plus 468 towns sent to review, all right |
-| street, town and province | 0.0% wrong, 94.3% | unchanged |
+| calibration, street only: wrong fills | 19 of 301, 6.3% [4.1, 9.6] | 6 of 287, 2.1% [1.0, 4.5] |
+| calibration, street only: right fills | 282 | 281 |
+| calibration, street and town: recall | 86.7% | 73.7% (468 sent to review) |
+| scoring, street only: wrong fills | 9 of 279, 3.2% [1.7, 6.0] | 5 of 273, 1.8% [0.8, 4.2] |
+| scoring, street only: right fills | 270 | 268 |
+| scoring, street and town: recall | 89.9% | 78.5% (343 sent to review) |
+| both halves, full address | 0.0 to 0.2% wrong, 94.3 to 94.4% recall | unchanged |
 
-The tradeoff: R1 can't tell from one entry whether its last part is the town or a barangay,
-but the person running it usually knows how a source is laid out. So the cost is handled in
-three ways: a withheld town is kept in `review_city_code` (on the calibration half, 100% right
-when the entry ends with its town and 4.5% right when it doesn't); `--permissive` restores
-filling for a source known to end with its town; and on synthetic data the cost is 3 to 5
-points of town recall (seed 3: 90.1%, 88.8%, 84.2%), well above the floor.
+Read it this way: cautious mode cuts wrong fills on entries without a town by about half on
+both halves, for one or two right fills, but its upper bounds (4.5% and 4.2%) still miss the
+2% target, so entries without a town remain R1's weak spot. Where every entry ends with its
+town, the withheld towns are right fills thrown away (in the "street and town" layout the
+last part *is* the listed town, so they're right by construction): 13 and 11 points of recall.
+That is the cost. It is handled by the `review_city_code` column, by `--permissive` for a
+source known to end with its town, and it is 3 to 5 points of town recall on synthetic seed 3.
 
-What the gold set (200 hand-checked PhilHealth addresses, Sun 27) can decide, fixed before
-looking:
+What the gold set can decide, fixed before it is labeled. The gold set is 200 entries from
+Overture's business listings (scoring half, never used to diagnose R1), drawn in strata by
+R1's cautious outcome on the typed line and weighted back to the pool by each stratum's share
+(the kit is private; its summary records the strata). Overture keeps the town in a separate
+field, so most typed lines leave it out: in a random 20,000, R1 finds no town in 90%.
 
-1. It can show cautious mode is needed: if permissive mode makes 3 or more wrong fills among
-   the gold set's entries that leave the town out, cautious stays the default (3 wrong in up to
-   about 50 such entries puts the lower 95% bound above 2%).
-2. It can't show permissive mode is safe on its own: proving an upper bound under 2% takes
-   about 190 such entries with no wrong fill, and 200 addresses hold far fewer. So permissive
-   stays opt-in unless a larger hand-checked set says otherwise.
-3. It measures the review column: the share of `review_city_code` values the reviewer
-   confirms, by whether the entry ends with its town. If entries that end with their town are
-   confirmed at 98% or more, the docs recommend `--permissive` for sources laid out that way.
+1. **The withheld stratum** (40 entries, a random sample of the 1.6% of lines where cautious
+   mode withholds a town) measures what permissive mode would fill there. If 3 or more of the
+   40 withheld towns are wrong (Wilson lower bound above 2%), permissive mode is shown to miss
+   the target on such lines. However few are wrong, 40 can't show it is safe: the adoption bar
+   needs a lower bound of precision at or above 98%, which takes about 190 entries with no
+   error. So cautious stays the default either way, and the gold set reports this precision
+   with its interval.
+2. **Per-layout advice.** The reviewer marks whether each typed line names its town. Among
+   withheld entries whose line does name it, `--permissive` is recommended for such sources
+   only if the lower bound of the candidates' precision reaches 98%. With 200 entries that
+   can't happen, so the gold set reports the figure and the advice waits for a larger sample.
+3. **Rates over the whole pool** (false fills, recall) are weighted by stratum; counts within a
+   stratum are not, since each stratum is a simple random sample.
 
-**Wrong-ZIP rate.** Set to the measured 3.0% (section 5). The gold set will hold few ZIPs
-(perhaps 40), too few to pin the rate (0 wrong in 40 still allows up to 8.8%), so it checks
-rather than sets it: if its rate falls outside 1.4% to 6.0%, the rate is re-measured on a
-larger hand-checked sample before v1.0.
+**Wrong-ZIP rate.** Set to the measured 1.3% (section 5). Overture keeps postcodes in a
+separate field, so the gold set checks that field instead: the share of postcodes, among those
+that name one town in the index, that name another town than the reviewer's true town. If its
+interval doesn't overlap 0.5% to 3.8%, the rate is re-measured on a larger sample before v1.0.
 
 ## 10. Real-data figures quoted elsewhere
 
 | Figure | Value | Source |
 |---|---|---|
-| PhilHealth rows with a listing matched to one PSGC town | about 90% (2,945 of 3,019 on the calibration half) | `scripts/score_real.py` |
+| PhilHealth rows with a listing matched to one PSGC town | 97.5% on the calibration half (2,945 of 3,019), 90.5% on the scoring half | `scripts/score_real.py` |
 | R1 on full addresses (calibration half) | 0.0% wrong fills, 94.3% recall | `scripts/score_real.py` with the half changed |
-| Damaged letters in PhilHealth entries | 1.7% | gate 0, [decisions.md](decisions.md) |
+| Damaged letters in PhilHealth entries | 1.5% (calibration half) | `scripts/gate0.py` |
 | Blind label review | 88.0% agreement, κ 0.69 (reviewer and benchmark); scored under generator 11 and oracle 2 to 3 | report 02, section 5 |
 
 OSM figures: © OpenStreetMap contributors (ODbL). Overture figures: Overture Maps Foundation,

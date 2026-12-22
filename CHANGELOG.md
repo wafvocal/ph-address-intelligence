@@ -13,14 +13,9 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
   rules can't pass as the same benchmark.
 - Wrong ZIPs in the generator (version 13): some written ZIPs are a nearby town's, as a stale
   or misremembered ZIP would be, so a fill from the ZIP alone can now be wrong in the benchmark.
-  The rate is 3% since version 14, measured on 236 ZIPs that end real PhilHealth entries.
-- R1's cautious mode, the default: a town named by a lone part with nothing to back it goes to
-  a new `review_city_code` column instead of the field; `ph-address resolve --permissive` fills
-  it as before.
+  The rate is 1.3% since version 15, measured on 227 ZIPs that end real PhilHealth entries
+  (`scripts/measure_real.py`).
 - `docs/NUMBERS.md`: every number and setting in the project, with where it lives and its source.
-- Site detail (generator version 14): the rates of house numbers, blocks and lots,
-  subdivisions, puroks and sitios move into `site:` in `config/synth.yaml`, divided by the rate
-  ratios measured against real typed addresses; the shifted suite keeps the earlier rates.
 - CI executes report 02 on a small gate 1 run of its own.
 ### Changed
 - Labeling (oracle versions 2 and 3, after the blind label review): a misspelled barangay that
@@ -32,6 +27,16 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
   same way, to the nearest town name in the written province, never to the true one; and a
   barangay counts as knowable only in the town a reader lands on, not in the true town when
   the order convention or a wrong ZIP points elsewhere.
+- Labeling (oracle version 6): a lone province name is doubted only when a town of that name
+  lies in another province ("ISABELA" may be the City of Isabela; "BULACAN" is Bulacan province
+  either way).
+- R1 is cautious by default: a town named by a lone part with nothing written exactly to back it
+  goes to a new `review_city_code` column instead of the field; `ph-address resolve
+  --permissive` fills it as before.
+- Site detail (generator version 14): the rates of house numbers, blocks and lots,
+  subdivisions, puroks and sitios move into `site:` in `config/synth.yaml`, divided by the rate
+  ratios measured against real typed addresses; the shifted suite keeps the earlier rates.
+- A "?" next to a consonant is restored as Ñ when that spells a PSGC name ("SAG?AY").
 - `ph-address ingest` (`ph_address.io`): reads CSV, XLSX and Parquet as text, detects the
   encoding, quarantines rows that can't be an address, gives content-hash record IDs.
 - `ph_address.extract` and `ph_address.normalize`: separate contacts, links, notes, landmarks and
@@ -71,6 +76,8 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 - `ph_address.eval.plots`, replaced by `ph_address.viz`.
 
 ### Fixed
+- The ZIP index read a ZIP that PHLPost gives to several towns as the first town's (4606,
+  "Capalonga / Jose Panganiban"); such a ZIP now names none (13 ZIPs; generator version 15).
 - R1 found few barangays beyond exact names: it now reads numbered names ("BRGY 7" is
   "Barangay 7", "BRGY 61" is "Bgy. No. 61, Cataban"), a barangay glued to the part before it or
   to the town, and misspellings of up to two letters, within the settled town. Barangay recall
