@@ -58,6 +58,7 @@ class ContentNoise(_Strict):
     town_short_form: Probability = 0.3  # QUEZON CITY -> QC, GENERAL SANTOS -> GENSAN
     repeated_part: Probability = 0.02  # the town written twice: "..., LIPA CITY, BATANGAS, LIPA"
     old_address: Probability = 0.01  # a labeled previous address: "(OLD ADDRESS: LIPA, BATANGAS)"
+    wrong_zip: Probability = 0.05  # a written ZIP that is a nearby town's (stale or misremembered)
 
 
 class SurfaceNoise(_Strict):

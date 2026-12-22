@@ -99,3 +99,24 @@ def test_fake_phone_numbers_never_look_like_real_mobile_numbers() -> None:
 def test_manifest_records_the_code_state() -> None:
     _, manifest = generate(5, seed=3)
     assert set(manifest) >= {"git_commit", "git_dirty", "package_version"}
+
+
+@SETTINGS
+@given(index=st.integers(min_value=0, max_value=10**6))
+def test_a_wrong_zip_is_a_real_zip_of_another_town(realistic: Generator, index: int) -> None:
+    truth, written, rendered, _expect, _staff = realistic.build(index)
+    if "wrong_zip" not in written.ops:
+        return
+    zips = realistic.zips
+    assert written.zip_code in zips.towns_by_zip
+    assert written.zip_code != truth.zip_code
+    town = realistic.gaz.towns[zips.towns_by_zip[written.zip_code]]
+    assert realistic.oracle.city(town) != truth.city_code
+    assert written.zip_code in rendered.text
+
+
+def test_some_written_zips_are_wrong(realistic: Generator) -> None:
+    built = [realistic.build(index)[1] for index in range(3000)]
+    written = [w for w in built if w.zip_code]
+    wrong = sum("wrong_zip" in w.ops for w in written)
+    assert 0.02 < wrong / len(written) < 0.09

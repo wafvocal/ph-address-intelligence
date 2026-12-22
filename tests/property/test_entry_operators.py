@@ -120,7 +120,7 @@ def test_a_zip_joined_to_the_province_never_changes_the_labels() -> None:
     assert any("zip_joined" in case["surface_noise"] for case in joined)
 
 
-def test_a_joined_zip_is_the_real_zip_right_before_the_province() -> None:
+def test_a_joined_zip_is_the_written_zip_right_before_the_province() -> None:
     joined = [
         case
         for case in cases(forced(surface={"zip_joined": 1.0}), n=400)
@@ -130,7 +130,8 @@ def test_a_joined_zip_is_the_real_zip_right_before_the_province() -> None:
     for case in joined:
         spans = {slot: (start, end) for start, end, slot in json.loads(case["spans"])}
         zip_start, zip_end = spans["zip"]
-        assert case["clean_text"][zip_start:zip_end] == case["truth_zip"]
+        if "wrong_zip" not in case["content_noise"]:  # else a nearby town's ZIP
+            assert case["clean_text"][zip_start:zip_end] == case["truth_zip"]
         assert case["clean_text"][zip_end : spans["province"][0]] == " "
 
 

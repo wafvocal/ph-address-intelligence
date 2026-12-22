@@ -7,6 +7,7 @@ work can be split across processes.
 
 from __future__ import annotations
 
+import bisect
 import json
 import random
 from collections import Counter
@@ -28,7 +29,7 @@ from ph_address.synth.render import Rendered, add_surface_noise, render
 from ph_address.synth.sampler import GoldSampler, Truth
 from ph_address.synth.staff import StaffSimulator, StaffValues
 
-GENERATOR_VERSION = "12"  # bump when the same seed would produce different cases
+GENERATOR_VERSION = "13"  # bump when the same seed would produce different cases
 
 
 def _code_state() -> dict[str, Any]:
@@ -78,6 +79,7 @@ def _code_state() -> dict[str, Any]:
 
 
 OLD_ADDRESS_ATTEMPTS = 5
+WRONG_ZIP_REACH = 5  # a wrong ZIP is one of the five on either side of the true one
 Built = tuple[Truth, Written, Rendered, Expectation, StaffValues]  # every stage of one case
 
 
@@ -103,6 +105,7 @@ class Generator:
         self.oracle = Oracle(self.gaz, self.zips, self.sampler.manila_code)
         self.staff = StaffSimulator(self.gaz, self.config.staff.weights)
         self.risky_towns, self.risky_bgys = homonyms.risky_towns(), homonyms.risky_barangays()
+        self.sorted_zips = sorted(self.zips.towns_by_zip)
 
     def case(self, index: int) -> dict[str, Any]:
         return self._row(index, self.build(index))
@@ -117,6 +120,7 @@ class Generator:
         truth = self.sampler.sample(rng)
         written = compose(truth, rng, self.config, self.suite, self.oracle.is_place)
         self._old_address(truth, written, stream("old_address"))
+        self._wrong_zip(truth, written, stream("wrong_zip"))
         surface = stream("surface")
         rendered = render(
             written, surface, self.config.surface.form_labels, self.config.surface.zip_joined
@@ -161,6 +165,26 @@ class Generator:
             "staff_error": staff.error,
             "expected_action": staff.expected_action,
         }
+
+    def _wrong_zip(self, truth: Truth, written: Written, rng: random.Random) -> None:
+        """Replace a written ZIP with a nearby one of another town, as a stale or misremembered
+        ZIP would be. The labels read the written ZIP, so a ZIP-only fill can now be wrong."""
+        if not written.zip_code or rng.random() >= self.config.content.wrong_zip:
+            return
+        at = bisect.bisect_left(self.sorted_zips, written.zip_code)
+        nearby = [
+            code
+            for code in self.sorted_zips[max(at - WRONG_ZIP_REACH, 0) : at + WRONG_ZIP_REACH + 1]
+            if self.oracle.city(self.gaz.towns[self.zips.towns_by_zip[code]]) != truth.city_code
+        ]
+        if not nearby:
+            return
+        wrong = rng.choice(nearby)
+        written.zip_code = wrong
+        written.components = [
+            (slot, wrong if slot == "zip" else text) for slot, text in written.components
+        ]
+        written.ops.append("wrong_zip")
 
     def _old_address(self, truth: Truth, written: Written, rng: random.Random) -> None:
         """Leave a labeled previous address, another real place, in the same cell. The label
