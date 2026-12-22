@@ -563,3 +563,28 @@ there measures the source more than R1.
 **Gate 2 passes:** 0.5% [0.2, 0.9] on the gold set (sealed R1, before fc31ff2). Recorded as
 context, not targets: typed line plus locality field, cautious, 1.2% [0.1, 3.3]; the same in
 permissive mode, 4.0% [0.5, 10.5], which would fail, and is why permissive stays opt-in.
+
+## 23 December 2026: gate 3, is there room for a model?
+
+`scripts/gate3.py`, development seed 1 (60,000 cases) and the PhilHealth lists (both halves,
+used for diagnosis, so optimistic). Lower bounds at a Bonferroni-adjusted level for five kinds.
+
+| Evidence | Synthetic precision [bounds] | PhilHealth |
+|---|---|---|
+| named | 99.89% [99.83, 99.92] clears | 99.97% (3,657 fills) |
+| named+barangay | 99.81% [99.47, 99.93] clears | 98.31% [95.97, 99.30] (472) |
+| named+zip | 100.00% [99.59, 100.00] clears | none |
+| barangay | 99.89% [99.04, 99.99] clears | 96.85% [93.43, 98.52] (349) |
+| zip | 98.38% [97.26, 99.04] **below the bar** | 98.96% [94.85, 99.80] (192) |
+
+- **ZIP-only fills fall below the adoption bar** on synthetic data, where their errors come from
+  the generator's measured 1.3% wrong ZIPs. By the rule in EVALUATION.md such evidence may only
+  write a hint. Whether to apply that now, moving ZIP-only towns to the review column, is the
+  project owner's decision (pending).
+- **Barangay-only fills clear on synthetic data and the gold set** (35 of 35), but are 96.85% on
+  PhilHealth, which was used for diagnosis and is small; noted for the next real sample.
+- **No model in v1.0.** R1 leaves 12.6% of the towns the text settles blank on synthetic data;
+  the clearest place for a model to add fills is the review candidates, which are right 95.64%
+  [94.49, 96.56] of the time on synthetic data and 57% (21 of 37) on the gold set. A model would
+  have to reach 98% and be shown to on real data, and 37 hand-checked candidates can't show it.
+  The gap stays a finding: building a model needs a larger hand-checked sample first.
