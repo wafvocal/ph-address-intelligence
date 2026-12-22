@@ -357,3 +357,18 @@ CI doesn't execute report 02.
   no real entry writes "MUNICIPALITY OF".
 - **CI runs report 02** on a gate 1 run of 1,500 cases per suite (seed 1), so a change that
   breaks the notebook fails on the push. The committed text keeps the 50,000-case numbers.
+- **Barangay resolution** (planned for 23 December, done today). R1 looked barangays up by
+  exact name only. It now also reads numbered names with their label ("BRGY 7" is "Barangay
+  7"; "Bgy. No. 61, Cataban" is also "BRGY 61" or "CATABAN"), a barangay glued to a site part or
+  to the town when a comma was dropped, and a misspelling of up to two letters with no tie,
+  always within the settled town. Two rules came out of the first run: a bare number is a house
+  number, not a barangay ("384, SANTA CRUZ" had become Barangay 384 of Manila's Santa Cruz), and
+  a numbered barangay never chooses the town, because outside Manila such numbers are often
+  informal ("BRGY. 2, SAN NICOLAS" on the calibration half became Manila). A lone province name
+  now also brings in its namesake city for a barangay-only reading ("BARANGAY 3, ISABELA" may
+  be the City of Isabela). Seed 3, 20,000 per suite, before and after: barangay recall 82.4% to
+  90.9%, 81.6% to 88.4%, 73.9% to 83.0%; barangay false-fill 0.07% to 0.01%, 0.05% to 0.02%,
+  0.03% to 0.00%; town guess rate 0.48% to 0.16%, 0.54% to 0.37%, 0.69% to 0.59%; town recall
+  92.5% to 93.6%, 90.4% to 91.5%, 86.4% to 87.7%. On the PhilHealth calibration half: street
+  only 6.6% to 6.3% wrong fills, recall 9.1% to 9.6%; street and town recall 86.2% to 86.7%;
+  full address unchanged (0.0%, 94.3%).
