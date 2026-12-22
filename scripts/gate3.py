@@ -109,4 +109,5 @@ print("\n3. Review candidates as fills (what a model could add at best)")
 cands = town[town.review_city_code.notna()]
 right_cands = int((cands.review_city_code == cands.truth_city_code).sum())
 print(f"  synthetic: {bound(right_cands, len(cands), z)}")
+# the gold set is private; this figure is quoted from its scoring (docs/decisions.md, 23 December)
 print("  gold set (Overture, real): 21 of 37 withheld candidates right (57%; docs/decisions.md)")

@@ -92,6 +92,18 @@ adversarial / shifted), every release target met; `benchmarks/r1_holdout.json`, 
   ones) and great_tables results tables; `docs/VISUAL_STYLE.md` and ADR 6 record the choice.
 - `ph_address.eval.aggregate`: tidy outcome shares, rates and headline metrics for charts.
 - A property test that checks our Wilson intervals against SciPy.
+- The gate compares outcomes case by case against `benchmarks/b0_dev.json` (seed 1) and detects a
+  stale baseline by hashing the cases; seed 7 runs only in `make release`.
+- Manifests record the git commit and whether the tree was dirty; version 0.2.0.dev0; the CLI
+  imports pandas lazily.
+- Generator version 2: typos never spell a real place, and are labeled recoverable only when
+  the corrected name settles the place. Published B0 figures re-recorded.
+- Report 01 re-rendered in the house style, with a results table and a suite comparison.
+- The guess rate is now the share of ambiguous (`abstain`) cases that got any value; added
+  either coverage.
+- Report 01 regenerates its data when the manifest doesn't match the published settings.
+- Recorded a design review and its dispositions (`docs/reviews/2026-12-14-design-review.md`);
+  success criteria and the hold-out policy now live in `docs/EVALUATION.md`.
 
 ### Removed
 - `ph_address.eval.plots`, replaced by `ph_address.viz`.
@@ -144,20 +156,6 @@ adversarial / shifted), every release target met; `benchmarks/r1_holdout.json`, 
 - A blank prediction where the truth has no value (Metro Manila province) is now scored as
   correct; it was scored as missed.
 - `make demo` now runs the published benchmark.
-
-### Changed
-- The gate compares outcomes case by case against `benchmarks/b0_dev.json` (seed 1) and detects a
-  stale baseline by hashing the cases; seed 7 runs only in `make release`.
-- Manifests record the git commit and whether the tree was dirty; version 0.2.0.dev0; the CLI
-  imports pandas lazily.
-- Generator version 2: typos never spell a real place, and are labeled recoverable only when
-  the corrected name settles the place. Published B0 figures re-recorded.
-- Report 01 re-rendered in the house style, with a results table and a suite comparison.
-- The guess rate is now the share of ambiguous (`abstain`) cases that got any value; added
-  either coverage.
-- Report 01 regenerates its data when the manifest doesn't match the published settings.
-- Recorded a design review and its dispositions (`docs/reviews/2026-12-14-design-review.md`);
-  success criteria and the hold-out policy now live in `docs/EVALUATION.md`.
 
 ## [0.1.0] - 2026-12-14
 ### Added

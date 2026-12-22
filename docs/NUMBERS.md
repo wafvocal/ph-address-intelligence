@@ -147,7 +147,10 @@ style choices.
 
 Correct 0.55, correct variant 0.12, blank 0.12, nearby wrong 0.06, copy-paste 0.05, typo
 0.04, homonym wrong 0.03, stale region 0.03. Kind: assumption (used for verdict evaluation
-only, not for the resolver's scores).
+only, not for the resolver's scores). Known quirks of their expected-action labels: a variant
+that happens to equal PSGC's name is labeled `respell`, and a blank is labeled `fill` even when
+the address settles no town. So the verdict audit scores the town written, and quotes agreement
+with these labels only as a guide (section 10).
 
 ## 6. The oracle (labels)
 
