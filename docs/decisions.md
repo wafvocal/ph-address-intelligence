@@ -492,3 +492,30 @@ run is recorded in `benchmarks/r1_holdout.json`, B0's in `benchmarks/b0_holdout.
 report 02 is rebuilt from it. The B0 manifests say `git_dirty: true` because the release had
 just written `r1_holdout.json`; the code was d3cf1bb in both. The release now writes both
 baselines at the end.
+
+## 22 December 2026, night: corrections from the review of the release and triage
+
+- **The release entry above overstated a fix.** Writing the baselines at the end didn't make
+  the B0 runs clean: the temporary `benchmarks/*.next.json` file was untracked but not ignored,
+  and a manifest counts untracked files as dirty. The release now keeps its temporary baselines
+  under `data/` (ignored), clears them at the start, and gate 1 refuses untracked files too.
+  The v0.2.0 baseline files also record package version 0.2.0.dev0, since the version was set
+  after the run.
+- **Triage judged a file by that file.** `ph-address check` computed readiness from the same rows
+  it routed, using their true towns, so it crashed on real data (no true town) and a row's group
+  depended on the batch size. Readiness now comes from a reference audit on development seed 1
+  (`benchmarks/verdict_audit.json`, `make audit-verdicts`), at a Bonferroni-adjusted level for
+  the six (verdict, basis) pairs; `check` reads any CSV or parquet with an address and a typed
+  town, and prints a file's own audit only as a check when it has true towns.
+- **Verdict kinds.** A typed name that is other towns' ("QUEZON" for Quezon City) is now a
+  correction, not a respelling; city wording names a city only ("SAN JUAN CITY" isn't San Juan,
+  Batangas); a right but shared name ("SAN JOSE") is a keep, not a correction; a Manila district
+  is a respelling of the City of Manila. With these, 90.7% of corrections agree with the
+  generator's expected action (43.5% before); the audit by true town is unchanged in substance.
+- **Robustness:** empty, all-flag and repeated-index inputs no longer crash; triage aligns by
+  position.
+- **Docs:** README's B0 false-fill was the v0.1 figure (18.6%; it is 18.5% [18.2, 18.9]); the
+  real-data sentence now says both PhilHealth halves were used to diagnose earlier fixes; report
+  01's text quoted generator 3 figures and a noise-chart title its own table contradicted, and
+  now gives the hold-out figures with a computed title; EVALUATION.md's table gives the v0.2.0
+  hold-out for B0 and R1; NUMBERS.md records the release figures and the verdict audit.

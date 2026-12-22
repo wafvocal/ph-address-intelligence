@@ -49,7 +49,7 @@ guess is a town filled where the text doesn't say which town is meant.
 
 | Suite | Resolver | Wrong towns | Guesses | Towns filled, of those the text settles |
 |---|---|---|---|---|
-| realistic | B0 (exact match) | 18.6% [18.2, 19.0] | 8.8% [7.8, 9.8] | 68.8% |
+| realistic | B0 (exact match) | 18.5% [18.2, 18.9] | 8.8% [7.8, 9.8] | 68.8% |
 | realistic | B0′ (B0 without its flaw) | 4.5% [4.3, 4.7] | 8.8% [7.8, 9.8] | 80.9% |
 | realistic | **R1** | **0.08% [0.05, 0.11]** | **0.29% [0.15, 0.55]** | **90.0%** |
 | adversarial | B0′ | 7.1% [6.8, 7.4] | 5.9% [5.3, 6.5] | 59.6% |
@@ -59,7 +59,7 @@ guess is a town filled where the text doesn't say which town is meant.
 
 R1 meets every release target on every suite (wrong towns and guesses under 2% at the upper
 bound, towns filled over 70% at the lower bound). It also fills the barangay on 84% to 91% of
-addresses that settle it, with 0.02% or fewer wrong. The adversarial suite holds only ambiguous
+addresses that settle it, with about 0.02% or fewer wrong. The adversarial suite holds only ambiguous
 place names; the shifted suite doubles every noise rate, adds a province-first layout and
 heavier site detail.
 
@@ -68,13 +68,15 @@ heavier site detail.
 **On real addresses** (PhilHealth's facility lists, scored against each listed town;
 `scripts/measure_real.py`): with the full address, 0.0% to 0.2% wrong fills and 94% of towns
 filled. Entries that leave the town out are R1's weak spot: 1.8% wrong fills on the half not
-used to design the rule (upper bound 4.2%), so by default R1 sends a lone, unsupported town name
+used to design that rule (upper bound 4.2%; both halves were used to diagnose earlier fixes, so
+these figures are optimistic), so by default R1 sends a lone, unsupported town name
 to a review column instead of filling it. A hand-checked gold set of 200 real addresses is the
 next test.
 
 **What the numbers can't show:** the generator, the labels and the resolver were written by the
-same author, so their blind spots can agree; a blind human review of 300 labels found agreement
-on 88% (κ 0.69), about as often as two people agree with each other.
+same author, so their blind spots can agree; a blind human review of 300 labels (generator 11, oracle 2 to
+3) agreed on 88% of fill-or-blank decisions (κ 0.69), about as often as two people agree with
+each other (85%, κ 0.62).
 
 ### Decisions in brief
 

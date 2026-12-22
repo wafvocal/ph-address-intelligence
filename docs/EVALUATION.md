@@ -22,11 +22,14 @@ hold-out suites at 50,000 cases each. Three primary endpoints are fixed in advan
 passes only if all three hold on all three synthetic suites (`ph-address gate --targets`
 checks them):
 
-| Endpoint | B0 (hold-out, 50,000 cases per suite) | Target |
-|---|---|---|
-| Town false-fill rate | 18.6% realistic, 19.1% adversarial, 16.1% shifted | upper bound below 2% |
-| Town guess rate | 9.2% realistic, 6.9% adversarial, 10.6% shifted | upper bound below 2% |
-| Town recall | 73.4% realistic, 54.6% adversarial, 71.2% shifted | lower bound at least 70% |
+Hold-out results of v0.2.0 (seed 7, 50,000 cases per suite, generator 15, oracle 6), realistic
+/ adversarial / shifted:
+
+| Endpoint | B0 | R1 | Target |
+|---|---|---|---|
+| Town false-fill rate | 18.5% / 19.5% / 16.2% | 0.08% / 0.13% / 0.23% | upper bound below 2% |
+| Town guess rate | 8.8% / 5.9% / 6.6% | 0.29% / 0.40% / 0.45% | upper bound below 2% |
+| Town recall | 68.8% / 51.5% / 64.9% | 90.0% / 88.4% / 83.5% | lower bound at least 70% |
 
 The recall floor exists because the first two endpoints reward leaving fields blank: without
 it, a resolver that fills nothing would pass. A rate that can't be computed (nothing filled)

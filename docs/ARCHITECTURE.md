@@ -36,7 +36,7 @@ Every output row will carry `run_id`, `code_version` (the git SHA), `psgc_editio
 | `ph_address.parse` | done | tail-first admin read, head parsing into parts |
 | `ph_address.resolve` | R1 done | candidates, evidence levels (named, named+zip, named+barangay, barangay, zip); fills only what one place explains; barangay within the settled town (numbered names, glued parts, misspellings of up to two letters); cautious by default: an unsupported lone town goes to `review_city_code` (`--permissive` to fill it) |
 | `ph_address.verdicts` | done (town) | check a typed town against the address: keep / respell / fill / correct / flag, each with its basis (address-backed or only not contradicted); barangay and province columns are planned |
-| `ph_address.triage` | done | route each record by its worst field: ready (with the basis: address-backed or only not contradicted), not verified, needs checking, missing; a review queue grouped by unique address; a verdict counts as ready only if its audited Wilson lower bound clears the adoption bar |
+| `ph_address.triage` | done (town) | route each record by its town verdict: ready, not verified (rests on the typist alone), needs checking, missing; a review queue grouped by unique address; a verdict counts as ready only if a reference audit (`benchmarks/verdict_audit.json`, `make audit-verdicts`) clears it at the adoption bar; routing by the worst of several fields waits for barangay and province checking |
 | `ph_address.io` | done (run report planned) | readers (csv/xlsx/parquet, cp1252), a quarantine file, content-hash record IDs |
 | `ph_address.sources` | done | real public sets: PhilHealth lists, OpenStreetMap, Overture places, each with a checksummed manifest (see [DATA_SOURCES.md](DATA_SOURCES.md)) |
 

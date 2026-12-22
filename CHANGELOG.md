@@ -8,8 +8,12 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 - Value checking and triage (`ph_address.verdicts`, `ph_address.triage`, `ph-address check`):
   a typed town gets a verdict (keep, respell, fill, correct, flag) with its basis, each verdict
   is audited against the true town, and rows are routed to ready, not verified, needs checking
-  or missing, with a review queue of distinct addresses. A verdict counts as ready only when
-  the lower bound of its audited accuracy clears the 98% adoption bar.
+  or missing, with a review queue of distinct addresses. A verdict counts as ready only when a
+  reference audit (`benchmarks/verdict_audit.json`, `make audit-verdicts`) clears it at the 98%
+  adoption bar; `check` reads any CSV or parquet with an address and a typed town.
+### Fixed
+- The release kept its temporary baselines in `benchmarks/`, untracked, so the B0 hold-out
+  manifests recorded a dirty tree; they now live under `data/`.
 
 ## [0.2.0] - 2026-12-22
 Hold-out results (seed 7, 50,000 per suite, generator 15, oracle 6): R1 town false-fill 0.08% /
