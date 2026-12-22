@@ -1,6 +1,7 @@
 """Render report 02's figures from report02_data (run from the repository root after
 `make gate1`). Titles are computed from the data, so they can't go stale."""
 
+import math
 import sys
 
 sys.path.insert(0, "reports")
@@ -93,7 +94,11 @@ NOISE = {"none": "No content noise", "typo_barangay": "Typo in barangay",
          "reduplication_variant": "LAPU LAPU spelling",
          "town_short_form": "City short form (QC, GENSAN, CDO)",
          "repeated_part": "Town written twice", "old_address": "Old address in the cell",
-         "wrong_metro_manila": "Metro Manila wrongly added", "placeholder": "Placeholder entry"}
+         "wrong_metro_manila": "Metro Manila wrongly added", "placeholder": "Placeholder entry",
+         "wrong_zip": "Wrong ZIP (a nearby town's)"}
+unnamed = set(by_noise["noise"]) - set(NOISE)
+if unnamed:
+    raise ValueError(f"name these noise kinds in NOISE: {sorted(unnamed)}")
 charts.save(cc.dot_ranking(
     by_noise.assign(noise=by_noise["noise"].map(lambda n: NOISE.get(n, n))), "noise",
     title=group_title(by_noise, "noise", "recall", NOISE),
@@ -108,7 +113,7 @@ charts.save(cc.dot_ranking(
     "reports/figures/r1_recall_by_profile.png")
 NAMES = {"named": "Town named", "named+zip": "Shared name, ZIP decides",
          "named+barangay": "Shared name, barangay decides",
-         "barangay": "Only a barangay written", "zip": "Only a ZIP (can't be wrong here*)"}
+         "barangay": "Only a barangay written", "zip": "Only a ZIP"}
 missing = set(evidence["evidence"]) - set(NAMES)
 if missing:
     raise ValueError(f"name these evidence kinds in NAMES: {sorted(missing)}")
@@ -117,8 +122,10 @@ charts.save(cc.dot_ranking(
     evidence.assign(evidence=evidence["evidence"].map(NAMES), n=evidence["fills"],
                     rate=evidence["precision"]), "evidence",
     title=(f"Fills on a named town are right {ev.loc['named', 'precision']:.1%} of the time; "
-           f"on a barangay alone, {ev.loc['barangay', 'precision']:.1%}"),
-    lower=0.95, labels_left=True,
+           f"from a ZIP alone, {ev.loc['zip', 'precision']:.1%}"),
+    # room on the left for the lowest interval's label
+    lower=math.floor((float(evidence["low"].min()) - 0.02) * 100) / 100, labels_left=True,
     subtitle="Precision of R1's town fills on the realistic suite, by evidence, 95% intervals",
-    source="*Generated ZIPs always match their town; on real data ZIP fills are right about 93% "
-           "of the time.\n" + SRC_R), "reports/figures/r1_evidence.png")
+    source="ZIP-only precision rests on the generator's assumed rate of wrong ZIPs (5% of those "
+           "written); on real data ZIP fills are right about 93% of the time.\n" + SRC_R),
+    "reports/figures/r1_evidence.png")

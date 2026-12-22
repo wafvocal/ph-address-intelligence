@@ -14,6 +14,7 @@ import nbformat as nbf
 sys.path.insert(0, "reports")
 from report02_data import (  # noqa: E402
     MANIFEST,
+    M,
     by_noise,
     by_profile,
     by_region,
@@ -30,6 +31,12 @@ md, code = nbf.v4.new_markdown_cell, nbf.v4.new_code_cell
 def span(resolver: str, metric: str, digits: int = 1) -> str:
     values = [town_metric(resolver, s, metric) for s in SUITES]
     return f"{min(values):.{digits}%} to {max(values):.{digits}%}"
+
+
+def barangay_span(metric: str, digits: int = 1) -> str:
+    pick = (M.resolver == "R1") & (M.field == "barangay") & (M.metric == metric)
+    values = M[pick].rate
+    return f"{values.min():.{digits}%} to {values.max():.{digits}%}"
 
 
 def flagged(table, key):  # noqa: ANN001, ANN201
@@ -63,9 +70,12 @@ cells = [
    regions: {flagged(by_region, "region")}; kinds of place: {flagged(by_profile, "profile")};
    noise: {flagged(by_noise, "noise")}.
 {"4. Wrong fills concentrate in " + ", ".join(f"{r.region} ({r.rate:.2%} of fills against {r.rest:.2%})" for r in wrong_hi.itertuples()) + "." if len(wrong_hi) else "4. No testable region gets significantly more wrong fills."}{" " + "; ".join(f"{r.region} has too few towns ({r.towns}) to test, but shows {r.rate:.2%} wrong fills against {r.rest:.2%} elsewhere" for r in wrong_untested.itertuples()) + "." if len(wrong_untested) else ""}
-5. Fills on a named town are right {ev.loc["named", "precision"]:.1%} of the time. ZIP fills
-   can't be wrong in this benchmark, because generated ZIPs come from the same index R1 reads;
-   on real data they're right about 93% of the time (section 4).
+5. Fills on a named town are right {ev.loc["named", "precision"]:.1%} of the time; fills from
+   the ZIP alone, {ev.loc["zip", "precision"]:.1%} ({ev.loc["zip", "fills"]:,} fills), because 5% of
+   written ZIPs are a nearby town's. That rate is an assumption; on real data ZIP fills are right
+   about 93% of the time (section 4).
+6. Within the town it settles, R1 fills {barangay_span("Recall")} of the barangays the text
+   settles, with a barangay false-fill rate of {barangay_span("False-fill rate", 2)}.
 
 What this report can't show: how R1 does on real addresses beyond a first, partly contaminated
 check (section 4), and whether it generalizes beyond a generator, an oracle and a resolver
@@ -164,7 +174,8 @@ benchmark demands a fill a careful reader would refuse.
 - Synthetic data from a generator, an oracle and a resolver written by the same author: their
   blind spots can agree. The blind label review found one such class (misspelled barangays,
   fixed) and real data another (a barangay that shares a town's name, partly fixed).
-- Generated ZIPs always match their town, so the benchmark can't test ZIP evidence.
+- The generator's wrong-ZIP rate (5% of written ZIPs, a nearby town's) is an assumption, so
+  the ZIP-only precision above is only as good as that guess.
 - The development seeds, including this one, were used while building R1; a fresh seed gives
   the same figures (docs/decisions.md), and the hold-out seed runs once, at release.
 - The generator writes more site detail than real addresses do (docs/decisions.md).
