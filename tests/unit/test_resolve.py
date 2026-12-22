@@ -54,6 +54,24 @@ def test_a_zip_alone_names_the_town_unless_the_province_disagrees(resolver: Reso
     assert _town(resolver, "SITIO WALING-WALING, 4027, CEBU") is None
 
 
+def test_a_town_written_with_municipality_of_is_read(resolver: Resolver) -> None:
+    assert _town(resolver, "SITIO YAKAL, MANALUPONG, MUNICIPALITY OF BAUAN, BATANGAS") == "Bauan"
+    # the ZIP (Alitagtag's) doesn't override the town that is written
+    assert _town(resolver, "SITIO YAKAL, MUNICIPALITY OF BAUAN, 4205, BATANGAS") == "Bauan"
+    # the wording rules out the city of that name: Tanauan, Leyte, not Tanauan City, Batangas
+    assert _town(resolver, "12 RIZAL ST, MUNICIPALITY OF TANAUAN") == "Tanauan"
+    found = resolver.resolve("12 RIZAL ST, MUNICIPALITY OF TANAUAN")
+    assert found.province == "Leyte"
+
+
+def test_a_zip_must_agree_with_a_written_town_it_cannot_read(resolver: Resolver) -> None:
+    # a misspelled city with its own ZIP, then with a neighbor's (Tagoloan's)
+    assert _town(resolver, "PUROK 2, CITY OF CGAYAN DE ORO, 9000") == "City of Cagayan De Oro"
+    assert _town(resolver, "PUROK 2, CITY OF CGAYAN DE ORO, 9001") is None
+    # a plain name may be a barangay or a district, so it doesn't overrule the ZIP
+    assert _town(resolver, "ZONE 7, POBLACION, ILAOD, 9000") == "City of Cagayan De Oro"
+
+
 @pytest.mark.parametrize(
     ("text", "town"),
     [

@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from functools import cached_property
 
 import pandas as pd
+from rapidfuzz import fuzz
 
 from ph_address.extract import extract
 from ph_address.normalize import normalize
@@ -44,6 +45,8 @@ SHORT_FORMS = {
 SHORT_FORMS_COMPACT = {form.replace(" ", ""): city for form, city in SHORT_FORMS.items()}
 BARANGAY_SHARE = 0.1  # see _likely_a_barangay
 _CITY_WORDING = re.compile(r"^CITY OF\s|\sCITY$")
+_TOWN_WORDING = re.compile(r"^MUNICIPALITY OF\s+")
+ZIP_TOWN_MATCH = 85  # how close a misspelled written town must be to the ZIP's town (0-100)
 _METRO = re.compile(r"^(?:METRO MANILA|NCR|M M|NATIONAL CAPITAL REGION)$")
 
 
@@ -102,13 +105,29 @@ class Resolver:
 
     def _towns_named(self, text: str) -> list[Town]:
         text = re.sub(r"\s*\([^)]*\)", "", text).strip()  # "DARAGA (LOCSIN)": the old name
+        municipality = bool(_TOWN_WORDING.search(text))  # "MUNICIPALITY OF BAUAN"
+        text = _TOWN_WORDING.sub("", text)
         worded = bool(_CITY_WORDING.search(text))
         name = _compact(re.sub(r"^CITY OF\s+|\s+CITY$", "", text))
         short = SHORT_FORMS_COMPACT.get(_compact(text))
         if short:  # "QC", "Q.C.", "GEN. SANTOS": the city, never a namesake town
             name, worded = short, True
         found = self.towns_by_name.get(name, [])
-        return [t for t in found if t.is_city] if worded else list(found)
+        if worded:
+            return [t for t in found if t.is_city]
+        return [t for t in found if not t.is_city] if municipality else list(found)
+
+    def _agrees_with_zip(self, written: str, zip_town: Town) -> bool:
+        """A written part that names no known town agrees with the ZIP's town unless it is
+        plainly a town ("CITY OF CGAYAN DE ORO", "MUNICIPALITY OF ...") that isn't the ZIP's,
+        misspelled or not. A plain name is often a barangay or a district, and real ZIPs are
+        mostly right, so it doesn't veto."""
+        if not (_CITY_WORDING.search(written) or _TOWN_WORDING.search(written)):
+            return True
+        if self._part_of(zip_town, written):
+            return True
+        name = _compact(re.sub(r"^CITY OF\s+|\s+CITY$", "", _TOWN_WORDING.sub("", written)))
+        return fuzz.ratio(name, _compact(town_key(zip_town.name))) >= ZIP_TOWN_MATCH
 
     @cached_property
     def barangay_population(self) -> dict[str, int]:
@@ -228,9 +247,11 @@ class Resolver:
             # nothing else settles it: the ZIP names the town, unless the province disagrees
             zip_named = self.city(self.gaz.towns[self.zip_town[parsed.zip_code]])
             written_town = self._towns_named(parsed.town) if parsed.town else []
-            if (province is None or zip_named.province == province) and (
-                not written_town or zip_named in written_town
-            ):
+            if written_town:
+                agrees = zip_named in written_town
+            else:  # a written town the ZIP must agree with
+                agrees = not parsed.town or self._agrees_with_zip(parsed.town, zip_named)
+            if (province is None or zip_named.province == province) and agrees:
                 town, evidence = zip_named, "zip"
         barangay = None
         if town and parsed.barangay:
