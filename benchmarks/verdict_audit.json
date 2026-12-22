@@ -5,61 +5,61 @@
     "suites": 3,
     "generator_version": "15",
     "oracle_version": "6",
-    "git_commit": "2e3518b23e6b382083836623ed4a55b22b13a93f"
+    "git_commit": "fc31ff25d9cecf1b06dda0e5b283c8170884e257"
   },
   "pairs": [
     {
       "verdict": "correct",
       "basis": "address-backed",
-      "rows": 7658,
-      "accuracy": 0.9922956385479237,
-      "low": 0.9891761184334174,
-      "high": 0.9945210704760568,
+      "rows": 7650,
+      "accuracy": 0.9922875816993464,
+      "low": 0.989164820178292,
+      "high": 0.9945153355376061,
       "cleared": true
     },
     {
       "verdict": "fill",
       "basis": "address-backed",
-      "rows": 5304,
-      "accuracy": 0.9979260935143288,
-      "low": 0.9955020243263808,
-      "high": 0.9990450256886796,
+      "rows": 5301,
+      "accuracy": 0.9979249198264478,
+      "low": 0.9954994830204328,
+      "high": 0.9990444850481325,
       "cleared": true
     },
     {
       "verdict": "keep",
       "basis": "address-backed",
-      "rows": 29153,
-      "accuracy": 0.9999656982128768,
-      "low": 0.9996965926534189,
-      "high": 0.99999612292926,
+      "rows": 29134,
+      "accuracy": 0.999965675842658,
+      "low": 0.9996963948314641,
+      "high": 0.9999961204007859,
       "cleared": true
     },
     {
       "verdict": "keep",
       "basis": "not contradicted",
-      "rows": 8087,
-      "accuracy": 0.8517373562507728,
-      "low": 0.8410095884957893,
-      "high": 0.8618601709098939,
+      "rows": 8102,
+      "accuracy": 0.8520118489261911,
+      "low": 0.8413020160372685,
+      "high": 0.8621173765381763,
       "cleared": false
     },
     {
       "verdict": "respell",
       "basis": "address-backed",
-      "rows": 2348,
-      "accuracy": 0.9991482112436116,
-      "low": 0.9955068230543151,
-      "high": 0.9998390004107651,
+      "rows": 2346,
+      "accuracy": 0.9991474850809889,
+      "low": 0.9955030043062245,
+      "high": 0.9998388631411241,
       "cleared": true
     },
     {
       "verdict": "respell",
       "basis": "not contradicted",
-      "rows": 494,
-      "accuracy": 0.9412955465587044,
-      "low": 0.9067852955978766,
-      "high": 0.9635429753509066,
+      "rows": 495,
+      "accuracy": 0.9414141414141414,
+      "low": 0.9069693196971164,
+      "high": 0.9636172818464287,
       "cleared": false
     }
   ]
