@@ -95,11 +95,11 @@ class FuzzyResolver(_Base):
         # a fair version of the usual first attempt: ZIPs dropped, parts matched from the end
         text = _NUMBERS.sub(" ", text.replace("\n", ","))
         parts = [p.strip() for p in text.split(",") if p.strip()]
-        province = None
-        for part in reversed(parts):
-            found = process.extractOne(key(part), list(self.provinces), scorer=fuzz.ratio)
+        province, province_part = None, None
+        for index in range(len(parts) - 1, -1, -1):
+            found = process.extractOne(key(parts[index]), list(self.provinces), scorer=fuzz.ratio)
             if found and found[1] >= self.min_score:
-                province = self.provinces[found[0]]
+                province, province_part = self.provinces[found[0]], index
                 break
         names = [
             name
@@ -107,7 +107,8 @@ class FuzzyResolver(_Base):
             if province is None or any(t.province == province for t in towns)
         ]
         for index in range(len(parts) - 1, -1, -1):
-            if not town_key(parts[index]) or key(parts[index]) in self.provinces:
+            # only the part read as the province is skipped: "QUEZON, BUKIDNON" is the town Quezon
+            if not town_key(parts[index]) or index == province_part:
                 continue
             # the part as written ("QUEZON CITY") and without city wording ("LIPA CITY" -> LIPA)
             tries = [

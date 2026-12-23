@@ -47,3 +47,14 @@ def test_baselines_write_the_prediction_columns(fuzzy: FuzzyResolver) -> None:
 def test_the_psgc_package_is_mapped_to_codes() -> None:
     answer = PsgcPackageResolver(load_gazetteer()).resolve("Brgy. Cristo Rey, Capas, Tarlac 2315")
     assert _town(answer) == "Capas"
+
+
+@pytest.mark.parametrize(
+    ("text", "town"),
+    [
+        ("Brgy Poblacion, Quezon, Bukidnon", "Quezon"),  # a town named like a province
+        ("Poblacion, Lipa City, Batangs", "City of Lipa"),  # the province misspelled
+    ],
+)
+def test_only_the_part_read_as_the_province_is_skipped(fuzzy: FuzzyResolver, text, town) -> None:
+    assert _town(fuzzy.resolve(text)) == town

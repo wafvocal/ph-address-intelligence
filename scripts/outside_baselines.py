@@ -14,6 +14,7 @@ import argparse
 import json
 import subprocess
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
@@ -40,7 +41,9 @@ def town_metrics(cases: pd.DataFrame, predictions: pd.DataFrame) -> dict[str, di
     }
 
 
-def synthetic() -> dict[str, object]:
+def synthetic(only: set[str] | None, previous: dict[str, Any]) -> dict[str, object]:
+    """Every method on every suite; with `only`, just those methods, the rest kept from the
+    previous run (B2 alone takes about an hour)."""
     gaz = load_gazetteer()
     methods = {
         "R1": Resolver(gaz),
@@ -48,6 +51,8 @@ def synthetic() -> dict[str, object]:
         "B1 fuzzy": FuzzyResolver(gaz),
         "B2 psgc": PsgcPackageResolver(gaz),
     }
+    if only:
+        methods = {name: m for name, m in methods.items() if name in only}
     results: dict[str, object] = {}
     for suite in SUITES:
         out = WORK / suite
@@ -58,7 +63,7 @@ def synthetic() -> dict[str, object]:
         )  # fmt: skip
         cases = pd.read_parquet(out / "cases.parquet")
         small = cases.head(SMALL)
-        suite_results = {}
+        suite_results = dict(previous.get(suite, {})) if only else {}
         for name, method in methods.items():
             frame = small if name == "B2 psgc" else cases
             if name == "R1":
@@ -79,7 +84,7 @@ def synthetic() -> dict[str, object]:
     return results
 
 
-def gold(sheet: Path) -> dict[str, object]:
+def gold(sheet: Path, only: set[str] | None, previous: dict[str, Any]) -> dict[str, object]:
     gaz = load_gazetteer()
     typed = pd.read_excel(sheet, "gold", dtype=str).fillna("").iloc[:, [0, 1]]
     typed.columns = ["item_id", "typed"]
@@ -92,11 +97,13 @@ def gold(sheet: Path) -> dict[str, object]:
         "B1 fuzzy": FuzzyResolver(gaz),
         "B2 psgc": PsgcPackageResolver(gaz),
     }
+    if only:
+        methods = {name: m for name, m in methods.items() if name in only}
     answers = {"R1 (sealed)": known["r1_town_code"].tolist()} | {
         name: [m.resolve(t)["pred_city_code"] or "" for t in known["typed"]]
         for name, m in methods.items()
     }
-    results: dict[str, object] = {}
+    results: dict[str, object] = dict(previous) if only else {}
     for name, codes in answers.items():
         k = known.assign(pred=codes)
         filled = k[k["pred"] != ""]
@@ -116,12 +123,21 @@ def gold(sheet: Path) -> dict[str, object]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--gold-sheet", type=Path, default=None)
+    parser.add_argument(
+        "--methods", nargs="*", default=None, help="only these (e.g. 'B1 fuzzy'); keep the rest"
+    )
     args = parser.parse_args()
+    only = set(args.methods) if args.methods else None
     WORK.mkdir(parents=True, exist_ok=True)
     out = ROOT / "benchmarks" / "outside_baselines.json"
     previous = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
-    record = {"seed": SEED, "n": N, "b2_n": SMALL, "synthetic": synthetic()}
-    record["gold_set"] = gold(args.gold_sheet) if args.gold_sheet else previous.get("gold_set")
+    record = {"seed": SEED, "n": N, "b2_n": SMALL,
+              "synthetic": synthetic(only, previous.get("synthetic", {}))}  # fmt: skip
+    record["gold_set"] = (
+        gold(args.gold_sheet, only, previous.get("gold_set") or {})
+        if args.gold_sheet
+        else previous.get("gold_set")
+    )
     # read again just before writing: scripts/train_model.py adds its "M1" part to the same file
     latest = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
     out.write_text(json.dumps(latest | record, indent=2) + "\n", encoding="utf-8")
