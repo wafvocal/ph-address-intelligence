@@ -42,6 +42,9 @@ report = [
     "great-tables>=1.3",
     "xarray>=2025.1",
 ]
+model = [
+    "scikit-learn>=1.5",
+]
 
 [project.urls]
 Repository = "https://github.com/wafvocal/ph-address-intelligence"
