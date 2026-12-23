@@ -254,14 +254,27 @@ def baseline(
             "--prime", help="B0': skip the part read as the province when finding the town."
         ),
     ] = False,
+    method: Annotated[
+        str,
+        typer.Option(
+            help="exact (B0, B0'), fuzzy (B1, RapidFuzz) or psgc (B2, the psgc package's parser)."
+        ),
+    ] = "exact",
 ) -> None:
-    """Run the B0 exact-match baseline (or B0' with --prime)."""
+    """Run a baseline: B0 exact match (B0' with --prime), B1 fuzzy matching, or B2 psgc."""
     from ph_address.baselines.exact import ExactResolver
+    from ph_address.baselines.outside import METHODS
     from ph_address.eval.gate import cases_fingerprint
 
+    if method != "exact" and method not in METHODS:
+        raise typer.BadParameter(f"unknown method {method!r}", param_hint="--method")
     with _input_errors():
         frame, manifest = _read_cases(cases)
-        resolver = ExactResolver(skip_province_part=without_province_flaw)
+        resolver = (
+            ExactResolver(skip_province_part=without_province_flaw)
+            if method == "exact"
+            else METHODS[method]()
+        )
         predictions = resolver.resolve_frame(frame)
         out.parent.mkdir(parents=True, exist_ok=True)
         provenance = {
@@ -356,15 +369,22 @@ def resolve(
             "entry is known to end with its town.",
         ),
     ] = False,
+    workers: Annotated[
+        int, typer.Option(min=1, help="Processes to resolve with (each loads the reference).")
+    ] = 1,
 ) -> None:
     """Run the resolver (R1): fill a field only when the evidence leaves one place."""
     from ph_address.eval.gate import cases_fingerprint
-    from ph_address.resolve import Resolver
+    from ph_address.resolve import Resolver, resolve_parallel
 
     with _input_errors():
         frame, manifest = _read_cases(cases)
         resolver = Resolver(cautious=not permissive)
-        predictions = resolver.resolve_frame(frame)
+        predictions = (
+            resolve_parallel(frame, workers, cautious=not permissive)
+            if workers > 1
+            else resolver.resolve_frame(frame)
+        )
         out.parent.mkdir(parents=True, exist_ok=True)
         provenance = {
             "resolver": resolver.name,
