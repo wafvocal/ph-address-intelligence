@@ -156,3 +156,38 @@ def test_rows_whose_locality_names_a_town_of_the_other_half_are_flagged() -> Non
         }
     )
     assert crosses_halves(frame, "locality", gaz).tolist() == [False, True, False]
+
+
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        ('address\n"12 Mabini St, Makati\n34 Rizal St\n', "quote left open"),
+        ("id,address,address\n1,a,b\n", "used more than once"),
+        ('id,address\n1,"a\nb"\n2,"x", y\n', "line 4"),  # the line, not the row
+    ],
+)
+def test_broken_csv_files_are_refused_with_where(tmp_path, content: str, message: str) -> None:
+    from ph_address.io import IngestError, _read_csv
+
+    path = tmp_path / "rows.csv"
+    path.write_text(content, encoding="utf-8")
+    with pytest.raises(IngestError, match=message):
+        _read_csv(path)
+
+
+def test_a_locality_with_city_wording_also_crosses_halves() -> None:
+    import pandas as pd
+
+    from ph_address.reference.gazetteer import load_gazetteer
+    from ph_address.sources.osm import crosses_halves
+
+    gaz = load_gazetteer()
+    tanauan = next(t.code for t in gaz.towns.values() if t.name == "City of Tanauan")
+    frame = pd.DataFrame(
+        {
+            "town_code": [tanauan, None, None],
+            "half": ["calibration", "scoring", "scoring"],
+            "locality": ["Tanauan", "Tanauan City", "City of Tanauan"],
+        }
+    )
+    assert crosses_halves(frame, "locality", gaz).tolist() == [False, True, True]

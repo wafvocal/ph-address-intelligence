@@ -90,14 +90,12 @@ def parse(text: str) -> Parsed:
         elif (joined := _ZIP_PROVINCE.match(last)) and key(joined.group(2)) in _provinces():
             parts.pop()
             out.zip_code, out.province = joined.group(1), joined.group(2)
-        elif (
-            (glued := _PLACE_ZIP.match(last))
-            and out.zip_code is None
-            and _is_place_name(glued.group(1))
+        elif (glued := _PLACE_ZIP.match(last)) and (
+            key(glued.group(1)) in _COUNTRY or _is_place_name(glued.group(1))
         ):
-            # the ZIP written after the town or province without a comma: split it off and
-            # read the place again
-            out.zip_code = glued.group(2)
+            # the ZIP written after the town, province or country without a comma: split it off
+            # and read the part again; a ZIP read earlier (nearer the end) is kept
+            out.zip_code = out.zip_code or glued.group(2)
             parts[-1] = glued.group(1)
         elif folded in _provinces() and out.province is None:
             out.province = parts.pop()  # as in the oracle: a lone province name names no town

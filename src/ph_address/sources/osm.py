@@ -23,7 +23,7 @@ from pathlib import Path
 import pandas as pd
 
 from ph_address.reference.gazetteer import Gazetteer
-from ph_address.text import key
+from ph_address.text import key, town_key
 
 MANIFEST = Path(__file__).with_name("osm.json")
 RAW = Path("data/raw/osm/addresses.tsv")
@@ -182,13 +182,14 @@ def crosses_halves(frame: pd.DataFrame, locality: str, gaz: Gazetteer) -> pd.Ser
     halves = frame[frame["town_code"].notna()].groupby("town_code")["half"].agg(set)
     codes_by_name: dict[str, set[str]] = {}
     for town in gaz.towns.values():
-        codes_by_name.setdefault(key(town.base), set()).add(town.code)
+        for name in {town_key(town.name), town_key(town.base)}:  # "City of Tanauan", "Tanauan"
+            codes_by_name.setdefault(name, set()).add(town.code)
 
     def crosses(name: object, half: str) -> bool:
         if not isinstance(name, str):
             return False
         return any(
-            half not in halves.get(code, {half}) for code in codes_by_name.get(key(name), ())
+            half not in halves.get(code, {half}) for code in codes_by_name.get(town_key(name), ())
         )
 
     unmatched = frame["town_code"].isna()

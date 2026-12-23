@@ -228,18 +228,31 @@ def write_ingested(ingested: Ingested, out_dir: str | Path) -> Path:
 def _read_rows(path: Path, encoding: str) -> pd.DataFrame:
     """Every field as text. Commas inside an address are often left unquoted: in a file with one
     column, a row's extra fields are joined back into the address; in a wider file a row with
-    more fields than the header is refused with its line number, never cut or shifted silently."""
+    more fields than the header is refused with its line number, never cut or shifted silently.
+    A quote left open, or a column name used twice, is refused too."""
     with path.open(encoding=encoding, newline="") as handle:
-        rows = list(csv.reader(handle))
+        reader = csv.reader(handle, strict=True)
+        rows, lines = [], []
+        try:
+            for row in reader:
+                rows.append(row)
+                lines.append(reader.line_num)
+        except csv.Error as error:
+            raise IngestError(
+                f"{path}, line {reader.line_num}: {error}; check for a quote left open"
+            ) from error
     if not rows:
         return pd.DataFrame()
     header, body = rows[0], rows[1:]
+    repeated = sorted({name for name in header if header.count(name) > 1})
+    if repeated:
+        raise IngestError(f"{path}: column names used more than once: {', '.join(repeated)}")
     fixed = []
-    for number, row in enumerate(body, start=2):
+    for line, row in zip(lines[1:], body, strict=True):
         if len(row) > len(header):
             if len(header) != 1:
                 raise IngestError(
-                    f"{path}, line {number}: {len(row)} fields for {len(header)} columns; quote "
+                    f"{path}, line {line}: {len(row)} fields for {len(header)} columns; quote "
                     "fields that contain commas"
                 )
             fixed.append([", ".join(field.strip() for field in row)])

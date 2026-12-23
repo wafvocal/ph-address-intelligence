@@ -262,3 +262,21 @@ def test_barangay_population_and_index_share_one_key(resolver) -> None:
     from ph_address.resolve import _barangay_key
 
     assert _barangay_key("Poblacion I") in resolver.barangay_population
+
+
+def test_a_reverse_review_candidate_never_contradicts_a_named_city(resolver) -> None:
+    """Found by the v1.0 audit: the reverse reading offered a town of Sultan Kudarat for review
+    although the entry names Quezon City ("QC")."""
+    found = resolver.resolve("Bagumbayan, QC, Sultan Kudarat St")
+    assert found.review_town_code is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "12 Mabini St, Brgy San Antonio, Makati City 1203, 1203",  # a second ZIP after it
+        "Brgy San Antonio, Makati City, Philippines 1200",  # a ZIP glued to the country
+    ],
+)
+def test_a_glued_zip_is_split_off_wherever_it_stands(resolver, text: str) -> None:
+    assert _town(resolver, text) == "City of Makati"

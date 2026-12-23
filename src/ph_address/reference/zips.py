@@ -19,7 +19,7 @@ from ph_address.reference.gazetteer import Gazetteer, Town, _psgc_data_dir, load
 from ph_address.text import key, town_key
 
 PROVINCE_MATCH_MIN = 85
-TOWN_MATCH_MIN = 90  # a misspelled town name in the PHLPost list ("Pililia" for Pililla)
+TOWN_MATCH_MIN = 90  # a misspelled town name in the PHLPost list ("Dasmarinias")
 
 
 @dataclass(frozen=True, slots=True)
