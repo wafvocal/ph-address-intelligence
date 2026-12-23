@@ -16,9 +16,11 @@ evidence: named (the town as written, in the written province)        expectatio
 ```
 
 > Status: v1.0. On 150,000 held-out synthetic addresses, R1 puts a wrong town in 0.08% to
-> 0.23% of the towns it fills, against 4.5% to 7.5% for the best baseline, and fills 83% to 90%
-> of the towns the text settles. On 200 hand-checked real addresses its error rate is about
-> 1.3%, too few addresses to show it is under the 2% target (see below).
+> 0.23% of the towns it fills, against 4.5% to 7.5% for the better of two exact-match
+> baselines, and fills 83% to 90% of the towns the text settles. Those labels come from the
+> same author's rules, so read them as agreement with a careful reader's conventions. On 200
+> hand-checked real addresses, 5 of the 116 towns R1 filled were wrong (0.5% weighted to the
+> source; 95% upper bound 5.1%), too few addresses to show the 2% target is met (see below).
 
 ## Who this is for
 
@@ -72,9 +74,10 @@ filled. Entries that leave the town out are R1's weak spot: 1.8% wrong fills on 
 used to design that rule (upper bound 4.2%; both halves were used to diagnose earlier fixes, so
 these figures are optimistic), so by default R1 sends a lone, unsupported town name
 to a review column instead of filling it. **On a hand-checked gold set** of 200 real business
-addresses (Overture), cautious R1 as released got 5 of 116 typed-line towns wrong; weighted to the
-whole source that is about 1.3%, with an upper bound of 5.1%, so 200 addresses can't show the 2%
-target is met. Four of the five were a bug, since fixed, that read a leading house number as a
+addresses (Overture), cautious R1 as released got 5 of 116 typed-line towns wrong: 0.5% weighted
+to the whole source, and a stratified Bayesian estimate of 1.3% with a 95% upper bound of 5.1%, so
+200 addresses can't show the 2% target is met. Most of those lines leave the town out, so R1 fills
+only 8.8% of their towns; the rest stay blank or go to review. Four of the five were a bug, since fixed, that read a leading house number as a
 ZIP; the gold set found the bug, so it can't confirm the fix. The towns cautious mode withholds
 were wrong 43% of the time, which is why it withholds them.
 

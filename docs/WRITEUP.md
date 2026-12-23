@@ -89,7 +89,9 @@ with every noise rate doubled.
 
 **Real addresses.** On PhilHealth's lists with the full address, R1 fills 94% of towns with 0.0%
 to 0.2% wrong. On the gold set, R1's default reading of the typed line, as released, got 5 of 116
-towns wrong. Weighted to the whole source that is about 1.3%, with a 95% upper bound of 5.1%: all
+towns wrong (it filled 116 and, since most lines leave the town out, found 8.8% of all towns).
+Weighted to the whole source that is 0.5%; a stratified Bayesian estimate, which allows for
+errors the sample didn't catch, gives 1.3% with a 95% upper bound of 5.1%: all
 five errors sit in one small stratum, and the strata with no errors are too small to bound below
 2%, so 200 addresses can't show the real-data target is met (an early reading said they did,
 from a bootstrap that can't see uncertainty in error-free strata). Four of the five were one bug,

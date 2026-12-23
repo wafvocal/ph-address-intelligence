@@ -4,12 +4,20 @@ Notable changes go here, in the [Keep a Changelog](https://keepachangelog.com/en
 format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Fixed
+- A ZIP written after the town without a comma ("QUEZON CITY 1105") made every field blank.
+- `ph-address serve` and `check` failed outside the repo folder; the verdict audit now ships
+  with the package.
+- A review candidate from the reverse reading could contradict a city named outright.
+- Ingest cut rows or crashed on unquoted commas; a one-column file now keeps the whole address.
+- Real addresses in tests and docs replaced by made-up ones.
 
 ## [1.0.0] - 2026-12-23
 Hold-out results (seed 7, 50,000 per suite, generator 15, oracle 6): R1 town false-fill 0.08% /
 0.13% / 0.23%, guess rate 0.29% / 0.40% / 0.43%, recall 90.0% / 88.4% / 83.3% (realistic /
 adversarial / shifted), every synthetic release target met. Real data: on a hand-checked gold
-set of 200 addresses, R1's default fills about 1.3% of towns wrongly (95% upper bound 5.1%), so
+set of 200 addresses, R1's default got 5 of the 116 towns it filled wrong (0.5% weighted; posterior
+median 1.3%, 95% upper bound 5.1%), so
 the real-data target (gate 2) is reported as not shown; see `docs/decisions.md`, 23 December.
 ### Added
 - The gold set's scoring rules and results, gates 2 and 3, and `docs/WRITEUP.md`.
@@ -22,7 +30,7 @@ the real-data target (gate 2) is reported as not shown; see `docs/decisions.md`,
   a typed town gets a verdict (keep, respell, fill, correct, flag) with its basis, each verdict
   is audited against the true town, and rows are routed to ready, not verified, needs checking
   or missing, with a review queue of distinct addresses. A verdict counts as ready only when a
-  reference audit (`benchmarks/verdict_audit.json`, `make audit-verdicts`) clears it at the 98%
+  reference audit (`src/ph_address/data/verdict_audit.json`, `make audit-verdicts`) clears it at the 98%
   adoption bar; `check` reads any CSV or parquet with an address and a typed town.
 ### Fixed
 - The release kept its temporary baselines in `benchmarks/`, untracked, so the B0 hold-out

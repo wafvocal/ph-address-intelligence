@@ -4,6 +4,20 @@ Each decision gate in the project's plan, with its result and what was decided. 
 check whose result decides what happens next, so this file shows why the project went the way
 it did.
 
+This is a dated log: later entries correct earlier ones, which stay as they were written. The
+current state, with the entry that holds each:
+
+| Item | Current state | Entry |
+|---|---|---|
+| Release | v1.0.0, hold-out at 3019ac5 | 23 December, "release v1.0.0" |
+| Gate 0 (generator vs real) | site detail calibrated; 7 of 10 features agree with PhilHealth | 22 December, "the sign-offs" |
+| Gate 1 (synthetic targets) | met on the hold-out: false-fill 0.08% to 0.23% | 23 December, "release v1.0.0" |
+| Gate 2 (real-data target) | not shown: 0.5% observed, 95% upper bound 5.1% | 23 December, "evening: gate 2 corrected" |
+| Gate 3 (room for a model) | no model in v1.0; ZIP-only fills below the bar at the lower bound | 23 December, "gate 3" and "evening" |
+| Labels | oracle version 6 | 22 December, "corrections from the review of the sign-offs" |
+| Generator | version 15, wrong ZIPs at 1.3% | same |
+| Superseded | "Gate 2 passes" (23 December, gate 2 entry); "barangay-only fills clear on the gold set" (gate 3 entry); the 3% wrong-ZIP rate (22 December sign-offs) | corrected in the entries named above |
+
 ## 16 December 2026: the real public set
 
 - Question: which public dataset of real addresses can test the generator and the resolver?
@@ -341,9 +355,9 @@ CI doesn't execute report 02.
   wherever it mattered. With wrong ZIPs, R1 now refuses a ZIP whose town disagrees with a
   written part that is plainly a town ("CITY OF CGAYAN DE ORO, 9001"). A plain name doesn't
   veto the ZIP: on the PhilHealth calibration half such names are barangays and districts
-  ("ZONE 7, POBLACION, ILAOD, 4410"), and vetoing them lost 14 right fills to avoid 1 wrong one.
+  (entries like "ZONE 3, POBLACION, SAN ROQUE, 4410", a made-up example), and vetoing them lost 14 right fills to avoid 1 wrong one.
 - **Rejected: blanking a lone town when its barangay is only another town's.** It removed 7
-  of the 19 wrong street-only fills on the calibration half (mostly "BRGY. UNGKA, JARO", Jaro
+  of the 19 wrong street-only fills on the calibration half (mostly a barangay of Iloilo City followed by "JARO", Jaro
   district of Iloilo City), but cost 4.7 points of recall with the town listed, because real
   barangay names often differ from PSGC's ("CENTRO 3", "DISTRICT II", "NOVALICHES").
 - **Street-only false fills stay open.** On the calibration half, R1 gives 6.6% wrong fills
@@ -433,7 +447,7 @@ source, in [NUMBERS.md](NUMBERS.md).
 5. **The wrong-ZIP rate is measured, 3%.** Of 236 ZIPs that end a PhilHealth entry (both
    halves; this measures the data, not R1), 7 name another town than the listed one: 3.0%,
    95% interval 1.4% to 6.0%. Counting any four-digit number gave 10.6% on the calibration half, but most of those
-   were house numbers ("2001 DOMINGA STREET"). This replaces "real ZIP fills are right about
+   were house numbers (like "2001 MABINI STREET", a made-up example). This replaces "real ZIP fills are right about
    93% of the time", which came from an earlier R1 and measured R1, not the ZIPs.
 
 Seed 3 (20,000 per suite, generator 14, oracle 5), cautious R1: town false-fill 0.14% /
@@ -504,7 +518,7 @@ baselines at the end.
 - **Triage judged a file by that file.** `ph-address check` computed readiness from the same rows
   it routed, using their true towns, so it crashed on real data (no true town) and a row's group
   depended on the batch size. Readiness now comes from a reference audit on development seed 1
-  (`benchmarks/verdict_audit.json`, `make audit-verdicts`), at a Bonferroni-adjusted level for
+  (`src/ph_address/data/verdict_audit.json`, `make audit-verdicts`), at a Bonferroni-adjusted level for
   the six (verdict, basis) pairs; `check` reads any CSV or parquet with an address and a typed
   town, and prints a file's own audit only as a check when it has true towns.
 - **Verdict kinds.** A typed name that is other towns' ("QUEZON" for Quezon City) is now a
@@ -547,7 +561,7 @@ bootstrap (2,000 draws) for pool-weighted rates.
   true one, 5.6% [2.8, 10.6]. The interval overlaps the measured 0.5% to 3.8%, so by the rule
   the generator's rate stands.
 - **A bug the gold set found:** four of R1's five wrong fills read a leading unit or house number
-  as a ZIP ("4213, F CASTRO ST"), through the reverse reading for province-first entries. Fixed
+  as a ZIP (like "4213, MABINI ST", a made-up example), through the reverse reading for province-first entries. Fixed
   in fc31ff2 after scoring; the figures above are for the sealed, unfixed R1, and the gold set
   can't confirm the fix. The fifth wrong fill names both Naga, Cebu and Naga, Camarines Sur.
 - **Gate 2** (the real-data target) is set by the project owner from these figures.
@@ -560,7 +574,7 @@ data, an upper 95% bound under 2% for wrong town fills, weighted to the whole so
 no real-data recall floor, since Overture's typed lines mostly leave the town out, so recall
 there measures the source more than R1.
 
-**Gate 2 passes:** 0.5% [0.2, 0.9] on the gold set (sealed R1, before fc31ff2). Recorded as
+**Gate 2 passes** *(superseded: not shown, see "evening: gate 2 corrected")*: 0.5% [0.2, 0.9] on the gold set (sealed R1, before fc31ff2). Recorded as
 context, not targets: typed line plus locality field, cautious, 1.2% [0.1, 3.3]; the same in
 permissive mode, 4.0% [0.5, 10.5], which would fail, and is why permissive stays opt-in.
 
@@ -581,7 +595,7 @@ used for diagnosis, so optimistic). Lower bounds at a Bonferroni-adjusted level 
   the generator's measured 1.3% wrong ZIPs. By the rule in EVALUATION.md such evidence may only
   write a hint. Whether to apply that now, moving ZIP-only towns to the review column, is the
   project owner's decision (pending).
-- **Barangay-only fills clear on synthetic data and the gold set** (35 of 35), but are 96.85% on
+- **Barangay-only fills clear on synthetic data and the gold set** *(superseded: 35 of 35 clears nothing; see "evening")* (35 of 35), but are 96.85% on
   PhilHealth, which was used for diagnosis and is small; noted for the next real sample.
 - **No model in v1.0.** R1 leaves 12.6% of the towns the text settles blank on synthetic data;
   the clearest place for a model to add fills is the review candidates, which are right 95.64%
@@ -630,3 +644,36 @@ false-fill 0.08% / 0.13% / 0.23%, guess rate 0.29% / 0.40% / 0.43%, recall 90.0%
 83.3%; every synthetic target is met (`ph-address gate --targets`). Against v0.2.0 only the
 shifted suite moved, from the leading-number ZIP fix (fc31ff2). The baseline files record
 version 1.0.0 and a clean tree. The real-data target is reported as not shown (entry above).
+
+## 23 December 2026, night: the v1.0 audit
+
+Six independent reviews of v1.0.0 (code, statistics, data and pipeline, evaluation design,
+writing, security and privacy) graded it between C+ (evaluation design) and B+ (writing). Fixed
+after verifying each by running code:
+
+- **A ZIP written after the place with no comma** ("SAN ANTONIO, QUEZON CITY 1105") made every
+  field blank. The parser now splits it off when what is left is a town, province or region name
+  (never a unit label like "STALL 2500"). Development seed 3: recall up about a point in every
+  suite, wrong fills and guesses unchanged; PhilHealth unchanged.
+- **The API failed outside the repo folder**: the verdict audit now ships with the package
+  (`src/ph_address/data/verdict_audit.json`).
+- **A review candidate from the reverse reading could contradict a city named outright**; it is
+  now dropped when it does.
+- **Ingest cut or crashed on unquoted commas**: a one-column file keeps the whole line as the
+  address, and a wider row is refused with its line number.
+- **Real addresses had been copied into tests and docs** from the Overture and PhilHealth sets
+  (public business and facility addresses), against the project's own rule. They are replaced
+  by made-up equivalents; the git history and some commit messages still hold them.
+- **Framing:** the README and write-up gave the gold-set figure as "about 1.3%", the posterior
+  median; they now give the observed 0.5% first, the 1.3% and 5.1% with what they are, and the
+  8.8% of towns R1 fills on those lines. The status line says the synthetic labels come from the
+  same author's rules. This log now opens with a current-state table and marks superseded entries.
+
+Left as known weaknesses, recorded here rather than fixed in v1.0: the synthetic suites measure
+agreement with one author's labeling rules; no external tool (B1, B2) was compared; the gold set
+is 200 business addresses, labeled by one person plus a model rater, and its labels aren't
+published; the `either` label lets right fills count toward precision without a coverage floor;
+synthetic intervals don't account for clustering by town; OSM and Overture halves can share towns
+through unmatched rows; the ZIP index drops 26% of PHLPost entries; real-data inputs depend on
+third parties that change; GitHub Actions are pinned by tag; two optional dependencies have
+advisories (Pillow, soupsieve).
