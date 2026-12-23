@@ -6,5 +6,4 @@
 !LICENSE
 !src/
 !config/
-!benchmarks/verdict_audit.json
 **/__pycache__

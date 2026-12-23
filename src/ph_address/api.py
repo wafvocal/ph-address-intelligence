@@ -8,7 +8,7 @@
   withheld for review, if any.
 - `POST /check` with `{"rows": [{"address": "...", "typed_town": "..."}, ...]}`: one verdict per
   row (keep, respell, fill, correct, flag), its basis, the town to write, and its triage group.
-  Readiness comes from the reference audit (`benchmarks/verdict_audit.json`).
+  Readiness comes from the reference audit (`src/ph_address/data/verdict_audit.json`).
 
 Limits: a body of at most 1 MB with a declared Content-Length, at most 1,000 addresses or rows
 a request, each address a string of at most 1,000 characters and 50 comma-separated parts, and

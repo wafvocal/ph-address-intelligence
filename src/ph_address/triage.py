@@ -11,7 +11,7 @@
 
 Readiness comes from a reference audit, never from the file being triaged: `audit` measures
 each (verdict, basis) on rows whose true town is known (development seeds, `make
-audit-verdicts`, or a hand-checked sample), and `benchmarks/verdict_audit.json` records which
+audit-verdicts`, or a hand-checked sample), and `ph_address/data/verdict_audit.json` records which
 cleared. A pair clears when the lower bound of its accuracy is at least the adoption bar of
 docs/EVALUATION.md (49 / (49 + 1) = 98%), at a confidence level adjusted (Bonferroni) for the
 number of pairs tested at once. A verdict is scored by whether the town written after it is
@@ -34,7 +34,7 @@ from ph_address.verdicts import ADDRESS_BACKED, NOT_CONTRADICTED
 
 ADOPTION_BAR = COST_WRONG / (COST_WRONG + 1)  # 98%
 GROUPS = ("ready", "not verified", "needs checking", "missing")
-AUDIT_FILE = Path("benchmarks/verdict_audit.json")
+AUDIT_FILE = Path(__file__).parent / "data" / "verdict_audit.json"  # shipped with the package
 
 
 def _unique(index: pd.Index) -> None:

@@ -4,7 +4,7 @@ Development seed 1, 20,000 cases per suite, pooled over the three suites. Each (
 is scored by whether the town written after it is the true town; the agreement of the verdict's
 kind with the generator's expected action is printed apart, as a guide (those labels have
 known quirks: a typed name equal to PSGC's can be labeled respell). Writes
-benchmarks/verdict_audit.json.
+src/ph_address/data/verdict_audit.json.
 
     make audit-verdicts
 """
@@ -48,4 +48,4 @@ save_audit(
     oracle_version=ORACLE_VERSION,
     git_commit=commit.strip(),
 )
-print("written benchmarks/verdict_audit.json")
+print("written src/ph_address/data/verdict_audit.json")

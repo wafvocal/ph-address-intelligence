@@ -147,3 +147,9 @@ def test_an_address_over_the_limits_or_not_text_is_refused(base_url: str, addres
 def test_health_ignores_a_query_string(base_url: str) -> None:
     with urllib.request.urlopen(f"{base_url}/health?probe=1") as response:
         assert response.status == 200
+
+
+def test_the_service_starts_from_any_folder(tmp_path, monkeypatch) -> None:
+    """Found by the v1.0 audit: the reference audit was looked up relative to the repo root."""
+    monkeypatch.chdir(tmp_path)
+    assert Service().cleared

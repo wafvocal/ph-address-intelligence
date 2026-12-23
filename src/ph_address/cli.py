@@ -18,6 +18,10 @@ import typer
 
 from ph_address import __version__
 
+# the verdict audit ships with the package (ph_address.triage.AUDIT_FILE), so check and serve work
+# from any folder; named here without importing triage, which would load pandas
+AUDIT_FILE_DEFAULT = Path(__file__).parent / "data" / "verdict_audit.json"
+
 if TYPE_CHECKING:
     import pandas as pd
 
@@ -284,7 +288,7 @@ def check(
     typed: Annotated[str, typer.Option(help="Column with the town typed by hand.")] = "staff_town",
     audit_file: Annotated[
         Path, typer.Option("--audit", help="Reference audit that decides readiness.")
-    ] = Path("benchmarks/verdict_audit.json"),
+    ] = AUDIT_FILE_DEFAULT,
 ) -> None:
     """Check a typed town column against the addresses, and triage each row.
 
@@ -300,7 +304,7 @@ def check(
 
     with _input_errors():
         if not audit_file.exists():
-            raise InputError(f"{audit_file} is missing; build it with `make audit-verdicts`")
+            raise InputError(f"{audit_file} is missing; rebuild it with `make audit-verdicts`")
         if rows.suffix.lower() == ".csv":
             frame = pd.read_csv(rows, dtype=str, keep_default_na=False)
         else:
@@ -329,14 +333,14 @@ def serve(
     port: Annotated[int, typer.Option(help="Port.")] = 8000,
     audit_file: Annotated[
         Path, typer.Option("--audit", help="Reference audit that decides readiness.")
-    ] = Path("benchmarks/verdict_audit.json"),
+    ] = AUDIT_FILE_DEFAULT,
 ) -> None:
     """Serve R1 and value checking as a small JSON API (see `ph_address.api`)."""
     from ph_address.api import serve as run
 
     with _input_errors():
         if not audit_file.exists():
-            raise InputError(f"{audit_file} is missing; build it with `make audit-verdicts`")
+            raise InputError(f"{audit_file} is missing; rebuild it with `make audit-verdicts`")
     run(host, port, audit_file)
 
 

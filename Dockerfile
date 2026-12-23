@@ -13,7 +13,6 @@ COPY pyproject.toml uv.lock README.md LICENSE ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY src ./src
 COPY config ./config
-COPY benchmarks/verdict_audit.json ./benchmarks/verdict_audit.json
 RUN uv sync --frozen --no-dev
 
 RUN useradd --create-home --uid 10001 app
