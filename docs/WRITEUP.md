@@ -76,13 +76,13 @@ only when a reference audit shows it clears the 98% bar.
 
 ## Results
 
-**Synthetic hold-out** (v1.0.0, seed 7, run once per release, 50,000 addresses per suite):
+**Synthetic hold-out** (v1.1.0, seed 7, run once per release, 50,000 addresses per suite):
 
 | | Wrong towns | Guesses | Towns filled |
 |---|---|---|---|
-| B0, exact match | 16.2% to 19.5% | 5.9% to 8.8% | 51.5% to 68.8% |
-| B0′, B0 without its province flaw | 4.5% to 7.5% | 5.9% to 8.8% | 59.6% to 80.9% |
-| R1 | **0.08% to 0.23%** | **0.29% to 0.43%** | **83.3% to 90.0%** |
+| B0, exact match | 16.1% to 19.1% | 5.8% to 7.2% | 51.6% to 68.5% |
+| B0′, B0 without its province flaw | 4.5% to 7.3% | 5.8% to 7.2% | 59.6% to 80.8% |
+| R1 | **0.09% to 0.17%** | **0.29% to 0.48%** | **84.7% to 90.7%** |
 
 R1 meets every target on all three suites, including one built only from ambiguous names and one
 with every noise rate doubled.

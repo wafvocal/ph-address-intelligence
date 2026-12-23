@@ -4,6 +4,15 @@ Notable changes go here, in the [Keep a Changelog](https://keepachangelog.com/en
 format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [1.1.0] - 2026-12-23
+Hold-out results (seed 7, 50,000 per suite, generator 16, oracle 7): R1 town false-fill 0.09% /
+0.15% / 0.17%, guess rate 0.29% / 0.48% / 0.34%, recall 90.7% / 89.9% / 84.7% (realistic /
+adversarial / shifted), every synthetic release target met. The suites differ from v1.0.0's, so
+the two aren't a like-for-like comparison. Real data: unchanged gold-set result (5 of 116
+wrong, 0.5% weighted, 95% upper bound 5.1%); R1 beats fuzzy matching and an exact matcher on
+the same items, and a learned model ties it where both fill. A second gold set of 400 items,
+sealed against this release, is being labeled.
 ### Added
 - Outside baselines: B1 fuzzy matching and B2 the `psgc` package's parser
   (`ph-address baseline --method fuzzy|psgc`), and M1, a learned candidate scorer

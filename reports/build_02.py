@@ -12,6 +12,7 @@ their source.
 """
 
 import importlib.util
+import json
 import sys
 from importlib.metadata import version
 from pathlib import Path
@@ -116,8 +117,51 @@ def gold_text() -> str:
     )
 
 
+def outside_text() -> str:
+    """The outside baselines and the learned model (benchmarks/outside_baselines.json)."""
+    data = json.loads(
+        (Path(__file__).resolve().parents[1] / "benchmarks" / "outside_baselines.json").read_text(
+            encoding="utf-8"
+        )
+    )
+
+    def spread(method: str, metric: str) -> str:
+        source = data["M1"]["synthetic"] if method == "M1" else data["synthetic"]
+        rates = [
+            (source[s] if method == "M1" else source[s][method])[metric]["rate"]
+            for s in ("realistic", "adversarial", "shifted")
+        ]
+        return f"{min(rates):.2%} to {max(rates):.2%}"
+
+    gold = data["gold_set"] | {"M1": data["M1"]["gold_set"]}
+    rows = [
+        ("B1, fuzzy matching", "B1 fuzzy"),
+        ("B2, the `psgc` package's parser", "B2 psgc"),
+        ("M1, a learned candidate scorer", "M1"),
+        ("R1", "R1"),
+    ]
+    table = "\n".join(
+        f"| {label} | {spread(key, 'False-fill rate')} | {spread(key, 'Recall')} | "
+        f"{gold['R1 (sealed)' if key == 'R1' else key]['wrong']} of "
+        f"{gold['R1 (sealed)' if key == 'R1' else key]['filled']} "
+        f"({gold['R1 (sealed)' if key == 'R1' else key]['weighted_false_fill']:.1%}) |"
+        for label, key in rows
+    )
+    return (
+        "### Beyond exact matching: outside baselines and a learned model\n\n"
+        f"Development seed {data['seed']}, {data['n']:,} cases per suite (B2 on the first "
+        f"{data['b2_n']:,}); gold set on the typed line (`benchmarks/outside_baselines.json`).\n\n"
+        "| | Wrong towns, synthetic | Recall, synthetic | Gold set, wrong (weighted) |\n"
+        "|---|---|---|---|\n" + table + "\n\n"
+        "A careful fuzzy matcher (B1) and the learned model (M1) come much closer to R1 on\n"
+        "synthetic data than B0\u2032 does. On the gold set, paired on the same items, R1 is clearly\n"
+        "ahead of B1 and B0\u2032; M1's wrong fills are all on lines whose town R1 withholds\n"
+        "(docs/WRITEUP.md).\n"
+    )
+
+
 cells = [
-    md(f"""# Technical report 02: R1 fills a wrong town {span("R1", "False-fill rate", 2)} of the time; the fairest baseline, {span(PRIME, "False-fill rate")}
+    md(f"""# Technical report 02: R1 fills a wrong town {span("R1", "False-fill rate", 2)} of the time; the best exact-match baseline, {span(PRIME, "False-fill rate")}
 
 | | |
 |---|---|
@@ -131,7 +175,7 @@ cells = [
 1. R1's town false-fill rate is {span("R1", "False-fill rate", 2)} across the three suites and
    its guess rate {span("R1", "Guess rate", 2)}, under the 2% targets, while it fills
    {span("R1", "Recall")} of the towns the text settles.
-2. B0\u2032, the fairest baseline, fills a wrong town {span(PRIME, "False-fill rate")} of the
+2. B0\u2032, the best exact-match baseline, fills a wrong town {span(PRIME, "False-fill rate")} of the
    time and guesses on {span(PRIME, "Guess rate")} of ambiguous addresses.
 3. Groups with significantly lower recall (towns resampled, adjusted for the number of groups):
    regions: {flagged(by_region, "region")}; kinds of place: {flagged(by_profile, "profile")};
@@ -215,6 +259,7 @@ layouts the listed town is part of the input, so those check that street text do
 R1 rather than that it infers the town. The gold set is the clean test.
 """),
     md(gold_text()),
+    md(outside_text()),
     md("""## 5. Are the benchmark's labels right? A blind human review
 
 A reviewer labeled 300 generated addresses (stratified by the benchmark's label, generator

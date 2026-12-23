@@ -106,8 +106,8 @@ look_up("123 Rizal St, Capas", cautious=False)
 - **House, street and building are split off, not checked.** There are no coordinates.
 - **ZIPs are the weakest evidence.** A ZIP alone fills a town only for the 1,316 of 1,783
   PHLPost ZIPs matched by their own name, and a written ZIP is sometimes a neighboring town's.
-- **How often it's wrong.** On held-out synthetic addresses, 0.08% to 0.23% of the towns R1
-  fills are wrong (v1.0.0). On 200 hand-checked real business addresses, 5 of the 116 towns it
+- **How often it's wrong.** On held-out synthetic addresses, 0.09% to 0.17% of the towns R1
+  fills are wrong (v1.1.0). On 200 hand-checked real business addresses, 5 of the 116 towns it
   filled were wrong, and the 95% upper bound is 5.1%. Addresses people type for themselves are
   messier than business listings, so expect more blanks and more errors on them.
 - **The reference is pinned** to the PSGC edition printed above; towns or barangays created or

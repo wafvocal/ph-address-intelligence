@@ -15,12 +15,11 @@ barangay: Tagumpay (PSGC 03…)   town: Gabaldon   province: Nueva Ecija   regio
 evidence: named (the town as written, in the written province)        expectation: fill
 ```
 
-> Status: v1.0. On 150,000 held-out synthetic addresses, R1 puts a wrong town in 0.08% to
-> 0.23% of the towns it fills, against 4.5% to 7.5% for the better of two exact-match
-> baselines, and fills 83% to 90% of the towns the text settles. Those labels come from the
-> same author's rules, so read them as agreement with a careful reader's conventions. On 200
-> hand-checked real addresses, 5 of the 116 towns R1 filled were wrong (0.5% weighted to the
-> source; 95% upper bound 5.1%), too few addresses to show the 2% target is met (see below).
+> Status: v1.1. On 200 hand-checked real addresses R1 got 5 of the 116 towns it filled wrong
+> (0.5% weighted; 95% upper bound 5.1%), against 9.2% for a careful fuzzy matcher. On 150,000
+> held-out synthetic addresses it fills a wrong town 0.09% to 0.17% of the time and fills 85%
+> to 91% of the towns the text settles. The synthetic labels follow the author's own rules, and
+> 200 real addresses can't yet show the 2% target is met; a second gold set is being labeled.
 
 ## Who this is for
 
@@ -45,26 +44,28 @@ one place:
 | Formatting | `Sampaguita_Ave,_Prk-5,_…` · `ParaÃ±aque` · `BARANGAY 11` (for II) | Separators, encoding damage, OCR |
 | Text that isn't an address | `… \| CONTACT PERSON: … 0917…` · map links · survey notes | Personal data and notes typed into the address field |
 
-## Results (v1.0)
+## Results (v1.1)
 
-Hold-out seed 7, 50,000 synthetic addresses per suite, generator version 15, oracle version 6,
+Hold-out seed 7, 50,000 synthetic addresses per suite, generator version 16, oracle version 7,
 run once for this release (`make release`; [technical report 02](reports/02_resolver_r1.ipynb)).
 Town figures with 95% Wilson intervals. "Wrong" is the share of filled towns that are wrong; a
 guess is a town filled where the text doesn't say which town is meant.
 
 | Suite | Resolver | Wrong towns | Guesses | Towns filled, of those the text settles |
 |---|---|---|---|---|
-| realistic | B0 (exact match) | 18.5% [18.2, 18.9] | 8.8% [7.8, 9.8] | 68.8% |
-| realistic | B0′ (B0 without its flaw) | 4.5% [4.3, 4.7] | 8.8% [7.8, 9.8] | 80.9% |
-| realistic | **R1** | **0.08% [0.05, 0.11]** | **0.29% [0.15, 0.55]** | **90.0%** |
-| adversarial | B0′ | 7.1% [6.8, 7.4] | 5.9% [5.3, 6.5] | 59.6% |
-| adversarial | **R1** | **0.13% [0.10, 0.17]** | **0.40% [0.27, 0.60]** | **88.4%** |
-| shifted | B0′ | 7.5% [7.2, 7.8] | 6.6% [6.0, 7.4] | 71.8% |
-| shifted | **R1** | **0.23% [0.18, 0.29]** | **0.43% [0.28, 0.66]** | **83.3%** |
+| realistic | B0 (exact match) | 18.8% [18.4, 19.2] | 7.2% [6.4, 8.2] | 68.5% |
+| realistic | B0′ (B0 without its flaw) | 4.5% [4.3, 4.7] | 7.2% [6.4, 8.2] | 80.8% |
+| realistic | **R1** | **0.09% [0.07, 0.13]** | **0.29% [0.15, 0.54]** | **90.7%** |
+| adversarial | B0′ | 6.8% [6.5, 7.1] | 5.8% [5.2, 6.4] | 59.6% |
+| adversarial | **R1** | **0.15% [0.11, 0.19]** | **0.48% [0.34, 0.69]** | **89.9%** |
+| shifted | B0′ | 7.3% [7.0, 7.6] | 6.4% [5.8, 7.2] | 71.6% |
+| shifted | **R1** | **0.17% [0.14, 0.22]** | **0.34% [0.21, 0.56]** | **84.7%** |
 
 R1 meets every release target on every suite (wrong towns and guesses under 2% at the upper
-bound, towns filled over 70% at the lower bound). It also fills the barangay on 84% to 91% of
-addresses that settle it, with about 0.02% or fewer wrong. The adversarial suite holds only ambiguous
+bound, towns filled over 70% at the lower bound). It also fills the barangay on 85% to 92% of
+addresses that settle it, with 0.02% or fewer wrong. Against methods not built around these
+labels (fuzzy matching, the `psgc` package's parser, a learned model), see the comparison in
+[report 02](reports/02_resolver_r1.ipynb) and [WRITEUP.md](docs/WRITEUP.md). The adversarial suite holds only ambiguous
 place names; the shifted suite doubles every noise rate, adds a province-first layout and
 heavier site detail.
 

@@ -20,14 +20,14 @@ is reported with 95% Wilson intervals on these metrics:
 Error rates are judged on the upper 95% Wilson bound and recall on the lower bound, on the
 hold-out suites at 50,000 cases each. Three primary endpoints are fixed in advance, and a release
 passes only if all three hold on all three synthetic suites (`ph-address gate --targets`
-checks them). Hold-out results of v1.0.0 (seed 7, 50,000 cases per suite, generator 15, oracle 6), realistic
+checks them). Hold-out results of v1.1.0 (seed 7, 50,000 cases per suite, generator 16, oracle 7), realistic
 / adversarial / shifted:
 
 | Endpoint | B0 | R1 | Target |
 |---|---|---|---|
-| Town false-fill rate | 18.5% / 19.5% / 16.2% | 0.08% / 0.13% / 0.23% | upper bound below 2% |
-| Town guess rate | 8.8% / 5.9% / 6.6% | 0.29% / 0.40% / 0.43% | upper bound below 2% |
-| Town recall | 68.8% / 51.5% / 64.9% | 90.0% / 88.4% / 83.3% | lower bound at least 70% |
+| Town false-fill rate | 18.8% / 19.1% / 16.1% | 0.09% / 0.15% / 0.17% | upper bound below 2% |
+| Town guess rate | 7.2% / 5.8% / 6.4% | 0.29% / 0.48% / 0.34% | upper bound below 2% |
+| Town recall | 68.5% / 51.6% / 64.7% | 90.7% / 89.9% / 84.7% | lower bound at least 70% |
 
 The recall floor exists because the first two endpoints reward leaving fields blank: without
 it, a resolver that fills nothing would pass. A rate that can't be computed (nothing filled)
@@ -38,7 +38,7 @@ correction:
 
 | Endpoint | B0 (realistic) | Target |
 |---|---|---|
-| Barangay false-fill rate | 2.2% | upper bound below 2% |
+| Barangay false-fill rate | 2.3% | upper bound below 2% |
 | Barangay recall | 59.8% | lower bound at least 75% |
 | Real data (PhilHealth lists, gold set) | see [decisions.md](decisions.md) and [GOLD_SET.md](GOLD_SET.md) | gate 2: upper bound below 2% on the gold set; not shown |
 | Throughput | about 1,550 a second in one process, 4,700 with `--workers 4` (16-thread laptop) | 100,000 addresses in under 5 minutes, with the hardware stated: met |
@@ -73,8 +73,8 @@ share the town's name and its neighbors, and B0's main error, reading a province
 the same name, works at the level of the province. The right cluster is the coarsest level
 that shares the error's cause, so the width depends on it.
 
-B0's town false-fill rate on an earlier development run (the hold-out gives 18.5% / 19.5% /
-16.2%):
+B0's town false-fill rate on an earlier development run (the v1.1.0 hold-out gives 18.8% /
+19.1% / 16.1%):
 
 | Suite | Rate | Wilson | Towns resampled | Provinces resampled |
 |---|---|---|---|---|

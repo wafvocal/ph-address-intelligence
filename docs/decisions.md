@@ -9,9 +9,9 @@ current state, with the entry that holds each:
 
 | Item | Current state | Entry |
 |---|---|---|
-| Release | v1.0.0, hold-out at 3019ac5 | 23 December, "release v1.0.0" |
+| Release | v1.1.0, hold-out at 8621a9d | 23 December, "release v1.1.0" |
 | Gate 0 (generator vs real) | site detail calibrated; 7 of 10 features agree with PhilHealth | 22 December, "the sign-offs" |
-| Gate 1 (synthetic targets) | met on the hold-out: false-fill 0.08% to 0.23% | 23 December, "release v1.0.0" |
+| Gate 1 (synthetic targets) | met on the hold-out: false-fill 0.09% to 0.17% | 23 December, "release v1.1.0" |
 | Gate 2 (real-data target) | not shown: 0.5% observed, 95% upper bound 5.1% | 23 December, "evening: gate 2 corrected" |
 | Gate 3 (room for a model) | no model in v1.0; ZIP-only fills below the bar at the lower bound; a learned scorer (M1) measured and not adopted | 23 December, "gate 3"; 24 December, "outside baselines" |
 | Labels | oracle version 7 | 23 December, late night, "the audit's remaining weaknesses" |
@@ -773,3 +773,13 @@ Production work: `--workers` (60,000 addresses in 12.7 s with 4 processes, again
 one), request ids and aggregate counters in the API (`GET /metrics`, no addresses), and a
 written process for new PSGC editions (`docs/PSGC_UPDATES.md`, `scripts/psgc_diff.py`); the
 `psgc` package's newest edition, the pinned one, lags PSA's.
+
+## 23 December 2026: release v1.1.0
+
+`make release` ran once on the hold-out seed (7), 50,000 per suite, generator 16, oracle 7, code
+8621a9d (version 1.1.0, clean tree). R1: town false-fill 0.09% / 0.15% / 0.17%, guess rate
+0.29% / 0.48% / 0.34%, recall 90.7% / 89.9% / 84.7%; every target met. B0′: 4.5% / 6.8% /
+7.3%. The suites aren't v1.0.0's (more towns get a ZIP, one labeling rule changed), so the
+change from v1.0.0 (0.08% / 0.13% / 0.23%, recall 90.0% / 88.4% / 83.3%) isn't a measured
+improvement. Gate 2 stays not shown; gold kit 2 (400 items, the project owner's choice) is
+sealed against this release and decides it.
