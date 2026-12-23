@@ -157,7 +157,12 @@ class Resolver:
         self.manila = next(
             (t for t in self.gaz.towns.values() if t.name == "City of Manila"), None
         )
-        self.zip_town = load_zip_index().towns_by_zip
+        index = load_zip_index()
+        self.zip_town = index.towns_by_zip
+        # a ZIP alone fills a town only where PHLPost's own area name matched it: the entries
+        # recovered from the city or a close spelling added more wrong fills than right ones
+        # (development seed 3), and ZIP-only fills are already below the adoption bar (gate 3)
+        self.zip_only_town = {z: c for z, c in index.towns_by_zip.items() if z in index.exact_zips}
 
     def city(self, town: Town) -> Town:
         """Manila's districts are scored as the City of Manila."""
@@ -384,9 +389,9 @@ class Resolver:
             )
             if len(hits) == 1:
                 town, evidence = hits[0], "barangay"
-        if town is None and parsed.zip_code in self.zip_town:
+        if town is None and parsed.zip_code in self.zip_only_town:
             # nothing else settles it: the ZIP names the town, unless the province disagrees
-            zip_named = self.city(self.gaz.towns[self.zip_town[parsed.zip_code]])
+            zip_named = self.city(self.gaz.towns[self.zip_only_town[parsed.zip_code]])
             written_town = self._towns_named(parsed.town) if parsed.town else []
             if written_town:
                 agrees = zip_named in written_town

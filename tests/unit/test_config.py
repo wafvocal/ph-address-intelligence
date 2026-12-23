@@ -61,3 +61,12 @@ def test_zip_entries_fall_back_to_their_city_and_close_spellings(zip_code: str, 
 
     code = load_zip_index().towns_by_zip[zip_code]
     assert load_gazetteer().towns[code].name == town
+
+
+def test_only_entries_matched_by_their_own_area_name_fill_a_town_alone() -> None:
+    from ph_address.reference.zips import load_zip_index
+
+    index = load_zip_index()
+    assert "1101" not in index.exact_zips  # "Diliman": matched through its city
+    assert "4114" not in index.exact_zips  # "Dasmarinias": a close spelling
+    assert "1850" in index.exact_zips  # "San Mateo"

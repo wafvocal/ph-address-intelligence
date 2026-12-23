@@ -28,6 +28,9 @@ class ZipIndex:
     towns_by_zip: dict[str, str]
     entries: int
     unmatched: int
+    # entries matched by their own area name, as in v1.0; the rest came from the city or a close
+    # spelling. R1 fills a town from a ZIP alone only on these (see `resolve`)
+    exact_zips: frozenset[str] = frozenset()
 
     def zips_for(self, town_code: str) -> tuple[str, ...]:
         return self.zips_by_town.get(town_code, ())
@@ -49,7 +52,7 @@ def _match_province(name: str, gaz: Gazetteer) -> str | None:
     return None
 
 
-def _match_town(names: list[str], pool: list[Town]) -> Town | None:
+def _match_town(names: list[str], pool: list[Town]) -> tuple[Town, bool] | None:
     """The one town of the pool the entry names: its area first, then its city ("Tondo North,
     Manila" is the City of Manila's), exactly or, failing that, by a single close spelling."""
     for name in names:
@@ -58,7 +61,7 @@ def _match_town(names: list[str], pool: list[Town]) -> Town | None:
             continue
         exact = [town for town in pool if town_key(town.name) == wanted]
         if len(exact) == 1:
-            return exact[0]
+            return exact[0], name is names[0]
         if exact:
             return None  # several towns of the province share the name
     for name in names:
@@ -69,7 +72,7 @@ def _match_town(names: list[str], pool: list[Town]) -> Town | None:
             if wanted and fuzz.ratio(town_key(town.name), wanted) >= TOWN_MATCH_MIN
         ]
         if len(close) == 1:
-            return close[0]
+            return close[0], False
     return None
 
 
@@ -79,6 +82,7 @@ def build_zip_index(gaz: Gazetteer) -> ZipIndex:
     ncr_towns = [town for town in gaz.towns.values() if town.is_ncr]
     by_town: dict[str, list[str]] = defaultdict(list)
     towns_by_zip: dict[str, str] = {}
+    exact_zips: set[str] = set()
     unmatched = 0
     for zip_code, entry in sorted(raw.items()):
         wanted = town_key(_entry_town_name(entry))
@@ -95,10 +99,13 @@ def build_zip_index(gaz: Gazetteer) -> ZipIndex:
             province = _match_province(entry.get("province", ""), gaz)
             pool = gaz.towns_by_province.get(province, []) if province else []
         names = [_entry_town_name(entry), (entry.get("city") or "").split(",")[0].strip()]
-        town = _match_town(names, pool) if pool else None
+        found = _match_town(names, pool) if pool else None
+        town, exact = found if found else (None, False)
         if town is None and not pool:
             hits = gaz.towns_by_key.get(wanted, [])
-            town = hits[0] if len(hits) == 1 else None
+            town, exact = (hits[0], True) if len(hits) == 1 else (None, False)
+        if exact and town is not None:
+            exact_zips.add(zip_code)
         if town is not None:
             by_town[town.code].append(zip_code)
             towns_by_zip[zip_code] = town.code
@@ -109,6 +116,7 @@ def build_zip_index(gaz: Gazetteer) -> ZipIndex:
         towns_by_zip=towns_by_zip,
         entries=len(raw),
         unmatched=unmatched,
+        exact_zips=frozenset(exact_zips),
     )
 
 
