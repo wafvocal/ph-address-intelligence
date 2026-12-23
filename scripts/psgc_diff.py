@@ -19,6 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LEVELS = ("provinces", "cities", "barangays")  # "cities" holds every town in this layout
+COMPARED = (*LEVELS, "zip_codes")  # the ZIP list feeds the ZIP index R1 reads
 
 DUMP = """
 import json, sys
@@ -32,7 +33,11 @@ for level in %r:
     path = folder / f"{level}.json"
     if path.exists():
         rows = json.loads(path.read_text("utf-8"))
-        out[level] = {str(r["psgc_code"]): str(r["name"]) for r in rows}
+        # the name and the parent: a place can move to another town or province
+        parent = lambda r: r.get("city_code") or r.get("province_code") or ""
+        out[level] = {str(r["psgc_code"]): f"{r['name']} | {parent(r)}" for r in rows}
+zips = json.loads((folder / "zip_codes.json").read_text("utf-8"))
+out["zip_codes"] = {z: str(e.get("area")) + " | " + str(e.get("city")) for z, e in zips.items()}
 import psgc
 out["version"] = getattr(psgc, "PSGC_VERSION", "unknown")
 Path(sys.argv[1]).write_text(json.dumps(out), encoding="utf-8")
@@ -78,14 +83,14 @@ def main() -> None:
         new = dump(f"psgc=={sys.argv[1]}", Path(folder) / "new.json")
     print(f"pinned {old['version']} -> candidate {new['version']}")
     changed: set[str] = set()
-    for level in LEVELS:
+    for level in COMPARED:
         before, after = old.get(level, {}), new.get(level, {})
         added = sorted(set(after) - set(before))
         removed = sorted(set(before) - set(after))
-        renamed = sorted(c for c in set(before) & set(after) if before[c] != after[c])
+        renamed = sorted(c for c in set(before) & set(after) if before[c] != after[c])  # or moved
         changed |= set(removed) | set(renamed)
-        print(f"{level:20} {len(before):6} -> {len(after):6}: "
-              f"{len(added)} added, {len(removed)} removed, {len(renamed)} renamed")  # fmt: skip
+        counts = f"{len(added)} added, {len(removed)} removed, {len(renamed)} renamed or moved"
+        print(f"{level:20} {len(before):6} -> {len(after):6}: {counts}")
         for code in (added[:5], removed[:5], renamed[:5]):
             for c in code:
                 print(f"    {c}  {before.get(c, '-')}  ->  {after.get(c, '-')}")

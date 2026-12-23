@@ -171,3 +171,17 @@ def test_metrics_count_requests_and_evidence_but_no_addresses(base_url: str) -> 
     assert 'ph_address_addresses_total{evidence="named"}' in text
     assert "Capas" not in text
     assert "Cristo" not in text
+
+
+def test_an_unknown_method_gets_a_request_id_and_is_counted(base_url: str) -> None:
+    request = urllib.request.Request(f"{base_url}/resolve", data=b"{}", method="PUT")
+    with pytest.raises(urllib.error.HTTPError) as error:
+        urllib.request.urlopen(request)
+    assert error.value.code == 501
+    assert error.value.headers["X-Request-ID"]
+
+
+def test_a_query_string_doesnt_change_the_route(base_url: str) -> None:
+    status, body = _post(f"{base_url}/resolve?source=test", {"address": "Capas, Tarlac"})
+    assert status == 200
+    assert body["results"][0]["town"]

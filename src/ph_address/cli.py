@@ -379,16 +379,14 @@ def resolve(
 
     with _input_errors():
         frame, manifest = _read_cases(cases)
-        resolver = Resolver(cautious=not permissive)
-        predictions = (
-            resolve_parallel(frame, workers, cautious=not permissive)
-            if workers > 1
-            else resolver.resolve_frame(frame)
-        )
+        if workers > 1:
+            predictions = resolve_parallel(frame, workers, cautious=not permissive)
+        else:
+            predictions = Resolver(cautious=not permissive).resolve_frame(frame)
         out.parent.mkdir(parents=True, exist_ok=True)
         provenance = {
-            "resolver": resolver.name,
-            "cautious": resolver.cautious,
+            "resolver": Resolver.name,
+            "cautious": not permissive,
             "package_version": __version__,
             "cases": cases_fingerprint(frame),
             **{

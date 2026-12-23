@@ -146,7 +146,7 @@ class Metrics:
         return "\n".join(lines) + "\n"
 
 
-_REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+_REQUEST_ID = re.compile(r"[A-Za-z0-9._-]{1,64}")
 
 
 def make_handler(service: Service, counts: Metrics | None = None) -> type[BaseHTTPRequestHandler]:
@@ -170,7 +170,7 @@ def make_handler(service: Service, counts: Metrics | None = None) -> type[BaseHT
             )
             # the caller's request id is echoed (to join with its own logs), else a new one
             given = self.headers.get("X-Request-ID", "")
-            request_id = given if _REQUEST_ID.match(given) else uuid.uuid4().hex
+            request_id = given if _REQUEST_ID.fullmatch(given) else uuid.uuid4().hex
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
@@ -180,6 +180,19 @@ def make_handler(service: Service, counts: Metrics | None = None) -> type[BaseHT
             path = urlsplit(self.path).path
             known = path if path in ("/health", "/metrics", "/resolve", "/check") else "other"
             metrics.record(known, int(status), time.perf_counter() - self._started, evidence or [])
+
+        def send_error(
+            self, code: int, message: str | None = None, explain: str | None = None
+        ) -> None:
+            # errors raised by http.server itself (an unknown method, a bad request line) go
+            # through _send too, so they carry a request id and are counted
+            if not hasattr(self, "_started"):
+                self._started = time.perf_counter()
+            if not hasattr(self, "headers"):
+                super().send_error(code, message, explain)
+                return
+            self.close_connection = True
+            self._send(HTTPStatus(code), {"error": message or HTTPStatus(code).phrase})
 
         def handle_one_request(self) -> None:
             self._started = time.perf_counter()
@@ -215,7 +228,8 @@ def make_handler(service: Service, counts: Metrics | None = None) -> type[BaseHT
                 body = json.loads(raw.decode("utf-8") or "{}")
                 if not isinstance(body, dict):
                     raise ValueError("send a JSON object")
-                if self.path == "/resolve":
+                route = urlsplit(self.path).path  # the same path the counters use
+                if route == "/resolve":
                     addresses = _items(body, "addresses", "address")
                     results = [service.resolve(_address(a)) for a in addresses]
                     self._send(
@@ -223,7 +237,7 @@ def make_handler(service: Service, counts: Metrics | None = None) -> type[BaseHT
                         {"results": results},
                         evidence=[str(r.get("evidence", "none")) for r in results],
                     )
-                elif self.path == "/check":
+                elif route == "/check":
                     rows = _items(body, "rows", "row")
                     if not all(isinstance(row, dict) for row in rows):
                         raise ValueError("each row is an object with 'address' and 'typed_town'")
