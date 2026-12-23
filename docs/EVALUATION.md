@@ -175,7 +175,8 @@ groups.
 
 ## Baselines
 
-All baselines run on the same cases with the same metrics:
+All baselines run with the same metrics on the same cases (B2, which is slow, on the first
+2,000 per suite):
 
 | ID | Method | Status |
 |---|---|---|

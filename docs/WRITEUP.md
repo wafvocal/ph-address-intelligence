@@ -92,16 +92,22 @@ first 2,000; gold set on the typed line; `benchmarks/outside_baselines.json`):
 
 | | Wrong towns, synthetic | Guesses | Towns filled | Gold set, wrong (weighted) |
 |---|---|---|---|---|
-| B1, fuzzy matching (RapidFuzz) | 0.44% to 2.26% | 0.41% to 0.73% | 56% to 80% | 16 of 83 (9.4%) |
+| B1, fuzzy matching (RapidFuzz) | 0.44% to 2.23% | 0.54% to 0.81% | 58% to 81% | 16 of 84 (9.2%) |
 | B2, the `psgc` package's parser | 21% to 30% | 13% to 14% | 30% to 40% | 14 of 78 (33%) |
 | M1, a learned candidate scorer | 0.04% to 0.21% | 0.73% to 1.16% | 71% to 80% | 6 of 68 (4.4%) |
 | R1 | 0.11% to 0.15% | 0.16% to 0.62% | 85% to 91% | 5 of 116 (0.5%) |
 
 A careful fuzzy matcher comes much closer to R1 on synthetic data than the exact-match
 baselines, and the learned model matches R1's wrong fills there while filling fewer towns. On
-real typed lines both fall far behind: M1 is wrong about nine times as often as R1 and B1
-about twenty times. Both learned or tuned the generator's habits; R1's rules carry over to
-real text better. The `psgc` package, the reference data's own parser, reads the province as
+real typed lines R1 is ahead, but by how much depends on the method. Paired on the same 193
+items, B1 fills 16 wrong towns and B0′ 19, against R1's 5 (McNemar p = 0.03 and 0.007). M1
+fills 6 wrong, which is no real difference from R1's 5 (p = 1.0): all six are on lines whose
+town R1 withholds, and on the 51 items both fill, neither is wrong. M1's 4.4% weighted rate
+reflects how much of the source those withheld lines are. B1's errors sit on the same lines.
+So what the outside methods add over R1 is fills on lines R1 leaves blank, and those fills are
+often wrong. Every method does worse on real lines than on synthetic data, R1 included, which
+fits the generator being easier than real entries. R1's gold figures are its sealed answers,
+before the house-number fix, so the comparison is if anything harsh on R1. The `psgc` package, the reference data's own parser, reads the province as
 the town ("…, Bacoor, Cavite" as the City of Cavite), the same flaw as B0.
 
 **Real addresses.** On PhilHealth's lists with the full address, R1 fills 94% of towns with 0.0%
@@ -154,8 +160,8 @@ the gold set, were 96.9% right on PhilHealth, a set used for diagnosis and small
 - Districts other than Manila's are out of scope, value checking covers the town only, and the
   synthetic staff errors behind the verdict audit are assumed, not measured.
 - R1 is rules, not a model. A learned candidate scorer (M1) was trained and tuned to the same
-  targets; it fills fewer towns on synthetic data and is wrong far more often on the gold set,
-  so it isn't used. A model trained on real labeled entries might do better; there aren't
+  targets. It fills fewer towns on synthetic data, and on the gold set its extra fills, all on
+  lines R1 withholds, are often wrong (4.4% weighted, against R1's 0.5%), so it isn't used. A model trained on real labeled entries might do better; there aren't
   enough of those yet.
 
 ## Where everything is

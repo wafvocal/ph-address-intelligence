@@ -737,27 +737,35 @@ An independent strength review found the weakest point to be that R1 was compare
 own exact-match baselines. Two methods this project didn't design, and one learned from its
 synthetic labels, were run on development seed 2 (20,000 per suite) and on the gold set's typed lines:
 
-- **B1, fuzzy matching** (RapidFuzz, province constraint, ties refused): 0.44% / 2.26% / 1.08%
-  wrong towns on synthetic data, recall 80% / 56% / 71%; on the gold set 16 of 83 wrong, 9.4%
+- **B1, fuzzy matching** (RapidFuzz, province constraint, ties refused): 0.44% / 2.23% / 1.10%
+  wrong towns on synthetic data, recall 81% / 58% / 72%; on the gold set 16 of 84 wrong, 9.2%
   weighted. A fair simple method is much closer to R1 on synthetic data than B0′ was, so the
   README's comparison with B0′ alone overstated R1's lead there.
 - **B2, the `psgc` package's own parser:** 21% to 30% wrong on synthetic data, 33% on the gold
   set. It reads the province as the town, the error this project found first in B0.
 - **M1, a learned candidate scorer** (gradient boosting on 14 plain features, trained on seed 4,
-  threshold 0.965 set on seed 5 so wrong fills and guesses both stay under 2%): 0.04% / 0.21% /
+  threshold 0.965 set on seed 5 so the upper bounds on wrong fills and guesses both stay under
+  2%): 0.04% / 0.21% /
   0.13% wrong towns, guesses 0.7% to 1.2%, recall 80% / 72% / 71%; on the gold set 6 of 68
   wrong, 4.4% weighted. A first version, labeled only by "is this the true town", guessed on
   4% to 10% of ambiguous cases; labeling a lucky guess as a negative fixed that.
 - **Not run:** libpostal (a 2 GB model and a C build) and the `barangay` package (Python 3.13
   only; this machine's 3.13 install is broken).
 
-Conclusion: on real lines R1 is wrong about a ninth as often as M1 and a twentieth as often as
-B1, at higher recall, so R1 stays. Both learned or tuned methods do much better on synthetic
-data than on real lines, which is the generator's limit showing: it is easier than real entries.
+Conclusion, from a paired check on the same 193 gold items: R1 is clearly ahead of B1 (16
+wrong fills against 5, McNemar p = 0.03) and B0′ (19, p = 0.007). Against M1 the counts are 6
+and 5 (p = 1.0): all of M1's errors are on lines whose town R1 withholds, and on the 51 items
+both fill, neither is wrong. The weighted gap (4.4% against 0.5%) comes from how much of the
+source those lines are, not from items both answer. R1 stays: it is at least as accurate, fills
+more towns (8.8% weighted against 6.2%), and is explainable. Every method does worse on real
+lines than synthetic, R1 included, which fits the generator being easier than real entries.
 
 **Gold kit 2** is designed so a clean result can show gate 2: on the gold set's pool shares, 300
 items weighted to the named and barangay strata give an upper bound of 1.5% if R1 makes no
-error (2.5% with one error in the named stratum), and 400 give 1.2% (2.0% with one error). It
+error (2.5% with one error in the named stratum), and 400 give 1.2% (just under 2%, 1.97%, with
+one). That is under the Jeffreys prior. Under a uniform prior, 300 can't show the target even
+with no error (2.3%), and 400 can only with none (1.8%). The margins are thin either way, and
+items that turn out unlabelable shrink them. It
 is drawn fresh from Overture's scoring half, excludes kit 1's pool, and is sealed against the
 released R1, since kit 1 found a bug that was then fixed, so it can't test the fixed R1 cleanly.
 

@@ -181,7 +181,7 @@ with these labels only as a guide (section 10).
 | M1 candidate score | fuzz ratio ≥ 85 | `baselines/learned.py` `MIN_CANDIDATE_SCORE` | assumption | Wide enough that the true town is usually a candidate. |
 | M1 training and threshold seeds | 4 (train), 5 (threshold), 20,000 per suite | `scripts/train_model.py` | convention | Both development seeds already used; the comparison seed (2) is separate. |
 | M1 fill threshold | 0.965 | `scripts/train_model.py` | measured | The lowest whose wrong-fill and guess-rate upper bounds are both under 2% on seed 5. |
-| Gold kit 2 size | 300 or 400 items, mostly named and barangay strata | private kit builder | decision pending | 300 give an upper bound of 1.5% with no error, 400 give 1.2%; one error in the named stratum gives 2.5% and 2.0%. |
+| Gold kit 2 size | 300 or 400 items, mostly named and barangay strata | private kit builder | decision pending | Under the Jeffreys prior, 300 give an upper bound of 1.5% with no error and 400 give 1.2%; one error in the named stratum gives 2.5% and 1.97%. Under a uniform prior, 300 give 2.3% even with no error, and 400 give 1.8%. |
 
 ## 8. Reference data and inputs
 
