@@ -138,3 +138,21 @@ def test_a_row_wider_than_the_header_is_refused(tmp_path) -> None:
     path.write_text("id,address\n1,123 Rizal St, Makati\n", encoding="utf-8")
     with pytest.raises(IngestError, match="line 2"):
         _read_csv(path)
+
+
+def test_rows_whose_locality_names_a_town_of_the_other_half_are_flagged() -> None:
+    import pandas as pd
+
+    from ph_address.reference.gazetteer import load_gazetteer
+    from ph_address.sources.osm import crosses_halves
+
+    gaz = load_gazetteer()
+    tanauan = next(t.code for t in gaz.towns.values() if t.name == "City of Tanauan")
+    frame = pd.DataFrame(
+        {
+            "town_code": [tanauan, None, None],
+            "half": ["calibration", "scoring", "calibration"],
+            "locality": ["Tanauan", "Tanauan", "Tanauan"],
+        }
+    )
+    assert crosses_halves(frame, "locality", gaz).tolist() == [False, True, False]

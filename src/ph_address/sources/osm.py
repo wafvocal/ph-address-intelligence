@@ -175,6 +175,32 @@ def split_groups(codes: pd.Series, provinces: pd.Series, localities: pd.Series) 
     return group.where(codes.notna() | provinces.notna(), "loc:" + localities.map(key))
 
 
+def crosses_halves(frame: pd.DataFrame, locality: str, gaz: Gazetteer) -> pd.Series:
+    """Rows with no matched town whose locality names a town that has matched rows in the other
+    half. The split groups such rows by locality, not by province, so they may share a town with
+    the other half; scoring figures are also given without them (found by the v1.0 audit)."""
+    halves = frame[frame["town_code"].notna()].groupby("town_code")["half"].agg(set)
+    codes_by_name: dict[str, set[str]] = {}
+    for town in gaz.towns.values():
+        codes_by_name.setdefault(key(town.base), set()).add(town.code)
+
+    def crosses(name: object, half: str) -> bool:
+        if not isinstance(name, str):
+            return False
+        return any(
+            half not in halves.get(code, {half}) for code in codes_by_name.get(key(name), ())
+        )
+
+    unmatched = frame["town_code"].isna()
+    return pd.Series(
+        [
+            bool(u) and crosses(name, half)
+            for u, name, half in zip(unmatched, frame[locality], frame["half"], strict=True)
+        ],
+        index=frame.index,
+    )
+
+
 def extract(raw: Path, gaz: Gazetteer) -> pd.DataFrame:
     """One row per OSM feature: the site part (house number, street, place), the town truth
     matched to PSGC, and a half. Features whose town can't be matched are kept with no code."""

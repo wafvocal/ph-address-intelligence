@@ -19,6 +19,23 @@ class Interval:
         return f"{self.estimate:.1%} [{self.low:.1%}, {self.high:.1%}]"
 
 
+def clustered_high(
+    counts: Sequence[int], totals: Sequence[int], resamples: int = 400, seed: int = 0
+) -> float:
+    """Upper 95% bound of a rate whose cases come in clusters (here, towns), by resampling whole
+    clusters (percentile bootstrap). Cases of one town share its name and spelling, so they
+    aren't independent and the Wilson bound, which assumes they are, can be too narrow."""
+    import numpy as np
+
+    k, n = np.asarray(counts, dtype=float), np.asarray(totals, dtype=float)
+    if n.sum() <= 0:
+        return math.nan
+    rng = np.random.default_rng(seed)
+    draws = rng.integers(0, len(n), size=(resamples, len(n)))
+    rates = k[draws].sum(axis=1) / np.maximum(n[draws].sum(axis=1), 1)
+    return float(np.quantile(rates, 0.975))
+
+
 def wilson(successes: int, total: int, z: float = Z95) -> Interval:
     """Wilson score interval: well behaved near 0% and 100% and for small n."""
     if total <= 0:

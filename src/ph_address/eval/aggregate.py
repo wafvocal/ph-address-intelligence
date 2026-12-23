@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 
 import pandas as pd
 
-from ph_address.eval.intervals import wilson
+from ph_address.eval.intervals import clustered_high, wilson
 
 # Outcome groups in reading order: what the resolver got right first, its errors last.
 OUTCOME_GROUPS = {
@@ -59,24 +60,43 @@ def rate_table(
 
 
 def metric_table(table: pd.DataFrame, by: Sequence[str]) -> pd.DataFrame:
-    """Long frame of the headline metrics per `by` group, each with Wilson 95% bounds."""
+    """Long frame of the headline metrics per `by` group, each with Wilson 95% bounds and, where
+    the table says which town each case is in, an upper bound that resamples whole towns.
+
+    "Precision on fill cases" leaves out `either` cases, where a blank would also have been
+    accepted, so a resolver can't raise it by filling easy optional values; "Either coverage" is
+    the share of `either` cases filled right."""
     rows = []
     for keys, group in table.groupby(list(by), sort=True):
         key_values = keys if isinstance(keys, tuple) else (keys,)
         filled = group["outcome"].isin(FILLED)
         on_fill = group[group["expectation"] == "fill"]
         on_abstain = group[group["expectation"] == "abstain"]
-        for metric, count, total in (
-            ("Precision", int((group["outcome"] == "right").sum()), int(filled.sum())),
-            ("False-fill rate", int((group["outcome"] == "wrong").sum()), int(filled.sum())),
-            ("Recall", int(on_fill["outcome"].isin(["right", "right_empty"]).sum()), len(on_fill)),
+        on_either = group[group["expectation"] == "either"]
+        fill_filled = on_fill["outcome"].isin(FILLED)
+        for metric, hit, base in (
+            ("Precision", group["outcome"] == "right", filled),
+            ("Precision on fill cases", on_fill["outcome"] == "right", fill_filled),
+            ("False-fill rate", group["outcome"] == "wrong", filled),
+            (
+                "Recall",
+                on_fill["outcome"].isin(["right", "right_empty"]),
+                on_fill["outcome"].notna(),
+            ),
+            ("Either coverage", on_either["outcome"] == "right", on_either["outcome"].notna()),
             (
                 "Guess rate",
-                int(on_abstain["outcome"].isin(["wrong", "lucky_guess"]).sum()),
-                len(on_abstain),
+                on_abstain["outcome"].isin(["wrong", "lucky_guess"]),
+                on_abstain["outcome"].notna(),
             ),
         ):
+            count, total = int(hit.sum()), int(base.sum())
             interval = wilson(count, total)
+            high_clustered = math.nan
+            if "cluster" in group and total:
+                cells = pd.DataFrame({"k": hit[base], "c": group.loc[base[base].index, "cluster"]})
+                per = cells.groupby("c")["k"].agg(["sum", "size"])
+                high_clustered = clustered_high(per["sum"].tolist(), per["size"].tolist())
             rows.append(
                 {
                     **dict(zip(by, key_values, strict=True)),
@@ -86,6 +106,7 @@ def metric_table(table: pd.DataFrame, by: Sequence[str]) -> pd.DataFrame:
                     "rate": interval.estimate,
                     "low": interval.low,
                     "high": interval.high,
+                    "high_clustered": high_clustered,
                 }
             )
     return pd.DataFrame(rows)

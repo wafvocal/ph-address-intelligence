@@ -84,6 +84,8 @@ def outcomes(
                         )
                     ],
                     "expectation": merged[expect_col],
+                    # the true town, so bounds can allow for cases of one town being alike
+                    "cluster": merged["truth_city_code"].fillna(merged["case_id"]).astype(str),
                     "style": merged["style"],
                     "risky": merged["risky_town"] | merged["risky_barangay"],
                 }

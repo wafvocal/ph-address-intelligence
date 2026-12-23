@@ -126,7 +126,7 @@ def run_metrics(table: pd.DataFrame) -> dict[str, dict[str, Any]]:
     """{'field/metric': {rate, low, high, count, n}} from an outcomes table."""
     metrics: dict[str, dict[str, Any]] = {}
     for row in metric_table(table, by=["field"]).to_dict("records"):
-        values = {name: _finite(row[name]) for name in ("rate", "low", "high")}
+        values = {name: _finite(row[name]) for name in ("rate", "low", "high", "high_clustered")}
         metrics[f"{row['field']}/{row['metric']}"] = {
             **values,
             "count": int(row["count"]),
