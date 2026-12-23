@@ -20,7 +20,12 @@ authentication of its own.
 from __future__ import annotations
 
 import json
+import re
 import sys
+import threading
+import time
+import uuid
+from collections import Counter
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -107,18 +112,78 @@ def _address(value: object) -> object:
     return value
 
 
-def make_handler(service: Service) -> type[BaseHTTPRequestHandler]:
+class Metrics:
+    """Counts for monitoring, never addresses: requests by path and status, addresses resolved
+    by evidence kind (how much is filled and how), and time spent. Served at GET /metrics in the
+    Prometheus text format."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self.requests: Counter[tuple[str, int]] = Counter()
+        self.evidence: Counter[str] = Counter()
+        self.seconds = 0.0
+
+    def record(self, path: str, status: int, seconds: float, evidence: list[str]) -> None:
+        with self._lock:
+            self.requests[(path, status)] += 1
+            self.evidence.update(evidence)
+            self.seconds += seconds
+
+    def text(self) -> str:
+        with self._lock:
+            lines = ["# TYPE ph_address_requests_total counter"]
+            lines += [
+                f'ph_address_requests_total{{path="{path}",status="{status}"}} {count}'
+                for (path, status), count in sorted(self.requests.items())
+            ]
+            lines.append("# TYPE ph_address_addresses_total counter")
+            lines += [
+                f'ph_address_addresses_total{{evidence="{kind}"}} {count}'
+                for kind, count in sorted(self.evidence.items())
+            ]
+            lines.append("# TYPE ph_address_request_seconds_total counter")
+            lines.append(f"ph_address_request_seconds_total {self.seconds:.6f}")
+        return "\n".join(lines) + "\n"
+
+
+_REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+
+
+def make_handler(service: Service, counts: Metrics | None = None) -> type[BaseHTTPRequestHandler]:
+    metrics = counts or Metrics()
+
     class Handler(BaseHTTPRequestHandler):
         server_version = f"ph-address/{__version__}"
         timeout = TIMEOUT_SECONDS  # a client that stops sending doesn't hold a thread
 
-        def _send(self, status: HTTPStatus, payload: object) -> None:
-            data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        def _send(
+            self,
+            status: HTTPStatus,
+            payload: object,
+            evidence: list[str] | None = None,
+            content_type: str = "application/json; charset=utf-8",
+        ) -> None:
+            data = (
+                payload.encode("utf-8")
+                if isinstance(payload, str)
+                else json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            )
+            # the caller's request id is echoed (to join with its own logs), else a new one
+            given = self.headers.get("X-Request-ID", "")
+            request_id = given if _REQUEST_ID.match(given) else uuid.uuid4().hex
             self.send_response(status)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
+            self.send_header("X-Request-ID", request_id)
             self.end_headers()
             self.wfile.write(data)
+            path = urlsplit(self.path).path
+            known = path if path in ("/health", "/metrics", "/resolve", "/check") else "other"
+            metrics.record(known, int(status), time.perf_counter() - self._started, evidence or [])
+
+        def handle_one_request(self) -> None:
+            self._started = time.perf_counter()
+            super().handle_one_request()
 
         def log_message(self, format: str, *args: Any) -> None:
             pass  # requests carry addresses; nothing is logged
@@ -129,6 +194,8 @@ def make_handler(service: Service) -> type[BaseHTTPRequestHandler]:
         def do_GET(self) -> None:
             if urlsplit(self.path).path == "/health":
                 self._send(HTTPStatus.OK, {"status": "ok", "version": __version__})
+            elif urlsplit(self.path).path == "/metrics":
+                self._send(HTTPStatus.OK, metrics.text(), content_type="text/plain; version=0.0.4")
             else:
                 self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
@@ -151,7 +218,11 @@ def make_handler(service: Service) -> type[BaseHTTPRequestHandler]:
                 if self.path == "/resolve":
                     addresses = _items(body, "addresses", "address")
                     results = [service.resolve(_address(a)) for a in addresses]
-                    self._send(HTTPStatus.OK, {"results": results})
+                    self._send(
+                        HTTPStatus.OK,
+                        {"results": results},
+                        evidence=[str(r.get("evidence", "none")) for r in results],
+                    )
                 elif self.path == "/check":
                     rows = _items(body, "rows", "row")
                     if not all(isinstance(row, dict) for row in rows):

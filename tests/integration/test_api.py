@@ -153,3 +153,21 @@ def test_the_service_starts_from_any_folder(tmp_path, monkeypatch) -> None:
     """Found by the v1.0 audit: the reference audit was looked up relative to the repo root."""
     monkeypatch.chdir(tmp_path)
     assert Service().cleared
+
+
+def test_every_response_carries_a_request_id(base_url: str) -> None:
+    given = urllib.request.Request(f"{base_url}/health", headers={"X-Request-ID": "job-42"})
+    with urllib.request.urlopen(given) as response:
+        assert response.headers["X-Request-ID"] == "job-42"
+    with urllib.request.urlopen(f"{base_url}/health") as response:
+        assert len(response.headers["X-Request-ID"]) == 32  # a new one when none is sent
+
+
+def test_metrics_count_requests_and_evidence_but_no_addresses(base_url: str) -> None:
+    _post(f"{base_url}/resolve", {"address": "Brgy. Cristo Rey, Capas, Tarlac"})
+    with urllib.request.urlopen(f"{base_url}/metrics") as response:
+        text = response.read().decode()
+    assert 'ph_address_requests_total{path="/resolve",status="200"}' in text
+    assert 'ph_address_addresses_total{evidence="named"}' in text
+    assert "Capas" not in text
+    assert "Cristo" not in text
