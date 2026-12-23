@@ -1,6 +1,6 @@
 # The resolver and value checking as a small JSON API (ph_address.api).
 #   docker build -t ph-address .
-#   docker run --rm -p 8000:8000 ph-address
+#   docker run --rm -p 127.0.0.1:8000:8000 ph-address   (this machine only)
 #   curl -s localhost:8000/resolve -d '{"address": "BRGY SAN CARLOS, LIPA CITY, BATANGAS"}'
 FROM python:3.12-slim
 

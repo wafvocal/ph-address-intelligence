@@ -122,7 +122,7 @@ uv run ph-address resolve data/dev/realistic/cases.parquet --out data/dev/r1.par
 # check a typed town column against the addresses, and triage each row
 uv run ph-address check data/dev/realistic/cases.parquet --out data/dev/checked.parquet
 
-# the same as a small JSON API (or: docker build -t ph-address . && docker run -p 8000:8000 ph-address)
+# the same as a small JSON API (or: docker build -t ph-address . && docker run -p 127.0.0.1:8000:8000 ph-address)
 uv run ph-address serve --port 8000
 curl -s localhost:8000/resolve -d '{"address": "BRGY SAN CARLOS, LIPA CITY, BATANGAS"}'
 ```
