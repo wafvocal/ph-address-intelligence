@@ -291,15 +291,24 @@ class Resolver:
             parts_in_order = text.split(", ")
             backwards = parse(", ".join(reversed(parts_in_order)))
             if backwards.zip_code is not None and backwards.zip_code == parts_in_order[0]:
-                # a number that opens the entry is a unit or house number ("4213, F CASTRO
+                # a number that opens the entry is a unit or house number ("4213, MABINI
                 # ST"), not a ZIP, even when the reversed reading puts it at the end
                 backwards = dataclasses.replace(backwards, zip_code=None)
             reverse = self._resolve(backwards)
             if reverse.town_code is not None:
                 return reverse
             if found.review_town_code is None and reverse.review_town_code is not None:
-                # neither reading settles a town; keep the reverse reading's candidate for review
-                return dataclasses.replace(found, review_town_code=reverse.review_town_code)
+                # neither reading settles a town; keep the reverse reading's candidate for review,
+                # unless a part names a city outright ("QC", "LIPA CITY") that isn't it
+                candidate = self.gaz.towns[reverse.review_town_code]
+                named_cities = [
+                    town
+                    for part in parts_in_order
+                    if _CITY_WORDING.search(part) or SHORT_FORMS_COMPACT.get(_compact(part))
+                    for town in self._towns_named(part)
+                ]
+                if not named_cities or candidate in named_cities:
+                    return dataclasses.replace(found, review_town_code=reverse.review_town_code)
         return found
 
     def _resolve(self, parsed: Parsed) -> Resolution:

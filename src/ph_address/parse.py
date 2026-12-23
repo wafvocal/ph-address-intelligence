@@ -21,6 +21,8 @@ _COUNTRY = {"PHILIPPINES", "PHILS", "PH", "PHL", "REPUBLIC OF THE PHILIPPINES"}
 _REGION = re.compile(r"^(?:METRO MANILA|NCR|M M|NATIONAL CAPITAL REGION|REGION\b.*)$")
 _ZIP = re.compile(r"^\d{4}$")
 _ZIP_PROVINCE = re.compile(r"^(\d{4})\s+(.+)$")  # "4027 LAGUNA", map style
+_CITY_WORDS = re.compile(r"^CITY OF\s+|\s+CITY$")
+_PLACE_ZIP = re.compile(r"^(\D.*?)\s+(\d{4})$")  # "QUEZON CITY 1105", the ZIP after a place
 _BARANGAY_LABEL = re.compile(r"^(?:BRGY|BGY|BARANGAY)\b\.?\s*")
 _SITE_WORD = re.compile(
     r"\b(?:ST|STREET|AVE|AVENUE|RD|ROAD|DRIVE|DR|BLVD|HIGHWAY|HI WAY|HWY|EXT|EXTENSION|LANE"
@@ -48,6 +50,30 @@ def _provinces() -> frozenset[str]:
     return frozenset(names | {key(f"PROVINCE OF {name}") for name in names})
 
 
+@cache
+def _place_names() -> frozenset[str]:
+    """Folded names of towns (with and without city wording) and provinces."""
+    from ph_address.reference.gazetteer import load_gazetteer
+
+    gaz = load_gazetteer()
+    names = set(_provinces())
+    for town in gaz.towns.values():
+        names |= {key(town.name), key(town.base), _CITY_WORDS.sub("", key(town.name))}
+    return frozenset(names)
+
+
+def _is_place_name(text: str) -> bool:
+    """A town, province or region name, so a ZIP glued after it can be split off ("QUEZON CITY
+    1105");
+    never a unit label ("STALL 2500", "DOOR 2442")."""
+    folded = key(text)
+    return (
+        folded in _place_names()
+        or _CITY_WORDS.sub("", folded) in _place_names()
+        or bool(_REGION.match(folded))  # "METRO MANILA 1105"
+    )
+
+
 def parse(text: str) -> Parsed:
     """Parts of a normalized address (upper case, ", " between parts), by role."""
     out = Parsed()
@@ -64,6 +90,15 @@ def parse(text: str) -> Parsed:
         elif (joined := _ZIP_PROVINCE.match(last)) and key(joined.group(2)) in _provinces():
             parts.pop()
             out.zip_code, out.province = joined.group(1), joined.group(2)
+        elif (
+            (glued := _PLACE_ZIP.match(last))
+            and out.zip_code is None
+            and _is_place_name(glued.group(1))
+        ):
+            # the ZIP written after the town or province without a comma: split it off and
+            # read the place again
+            out.zip_code = glued.group(2)
+            parts[-1] = glued.group(1)
         elif folded in _provinces() and out.province is None:
             out.province = parts.pop()  # as in the oracle: a lone province name names no town
         else:

@@ -69,7 +69,7 @@ def test_a_zip_must_agree_with_a_written_town_it_cannot_read(resolver: Resolver)
     assert _town(resolver, "PUROK 2, CITY OF CGAYAN DE ORO, 9000") == "City of Cagayan De Oro"
     assert _town(resolver, "PUROK 2, CITY OF CGAYAN DE ORO, 9001") is None
     # a plain name may be a barangay or a district, so it doesn't overrule the ZIP
-    assert _town(resolver, "ZONE 7, POBLACION, ILAOD, 9000") == "City of Cagayan De Oro"
+    assert _town(resolver, "ZONE 3, POBLACION, MALIGAYA, 9000") == "City of Cagayan De Oro"
 
 
 @pytest.mark.parametrize(
@@ -136,7 +136,7 @@ def test_barangays_r1_finds(resolver: Resolver, text: str, barangay: str) -> Non
     "text",
     [
         "384, SANTA CRUZ",  # a house number, not Barangay 384 of Manila's Santa Cruz
-        "GOMEZ STREET, BRGY. 2, SAN NICOLAS",  # a number doesn't choose among the San Nicolases
+        "RIZAL STREET, BRGY. 2, SAN NICOLAS",  # a number doesn't choose among the San Nicolases
         "7998 DAMA DE NOCHE ST, BARANGAY 3, ISABELA",  # the province, or the City of Isabela
     ],
 )
@@ -161,7 +161,7 @@ def test_a_number_alone_would_have_chosen_manila(resolver: Resolver) -> None:
     towns = resolver._towns_named("SAN NICOLAS")
     assert manila in towns
     assert resolver._with_barangay(towns, "2", labeled=True) == [manila]
-    assert resolver.resolve("GOMEZ STREET, BRGY. 2, SAN NICOLAS").town_code is None
+    assert resolver.resolve("RIZAL STREET, BRGY. 2, SAN NICOLAS").town_code is None
 
 
 @pytest.mark.parametrize(
@@ -218,9 +218,9 @@ def test_resolve_frame_has_a_review_column(gaz: Gazetteer) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        "5012, 5th Level, East Wing Building Shangri-la Mall, EDSA Corner, Shaw Blvd",
-        "4213, F Castro St",
-        "2000, 1004 Angel Linao St",
+        "5012, 5th Level, East Wing, Sampaguita Mall, Mabini Avenue",
+        "4213, Mabini St",
+        "2000, 1004 Rizal St",
     ],
 )
 def test_a_number_that_opens_the_entry_is_not_a_zip(resolver: Resolver, text: str) -> None:
@@ -235,3 +235,22 @@ def test_what_the_leading_number_rule_keeps_and_gives_up(resolver: Resolver) -> 
     assert _town(resolver, "4217, BATANGAS, LIPA CITY") == "City of Lipa"  # the town is written
     assert _town(resolver, "4217") == "City of Lipa"  # one part: read as it stands
     assert resolver.resolve("4217, BATANGAS, SITIO MALINIS").town_code is None
+
+
+@pytest.mark.parametrize(
+    ("text", "town"),
+    [
+        ("San Antonio, Quezon City 1105", "Quezon City"),
+        ("Brgy. San Antonio, Quezon City, Metro Manila 1105", "Quezon City"),
+        ("PUROK 2, LIPA CITY, BATANGAS 4217", "City of Lipa"),
+    ],
+)
+def test_a_zip_written_after_the_place_is_split_off(
+    resolver: Resolver, text: str, town: str
+) -> None:
+    """Found by the v1.0 audit: "QUEZON CITY 1105" was read as one name and nothing resolved."""
+    assert _town(resolver, text) == town
+
+
+def test_a_site_part_ending_in_a_number_is_not_split(resolver: Resolver) -> None:
+    assert resolver.resolve("BLK 4 LOT 1234").town_code is None
