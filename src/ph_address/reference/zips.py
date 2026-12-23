@@ -19,6 +19,7 @@ from ph_address.reference.gazetteer import Gazetteer, Town, _psgc_data_dir, load
 from ph_address.text import key, town_key
 
 PROVINCE_MATCH_MIN = 85
+TOWN_MATCH_MIN = 90  # a misspelled town name in the PHLPost list ("Pililia" for Pililla)
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,6 +49,30 @@ def _match_province(name: str, gaz: Gazetteer) -> str | None:
     return None
 
 
+def _match_town(names: list[str], pool: list[Town]) -> Town | None:
+    """The one town of the pool the entry names: its area first, then its city ("Tondo North,
+    Manila" is the City of Manila's), exactly or, failing that, by a single close spelling."""
+    for name in names:
+        wanted = town_key(name)
+        if not wanted:
+            continue
+        exact = [town for town in pool if town_key(town.name) == wanted]
+        if len(exact) == 1:
+            return exact[0]
+        if exact:
+            return None  # several towns of the province share the name
+    for name in names:
+        wanted = town_key(name)
+        close = [
+            town
+            for town in pool
+            if wanted and fuzz.ratio(town_key(town.name), wanted) >= TOWN_MATCH_MIN
+        ]
+        if len(close) == 1:
+            return close[0]
+    return None
+
+
 def build_zip_index(gaz: Gazetteer) -> ZipIndex:
     with (_psgc_data_dir() / "zip_codes.json").open(encoding="utf-8") as handle:
         raw: dict[str, dict[str, str]] = json.load(handle)
@@ -69,12 +94,14 @@ def build_zip_index(gaz: Gazetteer) -> ZipIndex:
         else:
             province = _match_province(entry.get("province", ""), gaz)
             pool = gaz.towns_by_province.get(province, []) if province else []
-        hits = [town for town in pool if town_key(town.name) == wanted]
-        if not hits and not pool:
+        names = [_entry_town_name(entry), (entry.get("city") or "").split(",")[0].strip()]
+        town = _match_town(names, pool) if pool else None
+        if town is None and not pool:
             hits = gaz.towns_by_key.get(wanted, [])
-        if len(hits) == 1:
-            by_town[hits[0].code].append(zip_code)
-            towns_by_zip[zip_code] = hits[0].code
+            town = hits[0] if len(hits) == 1 else None
+        if town is not None:
+            by_town[town.code].append(zip_code)
+            towns_by_zip[zip_code] = town.code
         else:
             unmatched += 1
     return ZipIndex(

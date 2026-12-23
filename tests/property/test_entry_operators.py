@@ -53,11 +53,22 @@ def test_form_labels_come_before_the_parts_and_stay_out_of_the_spans() -> None:
     assert labeled > 40
 
 
-def test_form_labels_never_change_the_labels() -> None:
-    plain = cases(forced(surface={"form_labels": 0.0}))
-    labeled = cases(forced(surface={"form_labels": 1.0}))
+def test_form_labels_change_the_labels_only_by_naming_the_barangay() -> None:
+    """A form label is formatting, except that "BRGY: BAGUIO" tells a reader the part is a
+    barangay, not Baguio City; only cases where it did that may change labels."""
     fields = ("expect_town", "expect_barangay", "expect_province")
-    assert [[c[f] for f in fields] for c in plain] == [[c[f] for f in fields] for c in labeled]
+    plain = Generator(seed=3, config=forced(surface={"form_labels": 0.0}))
+    labeled = Generator(seed=3, config=forced(surface={"form_labels": 1.0}))
+    compared = 0
+    for index in range(60):
+        before, after = plain.build(index), labeled.build(index)
+        if before[1].barangay_labeled != after[1].barangay_labeled:
+            continue  # the label told the reader which part is the barangay
+        assert [getattr(before[3], f.removeprefix("expect_")) for f in fields] == [
+            getattr(after[3], f.removeprefix("expect_")) for f in fields
+        ]
+        compared += 1
+    assert compared > 20
 
 
 def test_glued_words_and_a_repeated_town_never_change_the_labels() -> None:

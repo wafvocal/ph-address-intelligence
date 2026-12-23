@@ -44,3 +44,20 @@ def test_the_shifted_suite_keeps_the_detailed_site_rates() -> None:
 
     assert SynthConfig().shifted().site.model_dump() == DETAILED_SITE
     assert SynthConfig().site.model_dump() != DETAILED_SITE
+
+
+@pytest.mark.parametrize(
+    ("zip_code", "town"),
+    [
+        ("1012", "City of Manila"),  # an area of Manila ("Tondo"): the city is used
+        ("1101", "Quezon City"),  # "Diliman, Quezon City"
+        ("4114", "City of Dasmariñas"),  # misspelled "Dasmarinias" in the PHLPost list
+        ("5802", "Pontevedra"),  # misspelled "Puntevedra"
+    ],
+)
+def test_zip_entries_fall_back_to_their_city_and_close_spellings(zip_code: str, town: str) -> None:
+    from ph_address.reference.gazetteer import load_gazetteer
+    from ph_address.reference.zips import load_zip_index
+
+    code = load_zip_index().towns_by_zip[zip_code]
+    assert load_gazetteer().towns[code].name == town
