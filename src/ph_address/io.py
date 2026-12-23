@@ -244,7 +244,13 @@ def _read_rows(path: Path, encoding: str) -> pd.DataFrame:
     if not rows:
         return pd.DataFrame()
     header, body = rows[0], rows[1:]
-    repeated = sorted({name for name in header if header.count(name) > 1})
+    # trailing columns with no name and nothing in them (Excel's "address,,") are dropped
+    while len(header) > 1 and not header[-1].strip():
+        if any(len(row) == len(header) and row[-1].strip() for row in body):
+            break
+        header = header[:-1]
+        body = [row[:-1] if len(row) > len(header) else row for row in body]
+    repeated = sorted({name or "(blank)" for name in header if header.count(name) > 1})
     if repeated:
         raise IngestError(f"{path}: column names used more than once: {', '.join(repeated)}")
     fixed = []

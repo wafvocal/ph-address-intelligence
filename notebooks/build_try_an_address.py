@@ -57,8 +57,9 @@ left blank.
     md("""
 ## Some harder ones
 
-A lone town name is held for review instead of filled; a barangay of Manila names its district;
-a barangay name shared by many towns settles nothing.
+A lone town name is held for review instead of filled; a barangay of Manila resolves to the
+City of Manila (`look_up` also names its district); a barangay name shared by many towns
+settles nothing.
 """),
     code("""
 look_up_many([

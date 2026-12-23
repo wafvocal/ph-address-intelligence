@@ -19,8 +19,8 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 - Barangay populations were keyed differently from the barangay index for names with Roman
   numerals; no case changed.
 
-- Ingest refuses a quote left open (it swallowed the rest of the file) and a column name used
-  twice (it crashed), naming the file's line; a ZIP glued after a place is split off even when
+- Ingest refuses a quote left open (it swallowed the rest of the file) and, in CSV files, a column name
+  used twice (it crashed), naming the file's line; a ZIP glued after a place is split off even when
   another ZIP or the country follows.
 - The town-clustered bound is the wider of Wilson's and the cluster bootstrap's: the bootstrap
   alone undercovered rare events.
@@ -33,7 +33,7 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
   whole towns beside each Wilson bound.
 - `crosses_halves`: OSM and Overture rows whose locality names a town of the other half.
 - The gold-set labels, with hashed Overture ids and no address text, and `scripts/score_gold.py`,
-  which rebuilds the published figures from them (`docs/GOLD_SET.md`).
+  which rebuilds the default's figures from them (`docs/GOLD_SET.md`).
 
 ### Security
 - GitHub Actions pinned by commit; the Docker examples bind to 127.0.0.1; soupsieve upgraded.

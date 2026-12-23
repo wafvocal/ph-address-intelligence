@@ -18,6 +18,7 @@ from ph_address.parse import parse
 from ph_address.reference.gazetteer import Gazetteer, load_gazetteer
 from ph_address.reference.zips import load_zip_index
 from ph_address.resolve import Resolver
+from ph_address.text import key
 
 COLUMNS = ["part", "read as", "resolved to", "PSGC code", "how"]
 
@@ -52,8 +53,16 @@ def look_up(address: str, cautious: bool = True) -> pd.DataFrame:
     town = gaz.towns[found.town_code] if found.town_code else None
     barangay = gaz.barangays[found.barangay_code] if found.barangay_code else None
 
+    # a Manila district written where a barangay would be ("SAMPALOC, MANILA")
+    districts = {key(t.name): t for t in gaz.towns.values() if t.is_manila_district}
+    written_district = districts.get(key(parsed.barangay or ""))
+    if town is not None and town.name != "City of Manila":
+        written_district = None
+
     if barangay:
         barangay_how = "found among the barangays of the resolved town"
+    elif written_district is not None:
+        barangay_how = "none read: the part is a district of Manila (see the district row)"
     elif not parsed.barangay:
         barangay_how = "no barangay read"
     elif town is None:
@@ -83,15 +92,26 @@ def look_up(address: str, cautious: bool = True) -> pd.DataFrame:
         province_code = ""
         province_how = "read from the text" if province else "not settled"
 
-    zip_town = load_zip_index().towns_by_zip.get(parsed.zip_code or "")
-    zip_how = (
-        f"PHLPost gives it to {_town_label(gaz, zip_town)}"
-        if zip_town
-        else ("not in the ZIP list, or shared by several towns" if parsed.zip_code else "")
-    )
+    index = load_zip_index()
+    zip_town = index.towns_by_zip.get(parsed.zip_code or "")
+    if zip_town and parsed.zip_code in index.exact_zips:
+        zip_how = f"PHLPost gives it to {_town_label(gaz, zip_town)}"
+    elif zip_town:
+        zip_how = (
+            f"PHLPost gives it to {_town_label(gaz, zip_town)}, matched through its city or a "
+            "close spelling: it backs a written town but fills none alone"
+        )
+    else:
+        zip_how = "not in the ZIP list, or shared by several towns" if parsed.zip_code else ""
 
-    district = gaz.towns.get(barangay.town_code) if barangay else None
-    if district is not None and district.is_manila_district:
+    district = gaz.towns.get(barangay.town_code) if barangay else written_district
+    if district is not None and district.is_manila_district and written_district is district:
+        district_row = [
+            district.name,
+            district.code,
+            "written in the address; a district of Manila",
+        ]
+    elif district is not None and district.is_manila_district:
         district_row = [
             district.name,
             district.code,

@@ -191,3 +191,11 @@ def test_a_locality_with_city_wording_also_crosses_halves() -> None:
         }
     )
     assert crosses_halves(frame, "locality", gaz).tolist() == [False, True, True]
+
+
+def test_empty_unnamed_trailing_columns_are_dropped(tmp_path) -> None:
+    from ph_address.io import _read_csv
+
+    path = tmp_path / "rows.csv"
+    path.write_text("address,,\n123 Rizal St,,\nPurok 2,,\n", encoding="utf-8")
+    assert _read_csv(path)[0]["address"].tolist() == ["123 Rizal St", "Purok 2"]

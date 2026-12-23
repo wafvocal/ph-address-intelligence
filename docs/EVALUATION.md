@@ -69,8 +69,7 @@ At 50,000 cases a resolver with a true guess rate of 1% or less passes reliably,
 Wilson intervals assume every case is independent. Cases from the same town aren't, since they
 share the town's name and its neighbors, and B0's main error, reading a province as a town of
 the same name, works at the level of the province. The right cluster is the coarsest level
-that shares the error's cause, so the width depends on it. Town false-fill rate on the
-hold-out suites, B0, 95% intervals:
+that shares the error's cause, so the width depends on it.
 
 B0's town false-fill rate on an earlier development run (the hold-out gives 18.5% / 19.5% /
 16.2%):

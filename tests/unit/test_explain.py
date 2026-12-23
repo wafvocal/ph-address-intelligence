@@ -35,3 +35,15 @@ def test_many_addresses_give_one_row_each() -> None:
     table = look_up_many(["Lot 4, Mabini St, San Pedro", "Brgy. Cristo Rey, Capas, Tarlac"])
     assert table["town or city"].tolist() == ["", "Capas"]
     assert table["for review"].iloc[0].startswith("City of San Pedro")
+
+
+def test_a_written_manila_district_fills_the_district_row() -> None:
+    table = look_up("Sampaloc, Manila 1008")
+    assert _row(table, "district")["resolved to"] == "Sampaloc"
+    assert "district of Manila" in _row(table, "barangay")["how"]
+
+
+def test_a_zip_matched_through_its_city_fills_no_town_alone() -> None:
+    table = look_up("1203")
+    assert _row(table, "town or city")["resolved to"] == ""
+    assert "fills none alone" in _row(table, "ZIP")["how"]

@@ -141,7 +141,7 @@ cells = [
    the ZIP alone, {ev.loc["zip", "precision"]:.1%} ({ev.loc["zip", "fills"]:,} fills). Every
    wrong ZIP-only fill comes from the generator's wrong ZIPs, whose rate ({SynthConfig().content.wrong_zip:.1%} of those
    written) was measured on real entries (3 of 228 ZIPs ending a PhilHealth entry name another
-   town than the listed one; 95% interval 0.5% to 3.8%), so this figure mostly restates that
+   town than the listed one; 95% interval 0.4% to 3.8%), so this figure mostly restates that
    rate; its interval covers sampling only.
 6. R1 fills the true barangay on {barangay_span("Recall")} of the addresses whose text settles
    it, and on {min(either_coverage("R1")):.0%} to {max(either_coverage("R1")):.0%} of those it

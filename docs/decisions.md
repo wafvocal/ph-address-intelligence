@@ -700,11 +700,11 @@ suite; the PhilHealth lists; the gold set).
   settled. A part read as the province that isn't the true province no longer settles it. A form
   label may change a label only by naming which part is the barangay ("BRGY: BAGUIO").
 - **Precision counted `either` cases.** Precision on `fill` cases and `either` coverage are now
-  given beside it (seed 3, R1 realistic: 99.97% and 48.2%).
+  given beside it (seed 3, R1 realistic: 99.97% and 46.1%).
 - **Intervals assumed independent cases.** Each rate now also records an upper bound that allows
   for cases of one town being alike: the wider of Wilson's and a bootstrap over whole towns, left
-  blank with fewer than 20 towns. On seed 3 it equals Wilson for every town rate. That is weak
-  evidence that clustering doesn't matter, since the town bootstrap alone undercovers rare events
+  blank with fewer than 20 towns. On seed 3 it is at most 0.7 points wider than Wilson for any town rate (false-fill 0.194% vs
+  0.191%). That is weak evidence that clustering matters little, since the town bootstrap alone undercovers rare events
   (93% to 95% against 97.5% in the re-audit's simulation); an earlier draft of this entry read
   more into it and was corrected the same day.
 - **Halves could share towns** through unmatched rows grouped by locality: 3.9% of Overture rows

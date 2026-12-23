@@ -29,7 +29,7 @@ Kinds of number:
 | Number | Value | Where | Kind | Why |
 |---|---|---|---|---|
 | Confidence level | 95%, Wilson intervals | `eval/intervals.py` | convention | Wilson stays inside [0, 1] and covers well at small counts. |
-| Town-clustered upper bound | the wider of Wilson and `cluster_bootstrap` over towns (2,000 draws); blank under 20 towns | `eval/intervals.py` `clustered_high` | convention | Recorded beside Wilson in every run. The bootstrap alone undercovers rare events, so the wider of the two is kept; on seed 3 it equals Wilson for every town rate. |
+| Town-clustered upper bound | the wider of Wilson and `cluster_bootstrap` over towns (2,000 draws); blank under 20 towns | `eval/intervals.py` `clustered_high` | convention | Recorded beside Wilson in every run. The bootstrap alone undercovers rare events, so the wider of the two is kept; on seed 3 it is at most 0.7 points wider than Wilson for any town rate (false-fill 0.194% vs 0.191%). |
 | Precision on fill cases, either coverage | as defined in `eval/aggregate.py` | `metric_table` | definition | Precision also counts `either` cases, where a blank is accepted; these two split it so filling easy optional values can't raise it. |
 | Minimum towns for a bootstrap | 20 | `eval/intervals.py` `MIN_CLUSTERS` | measured (simulation) | A percentile bootstrap over fewer clusters undercovers (83% at 5, 86% at 10). Groups below it get a Wilson interval and are named "too few to test". |
 | Group comparisons | Bonferroni over the groups compared | `reports/report02_data.py` | convention | Many groups at once; each compared with the rest. |
@@ -243,7 +243,7 @@ field, so most typed lines leave it out: in a random 20,000, R1 finds no town in
 **Wrong-ZIP rate.** Set to the measured 1.3% (section 5). Overture keeps postcodes in a
 separate field, so the gold set checks that field instead: the share of postcodes, among those
 that name one town in the index, that name another town than the reviewer's true town. If its
-interval doesn't overlap 0.5% to 3.8%, the rate is re-measured on a larger sample before v1.0.
+interval doesn't overlap 0.4% to 3.8%, the rate is re-measured on a larger sample before v1.0.
 
 ## 10. Release results and the verdict audit
 
@@ -268,8 +268,6 @@ lower bound is at least the 98% adoption bar. Kind: measured on synthetic data, 
 the checker behaves under the generator's assumed staff errors (`staff:` weights, section 5),
 not on real staff.
 
-| Verdict, basis | Rows | Right | Cleared |
-|---|---|---|---|
 Generator 16, oracle 7 (`src/ph_address/data/verdict_audit.json`):
 
 | Verdict, basis | Rows | Right | Cleared |
