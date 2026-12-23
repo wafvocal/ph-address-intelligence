@@ -29,6 +29,15 @@ cells = [
 Type a Philippine address and see how R1 reads it: each part, what it resolves to in PSGC
 (the official list of regions, provinces, towns and barangays), its PSGC code, and how it was
 settled. Run the cells from the top. Everything runs on this machine; nothing is sent anywhere.
+
+[Open in Colab](https://colab.research.google.com/github/wafvocal/ph-address-intelligence/blob/main/notebooks/try_an_address.ipynb)
+to try it without installing anything.
+"""),
+    code("""
+import sys
+
+if "google.colab" in sys.modules:  # in Colab: install the package first (about a minute)
+    !pip install -q git+https://github.com/wafvocal/ph-address-intelligence
 """),
     code("""
 import pandas as pd
@@ -62,13 +71,15 @@ City of Manila (`look_up` also names its district); a barangay name shared by ma
 settles nothing.
 """),
     code("""
-look_up_many([
-    "Lot 4, Mabini St, San Pedro",
-    "Blk 3 Lot 7, Brgy 123, Tondo, Manila",
-    "Zone 4, Poblacion, Cebu",
-    "Unit 5B, 123 Rizal St., Brgy. San Antonio, Quezon City 1105",
-    "Sitio Ilaya, Brgy. Bagong Silang, Calamba, Laguna",
-])
+look_up_many(
+    [
+        "Lot 4, Mabini St, San Pedro",
+        "Blk 3 Lot 7, Brgy 123, Tondo, Manila",
+        "Zone 4, Poblacion, Cebu",
+        "Unit 5B, 123 Rizal St., Brgy. San Antonio, Quezon City 1105",
+        "Sitio Ilaya, Brgy. Bagong Silang, Calamba, Laguna",
+    ]
+)
 """),
     md("""
 "123 Rizal St, Capas" names a town and nothing backs it, so by default it goes to review. To

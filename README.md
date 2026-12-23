@@ -24,10 +24,12 @@ evidence: named (the town as written, in the written province)        expectatio
 
 ## Who this is for
 
-Couriers, online sellers, installers, banks and field sales teams all collect addresses as free
-text and then need to know which barangay and town each one is in, to route a visit, assign a
-territory or count demand by area. A wrong barangay sends someone to the wrong place, while a
-blank costs one manual lookup, and the whole design follows from that difference in cost.
+Data teams at banks, internet providers, insurers, online sellers and public programs hold
+address tables typed as free text, and need each row's barangay and town to report by area,
+assign territories, check a typed town field or prepare records for deduplication. A wrong
+code misreports or misassigns a record, while a blank costs one manual lookup, and the whole
+design follows from that difference in cost. It returns PSGC codes, not coordinates, so it
+doesn't route deliveries on its own, and it runs offline, so addresses never leave the machine.
 
 ## Why it's hard
 
@@ -104,7 +106,8 @@ each other (85%, κ 0.62).
 ## Quick start
 
 To try single addresses, open [`notebooks/try_an_address.ipynb`](notebooks/try_an_address.ipynb)
-(after `uv sync`): type an address and get each part, its PSGC code and how it was settled.
+(after `uv sync`), or [open it in Colab](https://colab.research.google.com/github/wafvocal/ph-address-intelligence/blob/main/notebooks/try_an_address.ipynb):
+type an address and get each part, its PSGC code and how it was settled.
 
 ```bash
 git clone https://github.com/wafvocal/ph-address-intelligence && cd ph-address-intelligence
