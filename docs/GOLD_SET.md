@@ -24,8 +24,7 @@ and postcode fields and public maps only to double-check. Each item has a PSGC t
 (`true_town_code`, blank for the 7 the labeler couldn't tell), how sure the labeler was, and
 whether the typed line names its town (`town_written`). A model rater labeled the same items
 separately; the labeler didn't see its answers. The two named the same town on all 193 items
-both labeled (κ 0.88 on whether the line names its town). Where labels and the source's answer
-key disagreed, the key stood unless the labeler's reading was checked independently.
+both labeled (κ 0.88 on whether the line names its town). The labeler's town is the truth.
 
 ## Rebuilding the items
 
