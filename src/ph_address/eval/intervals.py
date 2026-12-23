@@ -19,23 +19,6 @@ class Interval:
         return f"{self.estimate:.1%} [{self.low:.1%}, {self.high:.1%}]"
 
 
-def clustered_high(
-    counts: Sequence[int], totals: Sequence[int], resamples: int = 400, seed: int = 0
-) -> float:
-    """Upper 95% bound of a rate whose cases come in clusters (here, towns), by resampling whole
-    clusters (percentile bootstrap). Cases of one town share its name and spelling, so they
-    aren't independent and the Wilson bound, which assumes they are, can be too narrow."""
-    import numpy as np
-
-    k, n = np.asarray(counts, dtype=float), np.asarray(totals, dtype=float)
-    if n.sum() <= 0:
-        return math.nan
-    rng = np.random.default_rng(seed)
-    draws = rng.integers(0, len(n), size=(resamples, len(n)))
-    rates = k[draws].sum(axis=1) / np.maximum(n[draws].sum(axis=1), 1)
-    return float(np.quantile(rates, 0.975))
-
-
 def wilson(successes: int, total: int, z: float = Z95) -> Interval:
     """Wilson score interval: well behaved near 0% and 100% and for small n."""
     if total <= 0:
@@ -124,3 +107,16 @@ def cluster_bootstrap(
     tail = (1 - level) / 2
     low, high = np.quantile(rates, [tail, 1 - tail])
     return Interval(float(frame.mean()), float(low), float(high))
+
+
+def clustered_high(events: Sequence[bool], clusters: Sequence[str]) -> float:
+    """An upper 95% bound that allows for cases of one town being alike: the wider of Wilson's
+    and the town cluster bootstrap's, so it is never narrower than Wilson (the bootstrap alone
+    undercovers rare events: 93-95% against 97.5% in simulation, v1.0 re-audit). NaN with
+    fewer than MIN_CLUSTERS towns."""
+    hits = int(sum(bool(e) for e in events))
+    try:
+        boot = cluster_bootstrap(events, clusters).high
+    except ValueError:
+        return math.nan
+    return max(wilson(hits, len(events)).high, boot)

@@ -67,7 +67,8 @@ def metric_table(table: pd.DataFrame, by: Sequence[str]) -> pd.DataFrame:
     accepted, so a resolver can't raise it by filling easy optional values; "Either coverage" is
     the share of `either` cases filled right."""
     rows = []
-    for keys, group in table.groupby(list(by), sort=True):
+    # unique labels, so the subsets below align even if the caller's index repeats
+    for keys, group in table.reset_index(drop=True).groupby(list(by), sort=True):
         key_values = keys if isinstance(keys, tuple) else (keys,)
         filled = group["outcome"].isin(FILLED)
         on_fill = group[group["expectation"] == "fill"]
@@ -94,9 +95,9 @@ def metric_table(table: pd.DataFrame, by: Sequence[str]) -> pd.DataFrame:
             interval = wilson(count, total)
             high_clustered = math.nan
             if "cluster" in group and total:
-                cells = pd.DataFrame({"k": hit[base], "c": group.loc[base[base].index, "cluster"]})
-                per = cells.groupby("c")["k"].agg(["sum", "size"])
-                high_clustered = clustered_high(per["sum"].tolist(), per["size"].tolist())
+                high_clustered = clustered_high(
+                    hit[base].tolist(), group.loc[base[base].index, "cluster"].tolist()
+                )
             rows.append(
                 {
                     **dict(zip(by, key_values, strict=True)),

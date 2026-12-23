@@ -44,11 +44,27 @@ def test_metric_table_reports_all_headline_metrics(table: pd.DataFrame) -> None:
     assert town.loc["Guess rate", "n"] == 1
 
 
-def test_a_clustered_bound_is_wider_when_errors_sit_in_one_town() -> None:
+def test_the_clustered_bound_is_never_narrower_than_wilson() -> None:
     from ph_address.eval.intervals import clustered_high, wilson
 
-    # 10 errors in 1,000 fills: all in one town of 20 cases, or spread over 50 towns
-    lumped = clustered_high([10] + [0] * 49, [20] * 50)
-    spread = clustered_high([1] * 10 + [0] * 40, [20] * 50)
-    assert lumped > spread
-    assert lumped > wilson(10, 1000).high
+    spread = [i < 10 for i in range(1000)], [str(i % 50) for i in range(1000)]
+    lumped = [i < 10 for i in range(1000)], ["a" if i < 20 else str(i % 49) for i in range(1000)]
+    assert clustered_high(*spread) >= wilson(10, 1000).high
+    assert clustered_high(*lumped) > clustered_high(*spread)
+    assert clustered_high([False] * 300, ["a"] * 300) != clustered_high([False] * 300, ["a"] * 300)
+
+
+def test_metric_table_accepts_repeated_index_labels() -> None:
+    import pandas as pd
+
+    table = pd.DataFrame(
+        {
+            "field": ["town"] * 4,
+            "outcome": ["right", "wrong", "missed", "right_blank"],
+            "expectation": ["fill", "fill", "fill", "abstain"],
+            "cluster": ["a", "b", "c", "d"],
+        }
+    )
+    doubled = pd.concat([table, table])  # labels 0-3 twice
+    metrics = metric_table(doubled, by=["field"]).set_index("metric")
+    assert metrics.loc["False-fill rate", "count"] == 2
