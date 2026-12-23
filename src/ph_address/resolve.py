@@ -474,3 +474,30 @@ class Resolver:
                 }
             )
         return pd.DataFrame(rows)
+
+
+_WORKER: Resolver | None = None
+
+
+def _start_worker(cautious: bool) -> None:
+    global _WORKER  # noqa: PLW0603  # one resolver per worker process, built once
+    _WORKER = Resolver(cautious=cautious)
+
+
+def _resolve_chunk(chunk: pd.DataFrame) -> pd.DataFrame:
+    assert _WORKER is not None
+    return _WORKER.resolve_frame(chunk)
+
+
+def resolve_parallel(
+    cases: pd.DataFrame, workers: int, cautious: bool = True, chunk_size: int = 2_000
+) -> pd.DataFrame:
+    """`Resolver.resolve_frame` over several processes, rows in the input's order. Each worker
+    loads its own reference data (about 2 s), so it pays off from some ten thousand rows."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    if workers <= 1 or len(cases) <= chunk_size:
+        return Resolver(cautious=cautious).resolve_frame(cases)
+    chunks = [cases.iloc[i : i + chunk_size] for i in range(0, len(cases), chunk_size)]
+    with ProcessPoolExecutor(workers, initializer=_start_worker, initargs=(cautious,)) as pool:
+        return pd.concat(list(pool.map(_resolve_chunk, chunks)), ignore_index=True)

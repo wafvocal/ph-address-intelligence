@@ -280,3 +280,15 @@ def test_a_reverse_review_candidate_never_contradicts_a_named_city(resolver) -> 
 )
 def test_a_glued_zip_is_split_off_wherever_it_stands(resolver, text: str) -> None:
     assert _town(resolver, text) == "City of Makati"
+
+
+def test_parallel_resolving_gives_the_same_rows_in_order() -> None:
+    import pandas as pd
+
+    from ph_address.resolve import Resolver, resolve_parallel
+
+    texts = ["Brgy. Cristo Rey, Capas, Tarlac", "Lot 4, Mabini St, San Pedro", "Zone 4, Cebu"] * 20
+    cases = pd.DataFrame({"case_id": [f"c{i}" for i in range(len(texts))], "text": texts})
+    serial = Resolver().resolve_frame(cases)
+    parallel = resolve_parallel(cases, workers=2, chunk_size=25)
+    pd.testing.assert_frame_equal(serial, parallel)
