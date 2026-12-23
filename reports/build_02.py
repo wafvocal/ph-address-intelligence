@@ -9,6 +9,7 @@ data/holdout:
 Every number in the text is computed from report02_data, so the prose can't drift from the data.
 """
 
+import importlib.util
 import sys
 from importlib.metadata import version
 from pathlib import Path
@@ -49,12 +50,18 @@ def barangay_span(metric: str, digits: int = 1) -> str:
 
 def flagged(table, key):  # noqa: ANN001, ANN201
     low = table[table["differs"] & (table["rate"] < table["rest"])].sort_values("rate")
-    return ", ".join(f"{r[key]} ({r['rate']:.0%} against {r['rest']:.0%})"
-                     for _, r in low.iterrows()) or "none"
+    return (
+        ", ".join(f"{r[key]} ({r['rate']:.0%} against {r['rest']:.0%})" for _, r in low.iterrows())
+        or "none"
+    )
 
 
-wrong_hi = wrong_by_region[wrong_by_region["differs"] & (wrong_by_region["rate"] > wrong_by_region["rest"])]
-wrong_untested = wrong_by_region[wrong_by_region["untested_gap"] & (wrong_by_region["rate"] > wrong_by_region["rest"])]
+wrong_hi = wrong_by_region[
+    wrong_by_region["differs"] & (wrong_by_region["rate"] > wrong_by_region["rest"])
+]
+wrong_untested = wrong_by_region[
+    wrong_by_region["untested_gap"] & (wrong_by_region["rate"] > wrong_by_region["rest"])
+]
 ev = evidence.set_index("evidence")
 seed, n, oracle = MANIFEST["seed"], f"{MANIFEST['n']:,}", MANIFEST.get("oracle_version")
 HOLDOUT = bool(MANIFEST.get("holdout"))
@@ -88,13 +95,20 @@ def gold_text() -> str:
     filled = known[known["r1_town_code"] != ""]
     wrong = filled["r1_town_code"] != filled["true_town_code"]
     weighted = (filled["weight"] * wrong).sum() / filled["weight"].sum()
+    spec = importlib.util.spec_from_file_location(
+        "score_gold", Path(__file__).resolve().parents[1] / "scripts" / "score_gold.py"
+    )
+    assert spec and spec.loader
+    scorer = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(scorer)
+    _, median, high, _ = scorer.posterior(filled)
     return (
-        "### The gold set: 200 hand-checked real addresses\n\n"
-        "On 200 Overture business addresses from the scoring half, labeled by hand with R1's\n"
-        f"answers sealed first, cautious R1 reading the typed line filled {len(filled)} towns and\n"
+        f"### The gold set: {len(items)} hand-checked real addresses\n\n"
+        f"On {len(items)} Overture business addresses from the scoring half, labeled by hand, with\n"
+        f"R1's answers sealed first, cautious R1 reading the typed line filled {len(filled)} towns and\n"
         f"got {int(wrong.sum())} wrong: {weighted:.1%} weighted to the source. A stratified\n"
-        "Bayesian estimate puts the rate at 1.3% with a 95% upper bound of 5.1%, so 200 addresses\n"
-        "can't show the 2% target is met (gate 2: not shown). The labels, with hashed ids and no\n"
+        f"Bayesian estimate puts the rate at {median:.1%} with a 95% upper bound of {high:.1%}, so\n"
+        f"{len(items)} addresses can't show the 2% target is met (gate 2: not shown). The labels, with hashed ids and no\n"
         "address text, and a script that rebuilds these figures are in `benchmarks/gold_set` and\n"
         "`docs/GOLD_SET.md`.\n"
     )
@@ -254,7 +268,9 @@ benchmark demands a fill a careful reader would refuse.
   alone is left blank.
 """),
 ]
-nb = nbf.v4.new_notebook(cells=cells, metadata={
-    "kernelspec": {"name": "python3", "display_name": "Python 3", "language": "python"}})
+nb = nbf.v4.new_notebook(
+    cells=cells,
+    metadata={"kernelspec": {"name": "python3", "display_name": "Python 3", "language": "python"}},
+)
 nbf.write(nb, "reports/02_resolver_r1.ipynb")
 print("written")

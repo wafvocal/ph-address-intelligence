@@ -17,7 +17,8 @@ def test_the_published_labels_give_the_published_figures(
     out = capsys.readouterr().out
     assert "wrong fills 5 of 116" in out
     assert "false-fill 0.5%, recall 8.8%" in out
-    assert "median 1.3%, 95% [0.5%, 5.1%]" in out
+    assert "Jeffreys posterior: median 1.3%, 95% [0.5%, 5.1%]" in out
+    assert "wrong 5 of 108, 0.5%" in out
 
 
 def test_no_address_text_is_published() -> None:
@@ -35,4 +36,5 @@ def test_no_address_text_is_published() -> None:
         "r1_town_code",
         "r1_review_town_code",
         "r1_evidence",
+        "crosses_halves",
     ]
