@@ -32,8 +32,18 @@ for suite in SUITES:
         table = outcomes(cases, predictions[PRED])
         tables[(name, suite)] = (cases, predictions, table)
         for r in metric_table(table, by=["field"]).itertuples():
-            rows.append({"resolver": name, "suite": suite, "field": r.field, "metric": r.metric,
-                         "rate": r.rate, "low": r.low, "high": r.high, "n": r.n})
+            rows.append(
+                {
+                    "resolver": name,
+                    "suite": suite,
+                    "field": r.field,
+                    "metric": r.metric,
+                    "rate": r.rate,
+                    "low": r.low,
+                    "high": r.high,
+                    "n": r.n,
+                }
+            )
 M = pd.DataFrame(rows)
 
 
@@ -56,9 +66,11 @@ def either_coverage(resolver: str, field: str = "barangay") -> list[float]:
 # R1 on the realistic suite, by group
 cases, predictions, table = tables[("R1", "realistic")]
 town = table[table.field == "town"].merge(
-    cases[["case_id", "truth_region", "truth_city_code", "profile", "content_noise"]],
-    on="case_id")
-town["region"] = town["truth_region"].map(lambda r: r.split("(")[-1].rstrip(")") if "(" in r else r)
+    cases[["case_id", "truth_region", "truth_city_code", "profile", "content_noise"]], on="case_id"
+)
+town["region"] = town["truth_region"].map(
+    lambda r: r.split("(")[-1].rstrip(")") if "(" in r else r
+)
 settled = town[town.expectation == "fill"].copy()
 settled["hit"] = settled.outcome.isin(["right", "right_empty"])
 filled = town[town.outcome.isin(["right", "wrong", "lucky_guess"])].copy()
@@ -75,15 +87,27 @@ def by_group(frame: pd.DataFrame, by: str, event: str) -> pd.DataFrame:
         rest = frame[frame[by] != value]
         towns = group["truth_city_code"].nunique()
         if towns >= MIN_CLUSTERS and 0 < group[event].sum() < len(group):
-            ci = cluster_bootstrap(group[event].tolist(), group["truth_city_code"].tolist(),
-                                   level=level)
+            ci = cluster_bootstrap(
+                group[event].tolist(), group["truth_city_code"].tolist(), level=level
+            )
             method = "town bootstrap"
         else:
             ci = wilson(int(group[event].sum()), len(group))
-            method = "Wilson" if towns >= MIN_CLUSTERS else f"Wilson ({towns} towns: too few to test)"
-        out.append({by: value, "rate": ci.estimate, "low": ci.low, "high": ci.high,
-                    "n": len(group), "towns": towns, "rest": float(rest[event].mean()),
-                    "method": method})
+            method = (
+                "Wilson" if towns >= MIN_CLUSTERS else f"Wilson ({towns} towns: too few to test)"
+            )
+        out.append(
+            {
+                by: value,
+                "rate": ci.estimate,
+                "low": ci.low,
+                "high": ci.high,
+                "n": len(group),
+                "towns": towns,
+                "rest": float(rest[event].mean()),
+                "method": method,
+            }
+        )
     result = pd.DataFrame(out)
     apart = (result["high"] < result["rest"]) | (result["low"] > result["rest"])
     result["testable"] = result["towns"] >= MIN_CLUSTERS
@@ -95,15 +119,25 @@ def by_group(frame: pd.DataFrame, by: str, event: str) -> pd.DataFrame:
 by_region = by_group(settled, "region", "hit")
 by_profile = by_group(settled, "profile", "hit")
 noise = settled.assign(noise=settled.content_noise.replace("", "none").str.split("|")).explode(
-    "noise")
-by_noise = by_group(noise[noise.groupby("noise")["noise"].transform("size") >= 200], "noise",
-                    "hit")
+    "noise"
+)
+by_noise = by_group(
+    noise[noise.groupby("noise")["noise"].transform("size") >= 200], "noise", "hit"
+)
 wrong_by_region = by_group(filled, "region", "miss")
 
 evidence = []
 for value, group in filled.merge(predictions[["case_id", "evidence"]], on="case_id").groupby(
-        "evidence"):
+    "evidence"
+):
     w = wilson(int((group.outcome == "right").sum()), len(group))
-    evidence.append({"evidence": value, "fills": len(group), "precision": w.estimate,
-                     "low": w.low, "high": w.high})
+    evidence.append(
+        {
+            "evidence": value,
+            "fills": len(group),
+            "precision": w.estimate,
+            "low": w.low,
+            "high": w.high,
+        }
+    )
 evidence = pd.DataFrame(evidence)
