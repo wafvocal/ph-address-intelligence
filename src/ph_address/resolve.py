@@ -229,7 +229,7 @@ class Resolver:
         """Barangay name key -> combined population of every barangay with that name."""
         totals: dict[str, int] = defaultdict(int)
         for bgy in self.gaz.barangays.values():
-            totals[_compact(re.sub(r"\s*\([^)]*\)", "", bgy.name))] += bgy.population
+            totals[_barangay_key(bgy.name)] += bgy.population
         return dict(totals)
 
     def _likely_a_barangay(self, text: str, town: Town) -> bool:
@@ -238,7 +238,8 @@ class Resolver:
         "MANILA" or "PASIG" no). City wording ("LIPA CITY", "QC") always names the city."""
         if _CITY_WORDING.search(text) or SHORT_FORMS_COMPACT.get(_compact(text)):
             return False
-        name = _compact(re.sub(r"\s*\([^)]*\)", "", text))
+        # the same key as the barangay index, so "POBLACION I" finds the town's own "POBLACION 1"
+        name = _barangay_key(text)
         own = sum(  # the town's own barangays of that name ("POBLACION") don't count
             self.gaz.barangays[code].population
             for code in self.barangays.get(town.code, {}).get(name, [])
@@ -250,7 +251,7 @@ class Resolver:
             (
                 t.population
                 for t in self.gaz.towns.values()
-                if t.is_manila_district and _compact(t.name) == name
+                if t.is_manila_district and _barangay_key(t.name) == name
             ),
             town.population,
         )

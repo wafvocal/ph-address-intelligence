@@ -254,3 +254,11 @@ def test_a_zip_written_after_the_place_is_split_off(
 
 def test_a_site_part_ending_in_a_number_is_not_split(resolver: Resolver) -> None:
     assert resolver.resolve("BLK 4 LOT 1234").town_code is None
+
+
+def test_barangay_population_and_index_share_one_key(resolver) -> None:
+    """Found by the v1.0 audit: "POBLACION I" was keyed POBLACIONI in one table and POBLACION1
+    in the other, so a town's own barangays of that name weren't subtracted."""
+    from ph_address.resolve import _barangay_key
+
+    assert _barangay_key("Poblacion I") in resolver.barangay_population
