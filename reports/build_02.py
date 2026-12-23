@@ -6,7 +6,9 @@ data/holdout:
     uv run python -I reports/build_02.py
     uv run jupyter nbconvert --to notebook --execute --inplace reports/02_resolver_r1.ipynb
 
-Every number in the text is computed from report02_data, so the prose can't drift from the data.
+The run's numbers in the text are computed from report02_data and the gold set's from its
+published labels; figures measured elsewhere (PhilHealth, the label review) are quoted, with
+their source.
 """
 
 import importlib.util
@@ -138,7 +140,7 @@ cells = [
 5. Fills on a named town are right {ev.loc["named", "precision"]:.1%} of the time; fills from
    the ZIP alone, {ev.loc["zip", "precision"]:.1%} ({ev.loc["zip", "fills"]:,} fills). Every
    wrong ZIP-only fill comes from the generator's wrong ZIPs, whose rate ({SynthConfig().content.wrong_zip:.1%} of those
-   written) was measured on real entries (3 of 227 ZIPs ending a PhilHealth entry name another
+   written) was measured on real entries (3 of 228 ZIPs ending a PhilHealth entry name another
    town than the listed one; 95% interval 0.5% to 3.8%), so this figure mostly restates that
    rate; its interval covers sampling only.
 6. R1 fills the true barangay on {barangay_span("Recall")} of the addresses whose text settles
@@ -253,7 +255,7 @@ benchmark demands a fill a careful reader would refuse.
 - Synthetic data from a generator, an oracle and a resolver written by the same author: their
   blind spots can agree. The blind label review found one such class (misspelled barangays,
   fixed) and real data another (a barangay that shares a town's name, partly fixed).
-- The generator's wrong-ZIP rate rests on 227 real ZIPs (interval 0.5% to 3.8%), and every
+- The generator's wrong-ZIP rate rests on 228 real ZIPs (interval 0.4% to 3.8%), and every
   wrong ZIP is a valid code near the true one; real wrong ZIPs can be far off (4213 for Ragay),
   and ZIP typos that name no town aren't generated.
 - {SEEDS_NOTE}
@@ -264,8 +266,8 @@ benchmark demands a fill a careful reader would refuse.
   version 2 or 3; it hasn't been re-scored under the current oracle.
 - Site detail is calibrated to Overture's typed lines outside Metro Manila; inside Metro Manila,
   and against OSM, some features are still off by a factor of up to 3.7 (docs/NUMBERS.md).
-- Districts (Manila's, Iloilo City's JARO and others) are out of scope; a district written
-  alone is left blank.
+- Districts are out of scope. A Manila district (Tondo, Sampaloc) counts as the City of Manila;
+  other cities' districts (Iloilo City's JARO and the like) written alone are left blank.
 """),
 ]
 nb = nbf.v4.new_notebook(

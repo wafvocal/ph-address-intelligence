@@ -58,7 +58,7 @@ version named), **declined** (reason given).
 
 | ID | Sev. | Finding | Disposition |
 |---|---|---|---|
-| P1 | major | Scope didn't fit a week; strict chain with no buffer | fixed: value checking and ML move to v0.3, and each v0.2 work item has a definition of done |
+| P1 | major | Scope too large for the first release, with no slack between steps | fixed: value checking and ML move to v0.3, and each v0.2 work item has a definition of done |
 | P2 | minor | Risk register missed author-written labels, seed reuse, `psgc` fidelity, solo developer | fixed: added to the risk register |
 | V1 | major | Cost ratio and KPIs untestable | planned for v0.2: time 50 manual lookups to anchor the cost model |
 | V2 | minor | No demo, API, model card or comparison with existing tools | model card and tool comparison in v0.2; demo and API in v0.3 |

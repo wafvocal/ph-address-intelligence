@@ -27,12 +27,12 @@ Why this source, compared with the others considered:
 
 - It's real typed text. About 32% of the street entries carry a barangay label, 20% mention
   Poblacion (only 0.7% as "POB."), 38% end in a stray comma, and some have encoding damage
-  ("DO�A"). An earlier version of this page said 21% wrote "POB.": that count also matched
-  the full word. That's the
-  kind of noise the generator imitates, so it can test the generator as well as the resolver.
+  ("DO�A"). That's the kind of noise the generator imitates, so it can test the generator as
+  well as the resolver. (An earlier version of this page said 21% wrote "POB."; that count also
+  matched the full word.)
 - The town and province are recorded apart from the street text, which gives a truth for the
-  town to score against. That truth was typed by people too, so the hand-checked gold set is
-  what decides when the two disagree.
+  town to score against. That truth was typed by people too, so it can be wrong; the
+  hand-checked gold set (Overture addresses, docs/GOLD_SET.md) is the clean real-data test.
 - The DOH National Health Facility Registry is the official master list and was the first
   choice, but it refuses automated downloads. DepEd's school masterlist has barangay columns,
   but its export is reported broken and its address isn't free text.
@@ -41,8 +41,8 @@ Its limits:
 
 - These are institutional addresses, typed by facility or PhilHealth staff. Customer-typed
   addresses are probably messier, so results here are a floor on difficulty, not a match.
-- The barangay is only in the street text, and only sometimes. The truth for barangays comes
-  from the gold set alone.
+- The barangay is only in the street text, and only sometimes, so this set has no barangay
+  truth; the gold set labels towns only, so real barangay accuracy is unmeasured.
 - The address is split into a street column and a town column, unlike a single free-text
   cell. Both readings are reported: the street text alone, and street, town and province
   joined the way a single cell would hold them. The joined reading is the project's own
@@ -134,7 +134,7 @@ The planned sources below will be downloaded at run time and never committed:
 
 | Source | Use | License |
 |---|---|---|
-| OpenStreetMap (Geofabrik PH extract) | real street names per barangay for synthesis; street hints | ODbL: derived data must stay ODbL |
+| OpenStreetMap (Geofabrik PH extract; not fetched, see above) | real street names per barangay for synthesis; street hints | ODbL: derived data must stay ODbL |
 | OCHA COD-AB Philippines (HDX) | admin boundaries for spatial checks | see HDX page |
 | Nominatim (self-hosted Docker) | geocoding hints | software GPL; data ODbL |
 | libpostal / deepparse | baselines B2 | MIT / LGPL-3.0 |

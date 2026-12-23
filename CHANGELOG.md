@@ -19,7 +19,16 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 - Barangay populations were keyed differently from the barangay index for names with Roman
   numerals; no case changed.
 
+- Ingest refuses a quote left open (it swallowed the rest of the file) and a column name used
+  twice (it crashed), naming the file's line; a ZIP glued after a place is split off even when
+  another ZIP or the country follows.
+- The town-clustered bound is the wider of Wilson's and the cluster bootstrap's: the bootstrap
+  alone undercovered rare events.
+
 ### Added
+- `notebooks/try_an_address.ipynb` and `ph_address.explain`: type an address and get a table of
+  each part as read, what it resolves to in PSGC with its code, and how it was settled, followed
+  by short notes on the limits (why there is no district, and the rest).
 - Precision on `fill` cases and `either` coverage beside precision; an upper bound that resamples
   whole towns beside each Wilson bound.
 - `crosses_halves`: OSM and Overture rows whose locality names a town of the other half.

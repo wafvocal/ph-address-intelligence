@@ -2,7 +2,10 @@
 
 200 real addresses checked by hand, used once to test R1 on real text. The labels are in
 [`benchmarks/gold_set/labels.csv`](../benchmarks/gold_set/labels.csv) and
-`scripts/score_gold.py` rebuilds every published gold-set figure from that file alone.
+`scripts/score_gold.py` rebuilds the default's figures from that file alone: counts, weighted
+rates, the posterior under two priors and the cross-half sensitivity. The locality-field
+layouts, the withheld towns and the rater's agreement need the private sheet, which holds the
+address text.
 
 ## What the items are
 
@@ -35,11 +38,14 @@ the same way and join on `place_key`.
 ## Limits
 
 - 200 items is small: the 95% upper bound on R1's error rate is 5.1%, so the set can't show
-  the 2% target is met.
+  the 2% target is met. That figure leans on the prior, because most of the weight sits in strata with no errors: under a uniform prior the same data give 2.4% [0.8%, 7.2%], P(above 2%) 0.63.
 - They are business addresses, typed by businesses. Customer and household entries are messier.
 - One labeler, plus a model rater that agreed on every item. That agreement shows the labels
   are consistent, not that they are right, since both read the same text.
 - Four of the five wrong fills came from one bug that the set itself found (a leading house
   number read as a ZIP). The bug is fixed, but the set can't confirm the fix.
+- The labeler double-checked with each business's own locality and postcode fields, so the
+  figures for R1 reading those fields as well are optimistic; only the typed-line default is a
+  clean test.
 - 15 items are rows whose locality names a town that the other half also holds (see
   `crosses_halves`). Dropping them leaves the result unchanged: 5 of 108 wrong, 0.5% weighted.

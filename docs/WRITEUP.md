@@ -90,11 +90,11 @@ with every noise rate doubled.
 **Real addresses.** On PhilHealth's lists with the full address, R1 fills 94% of towns with 0.0%
 to 0.2% wrong. On the gold set, R1's default reading of the typed line, as released, got 5 of 116
 towns wrong (it filled 116 and, since most lines leave the town out, found 8.8% of all towns).
-Weighted to the whole source that is 0.5%; a stratified Bayesian estimate, which allows for
-errors the sample didn't catch, gives 1.3% with a 95% upper bound of 5.1%: all
-five errors sit in one small stratum, and the strata with no errors are too small to bound below
-2%, so 200 addresses can't show the real-data target is met (an early reading said they did,
-from a bootstrap that can't see uncertainty in error-free strata). Four of the five were one bug,
+Weighted to the whole source, that is 0.5%. A stratified Bayesian estimate, which allows for
+errors the sample didn't catch, gives 1.3% with a 95% upper bound of 5.1% (2.4% and 7.2% under a
+uniform prior). All five errors sit in one small stratum, and the strata with no errors are too
+small to bound below 2%, so 200 addresses can't show the real-data target is met. An early
+reading said they did, from a bootstrap that can't see uncertainty in error-free strata. Four of the five were one bug,
 a leading house number read as a ZIP, fixed since; the gold set found it, so it can't confirm the
 fix. The towns R1 withholds were wrong 16 times in 37, which is the case for withholding them, and
 where the line names its town they were right 17 times in 19, short of the bar for filling them.
@@ -103,13 +103,14 @@ place (on 5 of the 7 the person couldn't, the rater named one).
 
 **Where R1 is weak.** Entries that leave the town out: even with the cautious default, R1's
 upper bound there is about 4%, above the target. ZIP-only fills are right about 98.4% of the time
-on synthetic data, with a lower bound just under the bar. And barangay-only fills, 35 of 35 on
+on synthetic data (gate 3, development seed 1), with a lower bound just under the bar. And barangay-only fills, 35 of 35 on
 the gold set, were 96.9% right on PhilHealth, a set used for diagnosis and small.
 
 ## What was learned
 
 - **Most of an exact matcher's error is one structural confusion**, a province read as a town of
-  the same name. Fixing it (B0′) removes two thirds to three quarters of the wrong towns;
+  the same name. Fixing it (B0′) removes half to three quarters of the wrong towns (hold-out: 18.5% to 4.5%, 19.5% to 7.1%,
+  16.2% to 7.5%);
   the rest needs evidence.
 - **The labels needed as much work as the resolver.** A blind review of 300 labels agreed with
   the oracle on 88% of fill-or-blank decisions (κ 0.69), about as often as two people agreed with

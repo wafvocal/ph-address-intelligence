@@ -15,14 +15,12 @@ is reported with 95% Wilson intervals on these metrics:
 | either coverage | right on `either` cases / `either` cases | recovery of typos and inferred values |
 | abstention | blanks / all | how much is left for people to review |
 
-## Success criteria for v0.2
+## Release criteria
 
 Error rates are judged on the upper 95% Wilson bound and recall on the lower bound, on the
 hold-out suites at 50,000 cases each. Three primary endpoints are fixed in advance, and a release
 passes only if all three hold on all three synthetic suites (`ph-address gate --targets`
-checks them):
-
-Hold-out results of v1.0.0 (seed 7, 50,000 cases per suite, generator 15, oracle 6), realistic
+checks them). Hold-out results of v1.0.0 (seed 7, 50,000 cases per suite, generator 15, oracle 6), realistic
 / adversarial / shifted:
 
 | Endpoint | B0 | R1 | Target |
@@ -40,15 +38,15 @@ correction:
 
 | Endpoint | B0 (realistic) | Target |
 |---|---|---|
-| Barangay false-fill rate | 2.4% | upper bound below 2% |
-| Barangay recall | 63.6% | lower bound at least 75% |
-| Real public set | not measured | reported with intervals; no target before the first measurement |
+| Barangay false-fill rate | 2.2% | upper bound below 2% |
+| Barangay recall | 59.8% | lower bound at least 75% |
+| Real data (PhilHealth lists, gold set) | see [decisions.md](decisions.md) and [GOLD_SET.md](GOLD_SET.md) | gate 2: upper bound below 2% on the gold set; not shown |
 | Throughput | not measured | 100,000 addresses in under 5 minutes, with the hardware stated |
 
 A resolver is compared with a baseline by a paired test on the same cases (McNemar on per-case
 outcomes, `ph-address compare`), not by checking whether two intervals overlap. The baselines
-are B0′ (B0 without the flaw that reads the province as a town) and one external tool, since
-plain B0 is too weak to be the only reference.
+are B0 and B0′ (B0 without the flaw that reads the province as a town). An external tool (B1,
+B2 below) was planned as a stronger reference and isn't done.
 
 ## How large a release run must be
 
@@ -74,6 +72,9 @@ the same name, works at the level of the province. The right cluster is the coar
 that shares the error's cause, so the width depends on it. Town false-fill rate on the
 hold-out suites, B0, 95% intervals:
 
+B0's town false-fill rate on an earlier development run (the hold-out gives 18.5% / 19.5% /
+16.2%):
+
 | Suite | Rate | Wilson | Towns resampled | Provinces resampled |
 |---|---|---|---|---|
 | realistic | 18.6% | 18.2% to 19.0% | 15.6% to 21.9% | 9.2% to 28.0% |
@@ -94,7 +95,8 @@ which refuses fewer than 20 clusters).
 | Synthetic, seeds 2 to 6 | development, ablations, threshold choices | use freely |
 | Synthetic, seed 7 | published numbers (`make release`) | run once per release |
 | Synthetic shifted suite (noise rates doubled, a province-first layout) | robustness to distribution shift | part of every run above |
-| Real public set (institutional addresses with admin columns) | real-world check | run once per release, reported apart from synthetic results |
+| PhilHealth lists (institutional addresses with admin columns) | real-world check | both halves were used to diagnose fixes, so their figures are optimistic |
+| Gold set (200 Overture addresses, hand-labeled) | the clean real-data test | scored once, on R1's sealed answers |
 
 Every seed comes from the same distribution, so a separate seed protects against tuning on
 specific cases, not against overfitting to the generator. The shifted suite and the real set
@@ -147,10 +149,10 @@ final, about 300 oracle labels, stratified by expectation and noise type, should
 someone who didn't write the oracle, and the label error rate reported with an interval: an
 audit on 15 December 2026 found label errors of about 1%, the same order as the 2% targets.
 
-Claims about accuracy on real customer data need a human gold set: 600 to 1,000 unique
-addresses, stratified by region, address style and outcome, with blanks included. Labelers see
-only the raw address and a map, never the system's output. Two labelers label 15 to 20% of the
-set so Cohen's κ can be reported. It's used once per release, never for development.
+Claims about accuracy on real customer data need a human gold set. The plan was 600 to 1,000
+addresses with two human labelers; the set built is 200 business addresses labeled by one person,
+with a model rater for agreement ([GOLD_SET.md](GOLD_SET.md)). That is enough to bound R1's real
+error rate at 5.1%, not to show it is under 2%.
 
 ## Rule adoption bar
 
@@ -159,7 +161,7 @@ held-out data, is at least `C_wrong / (C_wrong + C_blank)`. That's the point whe
 cost of a wrong value equals the cost of a blank. The project assumes a wrong value costs 49
 times as much as a blank (a failed visit against a two-minute lookup), which puts the bar at
 98%, the same level as the 2% false-fill target. The ratio stays an assumption until the cost
-of a manual lookup is measured. A rule below the bar may only write a hint. Each rule will store
+of a manual lookup is measured. A new rule below the bar may only write a hint. ZIP-only fills, which predate the bar, fall below it at the lower bound (gate 3); whether to demote them to hints is an open decision. Each rule will store
 its bar and its measured lower bound, with a test that fails if the bound falls below the bar;
 that test arrives with the first resolver rule.
 
@@ -177,7 +179,7 @@ All baselines run on the same cases with the same metrics:
 | ID | Method | Status |
 |---|---|---|
 | B0 | exact match on comma-separated parts | done |
-| B0′ | B0 without reading the province part as a town | planned |
+| B0′ | B0 without reading the province part as a town | done |
 | B1 | fuzzy matching (RapidFuzz) with a province constraint | planned |
 | B2 | external tool: deepparse or libpostal, then a PSGC lookup | planned |
-| B3 | this resolver | in progress |
+| B3 | this resolver (R1) | done |

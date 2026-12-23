@@ -14,7 +14,7 @@ current state, with the entry that holds each:
 | Gate 1 (synthetic targets) | met on the hold-out: false-fill 0.08% to 0.23% | 23 December, "release v1.0.0" |
 | Gate 2 (real-data target) | not shown: 0.5% observed, 95% upper bound 5.1% | 23 December, "evening: gate 2 corrected" |
 | Gate 3 (room for a model) | no model in v1.0; ZIP-only fills below the bar at the lower bound | 23 December, "gate 3" and "evening" |
-| Labels | oracle version 7 | 24 December, "the audit's remaining weaknesses" |
+| Labels | oracle version 7 | 23 December, late night, "the audit's remaining weaknesses" |
 | Generator | version 16, wrong ZIPs at 1.3% | same |
 | Superseded | "Gate 2 passes" (23 December, gate 2 entry); "barangay-only fills clear on the gold set" (gate 3 entry); the 3% wrong-ZIP rate (22 December sign-offs) | corrected in the entries named above |
 
@@ -422,7 +422,7 @@ source, in [NUMBERS.md](NUMBERS.md).
 
 1. **The recall floor stays at 70% for v0.2.** R1 clears it by 14 points or more, but a target
    raised after seeing the results would be a moved goalpost. Gate 2 sets the real-data floor
-   after measuring, on 28 December.
+   after measuring. *(Superseded: gate 2, on 23 December, set no real-data recall floor.)*
 2. **Site detail is recalibrated** (generator version 14). The sampler's hard-coded rates move
    to `site:` in `config/synth.yaml`, each divided by the rate ratio measured against
    Overture's typed lines outside Metro Manila. Outside Metro Manila the ratios are now 1.2
@@ -543,6 +543,8 @@ line and weighted back to the pool. The human labeler found the true town for 19
 tell), reading each entry first and checking with references afterward. R1's sealed answers
 matched R1 at scoring time on all 200. Intervals are Wilson for counts and a stratified
 bootstrap (2,000 draws) for pool-weighted rates.
+
+*The bracketed intervals in this table come from the stratified bootstrap that the evening entry below supersedes; the default's interval is 1.3% [0.5, 5.1] by the stratified Jeffreys posterior.*
 
 | R1 on the gold set | Wrong fills (count) | Pool-weighted wrong fills | Pool-weighted recall |
 |---|---|---|---|
@@ -674,11 +676,11 @@ agreement with one author's labeling rules; no external tool (B1, B2) was compar
 is 200 business addresses, labeled by one person plus a model rater, and its labels aren't
 published; the `either` label lets right fills count toward precision without a coverage floor;
 synthetic intervals don't account for clustering by town; OSM and Overture halves can share towns
-through unmatched rows; the ZIP index drops 26% of PHLPost entries; real-data inputs depend on
+through unmatched rows; the ZIP index drops 26% of PHLPost entries *(fixed in the late-night entry below, as are the unpublished labels, tag-pinned Actions, clustering and the advisories where a fix exists)*; real-data inputs depend on
 third parties that change; GitHub Actions are pinned by tag; two optional dependencies have
 advisories (Pillow, soupsieve).
 
-## 24 December 2026: the audit's remaining weaknesses
+## 23 December 2026, late night: the audit's remaining weaknesses
 
 Each was checked by running code before and after the change (development seed 3, 20,000 per
 suite; the PhilHealth lists; the gold set).
@@ -691,7 +693,7 @@ suite; the PhilHealth lists; the gold set).
   entries for ZIP-only fills raised wrong fills by 0.01 to 0.03 points for 0.15 points of recall,
   a loss at 49 blanks per wrong value; ZIP-only fills were already below the adoption bar (gate
   3). The recovered entries still back a town the text names. Result: wrong fills unchanged in
-  every suite, recall up about 0.1 point. Demoting ZIP-only fills altogether stays the user's
+  every suite, recall up about 0.1 point. Demoting ZIP-only fills altogether stays the project owner's
   decision (gate 3).
 - **Oracle 7.** The new ZIPs exposed a labeling rule: in "DARUBBA, QUEZON" the part read as the
   province names Quezon province, but the place is Quezon, Isabela, and the province was labeled
@@ -699,15 +701,20 @@ suite; the PhilHealth lists; the gold set).
   label may change a label only by naming which part is the barangay ("BRGY: BAGUIO").
 - **Precision counted `either` cases.** Precision on `fill` cases and `either` coverage are now
   given beside it (seed 3, R1 realistic: 99.97% and 48.2%).
-- **Intervals assumed independent cases.** Each rate now has an upper bound that resamples whole
-  towns. On seed 3 it is no wider than Wilson (R1 realistic false-fill 0.20% vs 0.21%; guess rate
-  0.31% vs 0.46%), so cases from the same town don't make the intervals look tighter than they are.
-- **Halves could share towns** through unmatched rows grouped by locality: 3.6% of Overture rows
+- **Intervals assumed independent cases.** Each rate now also records an upper bound that allows
+  for cases of one town being alike: the wider of Wilson's and a bootstrap over whole towns, left
+  blank with fewer than 20 towns. On seed 3 it equals Wilson for every town rate. That is weak
+  evidence that clustering doesn't matter, since the town bootstrap alone undercovers rare events
+  (93% to 95% against 97.5% in the re-audit's simulation); an earlier draft of this entry read
+  more into it and was corrected the same day.
+- **Halves could share towns** through unmatched rows grouped by locality: 3.9% of Overture rows
   and 1.7% of OSM rows. The split is kept as it was, since changing it would move gold items
   between halves; such rows are flagged (`crosses_halves`). The gold set without its 15 flagged
   items: 5 of 108 wrong, 0.5% weighted, recall 8.7% (unchanged).
 - **Outsiders couldn't check the gold set.** Its labels are published with hashed Overture ids
-  and no address text, and `scripts/score_gold.py` rebuilds every gold figure from them.
+  and no address text, and `scripts/score_gold.py` rebuilds the default's figures (counts,
+  weighted rates, the posterior under two priors, the cross-half sensitivity) from them. The
+  locality-field layouts, the withheld towns and the rater figures need the private sheet.
 - **Barangay populations were keyed differently from the barangay index** for Roman-numeral
   names; fixed, no case changed.
 - **Hardening:** Actions pinned by commit, Docker examples bound to 127.0.0.1, soupsieve
@@ -717,7 +724,7 @@ suite; the PhilHealth lists; the gold set).
   town as `abstain`. No reader can get the true town from it, so a fill there is a guess and is
   counted as one.
 - **Not done:** an outside baseline (B1, B2) needs a large download (a parser model or a
-  geocoder), which waits for the user's go-ahead; the gold set stays 200 business addresses
+  geocoder), which waits for the project owner's go-ahead; the gold set stays 200 business addresses
   labeled by one person.
 
 PhilHealth figures are unchanged (street, town, province: 0.1% wrong fills on the scoring half,

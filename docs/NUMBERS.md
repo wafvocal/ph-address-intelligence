@@ -29,7 +29,7 @@ Kinds of number:
 | Number | Value | Where | Kind | Why |
 |---|---|---|---|---|
 | Confidence level | 95%, Wilson intervals | `eval/intervals.py` | convention | Wilson stays inside [0, 1] and covers well at small counts. |
-| Town-clustered upper bound | 400 resamples of whole towns, seed 0 | `eval/intervals.py` `clustered_high` | convention | Recorded beside Wilson in every run; on seed 3 it is no wider (R1 realistic false-fill 0.20% vs 0.21%), so cases of one town aren't inflating confidence. |
+| Town-clustered upper bound | the wider of Wilson and `cluster_bootstrap` over towns (2,000 draws); blank under 20 towns | `eval/intervals.py` `clustered_high` | convention | Recorded beside Wilson in every run. The bootstrap alone undercovers rare events, so the wider of the two is kept; on seed 3 it equals Wilson for every town rate. |
 | Precision on fill cases, either coverage | as defined in `eval/aggregate.py` | `metric_table` | definition | Precision also counts `either` cases, where a blank is accepted; these two split it so filling easy optional values can't raise it. |
 | Minimum towns for a bootstrap | 20 | `eval/intervals.py` `MIN_CLUSTERS` | measured (simulation) | A percentile bootstrap over fewer clusters undercovers (83% at 5, 86% at 10). Groups below it get a Wilson interval and are named "too few to test". |
 | Group comparisons | Bonferroni over the groups compared | `reports/report02_data.py` | convention | Many groups at once; each compared with the rest. |
@@ -124,7 +124,7 @@ Kind: measured. Revisit: when the gold set gives a feature profile of the target
 | `placeholder` | 0.01 | assumption |
 | `repeated_part` | 0.02 | assumption |
 | `old_address` | 0.01 | assumption |
-| `wrong_zip` | 0.013 | **measured** (`scripts/measure_real.py`): 3 of 228 ZIPs that end a PhilHealth entry and name one town name another town than the listed one (1.3%, 95% interval 0.5% to 3.8%; both halves; only a ZIP at the end counts, since a four-digit number elsewhere is usually a house number; 26 ending ZIPs not in the index are left out). A first count gave 3.0%, but four of its seven were our index's error: it read 4606, a ZIP PHLPost gives to both Capalonga and Jose Panganiban, as Capalonga's (fixed in generator 15). Entries aren't fully independent: a facility can appear on more than one list. One of the three wrong ZIPs (4213 for Ragay) is far from the true one, which the generator's nearby-only wrong ZIPs don't produce. |
+| `wrong_zip` | 0.013 | **measured** (`scripts/measure_real.py`): 3 of 228 ZIPs that end a PhilHealth entry and belong to one town belong to a town other than the listed one (1.3%, 95% interval 0.4% to 3.8%; both halves; only a ZIP at the end counts, since a four-digit number elsewhere is usually a house number; 26 ending ZIPs not in the index are left out). A first count gave 3.0%, but four of its seven were our index's error: it read 4606, a ZIP PHLPost gives to both Capalonga and Jose Panganiban, as Capalonga's (fixed in generator 15). Entries aren't fully independent: a facility can appear on more than one list. One of the three wrong ZIPs (4213 for Ragay) is far from the true one, which the generator's nearby-only wrong ZIPs don't produce. |
 | Wrong ZIP reach | up to 5 codes on either side (`WRONG_ZIP_REACH`, `generator.py`) | assumption: a stale or misremembered ZIP is a nearby one |
 | "MUNICIPALITY OF" wording | 5% of municipalities (`compose.py`) | assumption |
 | "(POB.)" left out | 50% (`compose.py`) | assumption |
@@ -185,8 +185,8 @@ with these labels only as a guide (section 10).
 
 ## 9. Decisions of 22 December 2026 and what the gold set will decide
 
-**Recall floor.** Kept at 70% for v0.2 (section 1). Gate 2 sets the real-data floor on Mon 28,
-after measuring.
+**Recall floor.** Kept at 70% for v0.2 (section 1). Gate 2 (23 December) set no real-data
+recall floor, since recall on typed lines mostly measures how often a source writes its town.
 
 **Site detail.** Recalibrated (section 5); the earlier rates live on in the shifted suite.
 
@@ -270,21 +270,25 @@ not on real staff.
 
 | Verdict, basis | Rows | Right | Cleared |
 |---|---|---|---|
-| keep, address-backed | 29,153 | 100.0% | yes |
-| respell, address-backed | 2,348 | 99.9% | yes |
-| correct, address-backed | 7,658 | 99.2% | yes |
-| fill, address-backed | 5,304 | 99.8% | yes |
-| keep, not contradicted | 8,087 | 85.2% | never (rests on the typist alone) |
-| respell, not contradicted | 494 | 94.1% | never |
+Generator 16, oracle 7 (`src/ph_address/data/verdict_audit.json`):
+
+| Verdict, basis | Rows | Right | Cleared |
+|---|---|---|---|
+| keep, address-backed | 29,350 | 100.0% | yes |
+| respell, address-backed | 2,318 | 99.8% | yes |
+| correct, address-backed | 7,648 | 99.3% | yes |
+| fill, address-backed | 5,493 | 99.8% | yes |
+| keep, not contradicted | 7,969 | 85.6% | never (rests on the typist alone) |
+| respell, not contradicted | 438 | 94.1% | never |
 
 ## 11. Gold set results (23 December 2026)
 
 Scored once by the rules in section 9 (`docs/decisions.md`, 23 December, has the table).
 Cautious R1 on the typed line, as released (sealed answers): 5 of 116 wrong fills; pool-weighted,
-a median of 1.3% with a 95% interval of [0.5%, 5.1%] (stratified Jeffreys; P(above 2%) 0.27).
+a median of 1.3% with a 95% interval of [0.5%, 5.1%] (stratified Jeffreys; P(above 2%) 0.27). The figure leans on the prior, because most of the weight sits in strata with no errors: under a uniform prior the same data give 2.4% [0.8%, 7.2%], P(above 2%) 0.63.
 The point estimate is 0.5%. Rule 1: 16 of
 37 withheld towns wrong, so cautious stays the default. Rule 2: 17 of 19 candidates right where
-the line names its town, below the bar. Rule 4: same true town as the model rater on all 193 the
+the line names its town, below the bar. Rule 4: the human and the model rater named the same town on all 193 the
 human could place (on 5 of the 7 the human couldn't, the rater named one),
 κ 0.88 on whether the town is written. Postcode field: 8 of 144 wrong, 5.6% [2.8, 10.6],
 overlapping the measured rate, so `wrong_zip` stays at 1.3%.

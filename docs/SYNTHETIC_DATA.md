@@ -214,21 +214,21 @@ expectations and staff errors.
   reader outside the area might not know it.
 - The default noise rates are reasonable starting values, not measurements. Set them from a
   data-quality profile of your own data, copying the rates and never the content.
-- The ZIP index matches about 75% of PHLPost entries to a single town and drops the rest, so
-  about 330 towns never get a ZIP. The generator and the oracle share that index, which means a
+- The ZIP index matches 87% of PHLPost entries (1,549 of 1,783) to a single town and drops the
+  rest, so 286 towns never get a ZIP. The generator and the oracle share that index, which means a
   written ZIP always points to exactly one town here. Since generator version 13 some written
-  ZIPs are another town's: 1.3% since version 15, measured on 227 real ZIPs (interval 0.5% to
+  ZIPs are another town's: 1.3% since version 15, measured on 228 real ZIPs (interval 0.4% to
   3.8%), and every wrong ZIP is a
   valid code near the true one, so ZIP typos that name no town aren't generated. The "ZIP
   written" slice is still confounded with the kind of town.
 - Fake contact lines use the `0900-000-NNNN` pattern, which no Philippine network assigns.
 - Manila's districts are scored as the City of Manila; a predicted district code counts as
   the city.
-- The published hold-out numbers (generator version 3, tag `bench-holdout-g3`) predate the
-  position-based reading, so some of their labels differ from the current oracle's. The
-  23 December release re-runs them.
+- Published hold-out numbers describe the generator and oracle versions they name; each
+  release re-runs the hold-out with the current ones.
 - The oracle assumes the usual order (barangay, town, province). For the province-first layout
   it relies on the part next to the province being the town, which holds for this generator
   but not for every real entry.
 - The oracle and the resolver were written by the same author. Separate normalizers and a
-  differential test reduce shared blind spots; an independent real-world set is still needed.
+  differential test reduce shared blind spots, and the hand-checked gold set (docs/GOLD_SET.md)
+  is the independent check, small as it is.

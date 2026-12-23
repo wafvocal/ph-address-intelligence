@@ -103,6 +103,9 @@ each other (85%, κ 0.62).
 
 ## Quick start
 
+To try single addresses, open [`notebooks/try_an_address.ipynb`](notebooks/try_an_address.ipynb)
+(after `uv sync`): type an address and get each part, its PSGC code and how it was settled.
+
 ```bash
 git clone https://github.com/wafvocal/ph-address-intelligence && cd ph-address-intelligence
 uv sync --all-groups --all-extras
