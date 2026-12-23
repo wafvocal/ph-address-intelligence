@@ -10,8 +10,11 @@ Every number in the text is computed from report02_data, so the prose can't drif
 """
 
 import sys
+from importlib.metadata import version
+from pathlib import Path
 
 import nbformat as nbf
+import pandas as pd
 
 from ph_address.synth.config import SynthConfig
 
@@ -66,10 +69,37 @@ SEEDS_NOTE = (
 )
 SEED_KIND = "hold-out seed" if HOLDOUT else "development seed"
 STATUS = (
-    "v0.2 release results, on the hold-out seed, run once (`make release`)"
+    f"v{version('ph-address-intelligence')} release results, on the hold-out seed, run once"
+    " (`make release`)"
     if HOLDOUT
     else "development results; the hold-out runs once, at release"
 )
+
+
+def gold_text() -> str:
+    """The gold set's result, computed from the published labels (benchmarks/gold_set)."""
+    items = pd.read_csv(
+        Path(__file__).resolve().parents[1] / "benchmarks" / "gold_set" / "labels.csv",
+        dtype=str,
+        keep_default_na=False,
+    )
+    items["weight"] = items["weight"].astype(float)
+    known = items[items["true_town_code"] != ""]
+    filled = known[known["r1_town_code"] != ""]
+    wrong = filled["r1_town_code"] != filled["true_town_code"]
+    weighted = (filled["weight"] * wrong).sum() / filled["weight"].sum()
+    return (
+        "### The gold set: 200 hand-checked real addresses\n\n"
+        "On 200 Overture business addresses from the scoring half, labeled by hand with R1's\n"
+        f"answers sealed first, cautious R1 reading the typed line filled {len(filled)} towns and\n"
+        f"got {int(wrong.sum())} wrong: {weighted:.1%} weighted to the source. A stratified\n"
+        "Bayesian estimate puts the rate at 1.3% with a 95% upper bound of 5.1%, so 200 addresses\n"
+        "can't show the 2% target is met (gate 2: not shown). The labels, with hashed ids and no\n"
+        "address text, and a script that rebuilds these figures are in `benchmarks/gold_set` and\n"
+        "`docs/GOLD_SET.md`.\n"
+    )
+
+
 cells = [
     md(f"""# Technical report 02: R1 fills a wrong town {span("R1", "False-fill rate", 2)} of the time; the fairest baseline, {span(PRIME, "False-fill rate")}
 
@@ -168,6 +198,7 @@ scoring half) were left out, and in two of the three
 layouts the listed town is part of the input, so those check that street text doesn't derail
 R1 rather than that it infers the town. The gold set is the clean test.
 """),
+    md(gold_text()),
     md("""## 5. Are the benchmark's labels right? A blind human review
 
 A reviewer labeled 300 generated addresses (stratified by the benchmark's label, generator

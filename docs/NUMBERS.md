@@ -29,6 +29,8 @@ Kinds of number:
 | Number | Value | Where | Kind | Why |
 |---|---|---|---|---|
 | Confidence level | 95%, Wilson intervals | `eval/intervals.py` | convention | Wilson stays inside [0, 1] and covers well at small counts. |
+| Town-clustered upper bound | 400 resamples of whole towns, seed 0 | `eval/intervals.py` `clustered_high` | convention | Recorded beside Wilson in every run; on seed 3 it is no wider (R1 realistic false-fill 0.20% vs 0.21%), so cases of one town aren't inflating confidence. |
+| Precision on fill cases, either coverage | as defined in `eval/aggregate.py` | `metric_table` | definition | Precision also counts `either` cases, where a blank is accepted; these two split it so filling easy optional values can't raise it. |
 | Minimum towns for a bootstrap | 20 | `eval/intervals.py` `MIN_CLUSTERS` | measured (simulation) | A percentile bootstrap over fewer clusters undercovers (83% at 5, 86% at 10). Groups below it get a Wilson interval and are named "too few to test". |
 | Group comparisons | Bonferroni over the groups compared | `reports/report02_data.py` | convention | Many groups at once; each compared with the rest. |
 | Exact test limit | 2,000 discordant pairs | `eval/compare.py` `EXACT_LIMIT` | convention | McNemar's test is exact (binomial) up to it, approximate beyond. |
@@ -50,8 +52,8 @@ Kinds of number:
 
 | Number | Value | Where | Meaning |
 |---|---|---|---|
-| `GENERATOR_VERSION` | 15 | `synth/generator.py` | Seeds the texts; bump when the same seed would write different cases. 13: wrong ZIPs; 14: calibrated site detail; 15: a ZIP shared by several towns names none, wrong ZIPs at the measured 1.3%. |
-| `ORACLE_VERSION` | 6 | `synth/expectations.py` | The labeling rules; bump when the same text gets a different label. 2-3: blind-review fixes; 4: truth-free barangay correction, MUNICIPALITY OF; 5: truth-free town correction, barangay known only where the reader lands; 6: a lone province name doubted only when a town of that name lies in another province. |
+| `GENERATOR_VERSION` | 16 | `synth/generator.py` | Seeds the texts; bump when the same seed would write different cases. 13: wrong ZIPs; 14: calibrated site detail; 15: a ZIP shared by several towns names none, wrong ZIPs at the measured 1.3%; 16: ZIP entries recovered through their city or a close spelling. |
+| `ORACLE_VERSION` | 7 | `synth/expectations.py` | The labeling rules; bump when the same text gets a different label. 2-3: blind-review fixes; 4: truth-free barangay correction, MUNICIPALITY OF; 5: truth-free town correction, barangay known only where the reader lands; 6: a lone province name doubted only when a town of that name lies in another province; 7: a part read as the province that isn't the true province doesn't settle it (it was the town). |
 
 Both are recorded in every manifest and prediction file, and `ph-address gate` refuses a
 baseline recorded under other versions.
@@ -122,7 +124,7 @@ Kind: measured. Revisit: when the gold set gives a feature profile of the target
 | `placeholder` | 0.01 | assumption |
 | `repeated_part` | 0.02 | assumption |
 | `old_address` | 0.01 | assumption |
-| `wrong_zip` | 0.013 | **measured** (`scripts/measure_real.py`): 3 of 227 ZIPs that end a PhilHealth entry and name one town name another town than the listed one (1.3%, 95% interval 0.5% to 3.8%; both halves; only a ZIP at the end counts, since a four-digit number elsewhere is usually a house number; 26 ending ZIPs not in the index are left out). A first count gave 3.0%, but four of its seven were our index's error: it read 4606, a ZIP PHLPost gives to both Capalonga and Jose Panganiban, as Capalonga's (fixed in generator 15). Entries aren't fully independent: a facility can appear on more than one list. One of the three wrong ZIPs (4213 for Ragay) is far from the true one, which the generator's nearby-only wrong ZIPs don't produce. |
+| `wrong_zip` | 0.013 | **measured** (`scripts/measure_real.py`): 3 of 228 ZIPs that end a PhilHealth entry and name one town name another town than the listed one (1.3%, 95% interval 0.5% to 3.8%; both halves; only a ZIP at the end counts, since a four-digit number elsewhere is usually a house number; 26 ending ZIPs not in the index are left out). A first count gave 3.0%, but four of its seven were our index's error: it read 4606, a ZIP PHLPost gives to both Capalonga and Jose Panganiban, as Capalonga's (fixed in generator 15). Entries aren't fully independent: a facility can appear on more than one list. One of the three wrong ZIPs (4213 for Ragay) is far from the true one, which the generator's nearby-only wrong ZIPs don't produce. |
 | Wrong ZIP reach | up to 5 codes on either side (`WRONG_ZIP_REACH`, `generator.py`) | assumption: a stale or misremembered ZIP is a nearby one |
 | "MUNICIPALITY OF" wording | 5% of municipalities (`compose.py`) | assumption |
 | "(POB.)" left out | 50% (`compose.py`) | assumption |
@@ -174,7 +176,9 @@ with these labels only as a guide (section 10).
 | Number | Value | Where | Kind |
 |---|---|---|---|
 | ZIP index province match | fuzz ratio ≥ 85 | `reference/zips.py` `PROVINCE_MATCH_MIN` | assumption |
-| ZIP entries matched to one town | 1,316 of 1,783 (74%); a ZIP PHLPost gives to several towns names none | `reference/zips.py` | measured |
+| ZIP index town match by close spelling | fuzz ratio ≥ 90, one town only | `reference/zips.py` `TOWN_MATCH_MIN` | assumption; a sample of 40 recovered entries was all right |
+| ZIP entries matched to one town | 1,549 of 1,783 (87%): 1,316 by their own area name, the rest through their city ("Diliman, Quezon City") or a close spelling ("Dasmarinias"); a ZIP PHLPost gives to several towns names none | `reference/zips.py` | measured |
+| ZIPs that fill a town alone | the 1,316 matched by area name | `resolve.py` `zip_only_town` | measured: using all 1,549 added wrong fills for less recall (seed 3) |
 | Longest cell read | 2,000 characters | `extract.py` `MAX_LENGTH` | policy: bounds the work |
 | Longest address ingested | 1,000 characters | `io.py` `MAX_ADDRESS_LENGTH` | policy |
 | Pause between downloads | 3 s | `sources/philhealth.py` `PAUSE_SECONDS` | policy: polite to the server |

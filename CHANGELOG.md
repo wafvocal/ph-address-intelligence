@@ -11,6 +11,23 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 - A review candidate from the reverse reading could contradict a city named outright.
 - Ingest cut rows or crashed on unquoted commas; a one-column file now keeps the whole address.
 - Real addresses in tests and docs replaced by made-up ones.
+- The ZIP index dropped 467 of 1,783 PHLPost entries; 1,549 now match, through the entry's city
+  or a single close spelling where its own name fails (generator 16). A ZIP alone still fills a
+  town only on the 1,316 entries matched by name.
+- Labeling (oracle 7): a part read as the province that isn't the true province doesn't settle
+  the province ("DARUBBA, QUEZON" is Quezon, Isabela).
+- Barangay populations were keyed differently from the barangay index for names with Roman
+  numerals; no case changed.
+
+### Added
+- Precision on `fill` cases and `either` coverage beside precision; an upper bound that resamples
+  whole towns beside each Wilson bound.
+- `crosses_halves`: OSM and Overture rows whose locality names a town of the other half.
+- The gold-set labels, with hashed Overture ids and no address text, and `scripts/score_gold.py`,
+  which rebuilds the published figures from them (`docs/GOLD_SET.md`).
+
+### Security
+- GitHub Actions pinned by commit; the Docker examples bind to 127.0.0.1; soupsieve upgraded.
 
 ## [1.0.0] - 2026-12-23
 Hold-out results (seed 7, 50,000 per suite, generator 15, oracle 6): R1 town false-fill 0.08% /
