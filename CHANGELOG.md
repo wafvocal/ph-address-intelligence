@@ -4,6 +4,14 @@ Notable changes go here, in the [Keep a Changelog](https://keepachangelog.com/en
 format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- Outside baselines: B1 fuzzy matching and B2 the `psgc` package's parser
+  (`ph-address baseline --method fuzzy|psgc`), and M1, a learned candidate scorer
+  (`scripts/train_model.py`, the `model` extra). Results in `benchmarks/outside_baselines.json`:
+  on the gold set's typed lines R1 is wrong on 0.5% (weighted), M1 on 4.4%, B1 on 9.4%.
+- `ph-address resolve --workers N` (about three times faster with 4), request ids and
+  `GET /metrics` in the API, and `docs/PSGC_UPDATES.md` with `scripts/psgc_diff.py`.
+
 ### Fixed
 - A ZIP written after the town without a comma ("QUEZON CITY 1105") made every field blank.
 - `ph-address serve` and `check` failed outside the repo folder; the verdict audit now ships

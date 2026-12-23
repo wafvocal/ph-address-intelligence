@@ -171,6 +171,18 @@ with these labels only as a guide (section 10).
 | Shortest name corrected | 6 letters | `resolve.py` `MIN_FUZZY_LENGTH` | assumption | Shorter names are too close to each other. Numbered names are never corrected. |
 | City short forms | QC, GENSAN, GEN SANTOS, CDO, SJDM | `resolve.py` `SHORT_FORMS` | policy | Forms that name exactly one city; written by the same author as the generator's list. |
 
+## 7b. Outside baselines and the learned model (24 December 2026)
+
+| Number | Value | Where | Kind | Why |
+|---|---|---|---|---|
+| B1 match score | fuzz ratio ≥ 90, no tie | `baselines/outside.py` `FuzzyResolver.min_score` | assumption | The usual first setting for a fuzzy matcher; a tie between two names fills nothing. |
+| B2 confidence | any (0.0) | `PsgcPackageResolver.min_confidence` | assumption | The package's own answers as given; its confidence was 0.9 to 1.0 on its wrong fills too. |
+| Comparison run | development seed 2, 20,000 per suite; B2 on the first 2,000 (about 0.5 s an address) | `scripts/outside_baselines.py` | convention | The report 02 seed. |
+| M1 candidate score | fuzz ratio ≥ 85 | `baselines/learned.py` `MIN_CANDIDATE_SCORE` | assumption | Wide enough that the true town is usually a candidate. |
+| M1 training and threshold seeds | 4 (train), 5 (threshold), 20,000 per suite | `scripts/train_model.py` | convention | Both development seeds already used; the comparison seed (2) is separate. |
+| M1 fill threshold | 0.965 | `scripts/train_model.py` | measured | The lowest whose wrong-fill and guess-rate upper bounds are both under 2% on seed 5. |
+| Gold kit 2 size | 300 or 400 items, mostly named and barangay strata | private kit builder | decision pending | 300 give an upper bound of 1.5% with no error, 400 give 1.2%; one error in the named stratum gives 2.5% and 2.0%. |
+
 ## 8. Reference data and inputs
 
 | Number | Value | Where | Kind |

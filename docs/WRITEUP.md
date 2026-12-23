@@ -87,6 +87,23 @@ only when a reference audit shows it clears the 98% bar.
 R1 meets every target on all three suites, including one built only from ambiguous names and one
 with every noise rate doubled.
 
+**Outside baselines and a learned model** (development seed 2, 20,000 per suite; B2 on the
+first 2,000; gold set on the typed line; `benchmarks/outside_baselines.json`):
+
+| | Wrong towns, synthetic | Guesses | Towns filled | Gold set, wrong (weighted) |
+|---|---|---|---|---|
+| B1, fuzzy matching (RapidFuzz) | 0.44% to 2.26% | 0.41% to 0.73% | 56% to 80% | 16 of 83 (9.4%) |
+| B2, the `psgc` package's parser | 21% to 30% | 13% to 14% | 30% to 40% | 14 of 78 (33%) |
+| M1, a learned candidate scorer | 0.04% to 0.21% | 0.73% to 1.16% | 71% to 80% | 6 of 68 (4.4%) |
+| R1 | 0.11% to 0.15% | 0.16% to 0.62% | 85% to 91% | 5 of 116 (0.5%) |
+
+A careful fuzzy matcher comes much closer to R1 on synthetic data than the exact-match
+baselines, and the learned model matches R1's wrong fills there while filling fewer towns. On
+real typed lines both fall far behind: M1 is wrong about nine times as often as R1 and B1
+about twenty times. Both learned or tuned the generator's habits; R1's rules carry over to
+real text better. The `psgc` package, the reference data's own parser, reads the province as
+the town ("…, Bacoor, Cavite" as the City of Cavite), the same flaw as B0.
+
 **Real addresses.** On PhilHealth's lists with the full address, R1 fills 94% of towns with 0.0%
 to 0.2% wrong. On the gold set, R1's default reading of the typed line, as released, got 5 of 116
 towns wrong (it filled 116 and, since most lines leave the town out, found 8.8% of all towns).
@@ -136,9 +153,10 @@ the gold set, were 96.9% right on PhilHealth, a set used for diagnosis and small
   190 such entries with no error.
 - Districts other than Manila's are out of scope, value checking covers the town only, and the
   synthetic staff errors behind the verdict audit are assumed, not measured.
-- No model is built: the rules leave a gap (12.6% of settled towns blank on synthetic data), but
-  the obvious candidates for a model are right only 57% of the time on real data, and nothing at
-  hand could show a model at 98%.
+- R1 is rules, not a model. A learned candidate scorer (M1) was trained and tuned to the same
+  targets; it fills fewer towns on synthetic data and is wrong far more often on the gold set,
+  so it isn't used. A model trained on real labeled entries might do better; there aren't
+  enough of those yet.
 
 ## Where everything is
 

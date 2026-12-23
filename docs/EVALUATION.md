@@ -41,12 +41,14 @@ correction:
 | Barangay false-fill rate | 2.2% | upper bound below 2% |
 | Barangay recall | 59.8% | lower bound at least 75% |
 | Real data (PhilHealth lists, gold set) | see [decisions.md](decisions.md) and [GOLD_SET.md](GOLD_SET.md) | gate 2: upper bound below 2% on the gold set; not shown |
-| Throughput | not measured | 100,000 addresses in under 5 minutes, with the hardware stated |
+| Throughput | about 1,550 a second in one process, 4,700 with `--workers 4` (16-thread laptop) | 100,000 addresses in under 5 minutes, with the hardware stated: met |
 
 A resolver is compared with a baseline by a paired test on the same cases (McNemar on per-case
 outcomes, `ph-address compare`), not by checking whether two intervals overlap. The baselines
-are B0 and B0′ (B0 without the flaw that reads the province as a town). An external tool (B1,
-B2 below) was planned as a stronger reference and isn't done.
+are B0 and B0′ (B0 without the flaw that reads the province as a town), two methods
+this project didn't design, B1 (fuzzy matching) and B2 (the `psgc` package's own parser), and
+M1, a learned candidate scorer trained on the synthetic labels; results in
+[WRITEUP.md](WRITEUP.md).
 
 ## How large a release run must be
 
@@ -179,6 +181,7 @@ All baselines run on the same cases with the same metrics:
 |---|---|---|
 | B0 | exact match on comma-separated parts | done |
 | B0′ | B0 without reading the province part as a town | done |
-| B1 | fuzzy matching (RapidFuzz) with a province constraint | planned |
-| B2 | external tool: deepparse or libpostal, then a PSGC lookup | planned |
+| B1 | fuzzy matching (RapidFuzz) with a province constraint | done |
+| B2 | external tool: the `psgc` package's `parse_address`, mapped to PSGC codes (libpostal and the `barangay` package not run: a 2 GB model, and Python 3.13 only) | done |
+| M1 | a learned candidate scorer (gradient boosting, `scripts/train_model.py`) | done |
 | B3 | this resolver (R1) | done |

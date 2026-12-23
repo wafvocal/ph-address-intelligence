@@ -13,7 +13,7 @@ current state, with the entry that holds each:
 | Gate 0 (generator vs real) | site detail calibrated; 7 of 10 features agree with PhilHealth | 22 December, "the sign-offs" |
 | Gate 1 (synthetic targets) | met on the hold-out: false-fill 0.08% to 0.23% | 23 December, "release v1.0.0" |
 | Gate 2 (real-data target) | not shown: 0.5% observed, 95% upper bound 5.1% | 23 December, "evening: gate 2 corrected" |
-| Gate 3 (room for a model) | no model in v1.0; ZIP-only fills below the bar at the lower bound | 23 December, "gate 3" and "evening" |
+| Gate 3 (room for a model) | no model in v1.0; ZIP-only fills below the bar at the lower bound; a learned scorer (M1) measured and not adopted | 23 December, "gate 3"; 24 December, "outside baselines" |
 | Labels | oracle version 7 | 23 December, late night, "the audit's remaining weaknesses" |
 | Generator | version 16, wrong ZIPs at 1.3% | same |
 | Superseded | "Gate 2 passes" (23 December, gate 2 entry); "barangay-only fills clear on the gold set" (gate 3 entry); the 3% wrong-ZIP rate (22 December sign-offs) | corrected in the entries named above |
@@ -672,7 +672,7 @@ after verifying each by running code:
   same author's rules. This log now opens with a current-state table and marks superseded entries.
 
 Left as known weaknesses, recorded here rather than fixed in v1.0: the synthetic suites measure
-agreement with one author's labeling rules; no external tool (B1, B2) was compared; the gold set
+agreement with one author's labeling rules; no external tool (B1, B2) was compared *(done the next day)*; the gold set
 is 200 business addresses, labeled by one person plus a model rater, and its labels aren't
 published; the `either` label lets right fills count toward precision without a coverage floor;
 synthetic intervals don't account for clustering by town; OSM and Overture halves can share towns
@@ -725,7 +725,43 @@ suite; the PhilHealth lists; the gold set).
   counted as one.
 - **Not done:** an outside baseline (B1, B2) needs a large download (a parser model or a
   geocoder), which waits for the project owner's go-ahead; the gold set stays 200 business addresses
-  labeled by one person.
+  labeled by one person. *(Superseded the next day: B1, B2 and a learned model were run without
+  a large download; see "outside baselines".)*
 
 PhilHealth figures are unchanged (street, town, province: 0.1% wrong fills on the scoring half,
 recall 94.4%); the wrong-ZIP rate is 3 of 228 (1.3%).
+
+## 24 December 2026: outside baselines, a learned model, and what kit 2 must show
+
+An independent strength review found the weakest point to be that R1 was compared only with its
+own exact-match baselines. Two methods this project didn't design, and one learned from its
+synthetic labels, were run on development seed 2 (20,000 per suite) and on the gold set's typed lines:
+
+- **B1, fuzzy matching** (RapidFuzz, province constraint, ties refused): 0.44% / 2.26% / 1.08%
+  wrong towns on synthetic data, recall 80% / 56% / 71%; on the gold set 16 of 83 wrong, 9.4%
+  weighted. A fair simple method is much closer to R1 on synthetic data than B0′ was, so the
+  README's comparison with B0′ alone overstated R1's lead there.
+- **B2, the `psgc` package's own parser:** 21% to 30% wrong on synthetic data, 33% on the gold
+  set. It reads the province as the town, the error this project found first in B0.
+- **M1, a learned candidate scorer** (gradient boosting on 14 plain features, trained on seed 4,
+  threshold 0.965 set on seed 5 so wrong fills and guesses both stay under 2%): 0.04% / 0.21% /
+  0.13% wrong towns, guesses 0.7% to 1.2%, recall 80% / 72% / 71%; on the gold set 6 of 68
+  wrong, 4.4% weighted. A first version, labeled only by "is this the true town", guessed on
+  4% to 10% of ambiguous cases; labeling a lucky guess as a negative fixed that.
+- **Not run:** libpostal (a 2 GB model and a C build) and the `barangay` package (Python 3.13
+  only; this machine's 3.13 install is broken).
+
+Conclusion: on real lines R1 is wrong about a ninth as often as M1 and a twentieth as often as
+B1, at higher recall, so R1 stays. Both learned or tuned methods do much better on synthetic
+data than on real lines, which is the generator's limit showing: it is easier than real entries.
+
+**Gold kit 2** is designed so a clean result can show gate 2: on the gold set's pool shares, 300
+items weighted to the named and barangay strata give an upper bound of 1.5% if R1 makes no
+error (2.5% with one error in the named stratum), and 400 give 1.2% (2.0% with one error). It
+is drawn fresh from Overture's scoring half, excludes kit 1's pool, and is sealed against the
+released R1, since kit 1 found a bug that was then fixed, so it can't test the fixed R1 cleanly.
+
+Production work: `--workers` (60,000 addresses in 12.7 s with 4 processes, against 38.6 s in
+one), request ids and aggregate counters in the API (`GET /metrics`, no addresses), and a
+written process for new PSGC editions (`docs/PSGC_UPDATES.md`, `scripts/psgc_diff.py`); the
+`psgc` package's newest edition, the pinned one, lags PSA's.
