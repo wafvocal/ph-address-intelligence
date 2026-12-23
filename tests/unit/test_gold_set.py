@@ -1,0 +1,38 @@
+"""The published gold-set labels rebuild the published figures."""
+
+from __future__ import annotations
+
+import runpy
+from pathlib import Path
+
+import pytest
+
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "score_gold.py"
+
+
+def test_the_published_labels_give_the_published_figures(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    runpy.run_path(str(SCRIPT), run_name="__main__")
+    out = capsys.readouterr().out
+    assert "wrong fills 5 of 116" in out
+    assert "false-fill 0.5%, recall 8.8%" in out
+    assert "median 1.3%, 95% [0.5%, 5.1%]" in out
+
+
+def test_no_address_text_is_published() -> None:
+    header = (
+        (SCRIPT.parents[1] / "benchmarks" / "gold_set" / "labels.csv").read_text().split("\n")[0]
+    )
+    assert header.split(",") == [
+        "item_id",
+        "place_key",
+        "stratum",
+        "weight",
+        "true_town_code",
+        "sure",
+        "town_written",
+        "r1_town_code",
+        "r1_review_town_code",
+        "r1_evidence",
+    ]
