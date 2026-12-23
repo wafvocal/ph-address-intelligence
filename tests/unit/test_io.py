@@ -117,3 +117,24 @@ def test_extra_sheets_and_code_columns_are_flagged(tmp_path: Path) -> None:
     warnings = read_addresses(path).warnings
     assert any("2 sheets" in warning for warning in warnings)
     assert any("different lengths" in warning for warning in warnings)
+
+
+def test_unquoted_commas_in_a_one_column_file_stay_in_the_address(tmp_path) -> None:
+    """Found by the v1.0 audit: pandas cut such rows or crashed."""
+    from ph_address.io import _read_csv
+
+    path = tmp_path / "rows.csv"
+    path.write_text("address\n123 Rizal St, Makati\nPurok 2, Capas, Tarlac\n", encoding="utf-8")
+    frame = _read_csv(path)[0]
+    assert frame["address"].tolist() == ["123 Rizal St, Makati", "Purok 2, Capas, Tarlac"]
+
+
+def test_a_row_wider_than_the_header_is_refused(tmp_path) -> None:
+    import pytest
+
+    from ph_address.io import IngestError, _read_csv
+
+    path = tmp_path / "rows.csv"
+    path.write_text("id,address\n1,123 Rizal St, Makati\n", encoding="utf-8")
+    with pytest.raises(IngestError, match="line 2"):
+        _read_csv(path)

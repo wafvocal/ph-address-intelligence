@@ -11,6 +11,7 @@ The output is deterministic: reading the same file twice gives byte-identical fi
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import re
@@ -67,9 +68,7 @@ def _read_csv(path: Path, encoding: str | None = None) -> tuple[pd.DataFrame, st
                 "as Windows-1252; pass --encoding if that's wrong"
             )
     try:
-        frame = pd.read_csv(
-            path, dtype=str, keep_default_na=False, encoding=encoding, skip_blank_lines=False
-        )
+        frame = _read_rows(path, encoding)
     except (UnicodeDecodeError, LookupError) as error:
         raise IngestError(f"{path} can't be read as {encoding} ({error})") from error
     if encoding == "cp1252" and frame.apply(lambda col: col.str.contains(_MOJIBAKE)).any().any():
@@ -224,3 +223,26 @@ def write_ingested(ingested: Ingested, out_dir: str | Path) -> Path:
         json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
     )
     return folder
+
+
+def _read_rows(path: Path, encoding: str) -> pd.DataFrame:
+    """Every field as text. Commas inside an address are often left unquoted: in a file with one
+    column, a row's extra fields are joined back into the address; in a wider file a row with
+    more fields than the header is refused with its line number, never cut or shifted silently."""
+    with path.open(encoding=encoding, newline="") as handle:
+        rows = list(csv.reader(handle))
+    if not rows:
+        return pd.DataFrame()
+    header, body = rows[0], rows[1:]
+    fixed = []
+    for number, row in enumerate(body, start=2):
+        if len(row) > len(header):
+            if len(header) != 1:
+                raise IngestError(
+                    f"{path}, line {number}: {len(row)} fields for {len(header)} columns; quote "
+                    "fields that contain commas"
+                )
+            fixed.append([", ".join(field.strip() for field in row)])
+            continue
+        fixed.append(row + [""] * (len(header) - len(row)))
+    return pd.DataFrame(fixed, columns=header, dtype=str)
