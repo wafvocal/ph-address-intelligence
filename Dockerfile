@@ -9,7 +9,7 @@ RUN pip install --no-cache-dir "uv==0.13.*"
 
 WORKDIR /app
 # dependencies first, so a code change doesn't reinstall them
-COPY pyproject.toml uv.lock README.md LICENSE ./
+COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY src ./src
 COPY config ./config
