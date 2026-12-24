@@ -5,7 +5,7 @@
 | PSA PSGC via [`psgc`](https://pypi.org/project/psgc/) | regions, provinces, towns, barangays, codes, census population, urban/rural | 2026.4.13.0 (PSGC 2026-04-13) | package MIT; PSA public data | pinned dependency |
 | PHLPost ZIP list (bundled in `psgc`) | ZIP ↔ town | same | as above | `reference/zips.py` (unambiguous matches only) |
 | Independent cities' geographic provinces | `reference/data/independent_city_provinces.csv` | PSGC 2026 | curated from PSA PSGC | CSV with a source column |
-| PhilHealth accredited-facility lists (R1) | the real public set | lists updated 30 Nov 2026 | PhilHealth disclaimer: educational and informative use | fetched at run time, checksummed; see below |
+| PhilHealth accredited-facility lists (R1) | the real public set | lists dated 30 Sep 2026 (hospitals, surgical clinics) and 30 Nov 2026 (YAKAP clinics) | PhilHealth disclaimer: educational and informative use | fetched at run time, checksummed; see below |
 | OpenStreetMap addresses (R2) | real site detail (any mapped feature with a street) | Overpass query, OSM data of 18 Dec 2026 | ODbL: derived data stays ODbL; only code and aggregates are published | fetched at run time, checksummed; see below |
 | Overture Maps places (R3) | street lines typed by businesses | release 2026-12-16.0 | per record: CDLA-Permissive-2.0, Apache-2.0 (Foursquare) or CC0 (AllThePlaces) | downloaded with the `overturemaps` tool, checksummed; see below |
 
@@ -13,7 +13,8 @@
 
 The real-world check uses PhilHealth's published lists of accredited facilities: hospitals and
 infirmaries, ambulatory surgical clinics, and YAKAP clinics. Together they hold about 6,500
-facility addresses in 119 provinces, as of the lists updated 30 November 2026.
+facility addresses in 119 provinces. The hospital and ambulatory surgical clinic lists are dated
+30 September 2026 and the YAKAP clinic list 30 November 2026 (`src/ph_address/sources/philhealth.json`).
 
 | | |
 |---|---|

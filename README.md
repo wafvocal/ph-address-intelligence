@@ -28,10 +28,11 @@ evidence: named (the town as written, in the written province)        expectatio
 | [**01 · Check your dataset**](notebooks/01_check_your_dataset.ipynb) | Give it a CSV, Excel, Parquet, JSON or text file and pick the address column. It profiles the file, runs R1, measures what each setting and extra column would change on your rows, says what to do next, and exports results, a review list and a sample to check by hand. Starts on a synthetic sample, so it runs as is. | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wafvocal/ph-address-intelligence/blob/main/notebooks/01_check_your_dataset.ipynb) |
 | [**02 · Try an address**](notebooks/02_try_an_address.ipynb) | Type one address and get each part, its PSGC code and how it was settled, then compare R1's two settings. | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wafvocal/ph-address-intelligence/blob/main/notebooks/02_try_an_address.ipynb) |
 
-The evidence behind the numbers is in two technical reports:
+The full study is the technical report [**main.ipynb**](main.ipynb) (also as
+[main.html](main.html)): problem, data, method, results, limits and references, with every
+number computed from committed files. Earlier detail is in the appendix reports
 [01 · baseline benchmark](reports/01_baseline_benchmark.ipynb) and
-[02 · resolver R1](reports/02_resolver_r1.ipynb). The full write-up is
-[docs/WRITEUP.md](docs/WRITEUP.md).
+[02 · resolver R1](reports/02_resolver_r1.ipynb).
 
 ## Who this is for
 
@@ -171,6 +172,7 @@ Details: [docs/SYNTHETIC_DATA.md](docs/SYNTHETIC_DATA.md).
 ## Repository layout
 
 ```
+main.ipynb      the technical report (main.html: the same, as a web page; figures/: its figures)
 notebooks/      START HERE: 01 check your dataset, 02 try an address, a synthetic sample file
                 (build/ holds the scripts that write and run them)
 reports/        technical reports 01 (baseline) and 02 (R1), executed, with their figures

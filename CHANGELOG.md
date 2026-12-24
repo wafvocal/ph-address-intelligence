@@ -5,6 +5,17 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 ### Added
+- `main.ipynb`, the technical report: abstract, problem statement, related work, data sources,
+  methodology with a pipeline figure, data preparation (filtering counts, missing values),
+  results, reliability, discussion, conclusion, recommendations, reproducibility statement and
+  APA references. Every number comes from committed files (`ph_address.viz.story_data`), so it
+  runs from a clean clone; `main.html` and `figures/` are exported with it
+  (`reports/build_main.py`).
+- A Plotly house style (`ph_address.viz.plotly_theme`, `ph_address.viz.story`) with nine
+  figures, after three expert reviews of the old report charts
+  (`docs/reviews/2026-12-25-chart-critique.md`). Plotly and Kaleido join the `report` extra.
+- `scripts/eda_sources.py` (aggregate profile of the real sources) and
+  `scripts/report_aggregates.py` (counts from the stored v1.1.0 hold-out run).
 - Gold kit 2: 400 hand-labeled items sealed against v1.1.0 (`benchmarks/gold_set_2`,
   `scripts/score_gold.py 2`). R1: 5 of 346 wrong, 1.4% weighted, 95% upper bound 3.5%; gate 2
   still not shown.
@@ -21,6 +32,7 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
   Excel sheet; an old `.xls` is refused with advice.
 
 ### Changed
+- `docs/VISUAL_STYLE.md` rewritten for the Plotly style and its twelve rules.
 - The user notebooks are numbered and listed first: `notebooks/01_check_your_dataset.ipynb`
   and `notebooks/02_try_an_address.ipynb`; their builders moved to `notebooks/build/`. The README
   opens with a Start here table linking both, with Colab buttons.
@@ -34,6 +46,11 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
   the project owner's rule. `Resolver(strict_zip=True)` adds their ZIP rule (a ZIP alone fills
   nothing unless backed): off by default, since it pays only when 3% to 5% or more of a
   source's ZIPs are wrong, and independent of cautious mode.
+
+### Fixed
+- `docs/DATA_SOURCES.md` dated all PhilHealth lists 30 November 2026; two are dated 30 September.
+- Report 02's wrong-fills-by-region chart counted correct guesses as wrong fills (`main.ipynb`
+  counts wrong fills only; report 02 is still to be rebuilt).
 
 ## [1.1.0] - 2026-12-23
 Hold-out results (seed 7, 50,000 per suite, generator 16, oracle 7): R1 town false-fill 0.09% /

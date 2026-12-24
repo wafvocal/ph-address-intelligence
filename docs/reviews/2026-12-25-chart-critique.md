@@ -9,7 +9,7 @@ professional lens:
 - **Storytelling for a general reader**: can a newcomer get the point in five seconds?
   (Knaflic, 2015; Cairo, 2019). Three of the twelve charts passed; seven passed only in part.
 - **Statistical honesty and encoding**, as a journal referee would check it (Cleveland &
-  McGill, 1984; Royal Statistical Society, 2023).
+  McGill, 1984; Krause et al., 2024).
 
 The findings below were merged across the three reviews. Each claim that a chart showed wrong
 data was checked against the code before it was recorded. One claim was rejected and is noted.
@@ -93,4 +93,5 @@ Association, 79*(387), 531–554.
 Knaflic, C. N. (2015). *Storytelling with data: A data visualization guide for business
 professionals*. Wiley.
 
-Royal Statistical Society. (2023). *Best practices for data visualisation*.
+Krause, A., Rennie, N., & Tarran, B. (2024). *Best practices for data visualisation*. Royal
+Statistical Society. https://royal-statistical-society.github.io/datavisguide/
