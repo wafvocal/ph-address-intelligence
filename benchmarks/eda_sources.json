@@ -1,0 +1,196 @@
+{
+  "psgc_edition": "2026.4.13.0",
+  "note": "Aggregates only; produced by scripts/eda_sources.py from data/real/.",
+  "sources": {
+    "philhealth": {
+      "rows_read": 6515,
+      "rows_kept": 5789,
+      "dropped": {
+        "personal title in the street text": 3,
+        "duplicate of another row": 723
+      },
+      "by_half": {
+        "calibration": 3019,
+        "scoring": 2770
+      },
+      "unfilled_share": {
+        "list": 0.0,
+        "region": 0.0,
+        "heading": 0.0,
+        "province": 0.0028,
+        "street": 0.0016,
+        "town": 0.0,
+        "half": 0.0
+      },
+      "text_chars": {
+        "p10": 10,
+        "median": 27,
+        "p90": 47
+      },
+      "text_words": {
+        "p10": 2,
+        "median": 4,
+        "p90": 8
+      },
+      "has_comma": 0.7138,
+      "town_written_share": 1.0,
+      "province_written_share": 0.9972,
+      "by_list": {
+        "yakap_clinics": 3598,
+        "hospitals": 1915,
+        "ambulatory_surgical_clinics": 276
+      },
+      "by_region": {
+        "NATIONAL CAPITAL REGION & RIZAL": 978,
+        "REGION III": 727,
+        "REGION IV-A": 415,
+        "REGION VII": 343,
+        "REGION IV-B": 331,
+        "REGION VIII": 320,
+        "REGION VI": 315,
+        "REGION X": 296,
+        "REGION I": 278,
+        "REGION XII": 277,
+        "REGION V": 273,
+        "REGION XI": 251,
+        "REGION II": 233,
+        "REGION IX": 221,
+        "BANGSAMORO AUTONOMOUS REGION OF MUSLIM MINDANAO": 207,
+        "CARAGA REGION": 163,
+        "CORDILLERA ADMINISTRATIVE REGION": 161
+      }
+    },
+    "osm": {
+      "rows_read": 54857,
+      "rows_kept": 54857,
+      "dropped": {},
+      "by_half": {
+        "calibration": 23521,
+        "scoring": 31336
+      },
+      "unfilled_share": {
+        "osm_type": 0.0,
+        "osm_id": 0.0,
+        "site": 0.0,
+        "city": 0.0,
+        "province_tag": 0.6851,
+        "postcode": 0.2707,
+        "town_code": 0.0502,
+        "half": 0.0
+      },
+      "text_chars": {
+        "p10": 12,
+        "median": 21,
+        "p90": 41
+      },
+      "text_words": {
+        "p10": 2,
+        "median": 3,
+        "p90": 6
+      },
+      "has_comma": 0.7492,
+      "town_written_share": 1.0,
+      "province_written_share": 0.3149,
+      "zip_written_share": 0.7293,
+      "zip_four_digit_share": 0.7277,
+      "town_matched_share": 0.9498,
+      "by_region": {
+        "Region IV-A (CALABARZON)": 18394,
+        "National Capital Region (NCR)": 18005,
+        "Region III (Central Luzon)": 4432,
+        "Cordillera Administrative Region (CAR)": 2451,
+        "Region XI (Davao Region)": 1607,
+        "Region VII (Central Visayas)": 965,
+        "Negros Island Region (NIR)": 956,
+        "Region X (Northern Mindanao)": 750,
+        "Region IX (Zamboanga Peninsula)": 737,
+        "Region VIII (Eastern Visayas)": 686,
+        "Region XIII (Caraga)": 548,
+        "Region I (Ilocos Region)": 527,
+        "Region XII (SOCCSKSARGEN)": 476,
+        "Region V (Bicol Region)": 440,
+        "Region VI (Western Visayas)": 431,
+        "MIMAROPA Region": 332,
+        "Region II (Cagayan Valley)": 238,
+        "Bangsamoro Autonomous Region In Muslim Mindanao (BARMM)": 129
+      },
+      "distinct_towns": 1105,
+      "by_element": {
+        "way": 32909,
+        "node": 20909,
+        "relation": 1039
+      }
+    },
+    "overture": {
+      "rows_read": 778285,
+      "rows_kept": 776086,
+      "dropped": {
+        "link in the street text": 766,
+        "person's name or honorific in the street text": 629,
+        "personal title in the street text": 618,
+        "phone number in the street text": 138,
+        "email in the street text": 48
+      },
+      "by_half": {
+        "calibration": 372913,
+        "scoring": 403173
+      },
+      "unfilled_share": {
+        "place_key": 0.0,
+        "freeform": 0.0,
+        "locality": 0.0034,
+        "postcode": 0.1081,
+        "dataset": 0.0,
+        "license": 0.0,
+        "town_code": 0.0719,
+        "half": 0.0
+      },
+      "text_chars": {
+        "p10": 11,
+        "median": 25,
+        "p90": 56
+      },
+      "text_words": {
+        "p10": 2,
+        "median": 4,
+        "p90": 9
+      },
+      "has_comma": 0.4432,
+      "town_written_share": 0.9966,
+      "zip_written_share": 0.8919,
+      "zip_four_digit_share": 0.8793,
+      "town_matched_share": 0.9281,
+      "by_region": {
+        "National Capital Region (NCR)": 233251,
+        "Region IV-A (CALABARZON)": 132595,
+        "Region III (Central Luzon)": 80828,
+        "Region VII (Central Visayas)": 46891,
+        "Region XI (Davao Region)": 31931,
+        "Region I (Ilocos Region)": 23773,
+        "Region X (Northern Mindanao)": 21142,
+        "Region VI (Western Visayas)": 20953,
+        "Negros Island Region (NIR)": 20540,
+        "Region V (Bicol Region)": 19664,
+        "Region XII (SOCCSKSARGEN)": 14779,
+        "Region VIII (Eastern Visayas)": 14373,
+        "Cordillera Administrative Region (CAR)": 13050,
+        "Region II (Cagayan Valley)": 12181,
+        "MIMAROPA Region": 11488,
+        "Region IX (Zamboanga Peninsula)": 10560,
+        "Region XIII (Caraga)": 9013,
+        "Bangsamoro Autonomous Region In Muslim Mindanao (BARMM)": 3262
+      },
+      "distinct_towns": 1523,
+      "by_dataset": {
+        "meta": 741721,
+        "Foursquare": 23680,
+        "Microsoft": 5629,
+        "AllThePlaces": 4632,
+        "Uberall": 372,
+        "PinMeTo": 35,
+        "DAC": 16,
+        "OpenTravel": 1
+      }
+    }
+  }
+}
