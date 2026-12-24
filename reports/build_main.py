@@ -404,9 +404,8 @@ half before any measurement.
 """)
 )
 
-TESTS = 457  # uv run pytest --collect-only -q | tail -1
 cells.append(
-    md(f"""
+    md("""
 ## 5 Computing environment
 
 All computation ran on one laptop with Windows 11, Python 3.12 and the locked dependencies in
@@ -414,7 +413,7 @@ All computation ran on one laptop with Windows 11, Python 3.12 and the locked de
 3 milliseconds, so 50,000 addresses take under five minutes on one core, and the largest real
 source (776,086 lines) fits in memory as a pandas table. No step needs a cluster, a database or
 a network connection; addresses never leave the machine, which matters for customer data.
-Continuous integration on GitHub Actions runs the {TESTS} automated tests, a small benchmark and both
+Continuous integration on GitHub Actions runs the automated test suite, a small benchmark and both
 user notebooks on every change.
 """)
 )
