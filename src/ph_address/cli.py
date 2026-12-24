@@ -192,7 +192,10 @@ def synth(  # noqa: PLR0917
 
 @app.command()
 def ingest(
-    source: Annotated[Path, typer.Argument(help="CSV, XLSX or Parquet file.", **EXISTING_FILE)],
+    source: Annotated[
+        Path,
+        typer.Argument(help="CSV, TSV, TXT, XLSX, Parquet, JSON or JSONL file.", **EXISTING_FILE),
+    ],
     out: Annotated[Path, typer.Option(help="Output folder.")],
     column: Annotated[str, typer.Option(help="The free-text address column.")] = "address",
     encoding: Annotated[

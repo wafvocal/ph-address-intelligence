@@ -1,4 +1,5 @@
-"""Reading address files: CSV, XLSX and Parquet, always as text.
+"""Reading address files: CSV, TSV, XLSX, Parquet, JSON, JSON Lines and plain text (one address
+per line), always as text.
 
 Real address columns arrive in whatever an office tool produced. Excel turns codes into
 numbers (dropping leading zeros) and some values into dates; CSVs come in UTF-8 or Windows-1252.
@@ -20,7 +21,7 @@ from pathlib import Path
 
 import pandas as pd
 
-READERS = (".csv", ".xlsx", ".parquet")
+READERS = (".csv", ".tsv", ".txt", ".xlsx", ".parquet", ".json", ".jsonl")
 MAX_ADDRESS_LENGTH = 1000
 _EXCEL_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}( 00:00:00)?$")
 _NUMBER = re.compile(r"^\d+(\.0)?$")
@@ -47,7 +48,9 @@ _BOMS = {b"\xff\xfe": "utf-16", b"\xfe\xff": "utf-16"}
 _MOJIBAKE = "Ã"  # what UTF-8 Ñ, ñ, é... look like when read as Windows-1252
 
 
-def _read_csv(path: Path, encoding: str | None = None) -> tuple[pd.DataFrame, str, list[str]]:
+def _read_csv(
+    path: Path, encoding: str | None = None, delimiter: str = ","
+) -> tuple[pd.DataFrame, str, list[str]]:
     """CSV as text, blank lines kept (so row numbers match the file). A given `encoding` is
     used as is; otherwise a UTF-16 byte-order mark is honored, then UTF-8 is tried, then
     Windows-1252, which is what Excel on Windows writes. Falling back is reported, with where
@@ -68,7 +71,7 @@ def _read_csv(path: Path, encoding: str | None = None) -> tuple[pd.DataFrame, st
                 "as Windows-1252; pass --encoding if that's wrong"
             )
     try:
-        frame = _read_rows(path, encoding)
+        frame = _read_rows(path, encoding, delimiter)
     except (UnicodeDecodeError, LookupError) as error:
         raise IngestError(f"{path} can't be read as {encoding} ({error})") from error
     if encoding == "cp1252" and frame.apply(lambda col: col.str.contains(_MOJIBAKE)).any().any():
@@ -78,16 +81,76 @@ def _read_csv(path: Path, encoding: str | None = None) -> tuple[pd.DataFrame, st
     return frame, "utf-8" if encoding == "utf-8-sig" else encoding, notes
 
 
-def _read(path: Path, encoding: str | None) -> tuple[pd.DataFrame, str | None, list[str]]:
+def _read_lines(path: Path, encoding: str | None) -> tuple[pd.DataFrame, str, list[str]]:
+    """A plain-text file: each line is one address, in a column named `address`. Blank lines
+    are kept, so row numbers match the file's lines."""
+    raw = path.read_bytes()
+    notes: list[str] = []
+    if encoding is None:
+        try:
+            raw.decode("utf-8-sig")
+            encoding = "utf-8-sig"
+        except UnicodeDecodeError:
+            encoding = "cp1252"
+            notes.append("not valid UTF-8, so the file was read as Windows-1252")
+    lines = raw.decode(encoding).splitlines()
+    return (
+        pd.DataFrame({"address": lines}, dtype=str),
+        "utf-8" if encoding == "utf-8-sig" else encoding,
+        notes,
+    )
+
+
+def _read_json(path: Path) -> pd.DataFrame:
+    """A list of records, or one record per line (`.jsonl`). Every value becomes text; nested
+    values are kept as their JSON text."""
+    try:
+        frame = pd.read_json(path, lines=path.suffix.lower() == ".jsonl", dtype=False)
+    except ValueError as error:
+        raise IngestError(f"{path} isn't a list of JSON records ({error})") from error
+    return frame.map(
+        lambda v: (
+            ""
+            if v is None or (isinstance(v, float) and pd.isna(v))
+            else v
+            if isinstance(v, str)
+            else json.dumps(v, ensure_ascii=False)
+            if isinstance(v, (dict, list))
+            else str(v)
+        )
+    )
+
+
+def sheet_names(path: str | Path) -> list[str]:
+    """The sheets of a workbook, in order."""
+    try:
+        return [str(name) for name in pd.ExcelFile(path).sheet_names]
+    except ImportError as error:
+        raise IngestError("reading XLSX needs openpyxl: install the `io` extra") from error
+
+
+def _read(
+    path: Path, encoding: str | None, sheet: str | None = None
+) -> tuple[pd.DataFrame, str | None, list[str]]:
     suffix = path.suffix.lower()
-    if suffix == ".csv":
-        return _read_csv(path, encoding)
+    if suffix in {".csv", ".tsv"}:
+        return _read_csv(path, encoding, "\t" if suffix == ".tsv" else ",")
+    if suffix == ".txt":
+        return _read_lines(path, encoding)
+    if suffix in {".json", ".jsonl"}:
+        return _read_json(path), None, []
+    if suffix == ".xls":
+        raise IngestError(f"{path} is an old .xls workbook: save it as .xlsx or .csv first")
     if suffix == ".xlsx":
         try:
             sheets = pd.read_excel(path, dtype=str, keep_default_na=False, sheet_name=None)
         except ImportError as error:
             raise IngestError("reading XLSX needs openpyxl: install the `io` extra") from error
         names = list(sheets)
+        if sheet is not None:
+            if sheet not in sheets:
+                raise IngestError(f"{path} has no sheet {sheet!r}; its sheets are {names}")
+            return sheets[sheet], None, []
         notes = (
             [f"the workbook has {len(names)} sheets; only the first ({names[0]!r}) was read"]
             if len(names) > 1
@@ -157,14 +220,32 @@ def record_ids(frame: pd.DataFrame) -> list[str]:
 RESERVED = ("record_id", "row_number", "address")
 
 
-def read_addresses(
-    path: str | Path, column: str = "address", encoding: str | None = None
-) -> Ingested:
-    """Read an address table; `column` names the free-text address column."""
+def read_table(
+    path: str | Path, encoding: str | None = None, sheet: str | None = None
+) -> tuple[pd.DataFrame, list[str]]:
+    """Any supported file as a table of text, with notes on how it was read (encoding
+    fallbacks, other sheets). For looking at the columns before choosing the address one."""
     source = Path(path)
     if not source.exists():
         raise IngestError(f"{source} doesn't exist")
-    frame, used, notes = _read(source, encoding)
+    frame, _, notes = _read(source, encoding, sheet)
+    frame = frame.astype(str).reset_index(drop=True)
+    frame.columns = [str(name) for name in frame.columns]
+    return frame, notes
+
+
+def read_addresses(
+    path: str | Path,
+    column: str = "address",
+    encoding: str | None = None,
+    sheet: str | None = None,
+) -> Ingested:
+    """Read an address table; `column` names the free-text address column (a `.txt` file's
+    lines are in `address`). `sheet` picks a workbook's sheet; the first by default."""
+    source = Path(path)
+    if not source.exists():
+        raise IngestError(f"{source} doesn't exist")
+    frame, used, notes = _read(source, encoding, sheet)
     if column not in frame.columns:
         raise IngestError(
             f"{source} has no column {column!r}; its columns are "
@@ -179,7 +260,8 @@ def read_addresses(
     frame = frame.astype(str).reset_index(drop=True)
     frame.columns = [str(name) for name in frame.columns]
     reasons = frame[column].map(_quarantine_reason)
-    rows = pd.Series(range(2, len(frame) + 2), name="row_number")  # as a spreadsheet shows it
+    first = 1 if source.suffix.lower() in {".txt", ".json", ".jsonl"} else 2  # no header
+    rows = pd.Series(range(first, len(frame) + first), name="row_number")  # as the file shows it
     quarantine = pd.DataFrame(
         {
             "row_number": rows[reasons.notna()],
@@ -225,13 +307,13 @@ def write_ingested(ingested: Ingested, out_dir: str | Path) -> Path:
     return folder
 
 
-def _read_rows(path: Path, encoding: str) -> pd.DataFrame:
+def _read_rows(path: Path, encoding: str, delimiter: str = ",") -> pd.DataFrame:
     """Every field as text. Commas inside an address are often left unquoted: in a file with one
     column, a row's extra fields are joined back into the address; in a wider file a row with
     more fields than the header is refused with its line number, never cut or shifted silently.
     A quote left open, or a column name used twice, is refused too."""
     with path.open(encoding=encoding, newline="") as handle:
-        reader = csv.reader(handle, strict=True)
+        reader = csv.reader(handle, strict=True, delimiter=delimiter)
         rows, lines = [], []
         try:
             for row in reader:
