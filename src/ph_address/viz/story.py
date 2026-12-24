@@ -161,7 +161,7 @@ def what_sources_write(
         fig,
         "Every source records the town; the province and ZIP are often missing",
         "Share of entries with each field filled in, in the source's own columns",
-        "Sources: PhilHealth lists (Sep 2026), OpenStreetMap and Overture extracts (Dec 2026).",
+        "Sources: PhilHealth lists (Sep and Nov 2026), OpenStreetMap and Overture (Dec 2026).",
         height=330,
         margin={"l": 140, "t": 120},
     )
@@ -505,7 +505,7 @@ def gold_comparison(methods: Sequence[str], wrong: Sequence[int], filled: Sequen
     fig.update_yaxes(tickfont={"size": pt.TEXT_SIZE, "color": pt.INK})
     return pt.frame(
         fig,
-        "On real addresses, R1 fills a wrong town far less often than its rivals",
+        "On real addresses, R1 filled the fewest wrong towns of five methods",
         "Wrong towns among towns filled, 200 hand-checked business addresses, 95% intervals",
         "Source: gold set 1, Overture places (Dec 2026), labeled by the author. Unweighted.",
         height=380,

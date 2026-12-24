@@ -4,13 +4,14 @@ repos:
     hooks:
       # reports/ hold executed notebooks and generated charts: they're written by code, not by hand
       - id: trailing-whitespace
-        exclude: ^reports/
+        exclude: ^(reports/|figures/|main\.html$)
       - id: end-of-file-fixer
-        exclude: ^reports/
+        exclude: ^(reports/|figures/|main\.html$)
       - id: check-yaml
       - id: check-toml
       - id: check-added-large-files
         args: ["--maxkb=1024"]  # report notebooks embed their charts
+        exclude: ^main\.(ipynb|html)$  # the technical report embeds nine 2x figures
       - id: detect-private-key
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.7
