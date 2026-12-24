@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software or its benchmark, please cite it as below."
+title: "ph-address-intelligence: Resolving free-text Philippine addresses to PSGC codes while abstaining on ambiguous text"
+type: software
+authors:
+  - alias: wafvocal
+version: 1.1.0
+date-released: 2026-12-23
+repository-code: "https://github.com/wafvocal/ph-address-intelligence"
+abstract: >-
+  A rule-based resolver that fills the barangay and town of free-text Philippine addresses
+  with Philippine Standard Geographic Code (PSGC) codes only when one place explains the text,
+  and leaves a field blank with its reason otherwise. The repository includes a synthetic
+  benchmark whose labels record what the text settles, hand-checked real-address gold sets,
+  and a technical report (main.ipynb).
+keywords:
+  - address resolution
+  - record linkage
+  - abstention
+  - selective classification
+  - Philippine Standard Geographic Code
+  - synthetic benchmark
