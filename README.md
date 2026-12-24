@@ -2,7 +2,6 @@
 
 [![CI](https://github.com/wafvocal/ph-address-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/wafvocal/ph-address-intelligence/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
 ![PSGC](https://img.shields.io/badge/PSGC-2026--04--13-orange)
 
 This project resolves free-text Philippine addresses to PSGC-coded barangay, town, province and
@@ -213,7 +212,6 @@ keep only address fields, and are never committed; only aggregate figures are pu
 placeholder names and phone numbers that are mostly zeros. If you run the resolver on real
 data, you need the authority to process it under the Philippine Data Privacy Act (RA 10173).
 
-## License
+## Data
 
-The code is [MIT](LICENSE). PSGC data comes through the `psgc` package (MIT), built from PSA
-data; see [DATA_SOURCES.md](docs/DATA_SOURCES.md).
+PSGC data comes through the `psgc` package, built from PSA data; see [DATA_SOURCES.md](docs/DATA_SOURCES.md).
