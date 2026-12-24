@@ -42,7 +42,7 @@ Kinds of number:
 | Number | Value | Where | Kind | Why |
 |---|---|---|---|---|
 | Hold-out seed | 7 | `synth/config.py` `HOLDOUT_SEED`, `Makefile` | policy | Published numbers only, once per release. |
-| Development seeds used | 1 (CI benchmark), 2 (gate 1, report 02), 3 (diagnosis), 4 (confirmation, 22 Dec, generator 13), 5 (parser), 6 (confirmation, 21 Dec), 8 (confirmation, 22 Dec, generator 15, cautious R1) | `Makefile`, [decisions.md](decisions.md) | record | A seed used to build or tune is no longer an untouched check. |
+| Development seeds used | 1 (CI benchmark), 2 (gate 1, report 02), 3 (diagnosis), 4 (confirmation, 22 Dec, generator 13), 5 (parser), 6 (confirmation, 21 Dec), 8 (confirmation, 22 Dec, generator 15, cautious R1); 11 only for the demo file `notebooks/sample_addresses.csv`, never to measure | `Makefile`, [decisions.md](decisions.md) | record | A seed used to build or tune is no longer an untouched check. |
 | Release size | 50,000 per suite | `Makefile` `RELEASE_N` | measured (power) | Passes a resolver with a true guess rate of 1% reliably ([EVALUATION.md](EVALUATION.md), power table). |
 | Gate 1 size | 50,000 per suite, seed 2 | `Makefile` `GATE1_N`, `GATE1_SEED` | policy | Same size as the release. |
 | CI benchmark | 5,000 per suite, seed 1 | `Makefile` `benchmark` | policy | Fast enough for every push. |
@@ -321,6 +321,21 @@ of 26. Without items that cross halves: 5 of 322, 1.5%.
 | R1 on full addresses (calibration half) | 0.0% wrong fills, 94.3% recall | `scripts/score_real.py` with the half changed |
 | Damaged letters in PhilHealth entries | 1.5% (calibration half) | `scripts/gate0.py` |
 | Blind label review | 88.0% agreement, κ 0.69 (reviewer and benchmark); scored under generator 11 and oracle 2 to 3 | report 02, section 5 |
+
+## 13. Checking a dataset (24 December 2026)
+
+The thresholds `ph_address.dataset` uses to turn a measurement of a user's file into advice.
+They are judgment calls, not tuned; each is a named constant in `dataset.py`.
+
+| Number | Value | Where | Kind | Why |
+|---|---|---|---|---|
+| Column match | 60% of a column's values | `COLUMN_MATCH` | assumption | A column counts as town, province or ZIP when this share of its values is one. An address column needs a cue score of 30%. |
+| ZIP break-even | 3% to 5% wrong ZIPs | `ZIP_BREAK_EVEN` | measured (section 7, `scripts/measure_switches.py`) | The advice turns the strict ZIP rule on when the share of ZIPs that disagree with the written town is above 5%, keeps it off below 3%, and calls it close between. Disagreement also counts wrong towns, so it is a rough guide. |
+| Rows needed to advise on ZIPs | 30 | `MIN_ZIP_ROWS` | assumption | Rows with both a ZIP and a written town. |
+| Spot-check size | 50 filled rows, simple random sample | `SPOT_CHECK` | policy | 0 wrong of 50 gives a Wilson upper bound of 7.1%; showing 98% precision takes about 190 with none wrong. |
+| Notice threshold | 1% of rows (0.1% for personal data) | `NOTICE` | assumption | A problem enters the advice once it touches this share. |
+| Comparison sample | 5,000 rows | `COMPARE_ROWS` | assumption | Settings and joins are compared on a random sample this large; R1 reads about 300 rows a second. |
+| Sample file | 1,500 rows, seed 11, realistic suite | `notebooks/make_sample_file.py` | record | Synthetic only; 60% of rows keep the town in a separate, simulated hand-filled column. Seed 11 is used for nothing else. |
 
 OSM figures: © OpenStreetMap contributors (ODbL). Overture figures: Overture Maps Foundation,
 overturemaps.org.

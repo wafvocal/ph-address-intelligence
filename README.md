@@ -108,7 +108,13 @@ each other (85%, κ 0.62).
 
 To try single addresses, open [`notebooks/try_an_address.ipynb`](notebooks/try_an_address.ipynb)
 (after `uv sync`), or [open it in Colab](https://colab.research.google.com/github/wafvocal/ph-address-intelligence/blob/main/notebooks/try_an_address.ipynb):
-type an address and get each part, its PSGC code and how it was settled.
+type an address and get each part, its PSGC code and how it was settled, then compare R1's two
+settings. To check a whole file, open
+[`notebooks/check_your_dataset.ipynb`](notebooks/check_your_dataset.ipynb): give it a CSV,
+Excel, Parquet, JSON or text file and pick the address column, and it profiles what the file
+writes, runs R1, measures what each setting and each extra column would change on your rows,
+suggests what to do next, and exports the results, a review list and a random sample to check
+by hand. It starts on a synthetic sample file, so it runs as is.
 
 ```bash
 git clone https://github.com/wafvocal/ph-address-intelligence && cd ph-address-intelligence

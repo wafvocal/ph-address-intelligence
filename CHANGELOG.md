@@ -11,6 +11,14 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 - A switch panel in `notebooks/try_an_address.ipynb`: what each setting changes for your
   addresses (`explain.compare_switches`) and what it did on seed 3, with the break-even share
   of wrong ZIPs (`scripts/measure_switches.py`, `data/switch_effects.json`).
+- `notebooks/check_your_dataset.ipynb` and `ph_address.dataset`: check a whole file. Guesses
+  the address, town, province and ZIP columns; profiles what the rows write; runs R1 and says
+  why rows have no town; measures each setting and each extra column on the user's rows; checks
+  ZIPs against written towns; gives advice; exports results, a review list (most repeated texts
+  first) and a random spot-check, and scores the spot-check once filled in. Starts on a
+  synthetic sample file (`notebooks/sample_addresses.csv`).
+- The reader takes TSV, plain text (one address per line), JSON and JSON Lines, and a chosen
+  Excel sheet; an old `.xls` is refused with advice.
 
 ### Changed
 - Rules from the project owner's observations (no company data used): a poblacion no longer

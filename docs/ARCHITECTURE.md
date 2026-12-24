@@ -38,7 +38,9 @@ Every output row will carry `run_id`, `code_version` (the git SHA), `psgc_editio
 | `ph_address.verdicts` | done (town) | check a typed town against the address: keep / respell / fill / correct / flag, each with its basis (address-backed or only not contradicted); barangay and province columns are planned |
 | `ph_address.triage` | done (town) | route each record by its town verdict: ready, not verified (rests on the typist alone), needs checking, missing; a review queue grouped by unique address; a verdict counts as ready only if a reference audit (`src/ph_address/data/verdict_audit.json`, `make audit-verdicts`) clears it at the adoption bar; routing by the worst of several fields waits for barangay and province checking |
 | `ph_address.api` | done | a small JSON API over resolve and check (`ph-address serve`, Dockerfile) |
-| `ph_address.io` | done (run report planned) | readers (csv/xlsx/parquet, cp1252), a quarantine file, content-hash record IDs |
+| `ph_address.io` | done (run report planned) | readers (csv/tsv/txt/xlsx with a chosen sheet/parquet/json/jsonl, cp1252), a quarantine file, content-hash record IDs |
+| `ph_address.explain` | done | one address as a table, and the two settings compared (`notebooks/try_an_address.ipynb`) |
+| `ph_address.dataset` | done | a whole file checked: column guessing, a profile of what it writes, R1's outcomes and why rows have no town, each setting and extra column measured on the user's rows, advice, exports and a hand spot-check (`notebooks/check_your_dataset.ipynb`) |
 | `ph_address.sources` | done | real public sets: PhilHealth lists, OpenStreetMap, Overture places, each with a checksummed manifest (see [DATA_SOURCES.md](DATA_SOURCES.md)) |
 
 ## Engineering choices
