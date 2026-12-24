@@ -124,6 +124,24 @@ def _generic(text: str | None) -> bool:
     return bool(text) and bool(_GENERIC_BARANGAY.match(key(text or "")))
 
 
+# words after which a town name is part of a longer name ("SAN PABLO" for Pablo, "NEW
+# WASHINGTON ST"): the project owner's rule for a town written right before its province
+_GOES_ON = {
+    "SAN", "SANTA", "SANTO", "STA", "STO", "DE", "DEL", "LA", "LAS", "LOS", "CALLE", "PASEO",
+    "AVENIDA", "DAANG", "NEW", "OLD", "MT", "MOUNT", "BAGONG", "NG", "NA", "AND", "COR",
+    "CORNER", "UPPER", "LOWER", "NORTH", "SOUTH", "EAST", "WEST", "GREATER", "LITTLE",
+    "CENTRAL", "ESKINA", "SITIO", "GEN", "GOV", "SEN", "PRES", "DR", "ATTY", "KAP", "CAPT",
+}  # fmt: skip
+# a province word followed by these is a road or another city ("BALAYAN-BATANGAS ROAD",
+# "MAUBAN QUEZON CITY"), not the province
+_NOT_PROVINCE_AFTER = re.compile(
+    r"\s*(?:\|\s*)?(?:CITY|ROAD|RD|HIGHWAY|HWY|ST|STREET|AVE|AVENUE|BLVD|DR|DRIVE|EXT|BRIDGE|"
+    r"PROVINCIAL|NATIONAL|DIVERSION|CIRCUMFERENTIAL)\b"
+)
+# a barangay too common to tell towns apart, or not a name at all
+_NOT_A_RARE_NAME = re.compile(r"^(?:PUROK|SITIO|ZONE|POBLACION|POB|BARANGAY|DISTRICT)\b")
+
+
 def _numbered(text: str) -> bool:
     """A numbered barangay ("BRGY 2", "ZONE 4-A" aside): outside Manila such numbers are often
     informal, so they never choose the town, only the barangay of a town already settled."""
@@ -154,7 +172,9 @@ class Resolution:
 class Resolver:
     name = "R1"
 
-    def __init__(self, gaz: Gazetteer | None = None, cautious: bool = True) -> None:
+    def __init__(
+        self, gaz: Gazetteer | None = None, cautious: bool = True, strict_zip: bool = False
+    ) -> None:
         """`cautious` (the default) withholds a town named by a lone part with nothing to back
         it: no province, Metro Manila, ZIP, barangay of that town, or city wording. Real entries
         often end at the barangay and leave the town out, and such a part is then a barangay or
@@ -162,6 +182,9 @@ class Resolver:
         `review_town_code`. Turn it off when every entry is known to end with its town."""
         self.gaz = gaz or load_gazetteer()
         self.cautious = cautious
+        # the project owner's ZIP rule (a ZIP alone fills nothing unless backed): measured,
+        # awaiting their decision, so off by default (docs/decisions.md, 24 December)
+        self.strict_zip = strict_zip
         self.manila = next(
             (t for t in self.gaz.towns.values() if t.name == "City of Manila"), None
         )
@@ -278,6 +301,85 @@ class Resolver:
             for t in self.gaz.towns.values()
         )
 
+    @cached_property
+    def barangay_towns(self) -> dict[str, int]:
+        """Barangay name key -> how many towns have a barangay of that name."""
+        counts: dict[str, int] = defaultdict(int)
+        for names in self.barangays.values():
+            for name in names:
+                counts[name] += 1
+        return dict(counts)
+
+    def _rare_barangay(self, town: Town, parsed: Parsed) -> bool:
+        """A barangay of the town written somewhere in the address whose name few towns have (3
+        at most, 5 letters or more, not a purok, zone or poblacion): with the town's ZIP it
+        names the town ("POLARIS ST, BEL AIR, 1209" is Bel-Air, Makati)."""
+        own = self.barangays.get(town.code, {})
+        for part in [*([parsed.barangay] if parsed.barangay else []), *parsed.site]:
+            if _NOT_A_RARE_NAME.match(key(part)):
+                continue
+            for name in _barangay_keys(part, parsed.barangay_labeled):
+                if len(name) >= 5 and name in own and self.barangay_towns.get(name, 0) <= 3:
+                    return True
+        return False
+
+    def _town_before_province(self, text: str) -> Resolution | None:
+        """The project owner's rule for a town written right before its own province with no
+        comma ("SAN MANUEL TARLAC 2309"): the name, then at most "CITY", a ZIP or a comma, then
+        the province. Not when the name continues a longer one (after SAN, CALLE, NEW, an
+        initial ...), when the words before it and the name are a barangay's name, or when a
+        road or another city follows the province. Filled only when exactly one town fits."""
+        joined = " | ".join(key(part) for part in text.split(", "))
+        hits: dict[str, Town] = {}
+        for province in self.gaz.towns_by_province:
+            pkey = key(province)
+            if not re.search(rf"(?<![A-Z0-9]){re.escape(pkey)}(?![A-Z0-9])", joined):
+                continue
+            follows = re.compile(
+                r"\s*(?:\|\s*)?(?:CITY\s*(?:\|\s*)?)?(?:\d{4}\s*(?:\|\s*)?)?"
+                rf"(?:PROVINCE OF |PROV OF )?{re.escape(pkey)}(?![A-Z0-9])"
+            )
+            for town in self.gaz.towns_by_province[province]:
+                if town.is_manila_district:
+                    continue
+                names = {key(town.name), town_key(town.name), key(town.base)} - {pkey, ""}
+                for name in names:
+                    for match in re.finditer(
+                        rf"(?<![A-Z0-9]){re.escape(name)}(?![A-Z0-9])", joined
+                    ):
+                        before = joined[: match.start()].split("|")[-1].split()
+                        if (
+                            before
+                            and (
+                                before[-1] in _GOES_ON
+                                or (len(before[-1]) == 1 and before[-1].isalpha())  # an initial
+                                or any(
+                                    _barangay_key(" ".join([*before[-size:], name]))
+                                    in self.barangay_population
+                                    for size in range(1, min(3, len(before)) + 1)
+                                )
+                            )
+                        ):
+                            continue
+                        after = follows.match(joined, match.end())
+                        if after and not _NOT_PROVINCE_AFTER.match(joined, after.end()):
+                            hits[self.city(town).code] = self.city(town)
+        if len(hits) != 1:
+            return None
+        town = next(iter(hits.values()))
+        parsed = parse(text)
+        chosen, deciding = self._rival(town, parsed)  # and no other town written against it
+        if chosen is None:
+            return None
+        if deciding is not None:
+            town, parsed = chosen, dataclasses.replace(parsed, barangay=deciding)
+        return Resolution(
+            town_code=town.code,
+            barangay_code=self._find_barangay(town, parsed),
+            province=town.province,
+            evidence="named",
+        )
+
     def _backs(self, town: Town, part: str | None) -> bool:
         """A barangay of the town that backs a lone town name that is also a common barangay
         name: not a poblacion, which every town has ("POBLACION, SAN PEDRO" says nothing about
@@ -379,6 +481,9 @@ class Resolver:
             cut = self._province_cut_short(text)
             if cut is not None:
                 return cut
+            before_province = self._town_before_province(text)
+            if before_province is not None:
+                return before_province
         return found
 
     def _province_cut_short(self, text: str) -> Resolution | None:
@@ -497,7 +602,20 @@ class Resolver:
             else:  # a written town the ZIP must agree with
                 agrees = not parsed.town or self._agrees_with_zip(parsed.town, zip_named)
             if (province is None or zip_named.province == province) and agrees:
-                town, evidence = zip_named, "zip"
+                # the project owner's rule: a ZIP alone is weak (businesses write a neighbor's
+                # ZIP); it fills only with its province written, Metro Manila written for a
+                # Metro Manila town, a written town it agrees with, or a rare barangay of the
+                # town. Otherwise its town goes to review.
+                backed = (
+                    province is not None
+                    or (metro and zip_named.province is None)
+                    or bool(parsed.town)
+                    or self._rare_barangay(zip_named, parsed)
+                )
+                if backed or not (self.cautious and self.strict_zip):
+                    town, evidence = zip_named, "zip"
+                else:
+                    withheld = zip_named
         barangay = self._find_barangay(town, parsed) if town else None
         return Resolution(
             town_code=town.code if town else None,

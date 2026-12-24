@@ -314,3 +314,28 @@ def test_parallel_resolving_gives_the_same_rows_in_order() -> None:
 )
 def test_rules_from_the_owners_observations(resolver, text: str, town) -> None:
     assert _town(resolver, text) == town
+
+
+@pytest.mark.parametrize(
+    ("text", "town"),
+    [
+        ("San Manuel Tarlac 2309", "San Manuel"),  # the owner's rule: town right before province
+        ("Purok 2 Capas Tarlac", "Capas"),
+        ("Brgy Ibaba Lemery Batangas", "Lemery"),
+        ("Lot 3 San Pablo St Laguna", None),  # part of a street name
+        ("Mauban Quezon City", None),  # another city follows
+        ("Pulong Sta Cruz Laguna", None),  # with the word before, a barangay's name
+        ("J P Rizal Batangas", None),  # after an initial
+    ],
+)
+def test_a_town_written_right_before_its_province(resolver, text: str, town) -> None:
+    assert _town(resolver, text) == town
+
+
+def test_the_strict_zip_rule_withholds_an_unbacked_zip() -> None:
+    from ph_address.resolve import Resolver
+
+    strict = Resolver(strict_zip=True).resolve("Sarroca Compound, Villa Amparo Subdivision, 3320")
+    assert strict.town_code is None
+    assert strict.review_town_code is not None  # the ZIP's town, for review
+    assert Resolver().resolve("Sarroca Compound, Villa Amparo Subdivision, 3320").evidence == "zip"

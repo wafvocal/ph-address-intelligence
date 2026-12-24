@@ -810,8 +810,8 @@ reading could lose the written province ("SAN ISIDRO, SAN JOSE, NUEVA ECIJA" rea
 Leyte). A reverse reading now fills a town only in a written province, or one a province-looking
 part names itself ("COTABATO", "QUEZON").
 
-Not adopted: a town and its province with no comma ("SAN MANUEL TARLAC 2309"); R1 leaves these
-blank, which is safe. These rules were found by gold kit 2's errors, so kit 2 can't confirm
+A town and its province with no comma ("SAN MANUEL TARLAC 2309") was at first left out as
+safe to leave blank; the project owner asked for it, and it is adopted below. These rules were found by gold kit 2's errors, so kit 2 can't confirm
 them; they ship in the next release and are checked on new data.
 
 ## 24 December 2026: gold kit 2
@@ -830,3 +830,27 @@ new Special Geographic Area town of Malidegao, written with its old town (H141).
 led to the owner's rules adopted the same day; H141 suggests a rule for transferred barangays
 (not adopted yet). Two labels (H141, H305) name Special Geographic Area towns, which have no
 province name to match; the owner's own PSGC codes from the labeling sheet are used for them.
+
+## 24 December 2026: a town right before its province; the ZIP rule measured
+
+At the project owner's request, two more of their rules, from what they observed during an
+internship (only their decisions and logic were used, no company data):
+
+- **A town written right before its own province, no comma needed** ("SAN MANUEL TARLAC 2309",
+  "PUROK 2 CAPAS TARLAC"): the name, then at most "CITY", a ZIP or a comma, then the province.
+  Not after a word that continues a name (SAN, CALLE, NEW, UPPER ...) or a one-letter initial,
+  not when the words before it and the name form a barangay's name ("PULONG STA CRUZ"), not
+  when a road or another city follows the province ("MAUBAN QUEZON CITY"), and not when
+  another town is written against it. Filled only when exactly one town fits. It runs last,
+  when nothing else settles the town. Development seed 3: recall +3.2 / +1.9 / +3.4 points;
+  wrong fills +0.002 / +0.010 / +0.007 points; guesses +0.08 / +0.04 / +0.11 points (every
+  upper bound still under 2%). PhilHealth, street, town and province: recall 94.3% to 96.8%
+  and 94.3% to 98.5%, wrong fills unchanged (0 and 2). Adopted.
+- **A ZIP alone fills nothing unless backed** (its province written, Metro Manila written for a
+  Metro Manila town, a written town it agrees with, or a barangay of that town few towns have;
+  otherwise the ZIP's town goes to review). Seed 3, on top of the rule above: recall -0.11 /
+  -0.29 / -0.16 points, wrong fills 0 / -0.006 / -0.027 points, guesses 0 / 0 / -0.054
+  points. That trades about 20 to 50 right fills for 0 to 5 wrong ones per suite, which at 49
+  blanks per wrong value is a gain only on the shifted suite. Built and tested behind
+  `Resolver(strict_zip=True)`, off by default, awaiting the owner's decision (gate 3 put
+  ZIP-only fills under the bar at the lower bound; gold kit 2's H117 is one more such error).

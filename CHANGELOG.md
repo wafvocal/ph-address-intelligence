@@ -14,6 +14,9 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
   backs a town whose name is also a common barangay's; when two towns are written a barangay
   decides, otherwise no town; a province cut short at the end is read; the reverse reading
   keeps to a written province.
+- A town written right before its province with no comma ("SAN MANUEL TARLAC 2309") is read,
+  the project owner's rule. `Resolver(strict_zip=True)` adds their ZIP rule (a ZIP alone fills
+  nothing unless backed), off by default while it is decided.
 
 ## [1.1.0] - 2026-12-23
 Hold-out results (seed 7, 50,000 per suite, generator 16, oracle 7): R1 town false-fill 0.09% /
