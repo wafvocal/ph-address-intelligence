@@ -50,6 +50,7 @@ SMALL_SIZE = 11
 
 WIDTH = 900  # px; PNGs are written at twice this
 MARGIN = {"l": 24, "r": 32, "t": 96, "b": 64}
+EDGE = 16  # px from the left edge to the title, subtitle and source line
 
 # Plain names used on every figure; the technical labels are defined once in the report
 NAMES = {
@@ -100,25 +101,36 @@ def template() -> Any:
     )
 
 
-def frame(fig: Any, title: str, subtitle: str, source: str, height: int = 420) -> Any:
+def frame(
+    fig: Any,
+    title: str,
+    subtitle: str,
+    source: str,
+    *,
+    height: int = 420,
+    margin: dict[str, int] | None = None,
+) -> Any:
     """Title (the finding), subtitle (what was measured) and a one-line source, all left aligned.
 
     Titles stay under about 70 characters so they fit at full width; `check_text` enforces it.
     """
     check_text(title, subtitle, source)
+    margin = {**MARGIN, **(margin or {})}
     fig.update_layout(
         template=template(),
         width=WIDTH,
         height=height,
+        margin=margin,
         title={
             "text": (
                 f"<b>{title}</b><br><span style='font-size:{TEXT_SIZE}px;color:{INK_MUTED}'>"
                 f"{subtitle}</span>"
             ),
-            "x": 0,
-            "xref": "paper",
+            "x": EDGE / WIDTH,  # titles align with the figure edge, not the plot area
+            "xref": "container",
             "xanchor": "left",
-            "y": 0.98,
+            "y": 1 - 16 / height,  # 16 px from the top edge, whatever the height
+            "yref": "container",
             "yanchor": "top",
             "font": {"size": TITLE_SIZE, "color": INK},
         },
@@ -127,9 +139,9 @@ def frame(fig: Any, title: str, subtitle: str, source: str, height: int = 420) -
         text=source,
         xref="paper",
         yref="paper",
-        x=0,
+        x=-(margin["l"] - EDGE) / (WIDTH - margin["l"] - margin["r"]),  # the figure edge
         y=0,
-        yshift=-MARGIN["b"] + 14,
+        yshift=-margin["b"] + 10,  # 10 px above the bottom edge
         xanchor="left",
         yanchor="bottom",
         showarrow=False,
