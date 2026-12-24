@@ -306,6 +306,12 @@ human could place (on 5 of the 7 the human couldn't, the rater named one),
 κ 0.88 on whether the town is written. Postcode field: 8 of 144 wrong, 5.6% [2.8, 10.6],
 overlapping the measured rate, so `wrong_zip` stays at 1.3%.
 
+
+**Kit 2** (24 December 2026; 400 items sealed against R1 v1.1.0; `benchmarks/gold_set_2`): R1
+filled 346 towns, 5 wrong, 1.4% weighted; stratified Jeffreys median 1.6%, 95% [0.6%, 3.5%],
+P(above 2%) 0.32; uniform prior 2.0% [0.8%, 4.0%]. Gate 2: not shown. Withheld towns wrong 5
+of 26. Without items that cross halves: 5 of 322, 1.5%.
+
 ## 12. Real-data figures quoted elsewhere
 
 | Figure | Value | Source |

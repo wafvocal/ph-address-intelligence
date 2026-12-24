@@ -12,7 +12,7 @@ current state, with the entry that holds each:
 | Release | v1.1.0, hold-out at 8621a9d | 23 December, "release v1.1.0" |
 | Gate 0 (generator vs real) | site detail calibrated; 7 of 10 features agree with PhilHealth | 22 December, "the sign-offs" |
 | Gate 1 (synthetic targets) | met on the hold-out: false-fill 0.09% to 0.17% | 23 December, "release v1.1.0" |
-| Gate 2 (real-data target) | not shown: 0.5% observed, 95% upper bound 5.1% | 23 December, "evening: gate 2 corrected" |
+| Gate 2 (real-data target) | not shown: kit 2 (400, sealed against v1.1.0) 1.4% observed, 95% upper bound 3.5%; kit 1 0.5%, 5.1% | 24 December, "gold kit 2" |
 | Gate 3 (room for a model) | no model in v1.0; ZIP-only fills below the bar at the lower bound; a learned scorer (M1) measured and not adopted | 23 December, "gate 3"; 24 December, "outside baselines" |
 | Labels | oracle version 7 | 23 December, late night, "the audit's remaining weaknesses" |
 | Generator | version 16, wrong ZIPs at 1.3% | same |
@@ -813,3 +813,20 @@ part names itself ("COTABATO", "QUEZON").
 Not adopted: a town and its province with no comma ("SAN MANUEL TARLAC 2309"); R1 leaves these
 blank, which is safe. These rules were found by gold kit 2's errors, so kit 2 can't confirm
 them; they ship in the next release and are checked on new data.
+
+## 24 December 2026: gold kit 2
+
+400 items, drawn fresh from Overture's scoring half (none from kit 1's pool), sealed against
+R1 v1.1.0 and labeled by the project owner. R1 filled 346 towns and got 5 wrong: 1.4% weighted
+to the source. Stratified Jeffreys posterior 1.6%, 95% upper bound 3.5%, P(above 2%) 0.32; under
+a uniform prior 2.0%, upper bound 4.0%. **Gate 2 is not shown.** The two kits test different
+versions of R1, so they aren't pooled; each puts R1's error rate on business addresses near 1%,
+with upper bounds of 5.1% (kit 1) and 3.5% (kit 2).
+
+The five: a ZIP the business wrote that belongs to another town (ZIP-only, H117); a barangay
+spelled exactly like another town's ("del Remedios", H207); a poblacion read as backing "San
+Pedro" (H118); a line naming two towns (H276); and a barangay moved in 2024 from Pikit to the
+new Special Geographic Area town of Malidegao, written with its old town (H141). H118 and H276
+led to the owner's rules adopted the same day; H141 suggests a rule for transferred barangays
+(not adopted yet). Two labels (H141, H305) name Special Geographic Area towns, which have no
+province name to match; the owner's own PSGC codes from the labeling sheet are used for them.

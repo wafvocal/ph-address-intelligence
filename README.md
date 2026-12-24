@@ -19,7 +19,8 @@ evidence: named (the town as written, in the written province)        expectatio
 > (0.5% weighted; 95% upper bound 5.1%), against 9.2% for a careful fuzzy matcher. On 150,000
 > held-out synthetic addresses it fills a wrong town 0.09% to 0.17% of the time and fills 85%
 > to 91% of the towns the text settles. The synthetic labels follow the author's own rules, and
-> 200 real addresses can't yet show the 2% target is met; a second gold set is being labeled.
+> 600 real addresses can't yet show the 2% target is met: on a second, sealed set of 400, R1 got
+> 5 of 346 wrong (1.4% weighted; 95% upper bound 3.5%).
 
 ## Who this is for
 

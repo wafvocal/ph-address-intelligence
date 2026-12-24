@@ -6,7 +6,8 @@ tell), R1's answer sealed before labeling, and whether the item crosses halves. 
 text is published; see docs/GOLD_SET.md for how to rebuild the items from Overture
 release 2026-12-16.0.
 
-    uv run python scripts/score_gold.py
+    uv run python scripts/score_gold.py        (kit 1)
+    uv run python scripts/score_gold.py 2      (kit 2)
 """
 
 from __future__ import annotations
@@ -36,7 +37,11 @@ def posterior(filled: pd.DataFrame, prior: float = 0.5) -> tuple[float, float, f
 
 
 def main() -> None:
-    items = pd.read_csv(LABELS, dtype=str, keep_default_na=False)
+    import sys
+
+    # kit 1 by default; "2" scores kit 2 (benchmarks/gold_set_2, sealed against v1.1.0)
+    path = LABELS.parents[1] / "gold_set_2" / "labels.csv" if sys.argv[1:] == ["2"] else LABELS
+    items = pd.read_csv(path, dtype=str, keep_default_na=False)
     items["weight"] = items["weight"].astype(float)
     known = items[items["true_town_code"] != ""]
     filled = known[known["r1_town_code"] != ""]

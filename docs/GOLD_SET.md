@@ -35,6 +35,27 @@ No address text is published. `place_key` is the first 16 hex digits of the SHA-
 Overture place `id`. To get the items back, download the same release, hash each place's `id`
 the same way and join on `place_key`.
 
+## Kit 2: 400 more, sealed against v1.1.0
+
+A second draw of 400 items from the same scoring half, none from kit 1's pool, weighted to the
+strata that carry most filled towns (named 200, barangay 100, named+barangay 20, ZIP 30,
+withheld 30, none 20; seed 20261224). R1 v1.1.0's answers were sealed before labeling. The
+labels are in [`benchmarks/gold_set_2/labels.csv`](../benchmarks/gold_set_2/labels.csv), in the
+same form as kit 1's; `uv run python scripts/score_gold.py 2` rebuilds the figures.
+
+- R1 filled 346 towns and got 5 wrong: 1.4% weighted to the source, recall 9.4%.
+- Stratified Jeffreys posterior: median 1.6%, 95% upper bound 3.5%, P(above 2%) 0.32 (uniform
+  prior: 2.0%, upper bound 4.0%). **Gate 2 is still not shown**, though the bound is now 3.5%
+  against kit 1's 5.1%.
+- The five errors: a ZIP that belongs to another town (written by the business), a barangay
+  spelled exactly like another town's, a poblacion read as backing a town also named like a
+  barangay, a line naming two towns, and a barangay that moved to a new town in 2024 (the line
+  names its old town). The poblacion and two-towns errors led to rules in the next release;
+  kit 2 found them, so it can't confirm them.
+- Two labels name towns of the Special Geographic Area created in 2024; the labeler's PSGC
+  codes are used for them, since those towns have no province name to match on.
+- Towns R1 withheld for review were wrong 5 times in 26.
+
 ## Limits
 
 - 200 items is small: the 95% upper bound on R1's error rate is 5.1%, so the set can't show

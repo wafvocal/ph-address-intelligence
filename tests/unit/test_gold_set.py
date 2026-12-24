@@ -38,3 +38,17 @@ def test_no_address_text_is_published() -> None:
         "r1_evidence",
         "crosses_halves",
     ]
+
+
+def test_kit_2s_published_labels_give_its_figures(capsys: pytest.CaptureFixture[str]) -> None:
+    import sys
+
+    argv = sys.argv
+    sys.argv = ["score_gold.py", "2"]
+    try:
+        runpy.run_path(str(SCRIPT), run_name="__main__")
+    finally:
+        sys.argv = argv
+    out = capsys.readouterr().out
+    assert "wrong fills 5 of 346" in out
+    assert "Jeffreys posterior: median 1.6%, 95% [0.6%, 3.5%]" in out

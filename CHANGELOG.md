@@ -4,6 +4,11 @@ Notable changes go here, in the [Keep a Changelog](https://keepachangelog.com/en
 format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- Gold kit 2: 400 hand-labeled items sealed against v1.1.0 (`benchmarks/gold_set_2`,
+  `scripts/score_gold.py 2`). R1: 5 of 346 wrong, 1.4% weighted, 95% upper bound 3.5%; gate 2
+  still not shown.
+
 ### Changed
 - Rules from the project owner's observations (no company data used): a poblacion no longer
   backs a town whose name is also a common barangay's; when two towns are written a barangay
