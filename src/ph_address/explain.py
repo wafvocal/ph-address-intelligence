@@ -8,8 +8,11 @@ Used by `notebooks/try_an_address.ipynb`. Everything runs locally; nothing is se
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterable
 from functools import cache
+from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
@@ -33,8 +36,8 @@ EVIDENCE = {
 
 
 @cache
-def _resolver(cautious: bool) -> Resolver:
-    return Resolver(cautious=cautious)
+def _resolver(cautious: bool, strict_zip: bool = False) -> Resolver:
+    return Resolver(cautious=cautious, strict_zip=strict_zip)
 
 
 def _town_label(gaz: Gazetteer, code: str | None) -> str:
@@ -44,12 +47,12 @@ def _town_label(gaz: Gazetteer, code: str | None) -> str:
     return f"{town.name}, {town.province}" if town.province else f"{town.name}, Metro Manila"
 
 
-def look_up(address: str, cautious: bool = True) -> pd.DataFrame:
+def look_up(address: str, cautious: bool = True, strict_zip: bool = False) -> pd.DataFrame:
     """One row per part of the address: the parser's reading, R1's answer, its PSGC code and how
     it was settled. A blank answer means the text doesn't leave one place, not an error."""
     gaz = load_gazetteer()
     parsed = parse(normalize(address))
-    found = _resolver(cautious).resolve(address)
+    found = _resolver(cautious, strict_zip).resolve(address)
     town = gaz.towns[found.town_code] if found.town_code else None
     barangay = gaz.barangays[found.barangay_code] if found.barangay_code else None
 
@@ -156,13 +159,15 @@ def look_up(address: str, cautious: bool = True) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=COLUMNS)
 
 
-def look_up_many(addresses: Iterable[str], cautious: bool = True) -> pd.DataFrame:
+def look_up_many(
+    addresses: Iterable[str], cautious: bool = True, strict_zip: bool = False
+) -> pd.DataFrame:
     """One row per address: R1's barangay, town and province, the evidence, and any town held
     back for review."""
     gaz = load_gazetteer()
     rows = []
     for address in addresses:
-        found = _resolver(cautious).resolve(address)
+        found = _resolver(cautious, strict_zip).resolve(address)
         town = gaz.towns[found.town_code] if found.town_code else None
         rows.append(
             {
@@ -175,3 +180,76 @@ def look_up_many(addresses: Iterable[str], cautious: bool = True) -> pd.DataFram
             }
         )
     return pd.DataFrame(rows)
+
+
+SWITCHES = {
+    "cautious": (
+        "On (default): a town named by a lone part with nothing to back it (no province, ZIP, "
+        'barangay of that town, or "City") goes to the review column instead of being filled. '
+        "Turn it off only for a source where every entry is known to end with its town."
+    ),
+    "strict_zip": (
+        "Off (default): a ZIP with nothing else written still fills its town. On: a ZIP fills "
+        "only when the province, Metro Manila, an agreeing town name or a rare barangay backs "
+        "it; otherwise its town goes to the review column. Turn it on when your ZIPs are often "
+        "wrong (see the break-even rate below)."
+    ),
+}
+
+
+EFFECTS_FILE = Path(__file__).parent / "data" / "switch_effects.json"  # shipped with the package
+
+
+@cache
+def _effects() -> dict[str, Any]:
+    return dict(json.loads(EFFECTS_FILE.read_text(encoding="utf-8")))
+
+
+def compare_switches(
+    addresses: Iterable[str], cautious: bool = True, strict_zip: bool = False
+) -> pd.DataFrame:
+    """For each address, the town under the default settings and under the chosen ones, and
+    whether it changed. Only the chosen switches differ; everything else is R1 as released."""
+    gaz = load_gazetteer()
+    rows = []
+    for address in addresses:
+        before = _resolver(True, False).resolve(address)
+        after = _resolver(cautious, strict_zip).resolve(address)
+        rows.append(
+            {
+                "address": address,
+                "default: town": _town_label(gaz, before.town_code),
+                "default: for review": _town_label(gaz, before.review_town_code),
+                "chosen: town": _town_label(gaz, after.town_code),
+                "chosen: for review": _town_label(gaz, after.review_town_code),
+                "changed": "yes" if before.town_code != after.town_code else "",
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def switch_effects() -> pd.DataFrame:
+    """Measured town results of each setting on synthetic seed 3 (20,000 cases per suite), read
+    from `data/switch_effects.json`. Recomputing takes minutes, so the numbers are stored."""
+    data = _effects()
+    rows = [
+        {
+            "suite": suite,
+            "setting": setting,
+            "recall": values["recall"],
+            "wrong towns (of filled)": values["false_fill_rate"],
+            "guesses": values["guess_rate"],
+            "sent to review": f"{values['for_review']:,}",
+            "cost (49 per wrong, 1 per blank)": f"{values['cost']:,}",
+        }
+        for suite, settings in data["suites"].items()
+        for setting, values in settings.items()
+    ]
+    return pd.DataFrame(rows)
+
+
+def zip_break_even() -> pd.DataFrame:
+    """Town cost with the strict ZIP rule off and on, as the share of wrong ZIPs rises
+    (synthetic seed 3, realistic and adversarial suites), from `data/switch_effects.json`."""
+    data = _effects()
+    return pd.DataFrame(data["zip_sweep"])

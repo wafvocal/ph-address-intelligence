@@ -47,3 +47,28 @@ def test_a_zip_matched_through_its_city_fills_no_town_alone() -> None:
     table = look_up("1203")
     assert _row(table, "town or city")["resolved to"] == ""
     assert "fills none alone" in _row(table, "ZIP")["how"]
+
+
+def test_compare_switches_marks_a_changed_town() -> None:
+    from ph_address.explain import compare_switches
+
+    table = compare_switches(["123 Rizal St, Capas"], cautious=False)
+    assert table.loc[0, "default: town"] == ""
+    assert table.loc[0, "chosen: town"] == "Capas, Tarlac"
+    assert table.loc[0, "changed"] == "yes"
+    assert compare_switches(["123 Rizal St, Capas"]).loc[0, "changed"] == ""
+
+
+def test_stored_switch_effects_cover_every_setting_and_rate() -> None:
+    from ph_address.explain import switch_effects, zip_break_even
+    from ph_address.synth.generator import GENERATOR_VERSION
+
+    effects = switch_effects()
+    assert set(effects["setting"]) == {"default", "strict_zip", "permissive"}
+    assert set(effects["suite"]) == {"realistic", "adversarial", "shifted"}
+    sweep = zip_break_even()
+    assert set(sweep["cheaper"]) <= {"on", "off"}
+    # the stored numbers are tied to a generator version; rerun scripts/measure_switches.py
+    from ph_address.explain import _effects
+
+    assert _effects()["generator_version"] == GENERATOR_VERSION

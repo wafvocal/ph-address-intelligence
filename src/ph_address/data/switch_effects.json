@@ -1,0 +1,251 @@
+{
+ "seed": 3,
+ "n_per_suite": 20000,
+ "generator_version": "16",
+ "suites": {
+  "realistic": {
+   "default": {
+    "recall": "94.2% [93.8%, 94.5%]",
+    "false_fill_rate": "0.1% [0.1%, 0.2%]",
+    "guess_rate": "0.2% [0.0%, 0.6%]",
+    "wrong": 21,
+    "blank": 3302,
+    "for_review": 798,
+    "cost": 4331
+   },
+   "strict_zip": {
+    "recall": "94.1% [93.7%, 94.4%]",
+    "false_fill_rate": "0.1% [0.1%, 0.2%]",
+    "guess_rate": "0.2% [0.0%, 0.6%]",
+    "wrong": 21,
+    "blank": 3371,
+    "for_review": 867,
+    "cost": 4400
+   },
+   "permissive": {
+    "recall": "97.0% [96.8%, 97.3%]",
+    "false_fill_rate": "0.1% [0.1%, 0.2%]",
+    "guess_rate": "0.2% [0.0%, 0.6%]",
+    "wrong": 25,
+    "blank": 2624,
+    "for_review": 120,
+    "cost": 3849
+   }
+  },
+  "adversarial": {
+   "default": {
+    "recall": "91.5% [91.1%, 92.0%]",
+    "false_fill_rate": "0.2% [0.1%, 0.2%]",
+    "guess_rate": "0.7% [0.5%, 1.1%]",
+    "wrong": 25,
+    "blank": 4814,
+    "for_review": 692,
+    "cost": 6039
+   },
+   "strict_zip": {
+    "recall": "91.3% [90.8%, 91.7%]",
+    "false_fill_rate": "0.2% [0.1%, 0.2%]",
+    "guess_rate": "0.7% [0.5%, 1.1%]",
+    "wrong": 24,
+    "blank": 4920,
+    "for_review": 798,
+    "cost": 6096
+   },
+   "permissive": {
+    "recall": "94.0% [93.7%, 94.4%]",
+    "false_fill_rate": "0.2% [0.2%, 0.3%]",
+    "guess_rate": "0.7% [0.5%, 1.1%]",
+    "wrong": 35,
+    "blank": 4306,
+    "for_review": 184,
+    "cost": 6021
+   }
+  },
+  "shifted": {
+   "default": {
+    "recall": "88.2% [87.7%, 88.7%]",
+    "false_fill_rate": "0.2% [0.1%, 0.3%]",
+    "guess_rate": "0.6% [0.3%, 1.1%]",
+    "wrong": 26,
+    "blank": 5477,
+    "for_review": 1064,
+    "cost": 6751
+   },
+   "strict_zip": {
+    "recall": "88.1% [87.5%, 88.6%]",
+    "false_fill_rate": "0.2% [0.1%, 0.2%]",
+    "guess_rate": "0.5% [0.3%, 1.0%]",
+    "wrong": 22,
+    "blank": 5549,
+    "for_review": 1136,
+    "cost": 6627
+   },
+   "permissive": {
+    "recall": "92.6% [92.1%, 93.0%]",
+    "false_fill_rate": "0.2% [0.1%, 0.3%]",
+    "guess_rate": "0.6% [0.3%, 1.1%]",
+    "wrong": 29,
+    "blank": 4564,
+    "for_review": 150,
+    "cost": 5985
+   }
+  }
+ },
+ "zip_sweep": [
+  {
+   "suite": "realistic",
+   "wrong ZIPs": "0.0%",
+   "wrong towns, off": 17,
+   "wrong towns, on": 17,
+   "blanks, off": 3300,
+   "blanks, on": 3369,
+   "cost, off": 4133,
+   "cost, on": 4202,
+   "cheaper": "off"
+  },
+  {
+   "suite": "realistic",
+   "wrong ZIPs": "1.3%",
+   "wrong towns, off": 21,
+   "wrong towns, on": 21,
+   "blanks, off": 3302,
+   "blanks, on": 3371,
+   "cost, off": 4331,
+   "cost, on": 4400,
+   "cheaper": "off"
+  },
+  {
+   "suite": "realistic",
+   "wrong ZIPs": "3.0%",
+   "wrong towns, off": 23,
+   "wrong towns, on": 23,
+   "blanks, off": 3311,
+   "blanks, on": 3379,
+   "cost, off": 4438,
+   "cost, on": 4506,
+   "cheaper": "off"
+  },
+  {
+   "suite": "realistic",
+   "wrong ZIPs": "5.0%",
+   "wrong towns, off": 38,
+   "wrong towns, on": 35,
+   "blanks, off": 3320,
+   "blanks, on": 3388,
+   "cost, off": 5182,
+   "cost, on": 5103,
+   "cheaper": "on"
+  },
+  {
+   "suite": "realistic",
+   "wrong ZIPs": "8.0%",
+   "wrong towns, off": 50,
+   "wrong towns, on": 45,
+   "blanks, off": 3331,
+   "blanks, on": 3398,
+   "cost, off": 5781,
+   "cost, on": 5603,
+   "cheaper": "on"
+  },
+  {
+   "suite": "realistic",
+   "wrong ZIPs": "12.0%",
+   "wrong towns, off": 62,
+   "wrong towns, on": 54,
+   "blanks, off": 3342,
+   "blanks, on": 3409,
+   "cost, off": 6380,
+   "cost, on": 6055,
+   "cheaper": "on"
+  },
+  {
+   "suite": "realistic",
+   "wrong ZIPs": "20.0%",
+   "wrong towns, off": 88,
+   "wrong towns, on": 76,
+   "blanks, off": 3373,
+   "blanks, on": 3441,
+   "cost, off": 7685,
+   "cost, on": 7165,
+   "cheaper": "on"
+  },
+  {
+   "suite": "adversarial",
+   "wrong ZIPs": "0.0%",
+   "wrong towns, off": 20,
+   "wrong towns, on": 20,
+   "blanks, off": 4806,
+   "blanks, on": 4912,
+   "cost, off": 5786,
+   "cost, on": 5892,
+   "cheaper": "off"
+  },
+  {
+   "suite": "adversarial",
+   "wrong ZIPs": "1.3%",
+   "wrong towns, off": 25,
+   "wrong towns, on": 24,
+   "blanks, off": 4814,
+   "blanks, on": 4920,
+   "cost, off": 6039,
+   "cost, on": 6096,
+   "cheaper": "off"
+  },
+  {
+   "suite": "adversarial",
+   "wrong ZIPs": "3.0%",
+   "wrong towns, off": 32,
+   "wrong towns, on": 30,
+   "blanks, off": 4828,
+   "blanks, on": 4934,
+   "cost, off": 6396,
+   "cost, on": 6404,
+   "cheaper": "off"
+  },
+  {
+   "suite": "adversarial",
+   "wrong ZIPs": "5.0%",
+   "wrong towns, off": 37,
+   "wrong towns, on": 34,
+   "blanks, off": 4850,
+   "blanks, on": 4956,
+   "cost, off": 6663,
+   "cost, on": 6622,
+   "cheaper": "on"
+  },
+  {
+   "suite": "adversarial",
+   "wrong ZIPs": "8.0%",
+   "wrong towns, off": 49,
+   "wrong towns, on": 44,
+   "blanks, off": 4879,
+   "blanks, on": 4985,
+   "cost, off": 7280,
+   "cost, on": 7141,
+   "cheaper": "on"
+  },
+  {
+   "suite": "adversarial",
+   "wrong ZIPs": "12.0%",
+   "wrong towns, off": 66,
+   "wrong towns, on": 55,
+   "blanks, off": 4909,
+   "blanks, on": 5015,
+   "cost, off": 8143,
+   "cost, on": 7710,
+   "cheaper": "on"
+  },
+  {
+   "suite": "adversarial",
+   "wrong ZIPs": "20.0%",
+   "wrong towns, off": 109,
+   "wrong towns, on": 83,
+   "blanks, off": 4980,
+   "blanks, on": 5087,
+   "cost, off": 10321,
+   "cost, on": 9154,
+   "cheaper": "on"
+  }
+ ],
+ "note": "Synthetic seed 3, 20,000 cases per suite, generator 16. Cost = 49 x wrong towns + blanks. scripts/measure_switches.py"
+}

@@ -90,6 +90,84 @@ that is also a common barangay, like San Pedro, stays blank either way.
 look_up("123 Rizal St, Capas", cautious=False)
 """),
     md("""
+## Choose the settings
+
+R1 has two switches. The defaults suit most data; change one when you know something about your
+source that R1 can't see. Set them in the next cell and run the cells below it: one shows what
+changes for a few addresses, the others what each setting did on 60,000 synthetic addresses with
+known answers.
+"""),
+    code("""
+from ph_address.explain import SWITCHES, compare_switches, switch_effects, zip_break_even
+
+CAUTIOUS = True      # default True
+STRICT_ZIP = False   # default False
+
+for name, what in SWITCHES.items():
+    print(f"{name}: {what}\\n")
+"""),
+    md("""
+**What changes for these addresses.** Add your own to the list. *changed* marks a town that is
+different from the default's answer; a town moved to *for review* is blank in the output and
+waits for a person.
+"""),
+    code("""
+compare_switches(
+    [
+        ADDRESS,
+        "123 Rizal St, Capas",
+        "Blk 2 Lot 9, Mabini St, 3320",
+        "Purok 1, San Juan, 2309",
+    ],
+    cautious=CAUTIOUS,
+    strict_zip=STRICT_ZIP,
+)
+"""),
+    md("""
+At the default settings nothing changes, by definition. Here are the same addresses with both
+switches flipped: the lone "Capas" is filled, and the ZIP-only Roxas waits for review.
+"""),
+    code("""
+compare_switches(
+    [ADDRESS, "123 Rizal St, Capas", "Blk 2 Lot 9, Mabini St, 3320"],
+    cautious=False,
+    strict_zip=True,
+)
+"""),
+    md("""
+**What each setting did on synthetic addresses** (seed 3, 20,000 per suite). *Realistic* imitates
+business listings; *adversarial* leaves out the province on half the cases to make ambiguity;
+*shifted* doubles the noise. The cost counts a wrong town as 49 blanks, because a reviewer fixes
+a blank in about two minutes and nobody catches a wrong town until a visit fails. A lower cost is
+better.
+"""),
+    code("""
+switch_effects()
+"""),
+    md("""
+**Why permissive isn't the default when it costs less here.** The synthetic generator rarely
+writes the case cautious mode exists for: an entry that ends at a barangay sharing a town's
+name. Real labels have it. Of the 26 towns cautious mode held back in gold kit 2 (real business
+addresses, checked by hand), 5 were wrong, about 19%; filling such towns pays only when fewer
+than 2% are wrong. So keep `CAUTIOUS = True` unless every entry in your data ends with its town.
+"""),
+    md("""
+**When the strict ZIP rule pays.** The answer depends on how often a ZIP in your data belongs to
+another town, which R1 can't see. The table raises that share in the synthetic data and compares
+the cost with the rule off and on.
+"""),
+    code("""
+zip_break_even()
+"""),
+    md("""
+**Reading it.** The rule costs about 70 to 110 extra blanks per 20,000 addresses, so it pays once
+it avoids two or more wrong towns, which happens when **3% to 5% of your ZIPs** belong to another
+town. On real PhilHealth entries 1.3% did (95% interval 0.5% to 3.8%), so it is off by default.
+Turn it on if your source is known for careless ZIPs: copied from a template, typed from memory,
+or filled in by the customer. The differences in wrong towns are small counts (0 to 26), so take
+the break-even as a range, not a point.
+"""),
+    md("""
 ## Limits to know
 
 - **No district.** PSGC has regions, provinces, towns and cities, and barangays. Legislative
