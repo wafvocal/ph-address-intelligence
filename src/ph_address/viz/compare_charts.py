@@ -125,9 +125,10 @@ def dot_ranking(
     upper: float = 1.0,
     labels_left: bool = False,
 ) -> Any:
-    """Rates with 95% intervals for many categories, sorted, one dot each. Categories whose
-    whole interval lies below the reference are drawn in the accent color: those are the ones
-    that differ, the rest is context. `table`: category, rate, low, high, n."""
+    """Rates with 95% intervals for many categories, sorted, one dot each. Categories that
+    differ are drawn in the accent color, the rest is context: the caller's `differs` column
+    when given (a test either way), else a whole interval below the reference.
+    `table`: category, rate, low, high, n."""
     from plotnine import (
         aes,
         geom_point,
@@ -157,6 +158,16 @@ def dot_ranking(
     ]
     start = lower if lower is not None else max(0.0, float(data["low"].min()) - 0.02)
     span = upper - start  # label offsets scale with the axis, not fixed in data units
+    # a label that would start just short of the reference line starts past it instead, so the
+    # dashed line never runs through the text
+    data["label_x"] = data["low" if labels_left else "high"]
+    if reference is not None:
+        near = 0.2 * span
+        if labels_left:
+            cross = (data["low"] > reference) & (data["low"] - reference < near)
+        else:
+            cross = (data["high"] < reference) & (reference - data["high"] < near)
+        data.loc[cross, "label_x"] = reference
     plot = ggplot(data, aes(y=category, x="rate"))
     if reference is not None:
         plot += geom_vline(xintercept=reference, color=INK_MUTED, linetype="dashed", size=0.5)
@@ -167,15 +178,19 @@ def dot_ranking(
         + geom_point(aes(color="color"), size=2.8)
         + (
             geom_text(
-                aes(x="low", label="label"), ha="right", nudge_x=-0.01 * span, size=7, color=INK
+                aes(x="label_x", label="label"),
+                ha="right",
+                nudge_x=-0.01 * span,
+                size=7,
+                color=INK,
             )
             if labels_left
             else geom_text(
-                aes(x="high", label="label"), ha="left", nudge_x=0.01 * span, size=7, color=INK
+                aes(x="label_x", label="label"), ha="left", nudge_x=0.01 * span, size=7, color=INK
             )
         )
         + scale_color_identity()
-        + scale_x_continuous(labels=_pct, limits=(start, upper), expand=(0, 0, 0.12, 0))
+        + scale_x_continuous(labels=_pct, limits=(start, upper), expand=(0.01, 0, 0.12, 0))
         + labs(title=title, subtitle=subtitle, caption=source, x="", y="")
         + theme_ph(max(3.0, 0.27 * len(data) + 1.5))
     )

@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, "reports")
 
-from report02_data import (  # noqa: E402
+from report02_data import (
     MANIFEST,
     M,
     by_noise,
@@ -17,8 +17,8 @@ from report02_data import (  # noqa: E402
     wrong_by_region,
 )
 
-from ph_address.viz import charts  # noqa: E402
-from ph_address.viz import compare_charts as cc  # noqa: E402
+from ph_address.viz import charts
+from ph_address.viz import compare_charts as cc
 
 N = f"{MANIFEST['n']:,}"
 SRC = (
@@ -54,7 +54,10 @@ charts.save(
     cc.error_rates(
         town,
         title=TITLE,
-        subtitle="Town errors by resolver and suite, with 95% intervals; the dashed red line is the 2% target",
+        subtitle=(
+            "Town errors by resolver and suite, with 95% intervals; "
+            "the dashed red line is the 2% target"
+        ),
         source=SRC,
     ),
     "reports/figures/r1_error_rates.png",
@@ -80,10 +83,10 @@ charts.save(
     "reports/figures/r1_tradeoff.png",
 )
 
-TEST = "towns resampled, adjusted for many groups; blue differs from the rest"
+TEST = "towns resampled, adjusted for many groups; blue differs from the rest, either way"
 
 
-def group_title(table, key, what, labels=None):  # noqa: ANN001, ANN201
+def group_title(table, key, what, labels=None):
     name = (lambda v: labels.get(v, v)) if labels else (lambda v: v)
     worse = (table["rate"] > table["rest"]) if what == "wrong" else (table["rate"] < table["rest"])
     tested = table[table["differs"] & worse].sort_values("rate", ascending=what != "wrong")
@@ -99,8 +102,9 @@ def group_title(table, key, what, labels=None):  # noqa: ANN001, ANN201
     if len(untested):
         top = untested.iloc[0]
         return (
-            f"No testable group differs; {name(top[key])} ({top['towns']} towns, too few to "
-            f"test) shows {top['rate']:{digits}} against {top['rest']:{digits}}"
+            f"No testable group has {'more' if what == 'wrong' else 'lower'} {measure}; "
+            f"{name(top[key])} ({top['towns']} towns, untestable): "
+            f"{top['rate']:{digits}} vs {top['rest']:{digits}}"
         )
     return (
         f"No group gets significantly {'more' if what == 'wrong' else 'lower'} {measure} from R1"
@@ -203,8 +207,8 @@ charts.save(
         lower=math.floor((float(evidence["low"].min()) - 0.02) * 100) / 100,
         labels_left=True,
         subtitle="Precision of R1's town fills on the realistic suite, by evidence, 95% intervals",
-        source="ZIP-only precision mostly restates the generator's rate of wrong ZIPs (1.3% of those "
-        "written, measured on 227 real ZIPs).\n" + SRC_R,
+        source="ZIP-only precision mostly restates the generator's rate of wrong ZIPs "
+        "(1.3% of those written, measured on 227 real ZIPs).\n" + SRC_R,
     ),
     "reports/figures/r1_evidence.png",
 )
