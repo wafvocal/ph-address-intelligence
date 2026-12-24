@@ -31,7 +31,8 @@ Type a Philippine address and see how R1 reads it: each part, what it resolves t
 settled. Run the cells from the top. Everything runs on this machine; nothing is sent anywhere.
 
 [Open in Colab](https://colab.research.google.com/github/wafvocal/ph-address-intelligence/blob/main/notebooks/try_an_address.ipynb)
-to try it without installing anything.
+to try it without installing anything. To check a whole file of addresses, use
+[check_your_dataset.ipynb](check_your_dataset.ipynb).
 """),
     code("""
 import sys

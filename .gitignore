@@ -37,3 +37,6 @@ Thumbs.db
 
 # downloaded source documents (see docs/DATA_SOURCES.md)
 *.pdf
+
+# exports written by notebooks/check_your_dataset.ipynb
+notebooks/my_results/
