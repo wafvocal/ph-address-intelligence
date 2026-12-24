@@ -38,6 +38,8 @@ report = [
     "altair>=6.0",
     "vl-convert-python>=1.9",
     "great-tables>=1.3",
+    "plotly>=6.0",
+    "kaleido>=1.0",  # static PNG export of Plotly figures (uses a local Chrome)
     "xarray>=2025.1",
 ]
 model = [
@@ -92,7 +94,7 @@ packages = ["ph_address"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["psgc.*", "plotnine.*", "great_tables.*", "vl_convert.*"]
+module = ["psgc.*", "plotnine.*", "great_tables.*", "vl_convert.*", "plotly.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
