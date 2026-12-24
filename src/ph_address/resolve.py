@@ -182,8 +182,9 @@ class Resolver:
         `review_town_code`. Turn it off when every entry is known to end with its town."""
         self.gaz = gaz or load_gazetteer()
         self.cautious = cautious
-        # the project owner's ZIP rule (a ZIP alone fills nothing unless backed): measured,
-        # awaiting their decision, so off by default (docs/decisions.md, 24 December)
+        # the project owner's ZIP rule (a ZIP alone fills nothing unless backed), independent of
+        # `cautious`. Off by default: it pays only when 3% to 5% or more of a source's ZIPs are
+        # another town's, and 1.3% of PhilHealth's were (docs/decisions.md, 24 December)
         self.strict_zip = strict_zip
         self.manila = next(
             (t for t in self.gaz.towns.values() if t.name == "City of Manila"), None
@@ -612,7 +613,7 @@ class Resolver:
                     or bool(parsed.town)
                     or self._rare_barangay(zip_named, parsed)
                 )
-                if backed or not (self.cautious and self.strict_zip):
+                if backed or not self.strict_zip:
                     town, evidence = zip_named, "zip"
                 else:
                     withheld = zip_named

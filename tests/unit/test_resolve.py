@@ -339,3 +339,6 @@ def test_the_strict_zip_rule_withholds_an_unbacked_zip() -> None:
     assert strict.town_code is None
     assert strict.review_town_code is not None  # the ZIP's town, for review
     assert Resolver().resolve("Sarroca Compound, Villa Amparo Subdivision, 3320").evidence == "zip"
+    # the two switches are independent: permissive mode doesn't turn the ZIP rule off
+    both = Resolver(cautious=False, strict_zip=True)
+    assert both.resolve("Sarroca Compound, Villa Amparo Subdivision, 3320").town_code is None
