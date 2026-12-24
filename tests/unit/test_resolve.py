@@ -292,3 +292,25 @@ def test_parallel_resolving_gives_the_same_rows_in_order() -> None:
     serial = Resolver().resolve_frame(cases)
     parallel = resolve_parallel(cases, workers=2, chunk_size=25)
     pd.testing.assert_frame_equal(serial, parallel)
+
+
+@pytest.mark.parametrize(
+    ("text", "town"),
+    [
+        # the project owner's rules: a poblacion backs no town whose name is also a barangay's
+        ("Purok 3, Poblacion, San Pedro", None),
+        ("Poblacion, Bagabag, Nueva Vizcaya", "Bagabag"),  # the province backs it
+        # two towns written: a barangay decides, otherwise no town
+        ("Mataas na Bayan, Lemery, Calaca, Batangas", "Lemery"),
+        ("Rizal St, Lemery, Calaca, Batangas", None),
+        ("832 Peace Rd, Cabungahan, 6004, Cebu, City of Danao", "Danao City"),  # not a rival
+        # a province cut short at the end
+        ("Mabini St, Cainta, Riza", "Cainta"),
+        ("Zone 2, Nabua, Camarines", "Nabua"),
+        # the reverse reading keeps to a written province
+        ("San Isidro, San Jose, Nueva Ecija", None),
+        ("Batangas, Lipa City, Brgy Sabang", "City of Lipa"),
+    ],
+)
+def test_rules_from_the_owners_observations(resolver, text: str, town) -> None:
+    assert _town(resolver, text) == town

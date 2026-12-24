@@ -783,3 +783,33 @@ written process for new PSGC editions (`docs/PSGC_UPDATES.md`, `scripts/psgc_dif
 change from v1.0.0 (0.08% / 0.13% / 0.23%, recall 90.0% / 88.4% / 83.3%) isn't a measured
 improvement. Gate 2 stays not shown; gold kit 2 (400 items, the project owner's choice) is
 sealed against this release and decides it.
+
+## 24 December 2026: rules from the project owner's observations
+
+The project owner supplied decision rules from what they observed during an internship. Only
+their decisions and logic were used: no company data, records or figures. Each rule was checked
+against R1 on made-up addresses first; R1 already handled most (street names spelled like
+provinces, one-letter words that aren't initials, Roman numerals, reduplicated spellings, the
+Manila district alias, town and province written twice). Three were missing and are adopted:
+
+- **A poblacion backs no town whose name is also a common barangay's.** "PUROK 3, POBLACION,
+  SAN PEDRO" now goes to review instead of filling the City of San Pedro (gold kit 2, H118: the
+  place was Bagabag). A unique town name beside its poblacion is still filled. Cost, measured:
+  development seed 3, 13 of 60,000 cases withheld (all were right; recall down 0.02 points);
+  PhilHealth street-and-town entries, about 40 right fills per half withheld (recall 72.9% to
+  71.5% and 77.9% to 76.3%) with no wrong fill avoided. Kept as the owner's decision; if more
+  real labels show these fills are right at 98% or more, it should be reversed.
+- **Two towns written: a barangay decides, otherwise no town.** "MATAAS NA BAYAN, LEMERY,
+  CALACA, BATANGAS" now gives Lemery (its barangay), not Calaca (gold kit 2, H276). A
+  province part is never a rival town.
+- **A province cut short at the end** ("CAINTA, RIZA", "NABUA, CAMARINES") is read as the
+  provinces it can start, and a town is filled only if exactly one reading settles one.
+
+Building these exposed an older weakness: when the forward reading settles nothing, the reverse
+reading could lose the written province ("SAN ISIDRO, SAN JOSE, NUEVA ECIJA" read as San Isidro,
+Leyte). A reverse reading now fills a town only in a written province, or one a province-looking
+part names itself ("COTABATO", "QUEZON").
+
+Not adopted: a town and its province with no comma ("SAN MANUEL TARLAC 2309"); R1 leaves these
+blank, which is safe. These rules were found by gold kit 2's errors, so kit 2 can't confirm
+them; they ship in the next release and are checked on new data.

@@ -116,6 +116,14 @@ def _barangay_key(text: str, bracket: bool = False) -> str:
     return "".join(_ROMAN.get(word, word) for word in words)
 
 
+# every town has a poblacion (its seat), so a "Poblacion" written beside a town name backs none
+_GENERIC_BARANGAY = re.compile(r"^(?:BARANGAY |BRGY |BGY )?(?:POBLACION|POB)\b")
+
+
+def _generic(text: str | None) -> bool:
+    return bool(text) and bool(_GENERIC_BARANGAY.match(key(text or "")))
+
+
 def _numbered(text: str) -> bool:
     """A numbered barangay ("BRGY 2", "ZONE 4-A" aside): outside Manila such numbers are often
     informal, so they never choose the town, only the barangay of a town already settled."""
@@ -270,6 +278,43 @@ class Resolver:
             for t in self.gaz.towns.values()
         )
 
+    def _backs(self, town: Town, part: str | None) -> bool:
+        """A barangay of the town that backs a lone town name that is also a common barangay
+        name: not a poblacion, which every town has ("POBLACION, SAN PEDRO" says nothing about
+        which San Pedro, or whether San Pedro is the town at all). A unique town name next to
+        its poblacion ("POBLACION, MONKAYO") is still backed by the cautious check."""
+        return not _generic(part) and self._part_of(town, part)
+
+    def _rival(self, town: Town, parsed: Parsed) -> tuple[Town | None, str | None]:
+        """When another part names a different town of the same province ("MATAAS NA BAYAN,
+        LEMERY, CALACA, BATANGAS"), the address names two towns. A barangay written in another
+        part decides between them; failing that, no town. Returns (town, the deciding part), or
+        (town, None) when no rival is written."""
+        parts = [*parsed.site, *([parsed.barangay] if parsed.barangay else [])]
+        rivals: dict[str, Town] = {}
+        naming: set[str] = set()
+        for part in parts:
+            if _compact(part) in self.provinces:
+                continue  # a province part ("..., CEBU, CITY OF DANAO") names no rival town
+            for other in self._towns_named(part):
+                if (
+                    other.code != town.code
+                    and other.province == town.province
+                    and not self._part_of(town, part)
+                ):
+                    rivals[other.code] = other
+                    naming.add(part)
+        if not rivals:
+            return town, None
+        candidates = [town, *rivals.values()]
+        for part in parts:
+            if part in naming or _generic(part) or _numbered(part):
+                continue
+            hits = [t for t in candidates if self._part_of(t, part)]
+            if len(hits) == 1:
+                return hits[0], part
+        return None, None
+
     def _with_barangay(
         self, towns: list[Town], barangay: str | None, labeled: bool = False
     ) -> list[Town]:
@@ -301,7 +346,23 @@ class Resolver:
                 # ST"), not a ZIP, even when the reversed reading puts it at the end
                 backwards = dataclasses.replace(backwards, zip_code=None)
             reverse = self._resolve(backwards)
-            if reverse.town_code is not None:
+            written = {
+                self.provinces[_compact(p)]
+                for p in parts_in_order
+                if _compact(p) in self.provinces
+            }
+            reverse_town = self.gaz.towns[reverse.town_code] if reverse.town_code else None
+            if reverse_town is not None and (
+                not written
+                or reverse_town.province in written
+                # a province-looking part that names the city itself ("COTABATO", "QUEZON")
+                or any(
+                    _compact(p) in self.provinces and reverse_town in self._towns_named(p)
+                    for p in parts_in_order
+                )
+            ):
+                # the reverse reading can lose the province ("SAN ISIDRO, SAN JOSE, NUEVA ECIJA"
+                # read backwards finds San Isidro, Leyte): its town must be in a written one
                 return reverse
             if found.review_town_code is None and reverse.review_town_code is not None:
                 # neither reading settles a town; keep the reverse reading's candidate for review,
@@ -315,7 +376,38 @@ class Resolver:
                 ]
                 if not named_cities or candidate in named_cities:
                     return dataclasses.replace(found, review_town_code=reverse.review_town_code)
+            cut = self._province_cut_short(text)
+            if cut is not None:
+                return cut
         return found
+
+    def _province_cut_short(self, text: str) -> Resolution | None:
+        """The last part as the start of a province name ("CAINTA, RIZA", "NABUA, CAMARINES"):
+        4+ letters, at least 60% of the province's first word, and not itself a town or barangay
+        name. Each province it could start is tried; a town is filled only when exactly one
+        reading settles one."""
+        parts = text.split(", ")
+        last = _compact(parts[-1])
+        if (
+            len(parts) < 2
+            or len(last) < 4
+            or last in self.provinces
+            or self._towns_named(parts[-1])
+        ):
+            return None
+        if _barangay_key(parts[-1]) in self.barangay_population:
+            return None
+        starts = {
+            name
+            for compact, name in self.provinces.items()
+            if compact.startswith(last) and len(last) >= 0.6 * len(key(name).split()[0])
+        }
+        found = {}
+        for province in sorted(starts):
+            reading = self._resolve(parse(", ".join([*parts[:-1], province.upper()])))
+            if reading.town_code is not None:
+                found[reading.town_code] = reading
+        return next(iter(found.values())) if len(found) == 1 else None
 
     def _resolve(self, parsed: Parsed) -> Resolution:
         province = self.provinces.get(_compact(parsed.province)) if parsed.province else None
@@ -342,7 +434,7 @@ class Resolver:
                 if zip_says and zip_says.province != only.province:
                     named = []  # the ZIP is another province's ("SAN PEDRO, 4406")
                 elif self._likely_a_barangay(parsed.town, only) and not (
-                    zip_says == only or self._part_of(only, parsed.barangay)
+                    zip_says == only or self._backs(only, parsed.barangay)
                 ):
                     # a lone name that is also a barangay's elsewhere ("..., SAN PEDRO"): real
                     # entries often end at the barangay and leave the town out, so unless the
@@ -361,6 +453,12 @@ class Resolver:
                     withheld, named = only, []
             if len(named) == 1:
                 town, evidence = named[0], "named"
+                chosen, deciding = self._rival(town, parsed)
+                if chosen is None:
+                    town, evidence = None, "none"  # two towns written, nothing picks one
+                elif deciding is not None:
+                    town, evidence = chosen, "named+barangay"
+                    parsed = dataclasses.replace(parsed, barangay=deciding)
             elif len(named) > 1:
                 zip_town = self.zip_town.get(parsed.zip_code or "")
                 by_zip = [

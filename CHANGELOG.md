@@ -4,6 +4,11 @@ Notable changes go here, in the [Keep a Changelog](https://keepachangelog.com/en
 format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- Rules from the project owner's observations (no company data used): a poblacion no longer
+  backs a town whose name is also a common barangay's; when two towns are written a barangay
+  decides, otherwise no town; a province cut short at the end is read; the reverse reading
+  keeps to a written province.
 
 ## [1.1.0] - 2026-12-23
 Hold-out results (seed 7, 50,000 per suite, generator 16, oracle 7): R1 town false-fill 0.09% /
