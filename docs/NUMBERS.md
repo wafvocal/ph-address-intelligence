@@ -164,7 +164,8 @@ with these labels only as a guide (section 10).
 
 | Number | Value | Where | Kind | Why |
 |---|---|---|---|---|
-| Cautious mode | on by default | `resolve.py` `Resolver(cautious=True)`, `--permissive` | policy, decided 22 December 2026 | See section 9. |
+| Cautious mode | on by default | `resolve.py` `Resolver(cautious=True)`, `--permissive` | policy, decided 22 December 2026 | See section 9. On synthetic seed 3 permissive costs less (3,849 against 4,331 realistic); real labels favor cautious (5 of 26 withheld towns wrong, gold kit 2). `scripts/measure_switches.py`, [decisions.md](decisions.md), 24 December. |
+| Strict ZIP rule | off by default, independent of cautious mode | `resolve.py` `Resolver(strict_zip=False)` | policy, decided by the owner 24 December 2026 | Pays only when 3% to 5% or more of a source's ZIPs are another town's (seed 3 sweep); PhilHealth's rate is 1.3% [0.5%, 3.8%]. Stored for the notebook in `data/switch_effects.json`. |
 | Barangay share guard | 0.1 | `resolve.py` `BARANGAY_SHARE` | tuned on the calibration half (21 Dec) | A lone name is held back when barangays elsewhere with that name have at least 10% of the town's population. Mostly superseded by cautious mode; it still decides in permissive mode. |
 | ZIP-town match | fuzz ratio ≥ 85 | `resolve.py` `ZIP_TOWN_MATCH` | assumption | How close a misspelled written town must be to the ZIP's town. |
 | Letters corrected in a barangay | at most 2, no tie | `resolve.py` `MAX_BARANGAY_EDITS` | policy | As in the oracle. |

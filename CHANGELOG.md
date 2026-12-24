@@ -8,6 +8,9 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 - Gold kit 2: 400 hand-labeled items sealed against v1.1.0 (`benchmarks/gold_set_2`,
   `scripts/score_gold.py 2`). R1: 5 of 346 wrong, 1.4% weighted, 95% upper bound 3.5%; gate 2
   still not shown.
+- A switch panel in `notebooks/try_an_address.ipynb`: what each setting changes for your
+  addresses (`explain.compare_switches`) and what it did on seed 3, with the break-even share
+  of wrong ZIPs (`scripts/measure_switches.py`, `data/switch_effects.json`).
 
 ### Changed
 - Rules from the project owner's observations (no company data used): a poblacion no longer
@@ -16,7 +19,8 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
   keeps to a written province.
 - A town written right before its province with no comma ("SAN MANUEL TARLAC 2309") is read,
   the project owner's rule. `Resolver(strict_zip=True)` adds their ZIP rule (a ZIP alone fills
-  nothing unless backed), off by default while it is decided.
+  nothing unless backed): off by default, since it pays only when 3% to 5% or more of a
+  source's ZIPs are wrong, and independent of cautious mode.
 
 ## [1.1.0] - 2026-12-23
 Hold-out results (seed 7, 50,000 per suite, generator 16, oracle 7): R1 town false-fill 0.09% /

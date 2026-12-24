@@ -854,3 +854,27 @@ internship (only their decisions and logic were used, no company data):
   blanks per wrong value is a gain only on the shifted suite. Built and tested behind
   `Resolver(strict_zip=True)`, off by default, awaiting the owner's decision (gate 3 put
   ZIP-only fills under the bar at the lower bound; gold kit 2's H117 is one more such error).
+  **Decided the same day by the owner: off by default, and left to the user as a switch.**
+
+**The break-even share of wrong ZIPs, and the switches as a user's choice (24 December).** The
+strict ZIP rule's value depends on how often a source's ZIPs are another town's, which R1
+can't see, so it was measured by raising the generator's `wrong_zip` rate on seed 3 (20,000
+cases per rate, realistic and adversarial; `scripts/measure_switches.py`). The rule costs 69
+and 106 blanks per 20,000 and pays once it avoids two or more wrong towns: it costs more at
+3.0% wrong ZIPs and less at 5.0% on both suites, so the break-even lies between 3% and 5%. The
+measured rate on PhilHealth is 1.3% (95% interval 0.5% to 3.8%), below it, so the rule stays
+off. The wrong-town differences are small counts (0 to 26), so the break-even is a range, not
+a point. The try-an-address notebook now has a switch panel with these numbers and the
+per-address effect. Two findings on the way:
+
+- **The switches were coupled.** The ZIP rule ran only in cautious mode, so turning both
+  switches over silently undid it. They answer different questions about a source (does every
+  entry end with its town; are its ZIPs careless), so they are now independent.
+- **On synthetic data permissive mode costs less than cautious** (3,849 against 4,331 on
+  realistic, 6,021 against 6,039 adversarial, 5,985 against 6,751 shifted): it fills 3 to 4
+  points more towns for 4 to 10 more wrong ones. The generator seldom writes the case cautious
+  mode is for, an entry ending at a barangay that shares a town's name. Real labels have it:
+  5 of the 26 towns cautious mode withheld in gold kit 2 were wrong (19%, against the 2% at
+  which filling pays). Cautious stays the default; the notebook shows both figures. A generator
+  that imitates such entries is future work, and until it exists the synthetic suites
+  understate the value of cautious mode.
