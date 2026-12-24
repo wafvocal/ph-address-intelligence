@@ -16,6 +16,8 @@ from typing import Any
 from ph_address.eval.intervals import wilson
 from ph_address.viz import plotly_theme as pt
 
+SUITE_SYMBOLS = {"realistic": "circle", "adversarial": "square", "shifted": "diamond"}
+
 
 def _go() -> Any:
     import plotly.graph_objects as go
@@ -209,6 +211,8 @@ def wrong_per_thousand(
             row=1,
             col=c,
         )
+    for c in range(1, len(suites) + 1):  # the release target, under 20 per 1,000, as a band
+        fig.add_vrect(x0=0, x1=20, fillcolor="#eef3fa", line_width=0, layer="below", row=1, col=c)
     axes = [fig.layout.xaxis, fig.layout.xaxis2, fig.layout.xaxis3][: len(suites)]
     for ann, axis in zip(fig.layout.annotations, axes, strict=True):  # panel titles, left
         ann.update(x=axis.domain[0], xanchor="left", font={"size": pt.TEXT_SIZE + 1})
@@ -218,7 +222,7 @@ def wrong_per_thousand(
         fig,
         "Resolver R1 fills about 1 wrong town in 1,000; exact matching, up to 191",
         "Wrong towns per 1,000 towns filled, on 50,000 synthetic test addresses per suite",
-        "Source: synthetic hold-out set. The release target is under 20 per 1,000 (2%).",
+        "Source: synthetic hold-out set. Shaded: the release target, under 20 per 1,000 (2%).",
         height=330,
         margin={"l": 170, "t": 110},
     )
@@ -295,20 +299,22 @@ def tradeoff(points: Sequence[dict[str, Any]]) -> Any:
         focus = r == pt.NAMES["R1"]
         xs = [max(per_thousand(p["wrong"], p["filled"]), 0.3) for p in pts]
         ys = [p["hits"] / p["fill_cases"] for p in pts]
+        color = pt.FOCUS if focus else pt.CONTEXT_DARK
         fig.add_trace(
             go.Scatter(
                 x=xs,
                 y=ys,
                 mode="markers",
                 marker={
-                    "size": 12,
-                    "color": pt.FOCUS if focus else pt.CONTEXT_DARK,
-                    "symbol": "circle" if focus else "circle-open",
-                    "line": {"width": 2, "color": pt.FOCUS if focus else pt.CONTEXT_DARK},
+                    "size": 13,
+                    "color": color,
+                    "symbol": [SUITE_SYMBOLS.get(p["suite"], "circle") for p in pts],
+                    "line": {"width": 1.5, "color": "#ffffff"},
                 },
                 customdata=[[p["suite"]] for p in pts],
                 hovertemplate=r + ", %{customdata[0]}: %{x:.1f} wrong per 1,000, "
                 "%{y:.1%} covered<extra></extra>",
+                showlegend=False,
             )
         )
         top = max(range(len(ys)), key=ys.__getitem__)  # label sits above the highest marker
@@ -322,6 +328,21 @@ def tradeoff(points: Sequence[dict[str, Any]]) -> Any:
             xref="x",
             yref="y",
         )
+    for suite, symbol in SUITE_SYMBOLS.items():  # a key to the marker shapes
+        fig.add_trace(
+            go.Scatter(
+                x=[None],
+                y=[None],
+                mode="markers",
+                marker={"size": 11, "color": pt.CONTEXT_DARK, "symbol": symbol},
+                name=suite.capitalize(),
+                showlegend=True,
+            )
+        )
+    fig.update_layout(
+        showlegend=True,
+        legend={"orientation": "h", "x": 0, "y": 1.02, "yanchor": "bottom", "title": ""},
+    )
     fig.update_xaxes(
         type="log",
         range=[-0.5, 2.5],
@@ -338,7 +359,7 @@ def tradeoff(points: Sequence[dict[str, Any]]) -> Any:
     return pt.frame(
         fig,
         "Only Resolver R1 is both safe and useful on every test suite",
-        "One marker per resolver and test suite. The vertical axis starts at 50%.",
+        "One marker per method and test suite (shape). The vertical axis starts at 50%.",
         "Source: synthetic hold-out set, 50,000 addresses per suite.",
         height=470,
         margin={"l": 70, "t": 96, "b": 84},
@@ -372,7 +393,7 @@ def coverage_change(
             y=[k for k, _, _ in order],
             mode="markers+text",
             marker={"size": 11, "color": colors},
-            text=[f"{c:+.1f}" for _, c, _ in order],
+            text=[f"{c:+.1f}".replace("-", "\u2212") for _, c, _ in order],
             textposition=["middle left" if c < 0 else "middle right" for _, c, _ in order],
             textfont={"size": pt.SMALL_SIZE + 1, "color": pt.INK},
             customdata=[[n] for _, _, n in order],
@@ -386,7 +407,7 @@ def coverage_change(
         y=1.0,
         yref="paper",
         yanchor="bottom",
-        text=f"no added noise: {base:.0%} covered",
+        text=f"no damage added: {base:.0%} covered",
         showarrow=False,
         font={"size": pt.SMALL_SIZE, "color": pt.REFERENCE},
     )
@@ -395,9 +416,9 @@ def coverage_change(
     fig.update_yaxes(autorange="reversed", tickfont={"size": pt.TEXT_SIZE, "color": pt.INK})
     return pt.frame(
         fig,
-        f"A town written twice costs R1 the most coverage: {worst:+.1f} points",
-        "Change in towns filled against addresses with no added noise, in percentage points",
-        "Source: synthetic hold-out set, realistic suite; each row is addresses with that noise.",
+        f"A town written twice costs R1 the most coverage: {abs(worst):.1f} points",
+        "Change in towns filled against addresses with no damage added, in percentage points",
+        "Source: synthetic hold-out set, realistic suite; each row: addresses with that damage.",
         height=480,
         margin={"l": 250, "t": 110},
     )
@@ -432,7 +453,7 @@ def wrong_by_cause(
     return pt.frame(
         fig,
         f"{either} of R1's {total} wrong towns lack the town or carry another town's ZIP",
-        f"Resolver R1's {total} wrong towns on 50,000 realistic test addresses, by added noise",
+        f"Resolver R1's {total} wrong towns on 50,000 realistic test addresses, by kind of damage",
         "Source: synthetic hold-out set, realistic suite. An address can carry several kinds.",
         height=380,
         margin={"l": 250, "t": 96},
@@ -454,8 +475,8 @@ def gold_comparison(methods: Sequence[str], wrong: Sequence[int], filled: Sequen
     for m, _k, _n, _est, lo, hi in rows:
         fig.add_shape(
             type="line",
-            x0=lo * 100,
-            x1=hi * 100,
+            x0=lo * 1000,
+            x1=hi * 1000,
             y0=m,
             y1=m,
             line={
@@ -465,7 +486,7 @@ def gold_comparison(methods: Sequence[str], wrong: Sequence[int], filled: Sequen
         )
     fig.add_trace(
         go.Scatter(
-            x=[r[3] * 100 for r in rows],
+            x=[r[3] * 1000 for r in rows],
             y=[r[0] for r in rows],
             mode="markers+text",
             marker={
@@ -474,39 +495,39 @@ def gold_comparison(methods: Sequence[str], wrong: Sequence[int], filled: Sequen
             },
             text=["" for _ in rows],
             textfont={"size": pt.SMALL_SIZE + 1, "color": pt.INK},
-            customdata=[[r[4] * 100, r[5] * 100] for r in rows],
-            hovertemplate="%{y}: %{x:.1f}% wrong (95% interval %{customdata[0]:.1f} to "
-            "%{customdata[1]:.1f})<extra></extra>",
+            customdata=[[r[4] * 1000, r[5] * 1000] for r in rows],
+            hovertemplate="%{y}: %{x:.0f} wrong per 1,000 (95% interval %{customdata[0]:.0f} to "
+            "%{customdata[1]:.0f})<extra></extra>",
             cliponaxis=False,
         )
     )
     for m, k, n, est, _lo, hi in rows:
         fig.add_annotation(
-            x=hi * 100,
+            x=hi * 1000,
             y=m,
             xanchor="left",
             xshift=8,
-            text=f"{est:.0%}  ({k} of {n})",
+            text=f"{1000 * est:.0f}  ({k} of {n})",
             showarrow=False,
             font={"size": pt.SMALL_SIZE + 1, "color": pt.INK},
         )
-    fig.add_vline(x=2, line={"color": pt.REFERENCE, "dash": "dash", "width": 1})
+    fig.add_vline(x=20, line={"color": pt.REFERENCE, "dash": "dash", "width": 1})
     fig.add_annotation(
-        x=2,
+        x=20,
         y=1.0,
         yref="paper",
         yanchor="bottom",
         xanchor="center",
-        text="target: 2%",
+        text="target: 20",
         showarrow=False,
         font={"size": pt.SMALL_SIZE, "color": pt.REFERENCE},
     )
-    fig.update_xaxes(range=[0, 45], ticksuffix="%", title={"text": "Wrong towns, % of filled"})
+    fig.update_xaxes(range=[0, 450], title={"text": "Wrong towns per 1,000 filled"})
     fig.update_yaxes(tickfont={"size": pt.TEXT_SIZE, "color": pt.INK})
     return pt.frame(
         fig,
         "On real addresses, R1 filled the fewest wrong towns of five methods",
-        "Wrong towns among towns filled, 200 hand-checked business addresses, 95% intervals",
+        "Wrong towns per 1,000 filled, 200 hand-checked business addresses, 95% intervals",
         "Source: gold set 1, Overture places (Dec 2026), labeled by the author. Unweighted.",
         height=380,
         margin={"l": 170, "t": 110, "b": 80},

@@ -55,7 +55,7 @@ province_town = kinds["Province name is also a town"]["wrong"]
 pair = ("Town left out", "ZIP of another town")
 either = sum(1 for x in R1["wrong_noise_sets"] if any(p in x.split("|") for p in pair))
 noise = {x["noise"]: x for x in R1["by_noise"]}
-base_cov = noise["No added noise"]["fill_hits"] / noise["No added noise"]["fill_cases"]
+base_cov = noise["No damage added"]["fill_hits"] / noise["No damage added"]["fill_cases"]
 twice = noise["Town written twice"]
 twice_cov = twice["fill_hits"] / twice["fill_cases"]
 evidence = {x["evidence"]: x for x in R1["by_evidence"]}
@@ -73,6 +73,50 @@ sweep = [x for x in N.switches["zip_sweep"] if x["suite"] == "realistic"]
 zero_cost = sweep[0]["cost, on"] - sweep[0]["cost, off"]
 
 r1_est, r1_low, r1_high = interval(R1["town"]["wrong"], R1["town"]["filled"])
+kinds_p = {
+    x["kind"]: x for x in N.holdout["suites"]["realistic"]["resolvers"]["B0p"]["by_name_kind"]
+}
+
+
+def strata(path: Path) -> dict[str, dict[str, float]]:
+    """Per stratum of a gold set: addresses, R1's fills and wrong fills, and weight share."""
+    import csv
+
+    with path.open(encoding="utf-8") as handle:
+        items = list(csv.DictReader(handle))
+    total = sum(float(r["weight"]) for r in items)
+    out: dict[str, dict[str, float]] = {}
+    for r in items:
+        row = out.setdefault(r["stratum"], {"n": 0, "filled": 0, "wrong": 0, "weight": 0.0})
+        row["n"] += 1
+        row["weight"] += float(r["weight"]) / total
+        if r["true_town_code"] and r["r1_town_code"]:
+            row["filled"] += 1
+            row["wrong"] += r["r1_town_code"] != r["true_town_code"]
+    return out
+
+
+ST1 = strata(ROOT / "benchmarks" / "gold_set" / "labels.csv")
+ST2 = strata(ROOT / "benchmarks" / "gold_set_2" / "labels.csv")
+STRATUM_NAMES = {
+    "named": "Town written",
+    "named+zip": "Shared name, settled by ZIP",
+    "named+barangay": "Shared name, settled by barangay",
+    "barangay": "Barangay only",
+    "zip": "ZIP code only",
+    "withheld": "Sent to review",
+    "none": "Nothing filled",
+}
+EMPTY = {"n": 0, "filled": 0, "wrong": 0, "weight": 0.0}
+STRATA_ROWS = "\n".join(
+    f"| {label} | {ST1.get(key, EMPTY)['n']} | {ST1.get(key, EMPTY)['filled']} | "
+    f"{ST1.get(key, EMPTY)['wrong']} | {100 * ST1.get(key, EMPTY)['weight']:.1f} | "
+    f"{ST2.get(key, EMPTY)['n']} | {ST2.get(key, EMPTY)['filled']} | "
+    f"{ST2.get(key, EMPTY)['wrong']} | {100 * ST2.get(key, EMPTY)['weight']:.1f} |"
+    for key, label in STRATUM_NAMES.items()
+)
+ZIP1 = f"{ST1['zip']['wrong']} of {ST1['zip']['filled']} filled"
+ZIPW1 = f"{100 * ST1['zip']['weight']:.1f}%"
 
 # ---- the report ----------------------------------------------------------------------------
 
@@ -80,12 +124,15 @@ cells = []
 
 cells.append(
     md(f"""
-# Resolving Messy Philippine Addresses to Official Place Codes Without Guessing
+# Resolving Free-Text Philippine Addresses to PSGC Codes While Abstaining on Ambiguous Text
 
 **A technical report on a cautious address resolver and its evaluation**
 
-Version 1.1 of the `ph_address` package · 25 December 2026 ·
+Author: wafvocal (GitHub) · Version 1.1 of the `ph_address` package · 25 December 2026 ·
 [Repository](https://github.com/wafvocal/ph-address-intelligence)
+
+**Keywords:** address resolution, record linkage, abstention, selective classification,
+Philippine Standard Geographic Code, synthetic benchmark, data quality
 
 ## Abstract
 
@@ -104,9 +151,11 @@ hand-checked business addresses. On the synthetic hold-out set, R1 filled
 1,000 towns filled, against {k(N.per_thousand("B0", "shifted"))} to
 {k(N.per_thousand("B0", "adversarial"))} for exact matching, while filling
 {pct(N.coverage("R1", "shifted"), 0)} to {pct(N.coverage("R1", "realistic"), 0)} of the towns
-the text settles. On the hand-checked real addresses it filled {g1.wrong} wrong towns out of
-{g1.filled} in the first set and {g2.wrong} out of {g2.filled} in the second, fewer than any
-rival tested; these samples cannot yet show that the 2% target holds on real data (upper bound
+the text settles. On hand-checked business addresses it filled {g1.wrong} wrong towns out of
+{g1.filled} in the first set, fewer than any of four rival methods on the same addresses, and
+{g2.wrong} out of {g2.filled} in the second. Real business lines often omit the town, so R1
+filled only about {pct(g2.weighted_recall, 0)} of their towns and sent the rest to review or left
+them blank, and 600 addresses cannot yet show that the 2% target holds on real data (upper bound
 {pct(g2.high)}). Organizations can adopt R1 for towns written with a name or a confirming
 barangay, should review fills that rest on a ZIP code alone, and should label a further sample
 of real addresses before relying on the 2% target.
@@ -120,11 +169,13 @@ cells.append(
 ### 1.1 Background
 
 The Philippine Statistics Authority (PSA) maintains the PSGC, the official list of the country's
-{P["regions"]} regions, {P["provinces"]} provinces, {P["towns"]:,} cities and municipalities, and
-{P["barangays"]:,} barangays, each with a ten-digit code (Philippine Statistics Authority, 2026).
-In this report, a *town* means a city or a municipality. Banks, internet providers, insurers,
-online sellers and public programs hold address tables in which staff or customers typed the
-address as one line of free text, for example `PRK 2, BRGY TAGUMPAY, MUNICIPALITY OF GABALDON,
+{P["regions"]} regions, {P["provinces"] - 1} provinces (plus the Special Geographic Area of the
+Bangsamoro region), {P["towns"]:,} cities and municipalities, and {P["barangays"]:,} barangays,
+each with a ten-digit code (Philippine Statistics Authority, 2026). A *barangay* is the smallest
+unit of local government, a village or an urban district. In this report, a *town* means a city
+or a municipality. Any organization that collects addresses through forms, such as a bank, an
+internet provider or a public program, may hold address tables in which staff or customers
+typed the address as one line of free text, for example `PRK 2, BRGY TAGUMPAY, MUNICIPALITY OF GABALDON,
 3131, NUEVA ECIJA`. To report by area, assign sales territories, check a typed town field or
 prepare records for deduplication, each line must be converted to PSGC codes.
 
@@ -160,7 +211,7 @@ This report makes four contributions:
 2. A synthetic benchmark whose labels say what the text itself settles, so that a resolver earns
    credit for abstaining on ambiguous text (Section 4.2).
 3. An evaluation on synthetic and real addresses that reports every error rate with an interval
-   and compares R1 with four alternative methods (Sections 7 and 8).
+   and compares R1 with five alternative methods (Sections 7 and 8).
 4. Practical guidance on which fills to trust and when to change R1's settings (Section 9).
 
 ### 1.5 Organization of the report
@@ -182,7 +233,8 @@ cells.append(
 Address parsing splits an address into labeled parts such as street, town and postal code.
 libpostal, trained on OpenStreetMap and other open data, parses addresses in many countries
 (Barrentine, 2016). Deepparse uses subword embeddings and a sequence-to-sequence network and
-reports accurate parsing for most of the 41 countries it was trained on (Yassine et al., 2020).
+reports accurate parsing for most of the 41 countries in its evaluation, including countries
+not seen in training (Yassine et al., 2021).
 Parsing alone does not solve the present problem: a parser can correctly label `BULACAN` as the
 last part of an address without deciding whether it names the province or the town, and neither
 tool links its output to PSGC codes.
@@ -201,7 +253,8 @@ methods (Section 4.4).
 
 A classifier that may decline to answer trades coverage for accuracy. Chow (1970) derived the
 optimal rejection rule when errors and rejections have known costs, and Geifman and El-Yaniv
-(2017) describe the same trade-off for modern models as a risk-coverage curve. Elkan (2001)
+(2017) describe the same trade-off for modern models as a risk-coverage curve, the error rate
+plotted against the share of inputs answered. Elkan (2001)
 shows that unequal error costs should set the decision threshold. Section 4.5 applies this idea:
 the price of a wrong town relative to a blank fixes the minimum precision a filling rule must
 reach.
@@ -235,7 +288,7 @@ how its publisher collected it.
 |---|---|---|---|---|
 | PSGC, edition 2026-04-13 | Official codes and names of regions, provinces, towns and barangays | Compiled by the PSA from laws and ordinances that create or change local government units | {P["towns"]:,} towns, {P["barangays"]:,} barangays | The answer key and the resolver's reference list |
 | PhilHealth accredited-facility lists | Street text typed by facility or PhilHealth staff, with the town and province in separate columns | Published by PhilHealth as PDF tables of accredited hospitals, ambulatory surgical clinics and YAKAP clinics (lists dated 30 September and 30 November 2026) | {ph["rows_kept"]:,} addresses | Calibrates the synthetic generator and checks the resolver on real text |
-| OpenStreetMap addresses | Address tags of mapped features with a street and a city | Entered field by field by volunteer mappers; read with one pinned Overpass query (data of 18 December 2026) | {osm["rows_kept"]:,} distinct addresses | Measures real site detail (house numbers, blocks, subdivisions) |
+| OpenStreetMap addresses | Address tags of mapped features with a street and a city | Entered field by field by volunteer mappers; read with one pinned query to the Overpass API (Olbricht, 2026; data of 18 December 2026) | {osm["rows_kept"]:,} distinct addresses | Measures real site detail (house numbers, blocks, subdivisions) |
 | Overture Maps places | One-line street addresses of businesses | Supplied mostly by businesses on their Meta pages and merged by the Overture Maps Foundation (release 2026-12-16.0) | {ov["rows_kept"]:,} distinct lines | Shows how businesses type addresses; source of the gold sets |
 | Synthetic benchmark | Addresses written from real PSGC barangays, with labels | Generated by this project (generator version 16) | 50,000 per test suite, three suites | Measures errors at scale with known answers |
 | Gold sets 1 and 2 | Overture addresses with a town checked by hand | Sampled in strata and labeled by the author | 200 and 400 addresses | Measures errors on real text |
@@ -310,7 +363,7 @@ one decision point, so every fill can carry the evidence behind it.
 )
 
 cells.append(
-    md(f"""
+    md("""
 ### 4.2 Labels that record what the text settles
 
 A conventional benchmark labels each address with its true place. That design rewards guessing:
@@ -322,8 +375,9 @@ text settles the value), **either** (the value can be inferred, for example from
 with one close match) or **abstain** (the text is ambiguous). Filling an *abstain* field counts as
 a *guess*, even when the guessed value happens to be correct. The oracle never sees the true place
 when it decides. A blind human review of 300 labels agreed with the oracle on 88.0% of the
-fill-or-blank decisions (Cohen's κ = 0.69), about as often as two people agreed with each other
-(85.0%, κ = 0.62) (Cohen, 1960).
+fill-or-blank decisions (Cohen's κ = 0.69; κ measures agreement beyond chance, where 0 is chance
+and 1 is perfect), about as often as the reviewer and a second, independent rater agreed with
+each other (85.0%, κ = 0.62) (Cohen, 1960).
 
 ### 4.3 The resolver R1
 
@@ -340,9 +394,11 @@ fill records one of five kinds of evidence:
 - **ZIP**: only a ZIP code points to the town.
 
 By default R1 is *cautious*: a lone town name with no supporting province, ZIP or barangay goes to
-a review column instead of being filled, because such names were wrong {pct(5 / 26, 0)} of the
-time on the second gold set (5 of 26). The barangay is filled only within the settled town.
-Two settings change this behavior; Section 7.6 measures one of them.
+a review column instead of being filled. This default was chosen on 22 December 2026 on the
+calibration half of the PhilHealth set, where it lowered wrong fills among entries that omit the
+town from 6.3% to 2.1%, before either gold set existed. Gold set 2, sealed later, agrees: the
+towns that cautious R1 withheld were wrong in 5 of 26 cases. The barangay is filled only within
+the settled town. Two settings change this behavior; Section 7.7 measures one of them.
 
 ### 4.4 Rival methods
 
@@ -352,15 +408,19 @@ Five alternatives show what R1 adds:
   simplest method an analyst would write.
 - **Exact match, corrected (B0′)** is B0 without its most common mistake: it does not read a
   province name as a town when a town in that province is also written.
-- **Fuzzy match (B1)** compares the address parts with every town name using RapidFuzz scores
-  (Bachmann, 2024) and accepts the best match above a threshold.
+- **Fuzzy match (B1)** compares the address parts with every town name using RapidFuzz's
+  similarity ratio (Bachmann, 2024) and accepts the best match scoring at least 90 of 100,
+  within a written province when there is one.
 - **psgc parser (B2)** is the address parser of the `psgc` package, with its output mapped to
-  PSGC codes by name.
+  PSGC codes by name. It takes about half a second per address, so it was run on the first
+  2,000 addresses of each synthetic suite.
 - **Learned model (M1)** proposes candidate towns by string similarity and scores each with a
-  gradient-boosted classifier (Friedman, 2001; scikit-learn's `HistGradientBoostingClassifier`)
-  trained on synthetic addresses of other seeds; it fills the top candidate only when its
-  probability exceeds a threshold chosen so that wrong fills stay under 2% on separate
-  calibration data.
+  gradient-boosted classifier (Friedman, 2001) from scikit-learn (Pedregosa et al., 2011),
+  trained on 20,000 synthetic addresses of seed 4. Its 14 features describe each candidate:
+  how well and where its name matches, how many towns share the name, and whether the province,
+  Metro Manila, the ZIP code or a barangay agrees. It fills the top candidate only when the
+  model's probability reaches 0.965, the threshold that kept wrong fills under 2% on separate
+  calibration addresses of seed 5.
 
 ### 4.5 Metrics and the cost model
 
@@ -369,28 +429,35 @@ of an *abstain* field), a right blank and a missed fill. Three measures follow, 
 a general reader:
 
 - **Wrong towns per 1,000 filled**: of the towns a resolver writes, how many are wrong. This is
-  the false-fill rate, shown per 1,000 because the values are small.
+  the false-fill rate, shown per 1,000 because counts are easier to read than small percentages
+  (Gigerenzer & Hoffrage, 1995).
 - **Guess rate**: the share of ambiguous addresses that receive a town anyway.
 - **Coverage**: the share of towns the text settles that the resolver fills correctly (recall).
 
-The release targets follow from a cost model. If a wrong fill costs $c_w$ and a blank costs
-$c_b$, a filling rule with precision $p$ lowers the expected cost only when
+The first target follows from a cost model. Filling a field is worthwhile only if its expected
+cost is lower than that of leaving it blank. If a wrong fill costs $c_w$, a blank costs $c_b$
+and a filling rule is right with probability $p$ (its precision), filling pays only when
 
-$$p \\, c_b > (1 - p) \\, c_w \\quad\\Longleftrightarrow\\quad p > \\frac{{c_w}}{{c_w + c_b}}.$$
+$$p \\, c_b > (1 - p) \\, c_w \\quad\\Longleftrightarrow\\quad p > \\frac{c_w}{c_w + c_b}. \\tag{1}$$
 
-With $c_w = 49$ and $c_b = 1$, a rule must be right more than 98% of the time. Each release must
-therefore keep wrong towns and guesses under 2% at the upper end of the 95% interval and cover at
-least 70% of settled towns at the lower end. The price of 49 is a stated assumption, not a
-measurement; Section 9.4 discusses it.
+With $c_w = 49$ and $c_b = 1$, Equation (1) requires a rule to be right more than 98% of the time,
+so wrong towns must stay under 2% of towns filled, at the upper end of the 95% interval. A guess
+is a fill the text does not support, so the same 2% limit applies to the guess rate. The third
+target, coverage of at least 70% of settled towns at the lower end of the interval, is not derived
+from the cost model; it is the project owner's judgment of the least coverage that makes the
+resolver worth running, recorded on 22 December 2026. The price of 49 is likewise a stated
+assumption, not a measurement; Section 9.4 discusses it.
 
 ### 4.6 Intervals
 
-Every rate carries a 95% Wilson score interval (Wilson, 1927; Brown et al., 2001). Addresses
-from one town share its name, so their errors are not independent; claims about towns also use
-the upper bound of a cluster bootstrap that resamples whole towns (Field & Welsh, 2007). The gold
-sets were drawn in strata and weighted back to the source, so their error rate is the weighted
-sum of the stratum rates, each drawn from its Jeffreys posterior
-$\\mathrm{{Beta}}(k_h + \\tfrac12,\\, n_h - k_h + \\tfrac12)$, where $k_h$ wrong fills occurred
+Every rate carries a 95% Wilson score interval (Wilson, 1927; Brown et al., 2001), the range of
+values consistent with the observed count. Addresses from one town share its name, so their
+errors tend to occur together. To allow for this, the analysis is also repeated many times on
+randomly drawn whole towns, a cluster bootstrap (Field & Welsh, 2007), and the highest error rate
+this gives is reported as the town-clustered bound. The gold sets were drawn in groups (strata),
+each group checked separately, and the groups were then weighted back to their share of the
+whole source (Section 6.6). Their error rate is therefore the weighted sum of the group rates, each drawn from its Jeffreys posterior
+$\\mathrm{Beta}(k_h + \\tfrac12,\\, n_h - k_h + \\tfrac12)$, where $k_h$ wrong fills occurred
 among $n_h$ fills in stratum $h$. The median and the 2.5% and 97.5% points of 200,000 draws give
 the estimate and its interval.
 
@@ -514,6 +581,33 @@ the town *fill* in {real["realistic"]["R1"]["fill_cases"]:,} addresses
 the rest are *either* or carry no town at all. In the adversarial suite, which holds only
 ambiguous names, {pct(real["adversarial"]["R1"]["abstain_cases"] / 50000, 0)} of towns are
 *abstain*.
+
+### 6.6 The gold sets
+
+Each gold set was drawn from the scoring half of the Overture source. R1's answers were recorded
+and locked before any address was checked by hand, so the checking could not be influenced by
+them. The addresses were drawn in strata defined by the evidence R1 recorded, with more
+addresses from rare strata than their share of the source, and each stratum carries a weight
+equal to its share of the source. One person labeled every address from the typed line alone and
+then checked it against the business's own locality and postcode fields and against PSGC; a
+language-model rater labeled the same addresses without seeing the human labels, for agreement
+only. R1 reads only the typed street line, not Overture's separate locality field. Table 6 gives
+the strata.
+
+**Table 6.** Strata of the two gold sets: addresses drawn, R1's fills and wrong fills, and each
+stratum's weight (its share of the Overture scoring half, in percent).
+
+| Stratum (R1's evidence) | Set 1: addresses | Set 1: filled | Set 1: wrong | Set 1: weight | Set 2: addresses | Set 2: filled | Set 2: wrong | Set 2: weight |
+|---|---|---|---|---|---|---|---|---|
+{STRATA_ROWS}
+
+The two estimates of R1's error rate on real data differ for this reason. All {g1.wrong} wrong
+towns in gold set 1 fall in the ZIP-only stratum ({ZIP1}), whose addresses make up only
+{ZIPW1} of the source; four of them came from a defect, fixed before release 1.0.0 was published,
+that read a leading house number as a ZIP code. The unweighted rate counts each checked address equally,
+while the weighted rate gives each stratum its share of the source, so it is lower. Most of the
+weight lies in the stratum where R1 fills nothing ("none"), which is also why R1's weighted
+coverage of real towns is low.
 """)
 )
 
@@ -530,7 +624,9 @@ writes {k(N.per_thousand("R1", "realistic"))}, that is {R1["town"]["wrong"]} wro
 {R1["town"]["filled"]:,} filled, with a 95% interval of {k(1000 * r1_low)} to
 {k(1000 * r1_high)} per 1,000. The adversarial and shifted suites, which are harder by design,
 raise R1's figure only to {k(N.per_thousand("R1", "adversarial"))} and
-{k(N.per_thousand("R1", "shifted"))}. Every value is far below the target of 20 per 1,000.
+{k(N.per_thousand("R1", "shifted"))}. Every value is far below the target of 20 per 1,000. The
+hold-out set is generated and scored once per release (Section 4.7), so the three remaining rival
+methods were compared on a separate development set instead (Section 8, Table 5).
 """)
 )
 
@@ -599,7 +695,10 @@ one situation: the address ends with a province whose name is also a town, such 
 BULACAN`, and the method reads the province as the town. The second cause, a town named like
 another province, accounts for {pct(kinds["Town named like another province"]["wrong"] / b0_wrong, 0)}.
 This concentration explains why the corrected exact match in Figure 3 removes three quarters of
-the errors with a single rule, and why the remaining errors need the evidence checks of R1.
+the errors with a single rule. The correction applies only when another town of the same
+province is also written, so {kinds_p["Province name is also a town"]["wrong"]:,} province-as-town
+errors remain where no other town appears; these, and the confusions of other kinds, need the
+evidence checks of R1.
 """)
 )
 
@@ -653,22 +752,24 @@ rate; better methods sit up and to the left; the shaded region meets both releas
 )
 
 drops = sorted(
-    (x for x in R1["by_noise"] if x["fill_cases"] >= 200 and x["noise"] != "No added noise"),
+    (x for x in R1["by_noise"] if x["fill_cases"] >= 200 and x["noise"] != "No damage added"),
     key=lambda x: x["fill_hits"] / x["fill_cases"],
 )
 drop_hi = 100 * (base_cov - drops[0]["fill_hits"] / drops[0]["fill_cases"])
 drop_lo = 100 * (base_cov - drops[2]["fill_hits"] / drops[2]["fill_cases"])
+drop_gain = max(100 * (x["fill_hits"] / x["fill_cases"] - base_cov) for x in drops)
 cells.append(
     md(f"""
 ### 7.4 Where R1 loses coverage
 
 Figure 6 compares R1's coverage on addresses with each kind of added damage against its coverage
-on addresses with none ({pct(base_cov, 0)}). Three kinds lower coverage by {drop_lo:.1f} to
+on addresses with no damage added ({pct(base_cov, 0)}). Three kinds lower coverage by {drop_lo:.1f} to
 {drop_hi:.1f} percentage points: a town written twice, a province left out and a typing error in
 the barangay. In these addresses R1 declines to fill rather than fill wrongly, which is the
 intended behavior. Addresses with short forms such as `QC` or abbreviations such as `STA.` are
-covered slightly more often than undamaged ones; this report does not test why. The figure shows the {len(drops) + 1} kinds that occur in at least 200 settled
-addresses; damage that removes or misspells the town changes the label itself to *either* or
+covered more often than undamaged ones, by up to {drop_gain:.1f} points; this report does not
+test why. The figure shows the {len(drops)} kinds of damage that occur in at least 200
+settled addresses, defined in Table 7; damage that removes or misspells the town changes the label itself to *either* or
 *abstain*, so it is measured as errors in Section 7.5 rather than as coverage.
 """)
 )
@@ -677,7 +778,7 @@ cells.append(
     code("""
 r1 = N.realistic_r1()
 rows = [x for x in r1["by_noise"] if x["fill_cases"] >= 200]
-base = next(x for x in rows if x["noise"] == "No added noise")
+base = next(x for x in rows if x["noise"] == "No damage added")
 rate = base["fill_hits"] / base["fill_cases"]
 rows = [x for x in rows if x is not base]
 show(story.coverage_change([x["noise"] for x in rows],
@@ -697,6 +798,27 @@ five points of coverage, and it costs coverage, not correctness.
 )
 
 cells.append(
+    md("""
+**Table 7.** The kinds of damage the generator adds, as named in Figures 6 and 7.
+
+| Kind of damage | What the generator writes |
+|---|---|
+| Town written twice | The town name appears twice, as in `LIPA CITY, LIPA, BATANGAS` |
+| Province left out | The province is omitted |
+| Typo in the barangay | One or two letters of the barangay name are wrong |
+| Typo in the town | One or two letters of the town name are wrong |
+| Town left out | The town is omitted, so only a barangay, ZIP code or province remains |
+| ZIP of another town | The ZIP code belongs to a neighboring town |
+| An old address in the same cell | A previous address follows the current one |
+| Doubled name spelled two ways | A name such as Lapu-Lapu written `LAPU LAPU` or `LAPULAPU` |
+| STA. or STO. for Santa, Santo | The saint's title is abbreviated |
+| Roman numeral as digits | `II` written as `2` |
+| City short form (QC, GENSAN) | A common short form replaces the city name |
+| No damage added | The address as composed, with formatting variation only |
+""")
+)
+
+cells.append(
     md(f"""
 ### 7.5 Where R1's few wrong towns come from
 
@@ -706,9 +828,10 @@ was left out, so a barangay or ZIP code had to stand in for it, or the ZIP code 
 another town. Table 4 gives the same errors by the evidence R1 recorded. Fills based on a written
 town are wrong {k(1000 * named["wrong"] / named["filled"])} times per 1,000; fills based on a ZIP
 code alone are wrong {k(1000 * zip_only["wrong"] / zip_only["filled"])} times per 1,000
-({zip_only["wrong"]} of {zip_only["filled"]}). That second rate mostly restates an input: the
-generator gives 1.3% of the ZIP codes it writes to another town, the share measured on
-PhilHealth's entries, so ZIP-only fills can be no more accurate than the ZIP codes they rest on.
+({zip_only["wrong"]} of {zip_only["filled"]}). This second rate largely reflects the test data:
+the generator gives 1.3% of the ZIP codes it writes to another town on purpose, the share
+measured on PhilHealth's entries, so fills based only on a ZIP code cannot be more accurate than
+the ZIP codes themselves.
 """)
 )
 
@@ -766,22 +889,32 @@ cells.append(
 
 The synthetic results depend on how well the generator imitates real typing, so the decisive test
 is on real addresses checked by hand. Gold set 1 holds 200 Overture business addresses, sealed
-before labeling with the answers of release 1.0. Figure 8 compares R1 with the rivals on the same
-addresses: R1 wrote {g1.wrong} wrong towns among the {g1.filled} it filled, the learned model
+before labeling with the answers of the resolver as it stood just before release 1.0.0
+(Section 6.6). Figure 8 compares R1 with the four
+rival methods that were run on the same addresses: R1 wrote {g1.wrong} wrong towns among the {g1.filled} it filled, the learned model
 {m1_gold["wrong"]} among {m1_gold["filled"]}, fuzzy matching {gold_rivals["B1 fuzzy"]["wrong"]}
 among {gold_rivals["B1 fuzzy"]["filled"]}, the psgc parser {gold_rivals["B2 psgc"]["wrong"]} among
 {gold_rivals["B2 psgc"]["filled"]} and corrected exact matching {gold_rivals["B0'"]["wrong"]} among
-{gold_rivals["B0'"]["filled"]}. These are unweighted counts. Weighted back to the whole Overture
-source, R1's rate is {pct(g1.weighted_wrong)}, because most of the source consists of entries R1
-handles well; the stratified estimate is {pct(g1.median)} with a 95% interval of
-{pct(g1.low)} to {pct(g1.high)}.
+{gold_rivals["B0'"]["filled"]}. These are unweighted counts, about {k(1000 * g1.wrong / g1.filled)}
+wrong towns per 1,000 for R1. Adjusted to the make-up of the whole Overture source (Section 6.6),
+R1's error rate is {pct(g1.weighted_wrong)}, and the stratified estimate is {pct(g1.median)} with
+a 95% interval of {pct(g1.low)} to {pct(g1.high)}.
 
 Gold set 2 holds 400 further addresses, sealed against release 1.1.0. R1 wrote {g2.wrong} wrong
 towns among {g2.filled} filled, a weighted rate of {pct(g2.weighted_wrong)} and a stratified
-estimate of {pct(g2.median)} (95% interval {pct(g2.low)} to {pct(g2.high)}). The probability that
-the true rate exceeds 2% is {g2.above_target:.2f}. The 2% target is therefore neither met nor
-refuted on real data: the sample is too small to decide. Most real business lines leave the town
-out, so R1 fills only {pct(g2.weighted_recall, 0)} of their towns and sends many others to review.
+estimate of {pct(g2.median)} (95% interval {pct(g2.low)} to {pct(g2.high)}). The chance that R1's
+true error rate on such addresses is above the 2% target is about {g2.above_target:.0%}. The target
+is therefore neither met nor refuted on real data: the sample is too small to decide. Rival
+methods were not run on gold set 2.
+
+Coverage on real addresses is low. Overture records each business's town in a separate locality
+field (Figure 2), but the typed street line that R1 reads leaves the town out in most entries.
+Weighted to the source, R1 fills the correct town for {pct(g2.weighted_recall, 0)} of the
+addresses whose town is known; the rest stay blank or go to review. The unweighted share is far
+higher ({g2.filled} of {g2.known} checked addresses were filled) only because the sample
+deliberately over-represents addresses that R1 fills. An organization that holds a separate town
+field should therefore resolve the street line and the town field together, as notebook
+`notebooks/01_check_your_dataset.ipynb` measures for a given file.
 """)
 )
 
@@ -797,11 +930,12 @@ show(story.gold_comparison(methods, [c["wrong"] for c in counts], [c["filled"] f
 
 cells.append(
     md("""
-**Figure 8.** Wrong towns as a share of towns filled, on the 200 hand-checked addresses of gold
-set 1, with 95% Wilson intervals. *How to read it:* each dot is a method, its bar the plausible
-range, and the label gives the count; the dashed line is the 2% target. *Finding:* R1's error
-rate is about half the learned model's and a fifth or less of the other methods', but its
-interval overlaps the learned model's and still reaches above 2%.
+**Figure 8.** Wrong towns per 1,000 towns filled, on the 200 hand-checked addresses of gold set
+1, with 95% Wilson intervals (unweighted). *How to read it:* each dot is a method, its bar the
+plausible range, and the label gives the rate per 1,000 and the count; the dashed line is the
+target of 20 per 1,000. Weighted to the source, R1's rate is 5 per 1,000 (Section 7.6). *Finding:* R1's error
+rate is about half the learned model's and a quarter or less of the other methods', but its
+interval overlaps the learned model's and still reaches above the target of 20 per 1,000.
 """)
 )
 
@@ -812,9 +946,14 @@ cells.append(
 R1 has a *strict ZIP* setting that refuses to fill a town from a ZIP code alone. It trades wrong
 towns for blanks, so whether it helps depends on how often a source's ZIP codes are wrong.
 Figure 9 measures that trade on 20,000 synthetic addresses at seven rates of wrong ZIP codes,
-priced with the cost model of Section 4.5. When ZIP codes are reliable, the setting adds about
-{zero_cost} to the cost per 20,000 addresses, because it blanks towns that were right. It begins
-to pay between 3% and 5% wrong ZIP codes. PhilHealth's entries carry another town's ZIP 1.3% of
+priced with the cost model of Section 4.5. The setting blanks only the ZIP-only fills that have
+no written province, town, Metro Manila or rare barangay behind them, about 69 per 20,000
+addresses. Up to 3% wrong ZIP codes, the setting removes no wrong town (there are
+{sweep[2]["wrong towns, off"]} with or without it at 3%), so it only adds blanks and raises the
+cost by about {zero_cost}. From 5% on it removes wrong towns
+({sweep[3]["wrong towns, off"]} without it, {sweep[3]["wrong towns, on"]} with it) and begins to
+save. The setting therefore saves money only when more than 3% to 5% of a source's ZIP codes are
+wrong. PhilHealth's entries carry another town's ZIP 1.3% of
 the time, so the setting stays off by default, and an organization should turn it on only for a
 source whose ZIP codes it knows to be poor.
 """)
@@ -851,8 +990,8 @@ many towns.
 region exceeds {k(1000 * worst_region["wrong"] / worst_region["filled"])} wrong towns per 1,000
 ({worst_region["region"]}, {worst_region["wrong"]} of {worst_region["filled"]:,}), but with
 at most five errors in any region such a comparison has little power, so it shows only that no region
-stands out strongly. An earlier version of this comparison (technical report 02) counted correct
-guesses as wrong fills; the counts here use wrong fills only.
+stands out strongly. An earlier version of this comparison (`reports/02_resolver_r1.ipynb`)
+counted correct guesses as wrong fills; the counts here use wrong fills only.
 
 **Labels.** The synthetic labels and the resolver were written by the same author, so their blind
 spots may coincide. The blind human review (Section 4.2) and the hand-checked gold sets are the
@@ -874,7 +1013,7 @@ addresses of development seed 2, where the learned model is closest to R1.
 | Learned model (M1) | {k(1000 * m1_syn["realistic"]["False-fill rate"]["rate"])} | {pct(m1_syn["realistic"]["Recall"]["rate"], 0)} | {k(1000 * m1_syn["adversarial"]["False-fill rate"]["rate"])} | {pct(m1_syn["adversarial"]["Recall"]["rate"], 0)} |
 | Fuzzy match (B1) | {k(1000 * syn["realistic"]["B1 fuzzy"]["False-fill rate"]["rate"])} | {pct(syn["realistic"]["B1 fuzzy"]["Recall"]["rate"], 0)} | {k(1000 * syn["adversarial"]["B1 fuzzy"]["False-fill rate"]["rate"])} | {pct(syn["adversarial"]["B1 fuzzy"]["Recall"]["rate"], 0)} |
 | Exact match, corrected (B0′) | {k(1000 * syn["realistic"]["B0'"]["False-fill rate"]["rate"])} | {pct(syn["realistic"]["B0'"]["Recall"]["rate"], 0)} | {k(1000 * syn["adversarial"]["B0'"]["False-fill rate"]["rate"])} | {pct(syn["adversarial"]["B0'"]["Recall"]["rate"], 0)} |
-| psgc parser (B2), first 2,000 | {k(1000 * syn["realistic"]["B2 psgc"]["False-fill rate"]["rate"])} | {pct(syn["realistic"]["B2 psgc"]["Recall"]["rate"], 0)} | {k(1000 * syn["adversarial"]["B2 psgc"]["False-fill rate"]["rate"])} | {pct(syn["adversarial"]["B2 psgc"]["Recall"]["rate"], 0)} |
+| psgc parser (B2), first 2,000 addresses | {k(1000 * syn["realistic"]["B2 psgc"]["False-fill rate"]["rate"])} | {pct(syn["realistic"]["B2 psgc"]["Recall"]["rate"], 0)} | {k(1000 * syn["adversarial"]["B2 psgc"]["False-fill rate"]["rate"])} | {pct(syn["adversarial"]["B2 psgc"]["Recall"]["rate"], 0)} |
 
 On synthetic data the learned model writes fewer wrong towns in the realistic suite but covers
 about ten points fewer of them; on real addresses (Figure 8) it writes more wrong towns than R1.
@@ -884,18 +1023,19 @@ not share; this is why the rules remain the default.
 )
 
 cells.append(
-    md("""
+    md(f"""
 ## 9 Discussion
 
 ### 9.1 Answer to the problem statement
 
 The problem asked whether a resolver can fill the barangay and town of a free-text Philippine
 address automatically, at a known and low error rate, and leave a field blank when the text does
-not settle it. On synthetic addresses the answer is yes: R1 writes about one wrong town per 1,000
+not settle it. On synthetic addresses the answer is yes: R1 writes one to two wrong towns per 1,000
 filled, guesses on fewer than 0.5% of ambiguous addresses and fills 85% to 91% of the towns the
-text settles, on all three suites. On real addresses the answer is a qualified yes: R1 writes
-fewer wrong towns than every rival tested, but 600 hand-checked addresses are not enough to show
-that its error rate stays under 2%.
+text settles, on all three suites. On real addresses the answer is not yet established. R1
+writes fewer wrong towns than every rival tested on gold set 1, but 600 hand-checked addresses
+are not enough to show that its error rate stays under 2%, and on real business lines, which
+usually omit the town, it fills only about {pct(g2.weighted_recall, 0)} of towns.
 
 ### 9.2 Implications for organizations
 
@@ -905,7 +1045,7 @@ rest on a ZIP code alone when the source's ZIP codes are doubtful, and every bla
 says the town was not written. Table 4 gives the expected error of each kind of fill, so the
 review effort can follow the risk. Before relying on R1 for a new source, the organization should
 check a random sample of 50 of its own fills by hand; the dataset notebook in this repository
-draws and scores that sample.
+(`notebooks/01_check_your_dataset.ipynb`) draws and scores that sample.
 
 ### 9.3 Implications beyond this project
 
@@ -923,8 +1063,9 @@ method, not train it, unless real labels confirm the transfer.
 - **The synthetic generator.** Its rates were measured on real entries where possible and listed
   as assumptions elsewhere (docs/NUMBERS.md). Real business lines leave the town out more often
   than the generator does, which lowers real coverage.
-- **One labeler.** The gold sets were labeled by one person, checked against a blind model rater
-  and against PSGC; a second human labeler would strengthen them.
+- **One labeler.** The gold sets were labeled by one person, the author, and compared with a
+  language-model rater that labeled the same addresses blind (Section 6.6) and with PSGC. A
+  second human labeler would strengthen them.
 - **Kinds of address.** The real sources are institutional and business addresses. Customer
   addresses are probably messier.
 
@@ -944,9 +1085,10 @@ cells.append(
 
 A rule-based resolver that fills a PSGC code only when one place explains the text can code
 Philippine addresses with one to two wrong towns per 1,000 filled on synthetic data, about 90 to
-200 times fewer than exact matching, while filling most towns the text settles. On real business
-addresses it makes fewer errors than four alternative methods, including a learned model, but the
-real samples are still too small to confirm the 2% target. Most errors of simple matching come
+200 times fewer than exact matching, while filling 85% to 91% of the towns the text settles. On
+real business addresses it made fewer errors than the four alternative methods tested there,
+including a learned model, but it filled few of their towns because the typed lines usually omit
+them, and the real samples are still too small to confirm the 2% target. Most errors of simple matching come
 from one confusion, a province read as a town, and most of R1's remaining errors come from
 addresses that omit the town or carry another town's ZIP code. Filling only what the text settles,
 and saying why, is a workable design for address coding where a wrong answer costs more than a
@@ -958,9 +1100,11 @@ cells.append(
     md("""
 ## 11 Recommendations and future work
 
-1. **Label more real addresses** in the strata where R1 fills, until the interval around its real
-   error rate lies wholly above or below the 2% target. This is the one open question that
-   decides whether R1 may run unattended on real data.
+1. **Label a third, separately sealed set of real addresses** in the strata where R1 fills, until
+   the interval around its real error rate lies wholly above or below the 2% target. Rules
+   adopted after gold set 2 was scored cannot be confirmed on gold set 2, so a fresh set is also
+   needed to test them. This is the open question that decides whether R1 may run unattended on
+   real data.
 2. **Handle moved barangays.** Read the PSGC's record of transferred barangays, so that an address
    written with the old town still resolves correctly.
 3. **Extend value checking to barangays and provinces.** The package already checks a typed town
@@ -987,6 +1131,24 @@ Regenerating the inputs needs the real sources, which the project's commands dow
 by checksum, and the release command `make release`. Settings, seeds and every threshold are
 listed with their sources in `docs/NUMBERS.md`. The figures are written to `figures/` as PNG
 files and as interactive HTML files.
+""")
+)
+
+cells.append(
+    md("""
+## Data availability and ethics
+
+The synthetic benchmark, the hashed gold-set labels and every aggregate behind this report are
+in the repository. The real addresses are not: they are downloaded from their publishers by the
+project's commands, checked by checksum, and kept on the analyst's computer, because they are
+licensed for use rather than redistribution and some contain personal details typed into the
+address field. Phone numbers, email addresses, links and personal names were removed at
+extraction and never stored. The gold-set labels are published keyed by a one-way hash of each
+place's identifier, with no address text, so others can rebuild the items from the same Overture
+release. No customer or company data was used at any stage. The author labeled the gold sets and
+also wrote the resolver; Section 9.4 discusses this conflict and the checks against it. Anyone
+who applies the resolver to customer addresses needs the authority to process them under the
+Philippine Data Privacy Act of 2012 (Republic Act No. 10173).
 """)
 )
 
@@ -1027,11 +1189,21 @@ of Statistics, 29*(5), 1189–1232. https://doi.org/10.1214/aos/1013203451
 Geifman, Y., & El-Yaniv, R. (2017). Selective classification for deep neural networks. In
 *Advances in Neural Information Processing Systems 30* (pp. 4878–4887). Curran Associates.
 
+Gigerenzer, G., & Hoffrage, U. (1995). How to improve Bayesian reasoning without instruction:
+Frequency formats. *Psychological Review, 102*(4), 684–704. https://doi.org/10.1037/0033-295X.102.4.684
+
+Olbricht, R. (2026). *Overpass API* [Computer software]. https://overpass-api.de
+
 OpenStreetMap contributors. (2026). *OpenStreetMap* [Data set, extract of 18 December 2026].
 https://www.openstreetmap.org
 
 Overture Maps Foundation. (2026). *Overture Maps places* (Release 2026-12-16.0) [Data set].
 https://overturemaps.org
+
+Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M.,
+Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M.,
+Perrot, M., & Duchesnay, É. (2011). Scikit-learn: Machine learning in Python. *Journal of Machine
+Learning Research, 12*, 2825–2830.
 
 Philippine Health Insurance Corporation. (2026). *Accredited health care institutions* [Data
 set, lists of 30 September and 30 November 2026].
@@ -1047,9 +1219,9 @@ Wilson, E. B. (1927). Probable inference, the law of succession, and statistical
 *Journal of the American Statistical Association, 22*(158), 209–212.
 https://doi.org/10.1080/01621459.1927.10502953
 
-Yassine, M., Beauchemin, D., Laviolette, F., & Lamontagne, L. (2020). Leveraging subword
+Yassine, M., Beauchemin, D., Laviolette, F., & Lamontagne, L. (2021). Leveraging subword
 embeddings for multinational address parsing. In *2020 6th IEEE Congress on Information Science
-and Technology (CiSt)*. IEEE. https://arxiv.org/abs/2006.16152
+and Technology (CiSt)*. IEEE. https://doi.org/10.48550/arXiv.2006.16152
 """)
 )
 

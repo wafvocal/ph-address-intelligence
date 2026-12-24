@@ -592,7 +592,7 @@
        "lucky_guess": 2,
        "abstain_cases": 1501,
        "guessed": 2,
-       "noise": "No added noise",
+       "noise": "No damage added",
        "alone_fill_cases": 33617,
        "alone_fill_hits": 30606
       },
@@ -822,11 +822,11 @@
       }
      ],
      "wrong_noise_sets": [
-      "No added noise",
-      "No added noise",
-      "No added noise",
-      "No added noise",
-      "No added noise",
+      "No damage added",
+      "No damage added",
+      "No damage added",
+      "No damage added",
+      "No damage added",
       "Province left out",
       "Province left out",
       "Province left out|ZIP of another town",

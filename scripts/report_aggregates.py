@@ -31,9 +31,9 @@ INFO = ["case_id", "truth_city_code", "truth_province", "truth_region", "profile
 PRED = ["case_id", "pred_city_code", "pred_barangay_code", "pred_province"]
 FILLED = ("right", "wrong", "lucky_guess")
 
-# The generator's noise operators, in plain words for the report's figures
+# The generator's noise operators (kinds of damage), in plain words for the report's figures
 NOISE = {
-    "none": "No added noise",
+    "none": "No damage added",
     "typo_barangay": "Typo in the barangay",
     "saint_abbreviation": "STA. or STO. for Santa, Santo",
     "drop_province": "Province left out",
