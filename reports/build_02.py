@@ -23,13 +23,13 @@ import pandas as pd
 from ph_address.synth.config import SynthConfig
 
 sys.path.insert(0, "reports")
-from report02_data import (  # noqa: E402
+from report02_data import (
     MANIFEST,
     M,
-    either_coverage,
     by_noise,
     by_profile,
     by_region,
+    either_coverage,
     evidence,
     town_metric,
     wrong_by_region,
@@ -51,7 +51,7 @@ def barangay_span(metric: str, digits: int = 1) -> str:
     return f"{values.min():.{digits}%} to {values.max():.{digits}%}"
 
 
-def flagged(table, key):  # noqa: ANN001, ANN201
+def flagged(table, key):
     low = table[table["differs"] & (table["rate"] < table["rest"])].sort_values("rate")
     return (
         ", ".join(f"{r[key]} ({r['rate']:.0%} against {r['rest']:.0%})" for _, r in low.iterrows())
@@ -101,7 +101,8 @@ def gold_text() -> str:
     spec = importlib.util.spec_from_file_location(
         "score_gold", Path(__file__).resolve().parents[1] / "scripts" / "score_gold.py"
     )
-    assert spec and spec.loader
+    assert spec
+    assert spec.loader
     scorer = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(scorer)
     _, median, high, _ = scorer.posterior(filled)

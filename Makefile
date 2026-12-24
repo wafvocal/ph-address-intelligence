@@ -5,12 +5,12 @@ install:        ## create the virtual env with dev tools
 	uv run pre-commit install
 
 lint:
-	uv run ruff check src tests
-	uv run ruff format --check src tests
+	uv run ruff check src tests notebooks reports scripts
+	uv run ruff format --check src tests notebooks reports scripts
 
 format:
-	uv run ruff check --fix src tests
-	uv run ruff format src tests
+	uv run ruff check --fix src tests notebooks reports scripts
+	uv run ruff format src tests notebooks reports scripts
 
 typecheck:
 	uv run mypy
