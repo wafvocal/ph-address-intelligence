@@ -5,43 +5,43 @@
     "suites": 3,
     "generator_version": "16",
     "oracle_version": "7",
-    "git_commit": "a53848125c730f25cedebd5152d0b833e5e300e2"
+    "git_commit": "ca38cd278acf59f8bec1c210624e5cfffcf301ea"
   },
   "pairs": [
     {
       "verdict": "correct",
       "basis": "address-backed",
-      "rows": 7648,
-      "accuracy": 0.9928085774058577,
-      "low": 0.9897734602289532,
-      "high": 0.9949475056144448,
+      "rows": 7643,
+      "accuracy": 0.9930655501766322,
+      "low": 0.9900739199600515,
+      "high": 0.9951599380583804,
       "cleared": true
     },
     {
       "verdict": "fill",
       "basis": "address-backed",
-      "rows": 5493,
-      "accuracy": 0.9983615510649918,
-      "low": 0.9961599024861352,
-      "high": 0.9993018100319198,
+      "rows": 5492,
+      "accuracy": 0.9983612527312454,
+      "low": 0.9961592043512635,
+      "high": 0.9993016828676167,
       "cleared": true
     },
     {
       "verdict": "keep",
       "basis": "address-backed",
-      "rows": 29350,
-      "accuracy": 0.9999318568994889,
-      "low": 0.99963952933772,
-      "high": 0.9999871213341762,
+      "rows": 29340,
+      "accuracy": 0.9999318336741649,
+      "low": 0.999639406508136,
+      "high": 0.999987116944681,
       "cleared": true
     },
     {
       "verdict": "keep",
       "basis": "not contradicted",
-      "rows": 7969,
-      "accuracy": 0.8564437194127243,
-      "low": 0.8457697466601424,
-      "high": 0.8664955748895469,
+      "rows": 7980,
+      "accuracy": 0.8566416040100251,
+      "low": 0.8459809661224468,
+      "high": 0.8666806365284213,
       "cleared": false
     },
     {
