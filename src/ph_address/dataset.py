@@ -1,5 +1,5 @@
 """Check a whole address file: what is in it, what R1 makes of it, which settings suit it, and
-what to do next. Used by `notebooks/check_your_dataset.ipynb`. Everything runs locally.
+what to do next. Used by `notebooks/01_check_your_dataset.ipynb`. Everything runs locally.
 
     >>> from ph_address import dataset
     >>> table, notes = dataset.preview("my_addresses.xlsx")

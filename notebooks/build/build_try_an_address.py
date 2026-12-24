@@ -1,6 +1,6 @@
-"""Build and run notebooks/try_an_address.ipynb.
+"""Build and run notebooks/02_try_an_address.ipynb.
 
-uv run python notebooks/build_try_an_address.py
+uv run python notebooks/build/build_try_an_address.py
 """
 
 from __future__ import annotations
@@ -10,8 +10,8 @@ from pathlib import Path
 import nbformat as nbf
 from nbclient import NotebookClient
 
-HERE = Path(__file__).resolve().parent
-OUT = HERE / "try_an_address.ipynb"
+HERE = Path(__file__).resolve().parent.parent  # notebooks/
+OUT = HERE / "02_try_an_address.ipynb"
 
 
 def md(text: str) -> nbf.NotebookNode:
@@ -28,11 +28,12 @@ cells = [
 
 Type a Philippine address and see how R1 reads it: each part, what it resolves to in PSGC
 (the official list of regions, provinces, towns and barangays), its PSGC code, and how it was
-settled. Run the cells from the top. Everything runs on this machine; nothing is sent anywhere.
+settled. Run the cells from the top. On your own computer nothing is sent anywhere; in Colab
+it runs on Google's servers.
 
-[Open in Colab](https://colab.research.google.com/github/wafvocal/ph-address-intelligence/blob/main/notebooks/try_an_address.ipynb)
+[Open in Colab](https://colab.research.google.com/github/wafvocal/ph-address-intelligence/blob/main/notebooks/02_try_an_address.ipynb)
 to try it without installing anything. To check a whole file of addresses, use
-[check_your_dataset.ipynb](check_your_dataset.ipynb).
+[01_check_your_dataset.ipynb](01_check_your_dataset.ipynb).
 """),
     code("""
 import sys
@@ -101,8 +102,8 @@ known answers.
     code("""
 from ph_address.explain import SWITCHES, compare_switches, switch_effects, zip_break_even
 
-CAUTIOUS = True      # default True
-STRICT_ZIP = False   # default False
+CAUTIOUS = True  # default True
+STRICT_ZIP = False  # default False
 
 for name, what in SWITCHES.items():
     print(f"{name}: {what}\\n")

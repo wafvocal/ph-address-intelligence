@@ -1,11 +1,11 @@
-"""Write notebooks/sample_addresses.csv: a synthetic address export for check_your_dataset.ipynb.
+"""Write notebooks/sample_addresses.csv, a synthetic address export for notebook 01.
 
 Every row is made by the generator (seed 11, realistic suite); none is a real address. It is
 laid out like a typical system export: in 60% of rows the address column stops before the town,
 which sits in a separate town column filled by (simulated) staff, errors included. Seed 11 is
 used only for this demo file, never to measure anything.
 
-    uv run python notebooks/make_sample_file.py
+    uv run python notebooks/build/make_sample_file.py
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import pandas as pd
 
 from ph_address.synth.generator import generate
 
-OUT = Path(__file__).resolve().parent / "sample_addresses.csv"
+OUT = Path(__file__).resolve().parent.parent / "sample_addresses.csv"
 SEED, N, SPLIT = 11, 1500, 0.6
 DROP = {"town", "province", "country", "zip"}
 

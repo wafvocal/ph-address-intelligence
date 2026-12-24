@@ -3,7 +3,7 @@
     >>> from ph_address.explain import look_up
     >>> look_up("Purok 2, Brgy. Cristo Rey, Capas, Tarlac 2315")
 
-Used by `notebooks/try_an_address.ipynb`. Everything runs locally; nothing is sent anywhere.
+Used by `notebooks/02_try_an_address.ipynb`. Everything runs locally; nothing is sent anywhere.
 """
 
 from __future__ import annotations

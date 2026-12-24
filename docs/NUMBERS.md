@@ -335,7 +335,7 @@ They are judgment calls, not tuned; each is a named constant in `dataset.py`.
 | Spot-check size | 50 filled rows, simple random sample | `SPOT_CHECK` | policy | 0 wrong of 50 gives a Wilson upper bound of 7.1%; showing 98% precision takes about 190 with none wrong. |
 | Notice threshold | 1% of rows (0.1% for personal data) | `NOTICE` | assumption | A problem enters the advice once it touches this share. |
 | Comparison sample | 5,000 rows | `COMPARE_ROWS` | assumption | Settings and joins are compared on a random sample this large; R1 reads about 300 rows a second. |
-| Sample file | 1,500 rows, seed 11, realistic suite | `notebooks/make_sample_file.py` | record | Synthetic only; 60% of rows keep the town in a separate, simulated hand-filled column. Seed 11 is used for nothing else. |
+| Sample file | 1,500 rows, seed 11, realistic suite | `notebooks/build/make_sample_file.py` | record | Synthetic only; 60% of rows keep the town in a separate, simulated hand-filled column. Seed 11 is used for nothing else. |
 
 OSM figures: © OpenStreetMap contributors (ODbL). Overture figures: Overture Maps Foundation,
 overturemaps.org.

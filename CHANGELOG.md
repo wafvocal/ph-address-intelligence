@@ -8,10 +8,10 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 - Gold kit 2: 400 hand-labeled items sealed against v1.1.0 (`benchmarks/gold_set_2`,
   `scripts/score_gold.py 2`). R1: 5 of 346 wrong, 1.4% weighted, 95% upper bound 3.5%; gate 2
   still not shown.
-- A switch panel in `notebooks/try_an_address.ipynb`: what each setting changes for your
+- A switch panel in `notebooks/02_try_an_address.ipynb`: what each setting changes for your
   addresses (`explain.compare_switches`) and what it did on seed 3, with the break-even share
   of wrong ZIPs (`scripts/measure_switches.py`, `data/switch_effects.json`).
-- `notebooks/check_your_dataset.ipynb` and `ph_address.dataset`: check a whole file. Guesses
+- `notebooks/01_check_your_dataset.ipynb` and `ph_address.dataset`: check a whole file. Guesses
   the address, town, province and ZIP columns; profiles what the rows write; runs R1 and says
   why rows have no town; measures each setting and each extra column on the user's rows; checks
   ZIPs against written towns; gives advice; exports results, a review list (most repeated texts
@@ -21,6 +21,11 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
   Excel sheet; an old `.xls` is refused with advice.
 
 ### Changed
+- The user notebooks are numbered and listed first: `notebooks/01_check_your_dataset.ipynb`
+  and `notebooks/02_try_an_address.ipynb`; their builders moved to `notebooks/build/`. The README
+  opens with a Start here table linking both, with Colab buttons.
+- Report 02's region chart no longer says no group differs when one differs for the better,
+  and ranking labels start past the dashed reference line instead of under it.
 - Rules from the project owner's observations (no company data used): a poblacion no longer
   backs a town whose name is also a common barangay's; when two towns are written a barangay
   decides, otherwise no town; a province cut short at the end is read; the reverse reading

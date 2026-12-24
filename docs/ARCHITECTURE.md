@@ -9,8 +9,9 @@ raw file ─► ingest ─► extract_extras ─► normalize ─► parse ─�
                         address          glued words  street    reason codes                              run report
 ```
 
-Each stage hands its output to the next through a fixed schema. These are planned as pandera
-schemas in `contracts.py`:
+Each stage hands its output to the next as a table with fixed columns. The zones below are the
+design; the one enforced in code today is the predictions table handed to the evaluation
+(`ph_address.eval.contracts`, checked before any scoring):
 
 | Zone | Contents | Rule |
 |---|---|---|
@@ -19,8 +20,9 @@ schemas in `contracts.py`:
 | resolved | PSGC codes and names, `evidence`, `rule_id`, `confidence`, versions | one row per `record_id` per `run_id` |
 | exceptions | rows routed to people: conflicts, unsettled, master gaps | with a reason code |
 
-Every output row will carry `run_id`, `code_version` (the git SHA), `psgc_edition` and
-`reference_versions`. With those, any value can be traced back to the code and data behind it.
+Every predictions file carries its provenance (package version, a hash of the cases it read,
+the generator and oracle versions) inside the Parquet metadata and in a readable
+`*.provenance.json` beside it. Per-row run IDs and the git SHA are not written yet.
 
 ## Module map
 
@@ -39,8 +41,8 @@ Every output row will carry `run_id`, `code_version` (the git SHA), `psgc_editio
 | `ph_address.triage` | done (town) | route each record by its town verdict: ready, not verified (rests on the typist alone), needs checking, missing; a review queue grouped by unique address; a verdict counts as ready only if a reference audit (`src/ph_address/data/verdict_audit.json`, `make audit-verdicts`) clears it at the adoption bar; routing by the worst of several fields waits for barangay and province checking |
 | `ph_address.api` | done | a small JSON API over resolve and check (`ph-address serve`, Dockerfile) |
 | `ph_address.io` | done (run report planned) | readers (csv/tsv/txt/xlsx with a chosen sheet/parquet/json/jsonl, cp1252), a quarantine file, content-hash record IDs |
-| `ph_address.explain` | done | one address as a table, and the two settings compared (`notebooks/try_an_address.ipynb`) |
-| `ph_address.dataset` | done | a whole file checked: column guessing, a profile of what it writes, R1's outcomes and why rows have no town, each setting and extra column measured on the user's rows, advice, exports and a hand spot-check (`notebooks/check_your_dataset.ipynb`) |
+| `ph_address.explain` | done | one address as a table, and the two settings compared (`notebooks/02_try_an_address.ipynb`) |
+| `ph_address.dataset` | done | a whole file checked: column guessing, a profile of what it writes, R1's outcomes and why rows have no town, each setting and extra column measured on the user's rows, advice, exports and a hand spot-check (`notebooks/01_check_your_dataset.ipynb`) |
 | `ph_address.sources` | done | real public sets: PhilHealth lists, OpenStreetMap, Overture places, each with a checksummed manifest (see [DATA_SOURCES.md](DATA_SOURCES.md)) |
 
 ## Engineering choices
@@ -55,5 +57,5 @@ Everything runs on one machine for now, because a few hundred thousand rows fit 
 pandas or DuckDB. A distributed engine would only be added behind an adapter, and only after a
 benchmark shows it's needed.
 
-Geocoders sit behind an interface that also has a cached, offline backend, so the tests never
-call the network.
+There is no geocoder: R1 returns PSGC codes, not coordinates, and the tests never call the
+network.

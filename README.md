@@ -21,6 +21,18 @@ evidence: named (the town as written, in the written province)        expectatio
 > 600 real addresses can't yet show the 2% target is met: on a second, sealed set of 400, R1 got
 > 5 of 346 wrong (1.4% weighted; 95% upper bound 3.5%).
 
+## Start here
+
+| Notebook | What it does | Open |
+|---|---|---|
+| [**01 · Check your dataset**](notebooks/01_check_your_dataset.ipynb) | Give it a CSV, Excel, Parquet, JSON or text file and pick the address column. It profiles the file, runs R1, measures what each setting and extra column would change on your rows, says what to do next, and exports results, a review list and a sample to check by hand. Starts on a synthetic sample, so it runs as is. | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wafvocal/ph-address-intelligence/blob/main/notebooks/01_check_your_dataset.ipynb) |
+| [**02 · Try an address**](notebooks/02_try_an_address.ipynb) | Type one address and get each part, its PSGC code and how it was settled, then compare R1's two settings. | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wafvocal/ph-address-intelligence/blob/main/notebooks/02_try_an_address.ipynb) |
+
+The evidence behind the numbers is in two technical reports:
+[01 · baseline benchmark](reports/01_baseline_benchmark.ipynb) and
+[02 · resolver R1](reports/02_resolver_r1.ipynb). The full write-up is
+[docs/WRITEUP.md](docs/WRITEUP.md).
+
 ## Who this is for
 
 Data teams at banks, internet providers, insurers, online sellers and public programs hold
@@ -106,15 +118,8 @@ each other (85%, κ 0.62).
 
 ## Quick start
 
-To try single addresses, open [`notebooks/try_an_address.ipynb`](notebooks/try_an_address.ipynb)
-(after `uv sync`), or [open it in Colab](https://colab.research.google.com/github/wafvocal/ph-address-intelligence/blob/main/notebooks/try_an_address.ipynb):
-type an address and get each part, its PSGC code and how it was settled, then compare R1's two
-settings. To check a whole file, open
-[`notebooks/check_your_dataset.ipynb`](notebooks/check_your_dataset.ipynb): give it a CSV,
-Excel, Parquet, JSON or text file and pick the address column, and it profiles what the file
-writes, runs R1, measures what each setting and each extra column would change on your rows,
-suggests what to do next, and exports the results, a review list and a random sample to check
-by hand. It starts on a synthetic sample file, so it runs as is.
+The two notebooks in [Start here](#start-here) need only `uv sync` locally, or nothing in
+Colab. From the command line:
 
 ```bash
 git clone https://github.com/wafvocal/ph-address-intelligence && cd ph-address-intelligence
@@ -166,28 +171,33 @@ Details: [docs/SYNTHETIC_DATA.md](docs/SYNTHETIC_DATA.md).
 ## Repository layout
 
 ```
+notebooks/      START HERE: 01 check your dataset, 02 try an address, a synthetic sample file
+                (build/ holds the scripts that write and run them)
+reports/        technical reports 01 (baseline) and 02 (R1), executed, with their figures
 src/ph_address/
-  reference/    PSGC gazetteer (pinned), ZIP index, homonym index, curated facts (CSV)
-  synth/        sampler → compose → render → noise → oracle → staff simulator
-  eval/         intervals, outcome metrics, tidy aggregations
-  viz/          house chart theme, chart catalog (plotnine, Altair), results tables
-  baselines/    B0 exact match and B0′
-  io.py         reading address files as text, with a quarantine file
+  resolve.py    R1: fills a field only when one place explains the text
+  dataset.py    a whole file checked: profile, outcomes, settings, advice, exports (notebook 01)
+  explain.py    one address as a table, and the settings compared (notebook 02)
+  io.py         reading address files as text (csv, tsv, txt, xlsx, parquet, json), quarantine
   extract.py    contacts, links, notes, landmarks and old addresses out of a cell
   normalize.py  encoding repair, labels, separators
   parse.py      roles read from the end: province, town, barangay, site
-  resolve.py    R1: fills a field only when one place explains the text
   verdicts.py   value checking: a verdict on a typed town against the address
   triage.py     routes each row (ready, not verified, needs checking, missing)
   api.py        a small JSON API over resolve and check (`ph-address serve`)
-  sources/      real public sets: PhilHealth, OpenStreetMap, Overture (manifests only)
   cli.py        ph-address synth | ingest | baseline | resolve | check | serve | evaluate | gate | ...
-scripts/        gate0.py (real versus synthetic), score_real.py (resolvers on real addresses),
-                build_real_sets.py
+  reference/    PSGC gazetteer (pinned), ZIP index, homonym index, curated facts (CSV)
+  synth/        sampler → compose → render → noise → oracle → staff simulator
+  eval/         intervals, outcome metrics, the predictions contract, release gates
+  baselines/    B0 exact match and B0′, fuzzy and psgc-package baselines, M1 learned model
+  viz/          house chart theme, chart catalog (plotnine, Altair), results tables
+  sources/      real public sets: PhilHealth, OpenStreetMap, Overture (manifests only)
+benchmarks/     recorded results: hold-out runs, outside baselines, gold sets 1 and 2 (hashed)
+scripts/        one-off measurements: real-data scoring, gold-set scoring, gates 0 and 3,
+                outside baselines, model training, the settings' effects, PSGC edition diffs
 config/         generator settings (YAML, validated by pydantic)
-reports/        technical reports (notebooks with outputs) and their figures
-docs/           architecture, evaluation protocol, data sources, decisions, reviews
-tests/          unit · property-based (Hypothesis) · integration (CLI)
+docs/           write-up, architecture, evaluation, every number (NUMBERS.md), decisions
+tests/          unit · property-based (Hypothesis) · integration (CLI, API, gates)
 ```
 
 ## Documentation

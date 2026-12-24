@@ -1,4 +1,4 @@
-"""The one-address table behind notebooks/try_an_address.ipynb."""
+"""The one-address table behind notebooks/02_try_an_address.ipynb."""
 
 from __future__ import annotations
 

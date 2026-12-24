@@ -1,6 +1,6 @@
-"""Build and run notebooks/check_your_dataset.ipynb (on the synthetic sample file).
+"""Build and run notebooks/01_check_your_dataset.ipynb (on the synthetic sample file).
 
-uv run python notebooks/build_check_your_dataset.py
+uv run python notebooks/build/build_check_your_dataset.py
 """
 
 from __future__ import annotations
@@ -10,8 +10,8 @@ from pathlib import Path
 import nbformat as nbf
 from nbclient import NotebookClient
 
-HERE = Path(__file__).resolve().parent
-OUT = HERE / "check_your_dataset.ipynb"
+HERE = Path(__file__).resolve().parent.parent  # notebooks/
+OUT = HERE / "01_check_your_dataset.ipynb"
 
 
 def md(text: str) -> nbf.NotebookNode:
@@ -26,17 +26,20 @@ cells = [
     md("""
 # Check your dataset
 
+[Open in Colab](https://colab.research.google.com/github/wafvocal/ph-address-intelligence/blob/main/notebooks/01_check_your_dataset.ipynb)
+
 Point this notebook at a file of Philippine addresses and it tells you what is in it, what R1
 makes of it, which settings suit it, and what to do next. It ends with files to review and a
 small sample to check by hand, which is the only way to learn how often R1 is wrong on *your*
 data.
 
-Everything runs on this machine; nothing is sent anywhere. It starts on
+Run on your own computer, nothing leaves it. In Colab the file is uploaded to Google's servers,
+so use Colab only for files you are allowed to share. It starts on
 `sample_addresses.csv`, 1,500 made-up addresses from the project's generator laid out like a
 typical export (most rows keep the town in a separate column). Replace the path to use your own.
 
 To try one address at a time, or to see what each setting did on 60,000 synthetic addresses
-with known answers, open [try_an_address.ipynb](try_an_address.ipynb).
+with known answers, open [02_try_an_address.ipynb](02_try_an_address.ipynb).
 """),
     code("""
 import sys
@@ -106,8 +109,8 @@ Each distinct text is resolved once, at about 300 rows a second. *Filled* rows h
 single town.
 """),
     code("""
-CAUTIOUS = True      # default True: see step 5
-STRICT_ZIP = False   # default False: see step 5
+CAUTIOUS = True  # default True: see step 5
+STRICT_ZIP = False  # default False: see step 5
 
 results = dataset.run(data, cautious=CAUTIOUS, strict_zip=STRICT_ZIP)
 dataset.outcomes(results)
