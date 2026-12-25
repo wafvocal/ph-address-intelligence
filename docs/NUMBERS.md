@@ -32,7 +32,7 @@ Kinds of number:
 | Town-clustered upper bound | the wider of Wilson and `cluster_bootstrap` over towns (2,000 draws); blank under 20 towns | `eval/intervals.py` `clustered_high` | convention | Recorded beside Wilson in every run. The bootstrap alone undercovers rare events, so the wider of the two is kept; on seed 3 it is at most 0.7 points wider than Wilson for any town rate (false-fill 0.194% vs 0.191%). |
 | Precision on fill cases, either coverage | as defined in `eval/aggregate.py` | `metric_table` | definition | Precision also counts `either` cases, where a blank is accepted; these two split it so filling easy optional values can't raise it. |
 | Minimum towns for a bootstrap | 20 | `eval/intervals.py` `MIN_CLUSTERS` | measured (simulation) | A percentile bootstrap over fewer clusters undercovers (83% at 5, 86% at 10). Groups below it get a Wilson interval and are named "too few to test". |
-| Group comparisons | Bonferroni over the groups compared | `reports/report02_data.py` | convention | Many groups at once; each compared with the rest. |
+| Group comparisons | None tested; regions and address profiles are reported with Wilson intervals | Appendix B (`reports/appendix_b.md`) | convention | With at most five errors per region a test has little power, so the tables describe and do not test. |
 | Exact test limit | 2,000 discordant pairs | `eval/compare.py` `EXACT_LIMIT` | convention | McNemar's test is exact (binomial) up to it, approximate beyond. |
 | Generator-vs-real tolerance | within a factor of 2 | `eval/profile.py` `FACTOR` | policy | Pre-registered before gate 0. |
 | Rare in both | below 1% | `eval/profile.py` `MIN_RATE` | policy | A feature rare in both sets counts as agreeing. |

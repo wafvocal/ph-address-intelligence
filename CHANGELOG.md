@@ -33,6 +33,15 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 - `docs/VISUAL_STYLE.md` rewritten for the Plotly style and its twelve rules.
+- The technical report's prose is now a manuscript (`reports/main_text.md`) rewritten in a
+  journal register after two editorial reviews; `ph_address.viz.manuscript` builds it, and the
+  appendices, into notebooks, refusing any placeholder without a value.
+- Reports 01 and 02 are rebuilt as Appendices A (exact matching) and B (R1 in detail): all three
+  fields, regions, address profiles, every kind of damage, the label review and the gold-set
+  errors, with three new figures. They read committed results only, so they no longer
+  regenerate the hold-out set when run. The plotnine and Altair charts, their modules and the
+  libraries are removed (ADR 0007 supersedes ADR 0006); `make release` now also writes the
+  report aggregates, and CI executes all three reports.
 - The user notebooks are numbered and listed first: `notebooks/01_check_your_dataset.ipynb`
   and `notebooks/02_try_an_address.ipynb`; their builders moved to `notebooks/build/`. The README
   opens with a Start here table linking both, with Colab buttons.

@@ -1,6 +1,6 @@
 # 6. Use plotnine for static charts, Altair for interactive ones, great_tables for tables
 
-- Status: accepted · Date: 2026-12-14
+- Status: superseded by [ADR 0007](0007-plotly-for-report-figures.md) · Date: 2026-12-14
 
 ## Context
 Reports and the README need charts that render on GitHub, look consistent, and carry their own

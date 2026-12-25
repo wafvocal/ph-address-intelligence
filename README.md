@@ -132,7 +132,7 @@ The real sources are downloaded at run time by `ph-address fetch-philhealth` and
 main.ipynb      the technical report (main.html: the same as a web page; figures/: its figures)
 notebooks/      01 check your dataset, 02 try an address, a synthetic sample file
                 (build/ holds the scripts that write and run them)
-reports/        appendix reports 01 (baseline) and 02 (R1), and the report builders
+reports/        appendices A (exact matching) and B (R1 in detail), the manuscripts and builders
 src/ph_address/
   resolve.py    R1: fills a field only when one place explains the text
   dataset.py    a whole file checked: profile, outcomes, settings, advice, exports (notebook 01)

@@ -84,5 +84,7 @@ those colors always carry a direct label.
 | 8 | On real addresses R1 filled the fewest wrong towns | Dots with intervals and counts |
 | 9 | The strict ZIP rule pays only above 3% to 5% wrong ZIPs | Line of the cost difference |
 
-The plotnine and Altair functions in `src/ph_address/viz/charts.py` and `compare_charts.py`
-still draw reports 01 and 02 until those reports are rebuilt in this style.
+Appendices A and B (`reports/01_baseline_benchmark.ipynb`, `reports/02_resolver_r1.ipynb`) add
+three figures in the same style: exact matching's errors by field (A1), its coverage under each
+kind of damage (A2), and each method's errors by field (B1). The decision to use Plotly is
+recorded in [ADR 0007](adr/0007-plotly-for-report-figures.md).

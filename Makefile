@@ -49,7 +49,7 @@ record-baseline: ## re-record benchmarks/b0_dev.json after an intended change (R
 GATE1_SEED ?= 2
 GATE1_N ?= 50000
 GATE1_OUT ?= data/gate1
-gate1:          ## B0, B0' and R1 on GATE1_N cases per suite of GATE1_SEED, into GATE1_OUT (report 02)
+gate1:          ## B0, B0' and R1 on GATE1_N cases per suite of GATE1_SEED, into GATE1_OUT
 	@test -z "$$(git status --porcelain)" || { echo "commit your changes first (untracked files too): gate 1 records the commit"; exit 1; }
 	@for suite in $(SUITES); do \
 	  uv run ph-address synth --n $(GATE1_N) --seed $(GATE1_SEED) $(if $(filter $(HOLDOUT_SEED),$(GATE1_SEED)),--holdout,) --suite $$suite --out $(GATE1_OUT)/$$suite && \
@@ -69,7 +69,7 @@ sweep:          ## B0 on the realistic suite with noise at 0.5x, 1x and 2x
 
 # Release benchmark: the published numbers, on the hold-out seed. Run once per release.
 release:        ## hold-out suites: B0, B0' and R1; records benchmarks/b0_holdout.json and r1_holdout.json
-	@# R1 and B0' first, into data/holdout (report 02). The baselines are recorded under data/
+	@# R1 and B0' first, into data/holdout (read by scripts/report_aggregates.py). The baselines are recorded under data/
 	@# (ignored), so every run in the release sees a clean tree, and moved in at the very end
 	@rm -f data/r1_holdout.next.json data/b0_holdout.next.json
 	@$(MAKE) --no-print-directory gate1 GATE1_SEED=$(HOLDOUT_SEED) GATE1_N=$(RELEASE_N) GATE1_OUT=data/holdout
@@ -86,6 +86,8 @@ release:        ## hold-out suites: B0, B0' and R1; records benchmarks/b0_holdou
 	@# every suite is recorded before the published baselines are replaced, in one step
 	@mv data/b0_holdout.next.json benchmarks/b0_holdout.json
 	@mv data/r1_holdout.next.json benchmarks/r1_holdout.json
+	@# the counts behind the technical report and its appendices, from the same run
+	uv run python scripts/report_aggregates.py
 
 audit-verdicts: ## the reference audit that decides which verdicts triage calls ready
 	uv run python scripts/audit_verdicts.py
