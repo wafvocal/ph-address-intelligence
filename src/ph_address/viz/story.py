@@ -114,8 +114,8 @@ def pipeline() -> Any:
     fig.update_yaxes(visible=False, range=[-0.95, 1.05])
     return pt.frame(
         fig,
-        "Each address passes six steps, and only one of them fills a field",
-        "From a raw address file to PSGC codes. Every step runs on the user's own computer.",
+        "Six steps turn an address into PSGC codes; step five decides each field",
+        "Read left to right. Every step runs on the user's own computer.",
         "Source: the ph_address package, version 1.1.",
         height=360,
         margin={"l": 16, "r": 16, "t": 92, "b": 44},
@@ -223,7 +223,7 @@ def wrong_per_thousand(
     fig.update_yaxes(autorange="reversed", tickfont={"size": pt.TEXT_SIZE, "color": pt.INK})
     return pt.frame(
         fig,
-        "Resolver R1 fills about 1 wrong town in 1,000; exact matching, up to 191",
+        "R1 fills 1 to 2 wrong towns per 1,000; exact matching, up to 191",
         "Wrong towns per 1,000 towns filled, on 50,000 synthetic test addresses per suite",
         "Source: synthetic hold-out set. Shaded: the release target, under 20 per 1,000 (2%).",
         height=330,
@@ -260,7 +260,7 @@ def causes(kinds: Sequence[str], counts: Sequence[int], highlight: str, total: i
     return pt.frame(
         fig,
         f"{max(counts) / total:.0%} of exact matching's wrong towns come from one confusion",
-        f"The {total:,} wrong towns of exact matching, by why the name misled it",
+        f"The {total:,} wrong towns of exact matching, by the kind of name confusion behind each",
         "Source: synthetic hold-out set, realistic suite, 50,000 addresses.",
         height=340,
         margin={"l": 250, "t": 96},
@@ -361,7 +361,7 @@ def tradeoff(points: Sequence[dict[str, Any]]) -> Any:
     )
     return pt.frame(
         fig,
-        "Only Resolver R1 is both safe and useful on every test suite",
+        "Resolver R1 alone meets the error and coverage targets in every suite",
         "One marker per method and test suite (shape). The vertical axis starts at 50%.",
         "Source: synthetic hold-out set, 50,000 addresses per suite.",
         height=470,
@@ -468,7 +468,7 @@ def wrong_by_cause(
     fig.update_yaxes(tickfont={"size": pt.TEXT_SIZE, "color": pt.INK})
     return pt.frame(
         fig,
-        f"{either} of R1's {total} wrong towns lack the town or carry another town's ZIP",
+        f"{either} of R1's {total} wrong towns had no town written or another town's ZIP",
         f"Resolver R1's {total} wrong towns on 50,000 realistic test addresses, by kind of damage",
         "Source: synthetic hold-out set, realistic suite. An address can carry several kinds.",
         height=380,
@@ -542,7 +542,7 @@ def gold_comparison(methods: Sequence[str], wrong: Sequence[int], filled: Sequen
     fig.update_yaxes(tickfont={"size": pt.TEXT_SIZE, "color": pt.INK})
     return pt.frame(
         fig,
-        "On real addresses, R1 filled the fewest wrong towns of five methods",
+        "On real addresses, R1 had the lowest wrong-town share of five methods",
         "Wrong towns per 1,000 filled, 200 hand-checked business addresses, 95% intervals",
         "Source: gold set 1, Overture places (Dec 2026), labeled by the author. Unweighted.",
         height=380,
@@ -566,7 +566,7 @@ def zip_break_even(shares: Sequence[float], off: Sequence[float], on: Sequence[f
         xanchor="right",
         yanchor="bottom",
         yshift=6,
-        text="above zero: the rule costs more than it saves",
+        text="above zero: the rule raises the cost",
         showarrow=False,
         font={"size": pt.SMALL_SIZE, "color": pt.INK_MUTED},
     )
@@ -576,7 +576,7 @@ def zip_break_even(shares: Sequence[float], off: Sequence[float], on: Sequence[f
         xanchor="right",
         yanchor="top",
         yshift=-6,
-        text="below zero: the rule saves",
+        text="below zero: the rule lowers the cost",
         showarrow=False,
         font={"size": pt.SMALL_SIZE, "color": pt.INK_MUTED},
     )
@@ -616,7 +616,7 @@ def zip_break_even(shares: Sequence[float], off: Sequence[float], on: Sequence[f
     )
     return pt.frame(
         fig,
-        "The strict ZIP rule pays only once over 3% to 5% of ZIPs are wrong",
+        "The strict ZIP rule lowers cost once over 3% to 5% of ZIPs are wrong",
         "Change in cost when the rule is on (a wrong town costs 49, a blank costs 1)",
         "Source: 20,000 synthetic addresses per point, realistic suite (development seed 3).",
         height=430,
@@ -690,3 +690,68 @@ def panel_bars(
         height=max(300, 150 + 52 * len(rows)),
         margin={"l": 190, "t": 110},
     )
+
+
+# README figure -------------------------------------------------------------------------------
+
+
+def icon_array(methods: Sequence[str], wrong: Sequence[float], *, focus: str, source: str) -> Any:
+    """One grid of 1,000 squares per method; the squares standing for wrong towns are red.
+
+    `wrong` is wrong towns per 1,000 towns filled. Counts of 1,000 are easier to compare than
+    small percentages (Gigerenzer & Hoffrage, 1995), and the grid shows the difference in size
+    that a bar chart hides when one value is near zero.
+    """
+    from plotly.subplots import make_subplots
+
+    go = _go()
+    cols, rows = 40, 25
+    fig = make_subplots(
+        rows=1,
+        cols=len(methods),
+        horizontal_spacing=0.05,
+        subplot_titles=[
+            f"<b>{m}</b><br>{_count(w)} wrong in 1,000"
+            for m, w in zip(methods, wrong, strict=True)
+        ],
+    )
+    for c, rate in enumerate(wrong, start=1):
+        bad = round(rate)
+        xs = [i % cols for i in range(1000)]
+        ys = [i // cols for i in range(1000)]
+        colors = [pt.ERROR if i < bad else pt.CONTEXT_LIGHT for i in range(1000)]
+        fig.add_trace(
+            go.Scatter(
+                x=xs,
+                y=ys,
+                mode="markers",
+                marker={"symbol": "square", "size": 5.2, "color": colors},
+                hoverinfo="skip",
+                showlegend=False,
+            ),
+            row=1,
+            col=c,
+        )
+        fig.update_xaxes(visible=False, range=[-1, cols], row=1, col=c)
+        fig.update_yaxes(
+            visible=False, range=[rows, -1], scaleanchor=f"x{c if c > 1 else ''}", row=1, col=c
+        )
+    for ann in fig.layout.annotations:
+        is_focus = focus in ann.text
+        ann.update(font={"size": pt.TEXT_SIZE + 1, "color": pt.FOCUS if is_focus else pt.INK})
+    return pt.frame(
+        fig,
+        f"Of every 1,000 towns filled, exact matching gets {_count(wrong[0])} wrong; "
+        f"R1, {_count(wrong[-1])}",
+        "Each square is one town filled; red squares are wrong towns "
+        "(synthetic test, realistic suite)",
+        source,
+        height=330,
+        margin={"l": 16, "r": 16, "t": 128, "b": 44},
+    )
+
+
+def _count(value: float) -> str:
+    """A count per 1,000: whole numbers, and "about 1" for values that round to one."""
+    whole = round(value)
+    return f"about {whole}" if abs(value - whole) >= 0.05 and whole <= 2 else f"{whole:,}"

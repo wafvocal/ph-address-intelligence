@@ -51,4 +51,4 @@ def test_every_figure_builds_with_its_message(numbers) -> None:
     ]
     for fig in figures:
         assert len(title(fig)) > 0
-    assert "about 1 wrong town in 1,000" in title(figures[2])
+    assert "1 to 2 wrong towns per 1,000" in title(figures[2])
