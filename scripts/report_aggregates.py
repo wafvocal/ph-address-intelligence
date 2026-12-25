@@ -23,9 +23,11 @@ from ph_address.reference.gazetteer import load_gazetteer
 from ph_address.reference.homonyms import load_homonym_index
 from ph_address.text import key
 
-DATA = Path(os.environ.get("PH_GATE1_DIR", "data/holdout"))
-OUT = Path("benchmarks/holdout_detail.json")
+# the release writes data/holdout; CI points both at a small run as a smoke test
+DATA = Path(os.environ.get("PH_HOLDOUT_DIR", "data/holdout"))
+OUT = Path(os.environ.get("PH_AGGREGATES_OUT", "benchmarks/holdout_detail.json"))
 SUITES = ("realistic", "adversarial", "shifted")
+FIELDS = ("town", "barangay", "province")
 RESOLVERS = {"B0": "b0", "B0p": "b0p", "R1": "r1"}
 INFO = ["case_id", "truth_city_code", "truth_province", "truth_region", "profile", "content_noise"]
 PRED = ["case_id", "pred_city_code", "pred_barangay_code", "pred_province"]
@@ -93,12 +95,16 @@ def name_kind(town_code: str, province: object) -> str:
     return "No shared name"
 
 
-def metrics(table: pd.DataFrame) -> list[dict]:
-    """Town metrics with Wilson and town-clustered bounds, as the release records them."""
+def metrics(table: pd.DataFrame, field: str = "town") -> list[dict]:
+    """A field's metrics with Wilson and town-clustered bounds, as the release records them."""
     frame = metric_table(table, by=["field"])
-    frame = frame[frame.field == "town"]
+    frame = frame[frame.field == field]
     keep = [c for c in frame.columns if c != "field"]
     return json.loads(frame[keep].to_json(orient="records"))
+
+
+def shares(series: pd.Series) -> dict[str, float]:
+    return {str(k): round(float(v), 4) for k, v in series.value_counts(normalize=True).items()}
 
 
 def explode_noise(frame: pd.DataFrame) -> pd.DataFrame:
@@ -136,18 +142,30 @@ def main(suites: Iterable[str] = SUITES) -> None:
     for suite in suites:
         cases = pd.read_parquet(DATA / suite / "cases.parquet")
         info = cases[INFO]
-        entry: dict = {"n": len(cases), "resolvers": {}}
+        entry: dict = {
+            "n": len(cases),
+            "resolvers": {},
+            # what the text settles, per field, and the simulated staff values' error mix
+            "expectations": {f: shares(cases[f"expect_{f}"]) for f in FIELDS},
+            "staff_errors": shares(cases["staff_error"]),
+        }
         for name, prefix in RESOLVERS.items():
             predictions = pd.read_parquet(DATA / f"{prefix}_{suite}.parquet")
             table = outcomes(cases, predictions[PRED])
             town = town_rows(table).merge(info, on="case_id")
-            result: dict = {"town": counts(town), "metrics": metrics(table)}
+            result: dict = {
+                "town": counts(town),
+                "metrics": metrics(table),
+                "fields": {f: metrics(table, f) for f in FIELDS},
+            }
             if suite == "realistic" and name in ("B0", "B0p"):
                 town["kind"] = [
                     name_kind(c, p)
                     for c, p in zip(town.truth_city_code, town.truth_province, strict=True)
                 ]
                 result["by_name_kind"] = counts(town, "kind")
+                if name == "B0":
+                    result["by_noise"] = by_noise(explode_noise(town))
             if suite == "realistic" and name == "R1":
                 town["region"] = town.truth_region.map(region_name)
                 result["by_region"] = counts(town, "region")
