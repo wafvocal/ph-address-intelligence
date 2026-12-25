@@ -36,6 +36,7 @@ from ph_address.text import key, town_base
 
 # --- thresholds that turn a measurement into advice (docs/NUMBERS.md, "Checking a dataset") ---
 COLUMN_MATCH = 0.6  # a column is a town / province / ZIP column when this share of it matches
+ADDRESS_CUES = 0.3  # a column reads as free-text addresses at this mean cue score (0 to 1)
 ZIP_BREAK_EVEN = (0.03, 0.05)  # the strict ZIP rule pays from 3% to 5% wrong ZIPs (seed 3)
 MIN_ZIP_ROWS = 30  # fewer rows where a ZIP can be checked against a town: too few to advise on
 SPOT_CHECK = 50  # filled rows to check by hand; 0 wrong of 50 gives an upper bound of 7.1%
@@ -134,7 +135,7 @@ def column_kinds(frame: pd.DataFrame, sample: int = 500) -> dict[str, tuple[str,
         scores["address"] = cues.mean()
         best = max(scores, key=lambda k: float(scores[k]))
         score = float(scores[best])
-        threshold = 0.3 if best == "address" else COLUMN_MATCH
+        threshold = ADDRESS_CUES if best == "address" else COLUMN_MATCH
         out[column] = (best if score >= threshold else "other", score)
     return out
 
@@ -157,8 +158,13 @@ def load(
     if join and len(quarantine):
         # a blank address cell whose joined columns name a place is still an address
         frame, _ = read_table(path, encoding=encoding, sheet=sheet)
-        offset = 1 if Path(path).suffix.lower() in {".txt", ".json", ".jsonl"} else 2
-        position = quarantine["row_number"] - offset
+        numbers = frame.attrs.get("row_numbers")  # JSON Lines: each record's own line
+        if numbers:
+            index = {number: i for i, number in enumerate(numbers)}
+            position = quarantine["row_number"].map(index)
+        else:
+            offset = 1 if Path(path).suffix.lower() in {".txt", ".json", ".jsonl"} else 2
+            position = quarantine["row_number"] - offset
         blank = quarantine["reason"].eq("blank address").to_numpy()
         filled = (
             frame.loc[position, list(join)]
@@ -468,8 +474,8 @@ def join_gain(
     data: Dataset, path: str | Path, columns: Sequence[str], rows: int = COMPARE_ROWS
 ) -> tuple[float, float]:
     """The share of rows with a town before and after appending `columns` to the address, on
-    the same random sample."""
-    joined = load(path, data.column, join=columns, sheet=_sheet(data))
+    the same random sample. Columns the data already joins stay joined in both."""
+    joined = load(path, data.column, join=[*data.joined, *columns], sheet=_sheet(data))
     keep = sample(data, rows).rows["record_id"]
     before = run(
         Dataset(data.rows[data.rows["record_id"].isin(keep)], data.quarantine, data.column)
@@ -559,10 +565,11 @@ def advice(data: Dataset, results: pd.DataFrame) -> list[str]:
     path = data.source.get("path")
     gain = join_gain(data, str(path), unused) if unused and path else None
     if gain and gain[1] - gain[0] >= NOTICE:
+        suggested = [*data.joined, *unused]  # keep the columns already joined
         out.append(
             f"**Join a column.** The file has columns that look like a town, province or ZIP: "
             f"{', '.join(map(repr, unused))}. Appending them to the address raises the rows with "
-            f"a town from {gain[0]:.0%} to {gain[1]:.0%}. Reload with `join={unused!r}`, or "
+            f"a town from {gain[0]:.0%} to {gain[1]:.0%}. Reload with `join={suggested!r}`, or "
             "leave out any you don't trust: a separate town column is often filled by hand."
         )
     elif share("no town, province or ZIP") >= 0.2:
@@ -647,7 +654,10 @@ def spot_check(results: pd.DataFrame, n: int = SPOT_CHECK, seed: int = 7) -> pd.
 def score_spot_check(path: str | Path) -> dict[str, object]:
     """Read a filled-in spot check: the share of towns marked right, with a 95% interval, and
     whether its lower bound clears the 98% bar."""
-    table = pd.read_csv(path, dtype=str, keep_default_na=False)
+    try:
+        table = pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8-sig")
+    except UnicodeDecodeError:  # re-saved by Excel as "CSV (Comma delimited)": Windows-1252
+        table = pd.read_csv(path, dtype=str, keep_default_na=False, encoding="cp1252")
     answers = table["town right? (yes/no)"].str.strip().str.lower()
     marked = answers[answers.isin({"yes", "y", "no", "n"})]
     right = int(marked.isin({"yes", "y"}).sum())

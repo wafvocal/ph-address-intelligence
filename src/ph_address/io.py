@@ -86,6 +86,8 @@ def _read_lines(path: Path, encoding: str | None) -> tuple[pd.DataFrame, str, li
     are kept, so row numbers match the file's lines."""
     raw = path.read_bytes()
     notes: list[str] = []
+    if encoding is None:  # a UTF-16 byte-order mark first (Notepad's "Unicode"), then UTF-8
+        encoding = next((name for bom, name in _BOMS.items() if raw.startswith(bom)), None)
     if encoding is None:
         try:
             raw.decode("utf-8-sig")
@@ -101,24 +103,50 @@ def _read_lines(path: Path, encoding: str | None) -> tuple[pd.DataFrame, str, li
     )
 
 
+def _json_text(value: object) -> str:
+    """One JSON value as text: integers without a decimal point, nested values as JSON."""
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, bool):
+        return str(value).lower()
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    if isinstance(value, (dict, list)):
+        return json.dumps(value, ensure_ascii=False)
+    return str(value)
+
+
 def _read_json(path: Path) -> pd.DataFrame:
-    """A list of records, or one record per line (`.jsonl`). Every value becomes text; nested
-    values are kept as their JSON text."""
+    """A list of records, or one record per line (`.jsonl`). Every value becomes text, parsed
+    from the JSON itself so a column with a null keeps its integers ("1209", not "1209.0").
+    For JSON Lines, `attrs["row_numbers"]` holds each record's line, since blank lines are
+    skipped."""
+    text = path.read_bytes().decode("utf-8-sig")
+    records: list[object] = []
+    lines: list[int] = []
     try:
-        frame = pd.read_json(path, lines=path.suffix.lower() == ".jsonl", dtype=False)
-    except ValueError as error:
-        raise IngestError(f"{path} isn't a list of JSON records ({error})") from error
-    return frame.map(
-        lambda v: (
-            ""
-            if v is None or (isinstance(v, float) and pd.isna(v))
-            else v
-            if isinstance(v, str)
-            else json.dumps(v, ensure_ascii=False)
-            if isinstance(v, (dict, list))
-            else str(v)
-        )
+        if path.suffix.lower() == ".jsonl":
+            for number, line in enumerate(text.splitlines(), start=1):
+                if line.strip():
+                    records.append(json.loads(line))
+                    lines.append(number)
+        else:
+            loaded = json.loads(text)
+            records = loaded if isinstance(loaded, list) else [loaded]
+    except json.JSONDecodeError as error:
+        raise IngestError(f"{path} isn't valid JSON ({error})") from error
+    if not all(isinstance(r, dict) for r in records):
+        raise IngestError(f"{path} isn't a list of JSON records (objects with named fields)")
+    rows = [r for r in records if isinstance(r, dict)]  # all of them, checked above
+    columns = list(dict.fromkeys(str(name) for r in rows for name in r))  # first-seen order
+    frame = pd.DataFrame(
+        [{c: _json_text(r.get(c)) for c in columns} for r in rows], columns=columns, dtype=str
     )
+    if lines:
+        frame.attrs["row_numbers"] = lines
+    return frame
 
 
 def sheet_names(path: str | Path) -> list[str]:
@@ -229,8 +257,11 @@ def read_table(
     if not source.exists():
         raise IngestError(f"{source} doesn't exist")
     frame, _, notes = _read(source, encoding, sheet)
+    numbered = frame.attrs.get("row_numbers")  # a reader that skipped lines says which are which
     frame = frame.astype(str).reset_index(drop=True)
     frame.columns = [str(name) for name in frame.columns]
+    if numbered:
+        frame.attrs["row_numbers"] = numbered
     return frame, notes
 
 
@@ -257,11 +288,14 @@ def read_addresses(
             f"{source} has columns named {', '.join(clashes)}, which the output uses for its "
             "own fields; rename them first"
         )
+    numbered = frame.attrs.get("row_numbers")  # a reader that skipped lines says which are which
     frame = frame.astype(str).reset_index(drop=True)
     frame.columns = [str(name) for name in frame.columns]
     reasons = frame[column].map(_quarantine_reason)
     first = 1 if source.suffix.lower() in {".txt", ".json", ".jsonl"} else 2  # no header
-    rows = pd.Series(range(first, len(frame) + first), name="row_number")  # as the file shows it
+    rows = pd.Series(
+        numbered if numbered else range(first, len(frame) + first), name="row_number"
+    )  # as the file shows it
     quarantine = pd.DataFrame(
         {
             "row_number": rows[reasons.notna()],

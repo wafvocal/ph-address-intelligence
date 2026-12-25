@@ -2,10 +2,10 @@
 
 A manuscript is ordinary Markdown in which every computed number is a `[[name]]` placeholder and
 a line `<<code:name>>` marks where a figure's code cell goes. `build` fills the placeholders,
-refuses an unknown or unused name, splits the text into one cell per top-level section, runs
-the notebook, formats its code cells with ruff and, if asked, exports it to HTML. The technical
-report (main.ipynb) and its two appendices are built this way, so their prose is written and
-reviewed as text while every number still comes from data.
+refuses a placeholder or marker without a value, splits the text into one cell per top-level
+section, runs the notebook, formats its code cells with ruff and, if asked, exports it to HTML.
+The technical report (main.ipynb) and its two appendices are built this way, so their prose is
+written and reviewed as text while every number still comes from data.
 """
 
 from __future__ import annotations

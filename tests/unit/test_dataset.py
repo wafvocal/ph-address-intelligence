@@ -169,3 +169,46 @@ def test_a_blank_address_with_a_joined_town_is_kept(tmp_path: Path) -> None:
     assert joined.rows["row_number"].tolist() == [2, 4]
     assert joined.rows.loc[0, "text"] == "Capas"
     assert joined.quarantine["row_number"].tolist() == [3]
+
+
+def test_jsonl_row_numbers_follow_the_file_lines(tmp_path) -> None:
+    path = tmp_path / "a.jsonl"
+    path.write_text(
+        '{"address": "A, MAKATI"}\n\n{"address": ""}\n{"address": "C, PASIG"}\n', encoding="utf-8"
+    )
+    ingested = read_addresses(path)
+    assert ingested.quarantine["row_number"].tolist() == [3]
+    assert ingested.records["row_number"].tolist() == [1, 4]
+
+
+def test_json_integers_stay_integers_beside_nulls(tmp_path) -> None:
+    path = tmp_path / "a.json"
+    path.write_text('[{"address": "A", "zip": 1209}, {"address": "B", "zip": null}]')
+    frame, _ = read_table(path)
+    assert frame["zip"].tolist() == ["1209", ""]
+
+
+def test_utf16_text_file_is_read(tmp_path) -> None:
+    path = tmp_path / "a.txt"
+    path.write_bytes("STO. NIÑO, MAKATI\nBRGY 1, PASIG\n".encode("utf-16"))
+    frame, _ = read_table(path)
+    assert frame["address"].tolist() == ["STO. NIÑO, MAKATI", "BRGY 1, PASIG"]
+
+
+def test_join_gain_keeps_columns_already_joined(tmp_path) -> None:
+    path = tmp_path / "a.csv"
+    rows = [("N RIZAL ST POBLACION", "SAN JOSE", "NUEVA ECIJA")] * 20 + [
+        ("N RIZAL ST POBLACION", "SAN JOSE", "BATANGAS")
+    ] * 20
+    pd.DataFrame(rows, columns=["address", "City", "Province"]).to_csv(path, index=False)
+    data = dataset.load(path, "address", join=["City"])
+    before, after = dataset.join_gain(data, path, ["Province"])
+    assert after > before
+
+
+def test_spot_check_saved_by_excel_as_windows_1252(tmp_path) -> None:
+    path = tmp_path / "spot.csv"
+    pd.DataFrame({"address": ["STO. NIÑO, MAKATI"], "town right? (yes/no)": ["yes"]}).to_csv(
+        path, index=False, encoding="cp1252"
+    )
+    assert dataset.score_spot_check(path)["right"] == 1
