@@ -342,3 +342,27 @@ def test_the_strict_zip_rule_withholds_an_unbacked_zip() -> None:
     # the two switches are independent: permissive mode doesn't turn the ZIP rule off
     both = Resolver(cautious=False, strict_zip=True)
     assert both.resolve("Sarroca Compound, Villa Amparo Subdivision, 3320").town_code is None
+
+
+@pytest.mark.parametrize(
+    ("text", "town"),
+    [
+        # the owner's rules run before a review candidate from the reverse reading is kept
+        ("CAINTA, RIZA", "0405805000"),
+        ("CAINTA, RIZA 1900", "0405805000"),
+        ("SAN ROQUE, NABUA, CAMARINES", "0501723000"),
+        # a part labeled a barangay names no rival town
+        ("BRGY. ROSARIO, TANAUAN CITY, BATANGAS", "0401031000"),
+        ("BRGY. TAAL, LIPA CITY, BATANGAS", "0401014000"),
+    ],
+)
+def test_owner_rules_after_review_fixes(text: str, town: str) -> None:
+    assert Resolver().resolve(text).town_code == town
+
+
+@pytest.mark.parametrize(
+    "text", ["BRGY SAN NICOLAS, ILOCOS NORTE", "BARANGAY SAN JUAN ILOCOS SUR"]
+)
+def test_labeled_barangay_is_not_a_town_before_its_province(text: str) -> None:
+    # San Nicolas is a barangay of two Ilocos Norte towns and a town too: the label says which
+    assert Resolver().resolve(text).town_code is None

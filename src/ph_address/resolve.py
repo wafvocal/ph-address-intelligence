@@ -132,6 +132,9 @@ _GOES_ON = {
     "CORNER", "UPPER", "LOWER", "NORTH", "SOUTH", "EAST", "WEST", "GREATER", "LITTLE",
     "CENTRAL", "ESKINA", "SITIO", "GEN", "GOV", "SEN", "PRES", "DR", "ATTY", "KAP", "CAPT",
 }  # fmt: skip
+# words that label the next name as a barangay ("BRGY SAN NICOLAS"): it is not a town
+_BARANGAY_LABELS = {"BRGY", "BGY", "BRG", "BARANGAY"}
+_LABELED = re.compile(r"^(?:BRGY|BGY|BARANGAY)\b\.?\s*")
 # a province word followed by these is a road or another city ("BALAYAN-BATANGAS ROAD",
 # "MAUBAN QUEZON CITY"), not the province
 _NOT_PROVINCE_AFTER = re.compile(
@@ -353,6 +356,7 @@ class Resolver:
                             before
                             and (
                                 before[-1] in _GOES_ON
+                                or before[-1] in _BARANGAY_LABELS  # labeled a barangay
                                 or (len(before[-1]) == 1 and before[-1].isalpha())  # an initial
                                 or any(
                                     _barangay_key(" ".join([*before[-size:], name]))
@@ -399,6 +403,8 @@ class Resolver:
         for part in parts:
             if _compact(part) in self.provinces:
                 continue  # a province part ("..., CEBU, CITY OF DANAO") names no rival town
+            if _LABELED.match(part) or (part == parsed.barangay and parsed.barangay_labeled):
+                continue  # a part labeled a barangay ("BRGY. ROSARIO") names no rival town
             for other in self._towns_named(part):
                 if (
                     other.code != town.code
@@ -467,6 +473,7 @@ class Resolver:
                 # the reverse reading can lose the province ("SAN ISIDRO, SAN JOSE, NUEVA ECIJA"
                 # read backwards finds San Isidro, Leyte): its town must be in a written one
                 return reverse
+            review: Resolution | None = None
             if found.review_town_code is None and reverse.review_town_code is not None:
                 # neither reading settles a town; keep the reverse reading's candidate for review,
                 # unless a part names a city outright ("QC", "LIPA CITY") that isn't it
@@ -478,21 +485,28 @@ class Resolver:
                     for town in self._towns_named(part)
                 ]
                 if not named_cities or candidate in named_cities:
-                    return dataclasses.replace(found, review_town_code=reverse.review_town_code)
+                    review = dataclasses.replace(found, review_town_code=reverse.review_town_code)
+            # the owner's rules settle some of these ("CAINTA, RIZA"), so they come first
             cut = self._province_cut_short(text)
             if cut is not None:
                 return cut
             before_province = self._town_before_province(text)
             if before_province is not None:
                 return before_province
+            if review is not None:
+                return review
         return found
 
     def _province_cut_short(self, text: str) -> Resolution | None:
         """The last part as the start of a province name ("CAINTA, RIZA", "NABUA, CAMARINES"):
         4+ letters, at least 60% of the province's first word, and not itself a town or barangay
         name. Each province it could start is tried; a town is filled only when exactly one
-        reading settles one."""
+        reading settles one. A ZIP after the cut-short name ("CAINTA, RIZA 1900") is kept."""
         parts = text.split(", ")
+        zip_after = re.fullmatch(r"(.*?)\s+(\d{4})", parts[-1])
+        tail = [zip_after.group(2)] if zip_after else []
+        if zip_after:
+            parts = [*parts[:-1], zip_after.group(1)]
         last = _compact(parts[-1])
         if (
             len(parts) < 2
@@ -510,7 +524,7 @@ class Resolver:
         }
         found = {}
         for province in sorted(starts):
-            reading = self._resolve(parse(", ".join([*parts[:-1], province.upper()])))
+            reading = self._resolve(parse(", ".join([*parts[:-1], province.upper(), *tail])))
             if reading.town_code is not None:
                 found[reading.town_code] = reading
         return next(iter(found.values())) if len(found) == 1 else None
