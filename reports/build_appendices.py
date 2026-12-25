@@ -200,6 +200,9 @@ cov = {r["region"]: r["fill_hits"] / r["fill_cases"] for r in regions}
 lo_region, hi_region = min(cov, key=cov.get), max(cov, key=cov.get)
 noise = sorted(R1["by_noise"], key=lambda x: -x["fill_cases"])
 prov_adv = field_metrics("R1", "adversarial", "province")["False-fill rate"]
+prof_cov = [p["fill_hits"] / p["fill_cases"] for p in R1["by_profile"]]
+prof_wrong = [1000 * p["wrong"] / p["filled"] for p in R1["by_profile"]]
+zip_damage = next(x for x in R1["by_noise"] if x["noise"] == "ZIP of another town")
 
 
 def noise_row(x: dict) -> str:
@@ -238,6 +241,12 @@ B = {
         for p in sorted(R1["by_profile"], key=lambda p: p["profile"])
     ),
     "table_b4": "\n".join(noise_row(x) for x in noise),
+    "prof_cov_lo": pct(min(prof_cov)),
+    "prof_cov_hi": pct(max(prof_cov)),
+    "prof_wrong_lo": k(min(prof_wrong)),
+    "prof_wrong_hi": k(max(prof_wrong)),
+    "zip_damage_wrong": str(zip_damage["wrong"]),
+    "zip_damage_cases": str(zip_damage["fill_cases"]),
     "g2_wrong": str(N.gold[2].wrong),
     "g2_filled": str(N.gold[2].filled),
 }
