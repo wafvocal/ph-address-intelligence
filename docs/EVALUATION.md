@@ -47,8 +47,8 @@ A resolver is compared with a baseline by a paired test on the same cases (McNem
 outcomes, `ph-address compare`), not by checking whether two intervals overlap. The baselines
 are B0 and B0′ (B0 without the flaw that reads the province as a town), two methods
 this project didn't design, B1 (fuzzy matching) and B2 (the `psgc` package's own parser), and
-M1, a learned candidate scorer trained on the synthetic labels; results in
-[WRITEUP.md](WRITEUP.md).
+M1, a learned candidate scorer trained on the synthetic labels; results in Sections 7 and 8 of the
+technical report ([main.ipynb](../main.ipynb)).
 
 ## How large a release run must be
 

@@ -193,7 +193,7 @@ the break-even as a range, not a point.
 - **The reference is pinned** to the PSGC edition printed above; towns or barangays created or
   renamed after it are unknown.
 
-More in the [README](../README.md) and [docs/WRITEUP.md](../docs/WRITEUP.md).
+More in the [README](../README.md) and the [technical report](../main.ipynb).
 """),
 ]
 

@@ -168,6 +168,12 @@ def table5() -> str:
     )
 
 
+def field(resolver: str, suite: str, name: str) -> dict:
+    """False-fill rate of one field, with its bounds."""
+    rows = holdout[suite]["resolvers"][resolver]["fields"][name]
+    return next(m for m in rows if m["metric"] == "False-fill rate")
+
+
 def share(x: dict) -> float:
     return x["fill_hits"] / x["fill_cases"]
 
@@ -293,6 +299,10 @@ V: dict[str, str] = {
     "worst_wrong": str(worst["wrong"]),
     "worst_filled": f"{worst['filled']:,}",
     "table7": table5(),
+    # the province field (Appendix B)
+    "r1_prov_real": k(1000 * field("R1", "realistic", "province")["rate"]),
+    "r1_prov_adv": k(1000 * field("R1", "adversarial", "province")["rate"]),
+    "r1_prov_adv_clustered": k(1000 * field("R1", "adversarial", "province")["high_clustered"]),
 }
 
 # ---- the figure cells ----------------------------------------------------------------------

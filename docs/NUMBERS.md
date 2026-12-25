@@ -42,11 +42,11 @@ Kinds of number:
 | Number | Value | Where | Kind | Why |
 |---|---|---|---|---|
 | Hold-out seed | 7 | `synth/config.py` `HOLDOUT_SEED`, `Makefile` | policy | Published numbers only, once per release. |
-| Development seeds used | 1 (CI benchmark), 2 (gate 1, report 02), 3 (diagnosis), 4 (confirmation, 22 Dec, generator 13), 5 (parser), 6 (confirmation, 21 Dec), 8 (confirmation, 22 Dec, generator 15, cautious R1); 11 only for the demo file `notebooks/sample_addresses.csv`, never to measure | `Makefile`, [decisions.md](decisions.md) | record | A seed used to build or tune is no longer an untouched check. |
+| Development seeds used | 1 (CI benchmark), 2 (gate 1, the former report 02), 3 (diagnosis), 4 (confirmation, 22 Dec, generator 13), 5 (parser), 6 (confirmation, 21 Dec), 8 (confirmation, 22 Dec, generator 15, cautious R1); 11 only for the demo file `notebooks/sample_addresses.csv`, never to measure | `Makefile`, [decisions.md](decisions.md) | record | A seed used to build or tune is no longer an untouched check. |
 | Release size | 50,000 per suite | `Makefile` `RELEASE_N` | measured (power) | Passes a resolver with a true guess rate of 1% reliably ([EVALUATION.md](EVALUATION.md), power table). |
 | Gate 1 size | 50,000 per suite, seed 2 | `Makefile` `GATE1_N`, `GATE1_SEED` | policy | Same size as the release. |
 | CI benchmark | 5,000 per suite, seed 1 | `Makefile` `benchmark` | policy | Fast enough for every push. |
-| CI report runs | 1,000 (report 01), 1,500 (report 02) | `.github/workflows/ci.yml` | policy | Only checks that the notebooks run. |
+| CI report runs | gate 1 on 1,500 cases per suite of seed 1, then the report aggregates; the three reports run on committed results | `.github/workflows/ci.yml` | policy | Only checks that the pipeline and the notebooks run. |
 
 ## 4. Versions
 
@@ -320,7 +320,7 @@ of 26. Without items that cross halves: 5 of 322, 1.5%.
 | PhilHealth rows with a listing matched to one PSGC town | 97.5% on the calibration half (2,945 of 3,019), 90.5% on the scoring half | `scripts/score_real.py` |
 | R1 on full addresses (calibration half) | 0.0% wrong fills, 94.3% recall | `scripts/score_real.py` with the half changed |
 | Damaged letters in PhilHealth entries | 1.5% (calibration half) | `scripts/gate0.py` |
-| Blind label review | 88.0% agreement, κ 0.69 (reviewer and benchmark); scored under generator 11 and oracle 2 to 3 | report 02, section 5 |
+| Blind label review | 88.0% agreement, κ 0.69 (reviewer and benchmark); scored under generator 11 and oracle 2 to 3 | Appendix B, Section B.5 (`reports/appendix_b.md`) |
 
 ## 13. Checking a dataset (24 December 2026)
 

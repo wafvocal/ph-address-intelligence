@@ -239,7 +239,7 @@ else:
 - **A joined column is trusted like written text.** A town column filled by hand carries
   its own errors, and R1 can only catch one that contradicts the rest of the address.
 
-More in the [README](../README.md) and [docs/WRITEUP.md](../docs/WRITEUP.md).
+More in the [README](../README.md) and the [technical report](../main.ipynb).
 """),
 ]
 

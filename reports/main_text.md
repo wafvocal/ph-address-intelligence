@@ -758,7 +758,11 @@ higher error rate and lower coverage.
 
 ### 9.5 Limitations
 
-The scope of the resolver imposes three further limitations. R1 resolves towns and barangays but
+The scope of the resolver and of its targets imposes four further limitations. The release
+targets apply to the town field only, although the province field is less reliable than the town
+field. R1 assigned a wrong province in [[r1_prov_real]] of every 1,000 provinces filled in the realistic
+suite and [[r1_prov_adv]] in the adversarial suite, where the town-clustered upper bound reaches
+[[r1_prov_adv_clustered]] per 1,000 (Appendix B, Section B.1). R1 resolves towns and barangays but
 not districts, so a district of Manila is assigned to the City of Manila and the districts of
 other cities are left blank. Barangay accuracy has been measured only on synthetic data, because
 no real source records the barangay as a separate field. The resolver also reads a single edition
@@ -787,15 +791,19 @@ allows each kind of fill to be accepted or reviewed according to its measured er
    target. Rules adopted after gold set 2 was scored cannot be validated on that set, so a new set
    is also needed to test them. The result will determine whether R1 can operate on real data
    without review.
-2. **Handle transferred barangays** by reading the PSGC's record of barangays moved between towns,
+2. **Reduce province errors and set a province target.** The province field's error rate is
+   several times its town rate (Section 9.5), and the causes of these errors have not yet been
+   examined. One option to test is filling the province only when the established town confirms
+   it. The release targets should also be extended to the province field.
+3. **Handle transferred barangays** by reading the PSGC's record of barangays moved between towns,
    so that an address written with the former town still resolves correctly.
-3. **Extend value checking to barangays and provinces.** The package already checks a typed town
+4. **Extend value checking to barangays and provinces.** The package already checks a typed town
    against the address. Equivalent checks for barangay and province columns would allow an
    organization to audit complete records.
-4. **Reproduce the town-omission pattern of real business lines in the generator,** so that
+5. **Reproduce the town-omission pattern of real business lines in the generator,** so that
    coverage on synthetic data predicts coverage on real data more closely. A learned model should
    be reconsidered only after that change.
-5. **Add districts** wherever a public source records them, beginning with the cities that use
+6. **Add districts** wherever a public source records them, beginning with the cities that use
    districts in their addresses.
 
 ## 12 Reproducibility statement
