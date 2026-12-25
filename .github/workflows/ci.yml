@@ -109,18 +109,18 @@ jobs:
           enable-cache: true
           python-version: "3.12"
       - run: uv sync --all-groups --all-extras --locked
+      # the release's pipeline on a small run, first: gate 1 refuses a tree the reports have written to
+      - run: make gate1 GATE1_SEED=1 GATE1_N=1500 GATE1_OUT="$RUNNER_TEMP/gate1"
+      - run: uv run python scripts/report_aggregates.py
+        env:
+          PH_HOLDOUT_DIR: ${{ runner.temp }}/gate1
+          PH_AGGREGATES_OUT: ${{ runner.temp }}/holdout_detail.json
       # the technical report and its appendices read committed results only, so they run as
       # shipped; the figures need Chrome, which the runner provides
       - run: >-
           uv run jupyter nbconvert --to notebook --execute main.ipynb
           reports/01_baseline_benchmark.ipynb reports/02_resolver_r1.ipynb
           --output-dir "$RUNNER_TEMP"
-      # the release's pipeline on a small run: gate 1 and the report aggregates
-      - run: make gate1 GATE1_SEED=1 GATE1_N=1500 GATE1_OUT="$RUNNER_TEMP/gate1"
-      - run: uv run python scripts/report_aggregates.py
-        env:
-          PH_HOLDOUT_DIR: ${{ runner.temp }}/gate1
-          PH_AGGREGATES_OUT: ${{ runner.temp }}/holdout_detail.json
       # the two notebooks people open first must run as shipped, on their synthetic sample
       - run: >-
           uv run jupyter nbconvert --to notebook --execute
