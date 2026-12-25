@@ -39,8 +39,8 @@ coverage of *either* fields is the proportion of inferable values filled correct
 
 R1's town results vary little across the [[regions_n]] regions (Table B2). Coverage ranges from
 [[cov_min]] in [[cov_min_region]] to [[cov_max]] in [[cov_max_region]], and no region has more than
-[[wrong_max]] wrong towns, so the comparison can detect only a large regional difference, and the
-table is not interpreted further.
+[[wrong_max]] wrong towns, so the comparison can detect a large regional difference and little else; the table is
+descriptive.
 
 **Table B2.** R1's town results in the realistic suite by region, with 95% Wilson intervals.
 Coverage is the proportion of identified towns filled correctly; wrong towns are per 1,000 towns

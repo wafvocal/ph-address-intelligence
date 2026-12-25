@@ -104,9 +104,9 @@ dataset.profile(data)
     md("""
 ## 4. What R1 makes of it
 
-Each distinct text is resolved once, at about 300 rows a second. *Filled* rows have a town;
-*for review* rows have a suggested town that nothing in the text backs; *blank* rows leave no
-single town.
+Each distinct text is resolved once, at about 750 rows a second on a recent laptop. *Filled*
+rows have a town; *for review* rows have a suggested town that nothing in the text backs;
+*blank* rows leave no single town.
 """),
     code("""
 CAUTIOUS = True  # default True: see step 5
@@ -145,7 +145,7 @@ R1 has two switches, each for something about your source that R1 can't see:
   about 3% to 5% or more of your ZIPs belong to another town.
 
 The first table shows what each setting changes on your rows (up to 5,000, drawn at random).
-It shows *what* changes, not whether the change is right; the spot-check in step 8 says that.
+It shows *what* changes; the spot-check in step 8 says whether each change is right.
 """),
     code("""
 effects = dataset.switch_effects(data)
@@ -154,7 +154,7 @@ effects
 """),
     md("""
 **How often your ZIPs disagree with the town.** Only rows whose town is written and whose ZIP
-R1 knows can be checked, and a disagreement may be a wrong town rather than a wrong ZIP, so
+R1 knows can be checked, and a disagreement may come from a wrong town as well as a wrong ZIP, so
 treat it as a rough guide to your wrong-ZIP rate.
 """),
     code("""
@@ -231,9 +231,10 @@ else:
 
 - **R1 doesn't know your error rate.** Everything above describes your file and what R1 did
   with it; only the spot-check says how often it is right.
-- **Towns, not districts.** PSGC has regions, provinces, towns and barangays. Legislative
-  districts aren't part of it (Manila's districts are, and appear as the City of Manila).
-- **House, street and building are set aside, not checked,** and there are no coordinates.
+- **Towns and barangays, without districts.** PSGC has regions, provinces, towns and
+  barangays. Legislative districts are outside it (Manila's districts are in it, and appear as
+  the City of Manila).
+- **House, street and building are set aside unchecked,** and there are no coordinates.
 - **The reference is pinned** to one PSGC edition; places created or renamed later may be
   missing or filed under an older town.
 - **A joined column is trusted like written text.** A town column filled by hand carries

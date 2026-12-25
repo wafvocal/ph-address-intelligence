@@ -68,7 +68,7 @@ left blank.
     md("""
 ## Some harder ones
 
-A lone town name is held for review instead of filled; a barangay of Manila resolves to the
+A lone town name goes to the review column; a barangay of Manila resolves to the
 City of Manila (`look_up` also names its district); a barangay name shared by many towns
 settles nothing.
 """),
@@ -168,7 +168,7 @@ town. On real PhilHealth entries 1.3% did (3 of 228; 95% interval 0.4% to 3.8%),
 default.
 Turn it on if your source is known for careless ZIPs: copied from a template, typed from memory,
 or filled in by the customer. The differences in wrong towns are small counts (0 to 26), so take
-the break-even as a range, not a point.
+the break-even as a range.
 """),
     md("""
 ## Limits to know
@@ -183,8 +183,8 @@ the break-even as a range, not a point.
   name with nothing to back it (no province, ZIP, barangay of that town, or "City") goes to
   review, because real entries often end at a barangay that shares a town's name.
 - **The barangay is looked up only inside the resolved town.** A numbered barangay ("Brgy 2")
-  never chooses the town, and spelling slips of up to two letters are corrected.
-- **House, street and building are split off, not checked.** There are no coordinates.
+  plays no part in choosing the town, and spelling slips of up to two letters are corrected.
+- **House, street and building are split off unchecked.** There are no coordinates.
 - **ZIPs are the weakest evidence.** A ZIP alone fills a town only for the 1,316 of 1,783
   PHLPost ZIPs matched by their own name, and a written ZIP is sometimes a neighboring town's.
 - **How often it's wrong.** On held-out synthetic addresses, 0.09% to 0.17% of the towns R1

@@ -164,7 +164,7 @@ show(
         [s.capitalize() for s in suites],
         list(FIELDS.values()),
         values,
-        title="Exact matching errs on towns far more often than on other fields",
+        title="Most of exact matching's errors fall in the town field",
         subtitle="Wrong values per 1,000 values filled by exact matching, by field and test suite",
         source="Source: synthetic hold-out set, 50,000 addresses per suite.",
         error_panel="Town",

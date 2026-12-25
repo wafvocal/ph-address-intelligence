@@ -13,8 +13,8 @@ composition of the synthetic test data. All figures come from the single hold-ou
 Exact matching (B0) fills the first town whose name is identical to a component of the address,
 and it fills the barangay and province in the same way. It represents the simplest method that an
 analyst is likely to implement, and it serves as the reference against which the gains of the
-resolver R1 are measured. Corrected exact matching (B0′) adds a single rule: it does not read a
-province name as a town when another town of that province is also written. Section 7.2 of the
+resolver R1 are measured. Corrected exact matching (B0′) adds a single rule: it reads a province
+name as the province when another town of that province is also written. Section 7.2 of the
 main report shows that this rule removes about three quarters of B0's town errors, which arise
 mainly from reading a province name as a town. The results below give the errors that remain in
 each field.
@@ -76,7 +76,7 @@ coverage of B0 on addresses carrying each kind of damage with its coverage of [[
 addresses to which no damage was added. A city short form such as `QC` reduced coverage by
 [[b0_short_drop]] percentage points, because the short form matches no official name exactly, and
 an old address written in the same cell reduced it by [[b0_old_drop]] points, for reasons this
-appendix does not investigate. The kinds of damage are defined in Table 5 of the main report, and the figure includes the
+appendix leaves unexamined. The kinds of damage are defined in Table 5 of the main report, and the figure includes the
 kinds that occur in at least 200 addresses whose town the text identifies.
 
 <<code:figa2>>
@@ -105,8 +105,8 @@ region.
 ## A.6 Summary
 
 Exact matching assigns a wrong town in [[b0_town_shift]] to [[b0_town_adv]] of every 1,000 towns
-it fills, depending on the suite, and its single correction removes most but not all of these
-errors. Its barangay and province errors are several times rarer than its town errors in the
+it fills, depending on the suite, and its single correction removes about three quarters of
+these errors. Its barangay and province errors are several times rarer than its town errors in the
 realistic suite, although the province rate rises from [[b0_prov_real]] to [[b0_prov_adv]] per
 1,000 when all place names are shared. These figures fix the
 reference against which Section 7 of the main report measures R1, and Appendix B reports R1 at

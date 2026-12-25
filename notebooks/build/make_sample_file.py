@@ -3,7 +3,7 @@
 Every row is made by the generator (seed 11, realistic suite); none is a real address. It is
 laid out like a typical system export: in 60% of rows the address column stops before the town,
 which sits in a separate town column filled by (simulated) staff, errors included. Seed 11 is
-used only for this demo file, never to measure anything.
+reserved for this demo file and measures nothing.
 
     uv run python notebooks/build/make_sample_file.py
 """
