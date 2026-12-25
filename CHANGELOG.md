@@ -42,11 +42,13 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
   regenerate the hold-out set when run. The plotnine and Altair charts, their modules and the
   libraries are removed (ADR 0007 supersedes ADR 0006); `make release` now also writes the
   report aggregates, and CI executes all three reports.
+- The technical report's limitations and recommendations include R1's province error rate (7.5
+  to 17 per 1,000 provinces filled), which has no release target. `docs/WRITEUP.md` now points
+  to `main.ipynb`, which replaces it; the v1.0 write-up stays at tag `v1.0.0`.
+- The README is rewritten in the same register as the report.
 - The user notebooks are numbered and listed first: `notebooks/01_check_your_dataset.ipynb`
   and `notebooks/02_try_an_address.ipynb`; their builders moved to `notebooks/build/`. The README
   opens with a Start here table linking both, with Colab buttons.
-- Report 02's region chart no longer says no group differs when one differs for the better,
-  and ranking labels start past the dashed reference line instead of under it.
 - Rules from the project owner's observations (no company data used): a poblacion no longer
   backs a town whose name is also a common barangay's; when two towns are written a barangay
   decides, otherwise no town; a province cut short at the end is read; the reverse reading
@@ -57,9 +59,19 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
   source's ZIPs are wrong, and independent of cautious mode.
 
 ### Fixed
+- Three faults in the owner's unreleased rules: a name labeled a barangay was read as a town
+  written before its province; a review candidate from the reverse reading stopped the
+  province-cut-short and town-before-province rules from running ("CAINTA, RIZA"); a part
+  labeled a barangay counted as a rival town.
+- The reader numbers JSON Lines rows by their lines, keeps integers beside nulls in JSON, and
+  reads UTF-16 text files; the dataset check's join advice keeps columns already joined, and
+  its spot-check scorer reads files re-saved by Excel.
+- The PhilHealth wrong-ZIP interval is 0.4% to 3.8% (3 of 228) wherever it is quoted, and the
+  strict ZIP rule needs two avoided wrong towns on the realistic suite and three on the
+  adversarial suite to pay.
+- The wrong-fills-by-region comparison counted correct guesses as wrong fills; Appendix B and
+  `main.ipynb` count wrong fills only.
 - `docs/DATA_SOURCES.md` dated all PhilHealth lists 30 November 2026; two are dated 30 September.
-- Report 02's wrong-fills-by-region chart counted correct guesses as wrong fills (`main.ipynb`
-  counts wrong fills only; report 02 is still to be rebuilt).
 
 ## [1.1.0] - 2026-12-23
 Hold-out results (seed 7, 50,000 per suite, generator 16, oracle 7): R1 town false-fill 0.09% /

@@ -860,9 +860,10 @@ internship (only their decisions and logic were used, no company data):
 strict ZIP rule's value depends on how often a source's ZIPs are another town's, which R1
 can't see, so it was measured by raising the generator's `wrong_zip` rate on seed 3 (20,000
 cases per rate, realistic and adversarial; `scripts/measure_switches.py`). The rule costs 69
-and 106 blanks per 20,000 and pays once it avoids two or more wrong towns: it costs more at
+and 106 blanks per 20,000, so at 49 blanks per wrong town it pays once it avoids two wrong towns
+on the realistic suite and three on the adversarial suite: it costs more at
 3.0% wrong ZIPs and less at 5.0% on both suites, so the break-even lies between 3% and 5%. The
-measured rate on PhilHealth is 1.3% (95% interval 0.5% to 3.8%), below it, so the rule stays
+measured rate on PhilHealth is 1.3% (3 of 228; 95% interval 0.4% to 3.8%), below it, so the rule stays
 off. The wrong-town differences are small counts (0 to 26), so the break-even is a range, not
 a point. The try-an-address notebook now has a switch panel with these numbers and the
 per-address effect. Two findings on the way:

@@ -93,11 +93,13 @@ which refuses fewer than 20 clusters).
 | Set | Use | Rule |
 |---|---|---|
 | Synthetic, seed 1 | the development benchmark that CI runs on every push (`make benchmark`, `make gate`) | use freely |
-| Synthetic, seeds 2 to 6 | development, ablations, threshold choices | use freely |
+| Synthetic, seeds 2 to 6 and 8 | development, ablations, threshold choices, confirmation runs | use freely |
+| Synthetic, seed 11 | the sample file of `notebooks/01_check_your_dataset.ipynb` | used for nothing else |
 | Synthetic, seed 7 | published numbers (`make release`) | run once per release |
 | Synthetic shifted suite (noise rates doubled, a province-first layout) | robustness to distribution shift | part of every run above |
 | PhilHealth lists (institutional addresses with admin columns) | real-world check | both halves were used to diagnose fixes, so their figures are optimistic |
-| Gold set (200 Overture addresses, hand-labeled) | the clean real-data test | scored once, on R1's sealed answers |
+| Gold set 1 (200 Overture addresses, hand-labeled) | the clean real-data test | scored once, on R1's sealed answers |
+| Gold set 2 (400 Overture addresses, hand-labeled, sealed against v1.1.0) | the second real-data test | scored once; rules adopted after it cannot be confirmed on it |
 
 Every seed comes from the same distribution, so a separate seed protects against tuning on
 specific cases, not against overfitting to the generator. The shifted suite and the real set

@@ -22,7 +22,7 @@ Kinds of number:
 | Town recall floor | lower 95% bound ≥ 70% | `eval/gate.py` `FLOORS` | policy | Stops a resolver that fills nothing from passing. Kept at 70% for v0.2 on 22 December 2026 although R1 clears it by far: a target raised after seeing results would be moved goalposts. The real-data floor is set at gate 2, after measuring. |
 | Real-data target (gate 2) | upper 95% bound < 2% of wrong town fills, pool-weighted, cautious R1 on the typed line; no real-data recall floor | [decisions.md](decisions.md), 23 December | policy, set after measuring | Not shown: the gold set gives about 1.3% with an upper bound of 5.1% (stratified Jeffreys). An earlier "0.5% [0.2, 0.9], passes" used a bootstrap that can't see uncertainty in error-free strata. Recall on typed lines mostly measures how often a source writes the town. |
 | Cost of a wrong value | 49 (a blank costs 1) | `eval/gate.py` `COST_WRONG` | assumption | A failed visit against a two-minute lookup. Replace with the measured cost of a manual lookup ([EVALUATION.md](EVALUATION.md), "Rule adoption bar"). |
-| Rule adoption bar | precision lower bound ≥ 98% | [EVALUATION.md](EVALUATION.md), `triage.py` `ADOPTION_BAR` | policy | 49 / (49 + 1). Triage counts a verdict as ready only when its audited accuracy clears it. |
+| Rule adoption bar | precision lower bound ≥ 98% | [EVALUATION.md](EVALUATION.md), `triage.py` `ADOPTION_BAR`, `dataset.py` `ADOPTION_BAR` (spot-check verdict) | policy | 49 / (49 + 1). Triage counts a verdict as ready only when its audited accuracy clears it. |
 
 ## 2. Statistics
 
@@ -165,7 +165,7 @@ with these labels only as a guide (section 10).
 | Number | Value | Where | Kind | Why |
 |---|---|---|---|---|
 | Cautious mode | on by default | `resolve.py` `Resolver(cautious=True)`, `--permissive` | policy, decided 22 December 2026 | See section 9. On synthetic seed 3 permissive costs less (3,849 against 4,331 realistic); real labels favor cautious (5 of 26 withheld towns wrong, gold kit 2). `scripts/measure_switches.py`, [decisions.md](decisions.md), 24 December. |
-| Strict ZIP rule | off by default, independent of cautious mode | `resolve.py` `Resolver(strict_zip=False)` | policy, decided by the owner 24 December 2026 | Pays only when 3% to 5% or more of a source's ZIPs are another town's (seed 3 sweep); PhilHealth's rate is 1.3% [0.5%, 3.8%]. Stored for the notebook in `data/switch_effects.json`. |
+| Strict ZIP rule | off by default, independent of cautious mode | `resolve.py` `Resolver(strict_zip=False)` | policy, decided by the owner 24 December 2026 | Pays only when 3% to 5% or more of a source's ZIPs are another town's (seed 3 sweep); PhilHealth's rate is 1.3% [0.4%, 3.8%] (3 of 228). Stored for the notebook in `data/switch_effects.json`. |
 | Barangay share guard | 0.1 | `resolve.py` `BARANGAY_SHARE` | tuned on the calibration half (21 Dec) | A lone name is held back when barangays elsewhere with that name have at least 10% of the town's population. Mostly superseded by cautious mode; it still decides in permissive mode. |
 | ZIP-town match | fuzz ratio ≥ 85 | `resolve.py` `ZIP_TOWN_MATCH` | assumption | How close a misspelled written town must be to the ZIP's town. |
 | Letters corrected in a barangay | at most 2, no tie | `resolve.py` `MAX_BARANGAY_EDITS` | policy | As in the oracle. |
@@ -329,6 +329,7 @@ They are judgment calls, not tuned; each is a named constant in `dataset.py`.
 
 | Number | Value | Where | Kind | Why |
 |---|---|---|---|---|
+| Address-column cue score | 0.3 (mean of address cues per cell, 0 to 1) | `dataset.py` `ADDRESS_CUES` | policy | A column reads as free-text addresses at this score; other column kinds use the 60% match. |
 | Column match | 60% of a column's values | `COLUMN_MATCH` | assumption | A column counts as town, province or ZIP when this share of its values is one. An address column needs a cue score of 30%. |
 | ZIP break-even | 3% to 5% wrong ZIPs | `ZIP_BREAK_EVEN` | measured (section 7, `scripts/measure_switches.py`) | The advice turns the strict ZIP rule on when the share of ZIPs that disagree with the written town is above 5%, keeps it off below 3%, and calls it close between. Disagreement also counts wrong towns, so it is a rough guide. |
 | Rows needed to advise on ZIPs | 30 | `MIN_ZIP_ROWS` | assumption | Rows with both a ZIP and a written town. |
@@ -339,3 +340,14 @@ They are judgment calls, not tuned; each is a named constant in `dataset.py`.
 
 OSM figures: © OpenStreetMap contributors (ODbL). Overture figures: Overture Maps Foundation,
 overturemaps.org.
+
+## 14. The technical report and its figures (25 December 2026)
+
+| What | Value | Where | Kind | Why |
+|---|---|---|---|---|
+| Report aggregates | counts from the release's hold-out run, by field, suite, kind of name, kind of damage, evidence, region and profile | `scripts/report_aggregates.py` → `benchmarks/holdout_detail.json` | record | The report and appendices read these committed counts, so they run from a clean clone and never regenerate seed 7; `make release` rewrites them. |
+| Real-source profile | rows read and kept, rows dropped by reason, unfilled cells, text length, fields recorded | `scripts/eda_sources.py` → `benchmarks/eda_sources.json` | record | Aggregates only (OpenStreetMap data are ODbL). |
+| Gold-set posterior | seed 20261223, 200,000 draws, Jeffreys prior per stratum | `scripts/score_gold.py` `SEED`, `DRAWS`; `viz/story_data.py` `GOLD_SEED` | convention | Fixed so that the published posteriors reproduce exactly; a test checks the two agree. |
+| Figure title, subtitle, source | at most 72, 110 and 120 characters | `viz/plotly_theme.py` `TITLE_MAX`, `SUBTITLE_MAX`, `SOURCE_MAX` | policy | Longer text ran off a full-width figure in the old reports. |
+| Figure size | 900 px wide, written at 2x as PNG | `viz/plotly_theme.py` `WIDTH`, `save(scale=2)` | policy | Readable on GitHub and in print. |
+| Minimum group size in coverage figures | 200 addresses whose town the text identifies | `reports/build_main.py`, `reports/build_appendices.py` | policy | Smaller groups are listed with their counts in Appendix B, Table B4. |

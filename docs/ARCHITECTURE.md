@@ -43,6 +43,7 @@ the generator and oracle versions) inside the Parquet metadata and in a readable
 | `ph_address.io` | done (run report planned) | readers (csv/tsv/txt/xlsx with a chosen sheet/parquet/json/jsonl, cp1252), a quarantine file, content-hash record IDs |
 | `ph_address.explain` | done | one address as a table, and the two settings compared (`notebooks/02_try_an_address.ipynb`) |
 | `ph_address.dataset` | done | a whole file checked: column guessing, a profile of what it writes, R1's outcomes and why rows have no town, each setting and extra column measured on the user's rows, advice, exports and a hand spot-check (`notebooks/01_check_your_dataset.ipynb`) |
+| `ph_address.viz` | done | the technical report's figures in one Plotly house style (`plotly_theme`, `story`), the numbers they read from committed results (`story_data`), and the manuscript builder that turns `reports/*.md` into executed notebooks (`manuscript`) |
 | `ph_address.sources` | done | real public sets: PhilHealth lists, OpenStreetMap, Overture places, each with a checksummed manifest (see [DATA_SOURCES.md](DATA_SOURCES.md)) |
 
 ## Engineering choices
