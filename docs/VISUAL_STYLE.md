@@ -11,7 +11,7 @@ rules below come from those reviews.
 
 1. **One message per figure.** The title states it in plain words, in sentence case, in at most
    72 characters, and carries a number visible on the figure. A result that says "nothing
-   differs" is a sentence in the text, not a figure.
+   differs" belongs in a sentence of the text.
 2. **Plain names on the figure.** Exact match, Exact match corrected, Resolver R1, Fuzzy match,
    psgc parser, Learned model. The technical labels (B0, B0′, R1, B1, B2, M1) are defined once
    in the text.
@@ -26,7 +26,7 @@ rules below come from those reviews.
 6. **Uncertainty drawn one way.** A thin, light bar behind the estimate, with the method and
    level named in the caption. Claims about towns use the town-clustered bound.
 7. **The title matches the plotted quantity** (a rate is not a share), and a claim in the title
-   follows the same criterion as the text (interval bounds, not point estimates).
+   follows the same criterion as the text, which uses interval bounds.
 8. **Every rival the text discusses appears in the figure**, or the title names the
    restriction.
 9. **A short source line** naming the data and its size. Seeds and versions stay in the text.
@@ -74,15 +74,15 @@ those colors always carry a direct label.
 
 | # | Message | Form |
 |---|---|---|
-| 1 | Only one of six steps fills a field | Pipeline diagram |
+| 1 | Six steps turn an address into codes; the fifth decides each field | Pipeline diagram |
 | 2 | Every source records the town; province and ZIP often missing | Shaded table |
-| 3 | R1 fills about 1 wrong town per 1,000; exact matching up to 191 | Bars in three panels on one axis |
+| 3 | R1 fills 1 to 2 wrong towns per 1,000; exact matching up to 191 | Bars in three panels on one axis |
 | 4 | One confusion causes most errors of exact matching | Ranked bars, the cause in red |
-| 5 | Only R1 is both safe and useful | Scatter on a log axis with the target region |
-| 6 | Damage costs R1 coverage, not correctness | Dots of the change from a reference |
-| 7 | Most of R1's errors lack the town or carry a wrong ZIP | Ranked bars |
-| 8 | On real addresses R1 filled the fewest wrong towns | Dots with intervals and counts |
-| 9 | The strict ZIP rule pays only above 3% to 5% wrong ZIPs | Line of the cost difference |
+| 5 | R1 alone meets the error and coverage targets | Scatter on a log axis with the target region |
+| 6 | A town written twice costs R1 the most coverage | Dots of the change from a reference |
+| 7 | Most of R1's wrong towns had no town written or another town's ZIP | Ranked bars |
+| 8 | On real addresses R1 had the lowest share of wrong towns | Dots with intervals and counts |
+| 9 | The strict ZIP rule lowers cost above 3% to 5% wrong ZIPs | Line of the cost difference |
 
 Appendices A and B (`reports/01_baseline_benchmark.ipynb`, `reports/02_resolver_r1.ipynb`) add
 three figures in the same style: exact matching's errors by field (A1), its coverage under each

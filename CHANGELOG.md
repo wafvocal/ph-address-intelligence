@@ -88,7 +88,7 @@ sealed against this release, is being labeled.
   on the gold set's typed lines R1 is wrong on 0.5% (weighted), M1 on 4.4%, B1 on 9.2%. Paired
   on the same items R1 beats B1 and B0′ clearly; M1's errors are all on lines R1 withholds, and
   on the items both fill neither is wrong.
-- `ph-address resolve --workers N` (about three times faster with 4), request ids and
+- `ph-address resolve --workers N` (24 s with one process and 14 s with 4 on 20,000 addresses, start-up included), request ids and
   `GET /metrics` in the API, and `docs/PSGC_UPDATES.md` with `scripts/psgc_diff.py`.
 
 ### Fixed

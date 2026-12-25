@@ -86,8 +86,8 @@ class ContentNoise(_Strict):
     town_short_form: Probability = 0.3  # QUEZON CITY -> QC, GENERAL SANTOS -> GENSAN
     repeated_part: Probability = 0.02  # the town written twice: "..., LIPA CITY, BATANGAS, LIPA"
     old_address: Probability = 0.01  # a labeled previous address: "(OLD ADDRESS: LIPA, BATANGAS)"
-    # a written ZIP that is another town's: 3 of 227 ZIPs ending real PhilHealth entries name
-    # another town than the listed one, 1.3% (95% interval 0.5% to 3.8%; scripts/measure_real.py)
+    # a written ZIP that is another town's: 3 of 228 ZIPs ending real PhilHealth entries name
+    # another town than the listed one, 1.3% (95% interval 0.4% to 3.8%; scripts/measure_real.py)
     wrong_zip: Probability = 0.013
 
 
@@ -103,7 +103,7 @@ class SurfaceNoise(_Strict):
     trailing_comma: Probability = 0.10
     leading_null: Probability = 0.05
     # damage to Ñ, given the text has one; together about half of such texts, which matches the
-    # 1.7% of real PhilHealth entries with damaged letters (gate 0, docs/decisions.md)
+    # 1.5% of PhilHealth calibration entries with damaged letters (gate 0, docs/decisions.md)
     mojibake: Probability = 0.2
     question_mark_loss: Probability = 0.1
     replacement_char: Probability = 0.2  # Ñ shown as the replacement character, as in PDFs

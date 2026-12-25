@@ -3,7 +3,9 @@ message: "If you use this software or its benchmark, please cite it as below."
 title: "ph-address-intelligence: Resolving free-text Philippine addresses to PSGC codes while abstaining on ambiguous text"
 type: software
 authors:
-  - alias: wafvocal
+  - family-names: Vocal
+    given-names: Welch Allyn
+    alias: wafvocal
 version: 1.1.0
 date-released: 2026-12-23
 repository-code: "https://github.com/wafvocal/ph-address-intelligence"

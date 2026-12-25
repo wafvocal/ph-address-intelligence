@@ -725,8 +725,9 @@ def resolve_parallel(
 ) -> pd.DataFrame:
     """`Resolver.resolve_frame` over several processes, rows in the input's order. Each worker
     starts from scratch and loads its own reference data, so it pays off only on large batches:
-    on a 16-thread Windows laptop, 60,000 rows took 39 s in one process and 13 s with 4
-    workers, while 12,000 rows were slower with 3 workers than with one."""
+    on a 16-thread Windows laptop, the command line took 24 s for 20,000 rows in one process and
+    14 s with 4 workers, start-up included, while 12,000 rows were slower with 3 workers than
+    with one."""
     from concurrent.futures import ProcessPoolExecutor
 
     if workers <= 1 or len(cases) <= chunk_size:

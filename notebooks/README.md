@@ -2,7 +2,7 @@
 
 | Notebook | Use it to | Time |
 |---|---|---|
-| [01_check_your_dataset.ipynb](01_check_your_dataset.ipynb) | check a whole file of addresses and decide what to do with it | about a minute on the 1,500-row sample; R1 reads about 300 rows a second |
+| [01_check_your_dataset.ipynb](01_check_your_dataset.ipynb) | check a whole file of addresses and decide what to do with it | about a minute on the 1,500-row sample; R1 reads about 750 rows a second |
 | [02_try_an_address.ipynb](02_try_an_address.ipynb) | type one address and see how R1 reads it, and what each setting changes | seconds |
 
 Both open in Colab with no install (the button is at the top of each). Run on your own

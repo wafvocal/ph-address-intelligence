@@ -434,7 +434,7 @@ def reasons(results: pd.DataFrame) -> pd.DataFrame:
 
 def sample(data: Dataset, rows: int = COMPARE_ROWS, seed: int = 0) -> Dataset:
     """A simple random sample of the rows, for comparisons that would take minutes on a large
-    file (R1 reads about 300 rows a second). The whole file if it is smaller."""
+    file (the check resolves about 750 rows a second). The whole file if it is smaller."""
     if len(data.rows) <= rows:
         return data
     picked = data.rows.sample(rows, random_state=seed).sort_index().reset_index(drop=True)

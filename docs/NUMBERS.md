@@ -32,7 +32,7 @@ Kinds of number:
 | Town-clustered upper bound | the wider of Wilson and `cluster_bootstrap` over towns (2,000 draws); blank under 20 towns | `eval/intervals.py` `clustered_high` | convention | Recorded beside Wilson in every run. The bootstrap alone undercovers rare events, so the wider of the two is kept; on seed 3 it is at most 0.7 points wider than Wilson for any town rate (false-fill 0.194% vs 0.191%). |
 | Precision on fill cases, either coverage | as defined in `eval/aggregate.py` | `metric_table` | definition | Precision also counts `either` cases, where a blank is accepted; these two split it so filling easy optional values can't raise it. |
 | Minimum towns for a bootstrap | 20 | `eval/intervals.py` `MIN_CLUSTERS` | measured (simulation) | A percentile bootstrap over fewer clusters undercovers (83% at 5, 86% at 10). Groups below it get a Wilson interval and are named "too few to test". |
-| Group comparisons | None tested; regions and address profiles are reported with Wilson intervals | Appendix B (`reports/appendix_b.md`) | convention | With at most five errors per region a test has little power, so the tables describe and do not test. |
+| Group comparisons | None tested; regions and address profiles are reported with Wilson intervals | Appendix B (`reports/appendix_b.md`) | convention | With at most six errors per region a test has little power, so the tables describe and do not test. |
 | Exact test limit | 2,000 discordant pairs | `eval/compare.py` `EXACT_LIMIT` | convention | McNemar's test is exact (binomial) up to it, approximate beyond. |
 | Generator-vs-real tolerance | within a factor of 2 | `eval/profile.py` `FACTOR` | policy | Pre-registered before gate 0. |
 | Rare in both | below 1% | `eval/profile.py` `MIN_RATE` | policy | A feature rare in both sets counts as agreeing. |
@@ -124,7 +124,7 @@ Kind: measured. Revisit: when the gold set gives a feature profile of the target
 | `placeholder` | 0.01 | assumption |
 | `repeated_part` | 0.02 | assumption |
 | `old_address` | 0.01 | assumption |
-| `wrong_zip` | 0.013 | **measured** (`scripts/measure_real.py`): 3 of 228 ZIPs that end a PhilHealth entry and belong to one town belong to a town other than the listed one (1.3%, 95% interval 0.4% to 3.8%; both halves; only a ZIP at the end counts, since a four-digit number elsewhere is usually a house number; 26 ending ZIPs not in the index are left out). A first count gave 3.0%, but four of its seven were our index's error: it read 4606, a ZIP PHLPost gives to both Capalonga and Jose Panganiban, as Capalonga's (fixed in generator 15). Entries aren't fully independent: a facility can appear on more than one list. One of the three wrong ZIPs (4213 for Ragay) is far from the true one, which the generator's nearby-only wrong ZIPs don't produce. |
+| `wrong_zip` | 0.013 | **measured** (`scripts/measure_real.py`): 3 of 228 ZIPs that end a PhilHealth entry and belong to one town belong to a town other than the listed one (1.3%, 95% interval 0.4% to 3.8%; both halves; only a ZIP at the end counts, since a four-digit number elsewhere is usually a house number; 25 ending ZIPs not in the index are left out). A first count gave 3.0%, but four of its seven were our index's error: it read 4606, a ZIP PHLPost gives to both Capalonga and Jose Panganiban, as Capalonga's (fixed in generator 15). Entries aren't fully independent: a facility can appear on more than one list. One of the three wrong ZIPs (4213 for Ragay) is far from the true one, which the generator's nearby-only wrong ZIPs don't produce. |
 | Wrong ZIP reach | up to 5 codes on either side (`WRONG_ZIP_REACH`, `generator.py`) | assumption: a stale or misremembered ZIP is a nearby one |
 | "MUNICIPALITY OF" wording | 5% of municipalities (`compose.py`) | assumption |
 | "(POB.)" left out | 50% (`compose.py`) | assumption |
@@ -212,16 +212,16 @@ scoring half wasn't, so it is the fairer check. 95% intervals in brackets.
 
 | Half, layout | Permissive | Cautious (default) |
 |---|---|---|
-| calibration, street only: wrong fills | 19 of 301, 6.3% [4.1, 9.6] | 6 of 287, 2.1% [1.0, 4.5] |
-| calibration, street only: right fills | 282 | 281 |
-| calibration, street and town: recall | 86.7% | 72.9% (494 sent to review) |
-| scoring, street only: wrong fills | 9 of 279, 3.2% [1.7, 6.0] | 5 of 273, 1.8% [0.8, 4.2] |
-| scoring, street only: right fills | 270 | 268 |
-| scoring, street and town: recall | 89.9% | 77.9% (360 sent to review) |
-| both halves, full address | 0.0 to 0.2% wrong, 94.3 to 94.4% recall | unchanged |
+| calibration, street only: wrong fills | 19 of 302, 6.3% [4.1, 9.6] | 6 of 288, 2.1% [1.0, 4.5] |
+| calibration, street only: right fills | 283 | 282 |
+| calibration, street and town: recall | 85.2% | 71.6% (533 sent to review) |
+| scoring, street only: wrong fills | 9 of 285, 3.2% [1.7, 5.9] | 5 of 279, 1.8% [0.8, 4.1] |
+| scoring, street only: right fills | 276 | 274 |
+| scoring, street and town: recall | 88.5% | 76.7% (391 sent to review) |
+| both halves, full address | 0.0 to 0.1% wrong, 96.9 to 98.6% recall | unchanged |
 
 Read it this way: cautious mode cuts wrong fills on entries without a town by about half on
-both halves, for one or two right fills, but its upper bounds (4.5% and 4.2%) still miss the
+both halves, for one right fill on each half, but its upper bounds (4.5% and 4.1%) still miss the
 2% target, so entries without a town remain R1's weak spot. Where every entry ends with its
 town, the withheld towns are right fills thrown away (in the "street and town" layout the
 last part *is* the listed town, so they're right by construction): 14 and 12 points of recall.
@@ -288,12 +288,12 @@ Generator 16, oracle 7 (`src/ph_address/data/verdict_audit.json`):
 
 | Verdict, basis | Rows | Right | Cleared |
 |---|---|---|---|
-| keep, address-backed | 29,350 | 100.0% | yes |
-| respell, address-backed | 2,318 | 99.8% | yes |
-| correct, address-backed | 7,648 | 99.3% | yes |
-| fill, address-backed | 5,493 | 99.8% | yes |
-| keep, not contradicted | 7,969 | 85.6% | never (rests on the typist alone) |
-| respell, not contradicted | 438 | 94.1% | never |
+| keep, address-backed | 30,383 | 100.0% | yes |
+| respell, address-backed | 2,351 | 99.8% | yes |
+| correct, address-backed | 7,885 | 99.3% | yes |
+| fill, address-backed | 5,677 | 99.8% | yes |
+| keep, not contradicted | 7,088 | 85.7% | never (rests on the typist alone) |
+| respell, not contradicted | 403 | 94.0% | never |
 
 ## 11. Gold set results (23 December 2026)
 
@@ -335,7 +335,7 @@ They are judgment calls, not tuned; each is a named constant in `dataset.py`.
 | Rows needed to advise on ZIPs | 30 | `MIN_ZIP_ROWS` | assumption | Rows with both a ZIP and a written town. |
 | Spot-check size | 50 filled rows, simple random sample | `SPOT_CHECK` | policy | 0 wrong of 50 gives a Wilson upper bound of 7.1%; showing 98% precision takes about 190 with none wrong. |
 | Notice threshold | 1% of rows (0.1% for personal data) | `NOTICE` | assumption | A problem enters the advice once it touches this share. |
-| Comparison sample | 5,000 rows | `COMPARE_ROWS` | assumption | Settings and joins are compared on a random sample this large; R1 reads about 300 rows a second. |
+| Comparison sample | 5,000 rows | `COMPARE_ROWS` | assumption | Settings and joins are compared on a random sample this large; the dataset check resolves about 750 rows a second (warm, one process, 16-thread laptop). |
 | Sample file | 1,500 rows, seed 11, realistic suite | `notebooks/build/make_sample_file.py` | record | Synthetic only; 60% of rows keep the town in a separate, simulated hand-filled column. Seed 11 is used for nothing else. |
 
 OSM figures: © OpenStreetMap contributors (ODbL). Overture figures: Overture Maps Foundation,

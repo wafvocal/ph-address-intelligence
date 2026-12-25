@@ -41,7 +41,7 @@ correction:
 | Barangay false-fill rate | 2.3% | upper bound below 2% |
 | Barangay recall | 59.8% | lower bound at least 75% |
 | Real data (PhilHealth lists, gold set) | see [decisions.md](decisions.md) and [GOLD_SET.md](GOLD_SET.md) | gate 2: upper bound below 2% on the gold set; not shown |
-| Throughput | about 1,550 a second in one process, 4,700 with `--workers 4` (16-thread laptop) | 100,000 addresses in under 5 minutes, with the hardware stated: met |
+| Throughput | about 950 addresses a second in one warm process; `ph-address resolve` on 20,000 synthetic addresses, start-up included: 24 s with one process, 14 s with `--workers 4` (16-thread laptop, Windows 11, measured 25 December 2026) | 100,000 addresses in under 5 minutes, with the hardware stated: met |
 
 A resolver is compared with a baseline by a paired test on the same cases (McNemar on per-case
 outcomes, `ph-address compare`), not by checking whether two intervals overlap. The baselines
@@ -52,16 +52,16 @@ technical report ([main.ipynb](../main.ipynb)).
 
 ## How large a release run must be
 
-The guess rate's denominator is the ambiguous cases only, about 5% of the realistic suite, so
+The guess rate's denominator is the ambiguous cases only, 6% to 12% of each hold-out suite, so
 it needs far more cases than the false-fill rate. The table shows the chance that a resolver
 whose true guess rate is 0.5%, 1% or 1.5% gets an upper bound below 2% (exact binomial, from the
 hold-out suites' share of ambiguous cases):
 
 | Cases per suite | Realistic | Adversarial | Shifted |
 |---|---|---|---|
-| 5,000 | 26% / 7% / 2% | 91% / 43% / 10% | 65% / 21% / 5% |
-| 20,000 | 100% / 71% / 18% | 100% / 98% / 43% | 100% / 91% / 30% |
-| 50,000 | 100% / 99% / 45% | 100% / 100% / 82% | 100% / 100% / 67% |
+| 5,000 | 53% / 18% / 5% | 92% / 44% / 11% | 79% / 31% / 8% |
+| 20,000 | 100% / 80% / 23% | 100% / 98% / 41% | 100% / 94% / 32% |
+| 50,000 | 100% / 100% / 54% | 100% / 100% / 81% | 100% / 100% / 71% |
 
 At 50,000 cases a resolver with a true guess rate of 1% or less passes reliably, which is why
 `make release` uses that size. Generating and scoring it takes a few minutes per suite.
