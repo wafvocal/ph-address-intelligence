@@ -16,6 +16,9 @@ from typing import Any
 from ph_address.eval.intervals import wilson
 from ph_address.viz import plotly_theme as pt
 
+COVERAGE_SOURCE = (
+    "Source: synthetic hold-out set, realistic suite; each row: addresses with that damage."
+)
 SUITE_SYMBOLS = {"realistic": "circle", "adversarial": "square", "shifted": "diamond"}
 
 
@@ -370,12 +373,20 @@ def tradeoff(points: Sequence[dict[str, Any]]) -> Any:
 
 
 def coverage_change(
-    kinds: Sequence[str], changes: Sequence[float], ns: Sequence[int], base: float
+    kinds: Sequence[str],
+    changes: Sequence[float],
+    ns: Sequence[int],
+    base: float,
+    *,
+    subject: str = "R1",
+    source: str = COVERAGE_SOURCE,
+    title: str | None = None,
 ) -> Any:
     """Change in coverage against addresses with no added noise, in percentage points."""
     go = _go()
     order = sorted(zip(kinds, changes, ns, strict=True), key=lambda t: t[1], reverse=True)
     worst = min(changes)
+    worst_kind = kinds[list(changes).index(worst)]
     colors = [pt.FOCUS if c == worst else pt.CONTEXT_DARK for _, c, _ in order]
     fig = go.Figure()
     for k, c, _ in order:
@@ -411,15 +422,20 @@ def coverage_change(
         showarrow=False,
         font={"size": pt.SMALL_SIZE, "color": pt.REFERENCE},
     )
-    span = max(abs(min(changes)), abs(max(changes))) * 1.5
+    span = max(abs(min(changes)), abs(max(changes))) * 1.35
     fig.update_xaxes(range=[-span, span], ticksuffix=" pts", zeroline=False)
     fig.update_yaxes(autorange="reversed", tickfont={"size": pt.TEXT_SIZE, "color": pt.INK})
     return pt.frame(
         fig,
-        f"A town written twice costs R1 the most coverage: {abs(worst):.1f} points",
+        title
+        or (
+            f"{worst_kind} costs {subject} the most coverage: {abs(worst):.0f} points"
+            if abs(worst) >= 10
+            else f"{worst_kind} costs {subject} the most coverage: {abs(worst):.1f} points"
+        ),
         "Change in towns filled against addresses with no damage added, in percentage points",
-        "Source: synthetic hold-out set, realistic suite; each row: addresses with that damage.",
-        height=480,
+        source,
+        height=max(380, 60 + 42 * len(kinds)),
         margin={"l": 250, "t": 110},
     )
 
@@ -605,4 +621,72 @@ def zip_break_even(shares: Sequence[float], off: Sequence[float], on: Sequence[f
         "Source: 20,000 synthetic addresses per point, realistic suite (development seed 3).",
         height=430,
         margin={"l": 80, "t": 96, "b": 84},
+    )
+
+
+# Appendix figures ----------------------------------------------------------------------------
+
+
+def panel_bars(
+    rows: Sequence[str],
+    panels: Sequence[str],
+    values: dict[tuple[str, str], float],
+    *,
+    title: str,
+    subtitle: str,
+    source: str,
+    focus: str | None = None,
+    error_panel: str | None = None,
+    unit: str = "",
+) -> Any:
+    """Horizontal bars, one panel per group on a shared axis. `focus` names a row drawn in blue;
+    `error_panel` names a panel whose bars, all wrong answers, are drawn in red."""
+    from plotly.subplots import make_subplots
+
+    go = _go()
+    fig = make_subplots(
+        rows=1,
+        cols=len(panels),
+        shared_yaxes=True,
+        horizontal_spacing=0.04,
+        subplot_titles=list(panels),
+    )
+    top = max(values.values()) or 1.0
+    for c, panel in enumerate(panels, start=1):
+        xs = [values[r, panel] for r in rows]
+        fig.add_trace(
+            go.Bar(
+                x=xs,
+                y=list(rows),
+                orientation="h",
+                marker={
+                    "color": [
+                        pt.FOCUS
+                        if r == focus
+                        else (pt.ERROR if panel == error_panel else pt.CONTEXT)
+                        for r in rows
+                    ]
+                },
+                text=[_fmt(v) + unit for v in xs],
+                textposition="outside",
+                cliponaxis=False,
+                textfont={"size": pt.TEXT_SIZE, "color": pt.INK},
+                hovertemplate="%{y}: %{x:.1f}" + unit + "<extra></extra>",
+                width=0.62,
+            ),
+            row=1,
+            col=c,
+        )
+    axes = [fig.layout[f"xaxis{'' if i == 1 else i}"] for i in range(1, len(panels) + 1)]
+    for ann, axis in zip(fig.layout.annotations, axes, strict=True):
+        ann.update(x=axis.domain[0], xanchor="left", font={"size": pt.TEXT_SIZE + 1})
+    fig.update_xaxes(range=[0, top * 1.3], showticklabels=False, showgrid=False)
+    fig.update_yaxes(autorange="reversed", tickfont={"size": pt.TEXT_SIZE, "color": pt.INK})
+    return pt.frame(
+        fig,
+        title,
+        subtitle,
+        source,
+        height=max(300, 150 + 52 * len(rows)),
+        margin={"l": 190, "t": 110},
     )
