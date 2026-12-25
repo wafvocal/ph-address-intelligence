@@ -7,12 +7,12 @@
 **Resolving free-text Philippine addresses to official place codes, and abstaining when the
 text is ambiguous.**
 
-Organizations in the Philippines store addresses as free text, but reporting, territory
-assignment and record matching need each address's barangay and town as codes from the
-Philippine Standard Geographic Code (PSGC). This project provides a resolver, R1, that fills
-those codes only when one place explains the text, leaves a field blank with its reason when
-the text is ambiguous, and reports how often its answers are wrong. It runs entirely on the
-user's own computer.
+Reporting by area, assigning territories and matching records all require the barangay and town
+of each address as codes from the Philippine Standard Geographic Code (PSGC), yet organizations
+in the Philippines commonly store addresses as free text. This repository provides a resolver,
+R1, that fills these codes only when exactly one place is consistent with the text, leaves a
+field blank with its reason when the text is ambiguous, and reports how often its answers are
+wrong; the resolver runs entirely on the user's own computer.
 
 ![Wrong towns per 1,000 towns filled, by method](figures/fig03_wrong_towns.png)
 
@@ -23,76 +23,98 @@ matching fills 161 to 191 wrong towns per 1,000; R1 fills 0.9 to 1.7.*
 
 | | What it is | Open |
 |---|---|---|
-| [**Technical report**](main.ipynb) | The full study: problem, data, method, results, limitations and references ([web page](main.html)) | [notebook](main.ipynb) |
-| [**01 · Check your dataset**](notebooks/01_check_your_dataset.ipynb) | Profile a CSV, Excel, Parquet, JSON or text file of addresses, run R1, see what each setting would change, and export results, a review list and a sample to check by hand | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wafvocal/ph-address-intelligence/blob/main/notebooks/01_check_your_dataset.ipynb) |
-| [**02 · Try an address**](notebooks/02_try_an_address.ipynb) | Type one address and see each part, its PSGC code and how it was settled | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wafvocal/ph-address-intelligence/blob/main/notebooks/02_try_an_address.ipynb) |
+| [Technical report](main.ipynb) | The full study: problem, data, method, results, limitations and references ([web page](main.html)) | [notebook](main.ipynb) |
+| [01 · Check your dataset](notebooks/01_check_your_dataset.ipynb) | Profile a CSV, Excel, Parquet, JSON or text file of addresses, run R1, see what each setting would change, and export results, a review list and a sample to check by hand | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wafvocal/ph-address-intelligence/blob/main/notebooks/01_check_your_dataset.ipynb) |
+| [02 · Try an address](notebooks/02_try_an_address.ipynb) | Type one address and see each part, its PSGC code and how it was settled | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wafvocal/ph-address-intelligence/blob/main/notebooks/02_try_an_address.ipynb) |
 
-Run locally, nothing leaves your computer. In Colab, an uploaded file goes to Google's servers.
+When the notebooks run locally, no data leave the user's computer; in Colab, an uploaded file is
+sent to Google's servers.
 
 ## Key results
+
+The table compares R1 with exact matching, which assigns a town whose name appears verbatim in the
+text, and with its corrected form, which adds a rule for province names that are also town names.
+The synthetic hold-out set comprises three suites of 50,000 addresses each (realistic,
+adversarial and shifted), generated and scored once per release.
 
 | Test | Measure | Exact matching | R1 |
 |---|---|---|---|
 | Synthetic hold-out set, 3 suites of 50,000 addresses | Wrong towns per 1,000 towns filled | 161 to 191 | 0.9 to 1.7 |
-| | Ambiguous addresses given a town anyway | 5.8% to 7.2% | 0.29% to 0.48% |
-| | Settled towns filled correctly | 52% to 69% | 85% to 91% |
+| | Ambiguous addresses given a town anyway | 5.8% to 7.2% | 0.3% to 0.5% |
+| | Towns identified by the text, filled correctly | 52% to 69% | 85% to 91% |
 | Gold set 1: 200 hand-checked business addresses | Wrong towns among towns filled | 19 of 85 (corrected exact matching) | 5 of 116 |
 | Gold set 2: 400 hand-checked business addresses | Wrong towns among towns filled | not run | 5 of 346 |
 
-On synthetic data R1 meets every release target: wrong towns and guesses under 2% at the upper
-end of the 95% interval, and coverage over 70% at the lower end. On gold set 1 it filled fewer
-wrong towns than all four alternatives tested there, including fuzzy matching and a learned
-model. Two results remain open. The 600 hand-checked addresses cannot yet show that R1's real
-error rate stays under 2% (95% upper bound 3.5% on gold set 2), and because real business lines
-usually omit the town, R1 filled only about 9% of their towns. Section 7 of the
-[technical report](main.ipynb) gives every figure with its interval.
+On synthetic data, R1 meets every release target, the thresholds that a release must pass: the
+upper 95% bounds for wrong towns and for guesses (towns filled where the text is ambiguous) stay
+below 2%, and the lower bound for coverage stays above 70%. On gold set 1 its
+proportion of wrong towns was lower than that of each of the four alternative methods applied to
+the same addresses, including fuzzy matching and a learned model. Two limitations apply to the
+real-data results. The 600 hand-checked addresses are too few to show that R1's real error rate
+stays below 2% (95% upper bound, 3.5% on gold set 2). Because the street lines of real business
+addresses usually omit the town, R1 filled the correct town for only about 9% of them, weighted
+to the composition of the source. Section 7 of the [technical report](main.ipynb) gives every
+figure with its interval.
 
 ## The problem
 
-One name can belong to several places. Bulacan is a province and also a town inside it, so
-`BALAGTAS, BULACAN` invites a reader to take the province for the town; 91% of the wrong towns
-filled by exact matching arise this way. Many towns are named San Isidro, and Quezon is a city,
-a province and the name of several towns. Of the 1,656 towns in the PSGC, 366 share their name
-with another town, and 4,019 barangay names occur in more than one town.
+The main obstacle to converting addresses automatically is that a single name can refer to
+several places. Of the 1,656 towns in the PSGC, 366 share their name with another town, and 4,019
+barangay names occur in more than one town. Nine towns are named San Isidro, and the name Quezon
+refers to a city, a province and several towns. Bulacan is both a province and a town within it,
+so an address ending in `BALAGTAS, BULACAN` admits a reading in which the province is taken for
+the town. In the realistic test suite, 91% of the wrong towns assigned by exact matching arise in
+this way.
 
-A wrong code and a blank code have unequal costs. A blank costs one manual lookup. A wrong code
-silently sends a visit, a report or a record to the wrong place. The project prices a wrong
-town at 49 blanks, so a rule is worth applying only if it is right at least 98% of the time,
-and a resolver that abstains on ambiguous text is preferable to one that guesses.
+The two possible failures of a resolver have unequal consequences. A blank field costs one manual
+lookup, whereas a wrong code is rarely detected and can send a visit, a report or a record to the
+wrong place. The evaluation assumes that a wrong town costs as much as 49 blanks. Under that
+assumption, a filling rule is worth applying only if it is correct more than 98% of the time.
+Guesses on ambiguous text are correct far less often, so a resolver that abstains costs less than
+one that guesses.
 
 ## Method in brief
 
-R1 separates contact details and notes from the address, repairs encoding and formatting, reads
-the parts of the address from the end, and fills a town only when the rest of the text supports
-one candidate: the written province, the ZIP code, or a barangay found in only one of the
-candidate towns. Each fill records its evidence. A lone town name with no support goes to a
-review column instead of being filled.
+R1 separates contact details and notes from the address, repairs encoding and formatting, and
+reads the components of the address from the end. It then considers every town whose name
+matches a component (the candidates) and fills a town only when the rest of the text supports a
+single candidate, through the written province, Metro Manila, the ZIP code, a barangay that
+exists in only one candidate town, or wording such as "City of". Each fill is stored with the
+evidence that produced it. A town name written without any such support is placed in a review
+column for a person to confirm.
 
-R1 is evaluated in three ways. A synthetic benchmark labels what the text itself settles, so
-abstaining on ambiguous text earns credit and a correct guess still counts as a guess. Three
-public sources of real addresses (PhilHealth's facility lists, OpenStreetMap and Overture Maps
-places) calibrate the benchmark and check the resolver. Two hand-checked samples of real
-business addresses measure its errors on real text. The hold-out test set is generated and
-scored once per release, after the code is frozen. Section 4 of the
-[technical report](main.ipynb) describes the method in full.
+The evaluation combines three sources of evidence. A synthetic benchmark labels each field by
+what a careful reader could conclude from the text alone, so that leaving an ambiguous field
+blank is scored as correct, and filling it is scored as a guess even when the value happens to be
+right. Three public sources of real addresses (PhilHealth's facility lists, OpenStreetMap and
+Overture Maps places) calibrate the generator's typing patterns and test the resolver on real
+text, and two hand-checked samples of real business addresses measure its errors on
+real text. The synthetic hold-out set is generated and scored once per release, after the code is
+frozen. Section 4 of the [technical report](main.ipynb) describes the method in full.
 
 ## Limitations
 
-- **The real-data evidence is still small.** The 2% target is met on synthetic data; on real
-  addresses the interval still reaches above it.
-- **The synthetic labels and the resolver share an author,** so their blind spots may agree. A
-  blind review of 300 labels agreed with them on 88% of decisions (Cohen's κ 0.69), about as
-  often as the reviewer agreed with a second, independent rater.
-- **Districts are out of scope.** A Manila district counts as the City of Manila; other
-  districts are left blank.
-- **Barangay accuracy is measured only on synthetic data,** because no real source records the
-  barangay separately.
-- **One PSGC edition** (13 April 2026). A barangay moved to another town after that edition
-  resolves to its old town.
+The results carry six limitations, discussed in Sections 8 and 9 of the
+[technical report](main.ipynb):
+
+- The 2% target is met on synthetic data, but on real addresses the 95% interval still extends
+  above it.
+- The synthetic labels and the resolver share an author, so their blind spots may coincide. In a
+  blind review of 300 labels, a reviewer agreed with them on 88% of decisions (Cohen's κ = 0.69),
+  about as often as the reviewer agreed with a second, independent rater.
+- The release targets cover the town field only. R1's province error rate is several times its
+  town rate (7.5 to 17 per 1,000 provinces filled across the three test suites), as Appendix B
+  reports.
+- Districts are out of scope: a district of Manila is assigned to the City of Manila, and the
+  districts of other cities are left blank.
+- Barangay accuracy is measured only on synthetic data, because no real source records the
+  barangay as a separate field.
+- R1 reads one PSGC edition (13 April 2026), so an address that names a transferred barangay with
+  its former town resolves to that former town.
 
 ## Installation and use
 
-You need Python 3.11 or newer and [uv](https://docs.astral.sh/uv/).
+The package is tested on Python 3.11 and 3.12 and installed with [uv](https://docs.astral.sh/uv/).
 
 ```bash
 git clone https://github.com/wafvocal/ph-address-intelligence && cd ph-address-intelligence
@@ -109,8 +131,8 @@ results = dataset.run(data)  # cautious by default; run(data, cautious=False) fi
 dataset.export(data, results, "my_results")  # results, review list and a spot-check sample
 ```
 
-From the command line, a typed town column can be checked against the addresses, and the
-resolver is available as a small JSON API:
+The command-line tool can check a typed town column against the addresses. It can also serve the
+resolver as a small JSON API:
 
 ```bash
 uv run ph-address ingest my_addresses.csv --column address --out data/ingested
@@ -120,9 +142,14 @@ uv run ph-address serve --port 8000  # or: docker build -t ph-address . && docke
 curl -s localhost:8000/resolve -d '{"address": "BRGY SAN CARLOS, LIPA CITY, BATANGAS"}'
 ```
 
-To reproduce the evaluation, `make benchmark` and `make gate` run the development suites as CI
-does on every push, `make release` produces the hold-out results (seed 7, once per release), and
-`uv run python reports/build_main.py` rebuilds the technical report from the committed results.
+The evaluation is reproduced as follows:
+
+- `make benchmark` and `make gate` run the synthetic development sets (seeds other than the
+  hold-out seed 7), as CI does on every push;
+- `make release` produces the hold-out results, once per release; and
+- `uv run python reports/build_main.py` and `uv run python reports/build_appendices.py` rebuild
+  the technical report and its appendices from the committed results.
+
 The real sources are downloaded at run time by `ph-address fetch-philhealth` and the scripts in
 `scripts/`, checked against recorded checksums, and never committed.
 
@@ -134,7 +161,7 @@ notebooks/      01 check your dataset, 02 try an address, a synthetic sample fil
                 (build/ holds the scripts that write and run them)
 reports/        appendices A (exact matching) and B (R1 in detail), the manuscripts and builders
 src/ph_address/
-  resolve.py    R1: fills a field only when one place explains the text
+  resolve.py    R1: fills a field only when exactly one place is consistent with the text
   dataset.py    a whole file checked: profile, outcomes, settings, advice, exports (notebook 01)
   explain.py    one address as a table, and the settings compared (notebook 02)
   io.py         reading address files as text (csv, tsv, txt, xlsx, parquet, json), quarantine
@@ -149,7 +176,7 @@ src/ph_address/
   synth/        the synthetic benchmark: sampler, composer, renderer, noise, oracle
   eval/         intervals, outcome metrics, the predictions contract, release gates
   baselines/    exact match, corrected exact match, fuzzy match, psgc parser, learned model
-  viz/          the report's figures (Plotly) and the appendix charts (plotnine)
+  viz/          the reports' figures (Plotly), house style and manuscript builder
   sources/      real public sets: PhilHealth, OpenStreetMap, Overture (manifests only)
 benchmarks/     recorded results: hold-out runs, rival methods, gold sets 1 and 2 (hashed)
 scripts/        measurements on real data, gold-set scoring, report aggregates, model training
@@ -174,11 +201,12 @@ tests/          unit, property-based (Hypothesis) and integration tests
 
 ## Data and privacy
 
-The repository contains no real addresses or personal data. The real sources keep only address
-fields, stay outside the repository, and contribute only aggregate figures. OpenStreetMap data
+The repository contains no real addresses or personal data. The real sources are reduced to
+their address fields, kept outside the repository, and represented here only by aggregate
+figures. OpenStreetMap data
 are © OpenStreetMap contributors (Open Database License). The PSGC is read through the `psgc`
 package, built from Philippine Statistics Authority data. Anyone who runs the resolver on real
-customer data needs the authority to process it under the Philippine Data Privacy Act of 2012
+customer data needs a lawful basis to process it under the Philippine Data Privacy Act of 2012
 (Republic Act No. 10173).
 
 ## How to cite
