@@ -38,8 +38,7 @@ coverage of *either* fields is the proportion of inferable values filled correct
 ## B.2 Results by region
 
 R1's town results vary little across the [[regions_n]] regions, with coverage ranging from
-[[cov_min]] in [[cov_min_region]] to [[cov_max]] in [[cov_max_region]] (Table B2). Because no region
-has more than [[wrong_max]] wrong towns, the comparison can detect a large regional difference
+[[cov_min]] in [[cov_min_region]] to [[cov_max]] in [[cov_max_region]] (Table B2). Because each region has at most [[wrong_max]] wrong towns, the comparison can detect a large regional difference
 and little else, and the table is descriptive.
 
 **Table B2.** R1's town results in the realistic suite by region, with 95% Wilson intervals.
@@ -70,16 +69,15 @@ intervals.
 
 Table B4 extends Figures 6 and 7 of the main report to every kind of damage, including those too
 rare to plot. Because an address can carry several kinds of damage, the table also reports
-coverage on addresses that carry only the listed kind. Some kinds leave no identified town at
-all: removing or misspelling the town, adding Metro Manila to a town outside it, and replacing
+coverage on addresses that carry only the listed kind. Some kinds leave the town unidentified: removing or misspelling the town, adding Metro Manila to a town outside it, and replacing
 the address with placeholder text all lead the oracle to label the town *either* or *abstain*.
 These kinds appear in the table through their wrong towns only. Among the kinds that leave the
 town identifiable, a ZIP code belonging to another town produced the most wrong towns
 ([[zip_damage_wrong]] in [[zip_damage_cases]] identified towns).
 
 **Table B4.** R1's town results in the realistic suite by kind of damage. "Identified towns"
-counts addresses whose town the text identifies; "alone" restricts to addresses that carry no
-other kind of damage.
+counts addresses whose town the text identifies; "alone" restricts to addresses that carry the listed kind alone. Coverage cells are empty for kinds that leave the town
+unidentified.
 
 | Kind of damage | Identified towns | Coverage | Identified towns, alone | Coverage, alone | Wrong towns |
 |---|---|---|---|---|---|
@@ -89,7 +87,7 @@ other kind of damage.
 
 The synthetic labels and R1 were written by the same author, so a blind review tested whether the
 labels match what an independent reader concludes from the text. A reviewer labeled 300
-generated addresses from the text alone, without seeing the oracle's labels (Section 4.2 of the
+generated addresses from the text alone, blind to the oracle's labels (Section 4.2 of the
 main report). The addresses came from an earlier version of the generator (version 11) and were
 stratified by the oracle's label. A second, independent rater labeled the same addresses. Table B5
 reports the agreement on the decision that the benchmark scores for the town field, whether to
@@ -119,8 +117,7 @@ towns, and R1 chose the wrong one. In the fifth, the barangay had been transferr
 in 2024, while the address still named its former town.
 
 Two of these causes, the Poblacion support and the address naming two towns, led to rules adopted
-after release 1.1.0. Because gold set 2 revealed these errors, it cannot also confirm that the
-rules correct them, which is one reason Section 11 of the main report recommends a third sealed
+after release 1.1.0. Because gold set 2 revealed these errors, confirming that the rules correct them needs fresh addresses, which is one reason Section 11 of the main report recommends a third sealed
 set. R1's default cautious mode, which places an unsupported town name in the review column
 (Section 4.3 of the main report), withheld 26 towns on this set, and 5 of them would have been
 wrong if filled.

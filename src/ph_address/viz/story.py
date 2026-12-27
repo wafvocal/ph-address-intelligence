@@ -131,7 +131,7 @@ def what_sources_write(
     """A shaded table: the share of entries in each source that write each part."""
     go = _go()
     z = [[(v if v is not None else float("nan")) for v in row] for row in shares]
-    text = [[("not recorded" if v is None else f"{v:.0%}") for v in row] for row in shares]
+    text = [[("absent" if v is None else f"{v:.0%}") for v in row] for row in shares]
     fig = go.Figure(
         go.Heatmap(
             z=z,
@@ -149,7 +149,7 @@ def what_sources_write(
     )
     for i, row in enumerate(z):
         for j, v in enumerate(row):
-            missing = math.isnan(v)  # the source has no such column
+            missing = math.isnan(v)  # a field outside the source's schema
             fig.add_annotation(
                 x=fields[j],
                 y=sources[i],
@@ -384,7 +384,7 @@ def coverage_change(
     source: str = COVERAGE_SOURCE,
     title: str | None = None,
 ) -> Any:
-    """Change in coverage against addresses with no added noise, in percentage points."""
+    """Change in coverage against undamaged addresses, in percentage points."""
     go = _go()
     order = sorted(zip(kinds, changes, ns, strict=True), key=lambda t: t[1], reverse=True)
     worst = min(changes)
@@ -420,7 +420,7 @@ def coverage_change(
         y=1.0,
         yref="paper",
         yanchor="bottom",
-        text=f"no damage added: {base:.0%} covered",
+        text=f"undamaged addresses: {base:.0%} covered",
         showarrow=False,
         font={"size": pt.SMALL_SIZE, "color": pt.REFERENCE},
     )
@@ -435,7 +435,7 @@ def coverage_change(
             if abs(worst) >= 10
             else f"{worst_kind} costs {subject} the most coverage: {abs(worst):.1f} points"
         ),
-        "Change in towns filled against addresses with no damage added, in percentage points",
+        "Change in towns filled against undamaged addresses, in percentage points",
         source,
         height=max(380, 60 + 42 * len(kinds)),
         margin={"l": 250, "t": 110},
@@ -445,11 +445,17 @@ def coverage_change(
 # Figure 7 ----------------------------------------------------------------------------------
 
 
+def damage_label(kind: str) -> str:
+    """How a reader sees a kind of damage: the generator's "No damage added" reads "Undamaged"."""
+    return "Undamaged" if kind == "No damage added" else kind
+
+
 def wrong_by_cause(
     kinds: Sequence[str], counts: Sequence[int], total: int, either: int, pair: tuple[str, str]
 ) -> Any:
     """Where Resolver R1's few wrong towns come from, by the damage in the address."""
     go = _go()
+    kinds = [damage_label(k) for k in kinds]
     order = sorted(zip(kinds, counts, strict=True), key=lambda kc: kc[1])
     top2 = set(pair)
     fig = go.Figure(
@@ -470,7 +476,7 @@ def wrong_by_cause(
     fig.update_yaxes(tickfont={"size": pt.TEXT_SIZE, "color": pt.INK})
     return pt.frame(
         fig,
-        f"{either} of R1's {total} wrong towns had no town written or another town's ZIP",
+        f"{either} of R1's {total} wrong towns had the town left out or another town's ZIP",
         f"Resolver R1's {total} wrong towns on 50,000 realistic test addresses, by kind of damage",
         "Source: synthetic hold-out set, realistic suite. An address can carry several kinds.",
         height=380,

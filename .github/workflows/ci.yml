@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  # superseded pull-request runs are cancelled; every push to main gets its full run
+  # superseded pull-request runs are canceled; every push to main gets its full run
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:

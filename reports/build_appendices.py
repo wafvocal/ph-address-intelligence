@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ph_address.viz import manuscript
+from ph_address.viz import manuscript, story
 from ph_address.viz.story_data import interval, load
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -216,15 +216,11 @@ zip_damage = next(x for x in R1["by_noise"] if x["noise"] == "ZIP of another tow
 
 
 def noise_row(x: dict) -> str:
-    cov_all = pct(x["fill_hits"] / x["fill_cases"]) if x["fill_cases"] else "not applicable"
-    cov_alone = (
-        pct(x["alone_fill_hits"] / x["alone_fill_cases"])
-        if x["alone_fill_cases"]
-        else "not applicable"
-    )
+    cov_all = pct(x["fill_hits"] / x["fill_cases"]) if x["fill_cases"] else ""
+    cov_alone = pct(x["alone_fill_hits"] / x["alone_fill_cases"]) if x["alone_fill_cases"] else ""
     return (
-        f"| {x['noise']} | {x['fill_cases']:,} | {cov_all} | {x['alone_fill_cases']:,} | "
-        f"{cov_alone} | {x['wrong']} |"
+        f"| {story.damage_label(x['noise'])} | {x['fill_cases']:,} | {cov_all} | "
+        f"{x['alone_fill_cases']:,} | {cov_alone} | {x['wrong']} |"
     )
 
 

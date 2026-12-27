@@ -60,8 +60,7 @@ matching.
 ### 1.2 Problem statement
 
 **Can a resolver assign the barangay and town of a free-text Philippine address automatically,
-with a measured error rate below a stated target, while leaving a field blank when the text does
-not identify a single place?**
+with a measured error rate below a stated target, while leaving a field blank when the text fits more than one place?**
 
 ### 1.3 Motivation
 
@@ -72,8 +71,7 @@ barangay, assign a customer to the wrong territory or merge the records of two p
 
 If a wrong town costs as much as 49 blank fields, the ratio this study assumes (Section 4.5), a
 filling rule lowers the expected cost only when it is correct more than 98% of the time, and
-guesses on ambiguous text are correct far less often. The tools reviewed in Section 2 return an
-answer for nearly every input and report no error rate. A resolver that abstains by design and
+guesses on ambiguous text are correct far less often. The tools reviewed in Section 2 return an answer for nearly every input and leave their error rates unreported. A resolver that abstains by design and
 reports its error rate lets an organization code the unambiguous addresses automatically and send
 the remainder to reviewers.
 
@@ -87,8 +85,7 @@ This report makes four contributions:
    so that a resolver receives credit for abstaining on ambiguous text (Section 4.2);
 3. an evaluation on synthetic and real addresses that reports every error rate with an interval
    and compares R1 with five alternative methods (Sections 7 and 8); and
-4. guidance on which kinds of fill can be accepted without review, and on when to change R1's
-   settings (Section 9).
+4. guidance on which kinds of fill can be accepted as they stand, which need review, and when to change R1's settings (Section 9).
 
 ### 1.5 Organization of the report
 
@@ -108,7 +105,7 @@ open data, parses addresses from many countries (Barrentine, 2016). Deepparse co
 embeddings with a sequence-to-sequence network and parses addresses accurately in most of the 41
 countries in its evaluation, including countries absent from its training data (Yassine et al.,
 2021). A parser can label `BULACAN` as the last component of an address, but deciding whether it
-names the province or the town is a separate step, and neither tool links its output to PSGC codes.
+names the province or the town is a separate step, and both tools stop short of linking their output to PSGC codes.
 
 ### 2.2 Record linkage and matching
 
@@ -141,8 +138,7 @@ cluster bootstrap, which resamples whole towns (Field & Welsh, 2007).
 
 ### 2.5 Research gap
 
-The author knows of no public benchmark of Philippine addresses with PSGC answers, and none of
-the tools reviewed above abstains by design or reports its error rate. Sections 4.2 to 4.6
+To the author's knowledge, Philippine addresses lack a public benchmark with PSGC answers, and every tool reviewed above answers nearly all inputs and leaves its error rate unreported. Sections 4.2 to 4.6
 describe how this study addresses these gaps.
 
 ## 3 Data sources
@@ -171,7 +167,7 @@ OpenStreetMap data are © OpenStreetMap contributors and licensed under the Open
 (Overture Maps Foundation, 2026). PhilHealth permits the use of its published information for
 educational and informative purposes (Philippine Health Insurance Corporation, 2026).
 
-Real addresses with verified answers are scarce, and customer addresses cannot be published, so
+Real addresses with verified answers are scarce, and customer addresses must stay private, so
 the study also constructs a synthetic benchmark. Its generator draws a real barangay with
 probability proportional to population and composes the address in one of three layouts. It then
 introduces the errors and omissions observed in real data, which this report calls *damage*:
@@ -205,10 +201,9 @@ with the evidence that produced it.
 
 A conventional benchmark labels each address with the true place from which it was generated.
 Under such labels, a resolver that picks one of the nine towns named San Isidro for the address
-`PUROK 2, SAN ISIDRO` is sometimes right and receives no penalty for the guess. The benchmark used
+`PUROK 2, SAN ISIDRO` is sometimes right and receives full credit for the guess. The benchmark used
 here labels each field by what a careful reader could conclude from the text alone. A separate
-program, the *oracle*, assigns these labels from what the generator wrote, with no access to the
-true place. It marks a field **fill** when the text identifies the value, **either** when the
+program, the *oracle*, assigns these labels from what the generator wrote, blind to the true place. It marks a field **fill** when the text identifies the value, **either** when the
 value can be inferred, for example from a misspelling with a single close match, and **abstain**
 when the text is ambiguous. Throughout this report, the towns that "the text identifies" are those
 labeled *fill*.
@@ -233,14 +228,13 @@ stored with one of five kinds of evidence, named the same way in every table of 
   the written name;
 - **shared name, resolved by the barangay**: a barangay that exists in one of the candidate towns
   selects it;
-- **barangay only**: no town is written, and the barangay exists in one town of the written
+- **barangay only**: the town is left out, and the barangay exists in one town of the written
   province; and
 - **ZIP code only**: a ZIP code alone points to the town.
 
 Once the town is established, R1 fills the barangay with a barangay of that town.
 
-By default, R1 runs in a *cautious* mode, which places a town name written without a supporting
-province, ZIP code or barangay in the review column for a person to confirm. This default was
+By default, R1 runs in a *cautious* mode, which places a town name written alone, with the province, ZIP code and barangay all absent, in the review column for a person to confirm. This default was
 adopted on 22 December 2026, before either gold set existed, on the calibration half of the
 PhilHealth data (Section 4.7). That half contains street lines whose sole place name matches a
 town but in fact denotes a barangay of the same name. Measured with the current code, cautious
@@ -261,8 +255,7 @@ alternative methods.
 
 - **Exact match (B0)** fills the first town whose name is identical to a component of the
   address, the simplest method an analyst is likely to write.
-- **Corrected exact match (B0′)** adds one rule to B0: a province name is not read as a town when
-  another town of that province is also written.
+- **Corrected exact match (B0′)** adds one rule to B0: a province name is read as the province when another town of that province is also written.
 - **Fuzzy match (B1)** compares the components of the address with every town name using
   RapidFuzz's similarity ratio (Bachmann, 2024) and accepts the best match that scores at least 90
   out of 100, within the written province when one is present.
@@ -296,9 +289,7 @@ its precision. The rule lowers the expected cost when
 $$p \, c_b > (1 - p) \, c_w \quad\Longleftrightarrow\quad p > \frac{c_w}{c_w + c_b}. \tag{1}$$
 
 With $c_w = 49$ and $c_b = 1$, Equation (1) requires a precision above 98%, so the upper bound of
-the 95% interval for the false-fill rate must stay below 2%. A guess is a fill that the text does
-not support, and the same 2% limit is adopted for the guess rate, although Equation (1) does not
-derive it directly. The third target, coverage of at least 70% of identified towns at the lower
+the 95% interval for the false-fill rate must stay below 2%. A guess is a fill that goes beyond what the text supports, and the same 2% limit is adopted for the guess rate by analogy with Equation (1), which covers wrong fills alone. The third target, coverage of at least 70% of identified towns at the lower
 bound of its interval, records the author's judgment, made on 22 December 2026, of the least
 coverage at which the resolver is worth running. The cost ratio of 49 to 1 is likewise an
 assumption, and Section 9.4 considers its consequences.
@@ -322,8 +313,7 @@ its 95% interval.
 
 To keep development data apart from the data behind the reported results, development used
 synthetic seeds 1 to 6 and 8, each recorded with its purpose in `docs/NUMBERS.md`. Seed 7 is
-the hold-out set, generated and scored once per release after the code is frozen, so that no rule
-is tuned on its results within a release. The release run scores exact matching, its corrected
+the hold-out set, generated and scored once per release after the code is frozen, so that every rule is fixed before its results are seen within a release. The release run scores exact matching, its corrected
 form and R1, and Sections 7.1 to 7.5 report the single hold-out run of release 1.3.1. The real
 sources were divided by province into a calibration half and a scoring half before any
 measurement. Both PhilHealth halves were later used to diagnose errors (Section 8), which leaves
@@ -335,8 +325,7 @@ All computations ran on one laptop with Windows 11, Python 3.12 and the dependen
 locked in `uv.lock`, among them pandas, pyarrow, RapidFuzz, scikit-learn and Plotly. In one warm
 process, R1 resolves an address in about 1 millisecond (about 950 addresses a second), so 50,000
 addresses take about a minute on one processor core. The largest real source ([[ov_kept]] lines)
-fits in memory as a pandas table. No step requires a cluster, a database or a network connection,
-so addresses stay on the machine that processes them. A continuous-integration workflow on GitHub
+fits in memory as a pandas table. Every step runs offline on a single machine, with its files on local disk, so addresses stay on the machine that processes them. A continuous-integration workflow on GitHub
 Actions runs the automated test suite, a reduced benchmark, the reports and both user notebooks
 after every change.
 
@@ -349,14 +338,14 @@ the [[towns]] towns share their name with at least one other town; [[own_prov]] 
 name of their own province, as Tarlac City does in Tarlac, and [[other_prov]] bear the name of a
 different province. Among barangays, [[shared_brgy]] distinct names occur in more than one town. A
 resolver that accepts the first matching name is therefore liable to err whenever an address names
-a place whose name is shared and no other component settles which place is meant.
+a place whose name is shared while the other components leave open which place is meant.
 
 ### 6.2 Fields recorded by the real sources
 
 All three real sources record the town, and they differ in the province and ZIP code that would
 distinguish towns sharing a name (Figure 2). PhilHealth records the province for
-[[ph_prov_share]] of its entries and has no ZIP column. OpenStreetMap entries carry a province tag
-in [[osm_prov_share]] of cases, and Overture has no province field. The address text is short, with
+[[ph_prov_share]] of its entries and lacks a ZIP column. OpenStreetMap entries carry a province tag
+in [[osm_prov_share]] of cases, and Overture lacks a province field. The address text is short, with
 a median of [[words_ph]] words in PhilHealth, [[words_osm]] in OpenStreetMap and [[words_ov]] in
 Overture, so a resolver has little context to work with.
 
@@ -364,7 +353,7 @@ Overture, so a resolver has little context to work with.
 
 **Figure 2.** Proportion of entries in each real source with the town, province and ZIP code
 fields filled in. Each cell is one source and one field; darker shading means a higher
-proportion, and "not recorded" marks a field the source does not provide. Every source records the
+proportion, and "absent" marks a field outside the source's schema. Every source records the
 town, and the province and ZIP code that would resolve a shared town name are frequently absent.
 
 ### 6.3 Filtering
@@ -379,29 +368,26 @@ proportions of the rows read.
 |---|---|---|---|---|---|
 | PhilHealth | [[ph_read]] | The same facility appears on more than one list (duplicate text) | [[ph_dup]] | [[ph_dup_share]] | |
 | | | A personal title appears in the street text (privacy) | [[ph_title]] | [[ph_title_share]] | [[ph_kept]] |
-| OpenStreetMap | [[osm_rows]] | None; the query returns one row per distinct address | 0 | 0.0% | [[osm_rows]] |
+| OpenStreetMap | [[osm_rows]] | The query already returns one row per distinct address | 0 | 0.0% | [[osm_rows]] |
 | Overture | [[ov_read]] | A link, telephone number, email address, personal title or personal name appears in the line (privacy) | [[ov_drop]] | [[ov_drop_share]] | [[ov_kept]] |
 
-Each privacy filter drops the whole line, which leaves no partially anonymized text in the data.
+Each privacy filter drops the whole line, so each line in the data is either complete or absent.
 The filters removed [[ov_drop_share]] of the Overture lines, too few to affect the results.
 
 ### 6.4 Missing values
 
 Each type of missing field was examined before a treatment was chosen, because the cause of
-missingness decides whether it can bias the results. No value was imputed.
+missingness decides whether it can bias the results. Every missing value was left empty.
 
 - The **OpenStreetMap province tag** is missing from [[osm_prov_missing]] of entries. Mappers tag
   the city far more often than the province, since the map geometry already places each feature
-  in a province. The tag is optional and its absence says nothing about the address, so the field
-  was left empty.
+  in a province. The tag is optional and its absence is uninformative about the address, so the field was left empty.
 - The **ZIP code** is missing from [[osm_zip_missing]] of OpenStreetMap entries and
-  [[ov_zip_missing]] of Overture entries. Addresses without a ZIP code are common in practice, and
+  [[ov_zip_missing]] of Overture entries. Addresses lacking a ZIP code are common in practice, and
   these entries were retained so that the evaluation reflects what a resolver will face.
-- The **PSGC town of the entry** could not be matched for [[osm_unmatched]] of OpenStreetMap
+- The **PSGC town of the entry** remained unmatched for [[osm_unmatched]] of OpenStreetMap
   entries and [[ov_unmatched]] of Overture entries. Inspection found three causes: a name shared by
-  several towns with no province to distinguish them ("San Juan"), villages and freeports that are
-  not PSGC towns, and spelling variants. These entries were retained and excluded from every
-  measure that requires a known town, so no answer was imputed for them.
+  several towns and written with the province left out ("San Juan"), villages and freeports outside the PSGC's list of towns, and spelling variants. These entries were retained and excluded from every measure that requires a known town, so those measures rest on recorded answers alone.
 - The **PhilHealth province** is missing from [[ph_prov_missing]] of entries, each under a list
   heading that names a city or a PhilHealth grouping. These entries were retained with the
   province left empty.
@@ -411,21 +397,19 @@ missingness decides whether it can bias the results. No value was imputed.
 Each of the three synthetic test suites contains 50,000 addresses, and in the realistic suite the
 oracle labeled the town *fill* for [[fill_real]] addresses ([[fill_real_share]]) and *abstain* for
 [[abstain_real]] ([[abstain_real_share]]); the remaining addresses either allow the town to be
-inferred or contain no town information. The adversarial suite draws places whose names are
+inferred or leave the town out entirely. The adversarial suite draws places whose names are
 shared, and [[abstain_adv_share]] of its towns are labeled *abstain*; in the rest, the province or
 the ZIP code usually settles which place is meant.
 
 ### 6.6 The gold sets
 
 Both gold sets were drawn from the scoring half of the Overture data, and R1's output for every
-item was recorded and locked before any address was checked by hand, so that R1 could not be
-adjusted after its errors became known; this report calls such a set *sealed*. Sampling was
+item was recorded and locked before any address was checked by hand, so that R1 stayed fixed while its errors became known; this report calls such a set *sealed*. Sampling was
 stratified by the evidence R1 had recorded, with rare strata sampled above their share of the
 source, and each stratum carries a weight equal to that share. Because R1 reads the typed street
 line and ignores Overture's separate locality field, one person labeled every address from that
 line and then checked each label against the business's own locality and postcode fields and
-against the PSGC. A language-model rater labeled the same addresses without access to the human
-labels, and its labels served to measure agreement. Table 3 lists the strata.
+against the PSGC. A language-model rater labeled the same addresses blind to the human labels, and its labels served to measure agreement. Table 3 lists the strata.
 
 **Table 3.** Strata of the two gold sets: addresses drawn, R1's fills and wrong fills, and the
 weight of each stratum as a percentage of the Overture scoring half.
@@ -437,7 +421,7 @@ weight of each stratum as a percentage of the Overture scoring half.
 R1's weighted and unweighted error rates on real data differ because of how the strata were
 sampled: all [[g1_wrong]] wrong towns in gold set 1 fall in the ZIP-only stratum ([[zip1]]), which
 represents [[zipw1]] of the source. Weighting each stratum by its share of the source therefore
-lowers the error rate. Most of the weight lies in the stratum in which R1 fills nothing, which
+lowers the error rate. Most of the weight lies in the stratum in which R1 leaves every town blank, which
 also makes R1's weighted coverage of real towns low.
 
 ## 7 Results
@@ -483,8 +467,7 @@ and the method reads the province as the town. In the realistic suite this confu
 named after another province contributed a further [[other_prov_share]]. The corrected exact
 match targets the first confusion with one added rule and removes about three
 quarters of the errors in Figure 3. Its rule applies when another town of the same province is
-also written, which leaves [[b0p_province_town]] province-as-town errors in addresses with no
-other town; these, with the remaining confusions, are the cases that R1's evidence checks address.
+also written, which leaves [[b0p_province_town]] province-as-town errors in addresses that write that one town alone; these, with the remaining confusions, are the cases that R1's evidence checks address.
 
 <<code:fig04>>
 
@@ -495,7 +478,7 @@ name read as a town.
 
 ### 7.3 Coverage and error considered jointly
 
-A resolver can avoid wrong towns trivially by filling nothing, so the false-fill rate must be read
+A resolver can avoid wrong towns trivially by leaving every field blank, so the false-fill rate must be read
 with coverage (Figure 5). In the realistic suite, R1 filled [[r1_cov_real]] of the towns
 identified by the text, against [[b0_cov_real]] for exact matching and [[b0p_cov_real]] for its
 corrected form. R1 thus combined the lowest error rate of the three methods with the highest
@@ -512,8 +495,7 @@ methods lie toward the upper left, and the shaded region meets the error and cov
 When damage made an address harder to read, R1's coverage fell by at most [[drop_hi]] percentage
 points, and the towns it lost were left blank. Figure 6 covers the [[n_kinds]] kinds of damage,
 defined in Table 5, that occur in at least 200 addresses whose town the text identifies, and
-compares R1's coverage on each with its coverage of [[base_cov]] on addresses with no damage
-added. Three kinds reduced coverage by [[drop_lo]] to [[drop_hi]] percentage points:
+compares R1's coverage on each with its coverage of [[base_cov]] on undamaged addresses. Three kinds reduced coverage by [[drop_lo]] to [[drop_hi]] percentage points:
 [[drop_kinds]].
 [[drop_wrong]] Addresses with [[gain_kinds]] were covered more often than undamaged ones, by up
 to [[drop_gain]] percentage points, for reasons this study leaves unexamined. Damage that removes
@@ -523,7 +505,7 @@ damage through R1's errors.
 <<code:fig06>>
 
 **Figure 6.** Change in R1's coverage, in percentage points, for addresses with each kind of
-damage, relative to addresses with no damage added (realistic suite). Points left of the vertical
+damage, relative to undamaged addresses (realistic suite). Points left of the vertical
 line show lower coverage, and the blue point marks the largest reduction. An address with several
 kinds of damage counts in each corresponding row.
 
@@ -542,7 +524,7 @@ kinds of damage counts in each corresponding row.
 | STA. or STO. for Santa, Santo | The saint's title is abbreviated |
 | Roman numeral as digits | `II` is written as `2` |
 | City short form (QC, GENSAN) | A common short form replaces the city name |
-| No damage added | The address as composed, with variation in formatting |
+| Undamaged | The address as composed, with variation in formatting |
 
 ### 7.5 Sources of R1's remaining errors
 
@@ -555,7 +537,7 @@ evidence R1 stored. Fills with the evidence "town written" were wrong [[named_ra
 1,000, and fills with the evidence "ZIP code only" [[zip_rate]] times per 1,000 ([[zip_wrong]] of
 [[zip_filled]]). The second rate largely reflects the test data: the generator gives 1.3% of the
 ZIP codes it writes to another town, the proportion measured in the PhilHealth entries, and a fill
-based on a ZIP code alone can be no more accurate than the ZIP code.
+based on a ZIP code alone can be at most as accurate as the ZIP code.
 
 <<code:fig07>>
 
@@ -599,8 +581,8 @@ enlarges the real sample, and on it R1 assigned [[g2_wrong]] wrong towns among [
 filled, a weighted rate of [[g2_weighted]] and a stratified estimate of [[g2_median]] (95%
 interval, [[g2_low]] to [[g2_high]]). Under this estimate, the probability that R1's true error
 rate on such addresses exceeds 2% is about
-[[g2_above]], so the present data neither confirm nor refute the target on real addresses. The
-seal of gold set 2 covers R1's output alone, and the comparison methods were not scored on it.
+[[g2_above]], so the present data leave the target on real addresses undecided. The
+seal of gold set 2 covers R1's output alone, and the comparison methods remain to be scored on it.
 
 R1's coverage of real addresses was low because business street lines usually omit the town,
 which Overture records in a separate locality field (Figure 2), while R1 reads the typed street
@@ -616,11 +598,9 @@ field should resolve the street line and the town field together;
 The *strict ZIP* setting replaces some fills with blanks, so its value depends on how often a
 source's ZIP codes are wrong. Figure 9 measures this exchange on 20,000 synthetic addresses at
 seven rates of wrong ZIP codes, evaluated with the cost model of Section 4.5. The setting blanks
-the ZIP-only fills that have no written province, town, Metro Manila designation or rare barangay
-behind them, about [[zero_cost]] per 20,000 addresses in the realistic suite. Up to 1.3% wrong ZIP
+the fills that rest on the ZIP code alone, with the province, town, Metro Manila designation and rare barangays all absent, about [[zero_cost]] per 20,000 addresses in the realistic suite. Up to 1.3% wrong ZIP
 codes, the setting left the number of wrong towns unchanged, so its blanks raised the cost by
-about [[zero_cost]] units, one per blank. At 3%, R1 assigned [[sweep3_wrong]] wrong towns without
-the setting and [[sweep3_on]] with it, and the saving about offset the blanks. From 5% onward the
+about [[zero_cost]] units, one per blank. At 3%, R1 assigned [[sweep3_wrong]] wrong towns with the setting off and [[sweep3_on]] with it on, and the saving about offset the blanks. From 5% onward the
 setting removed more wrong towns ([[sweep5_off]] against [[sweep5_on]]) and lowered the total
 cost. The break-even rate therefore lies between 1.3% and 3% wrong ZIP codes, and because it rests
 on differences of a few wrong towns, its position within that range is uncertain. PhilHealth's
@@ -644,7 +624,7 @@ town-clustered bounds, and for R1 these lie close to the Wilson bounds because i
 spread across many towns.
 
 The second is that an average error rate could hide a group of addresses on which R1 performs
-poorly. Across the [[regions_n]] regions, no region exceeded [[worst_rate]] wrong towns per 1,000
+poorly. Across the [[regions_n]] regions, every region stayed at or below [[worst_rate]] wrong towns per 1,000
 ([[worst_region]], [[worst_wrong]] of [[worst_filled]]). With at most [[max_region_wrong]] errors
 in any region, this comparison can detect a large regional difference and little else.
 
@@ -688,15 +668,13 @@ addresses, which usually omit the town, R1 filled about [[g2_recall]] of the tow
 ### 9.2 Implications for organizations
 
 The results suggest a division of labor between the resolver and human reviewers, in which an
-organization adopting R1 codes the addresses that name their town without manual review and directs
+organization adopting R1 codes the addresses that name their town automatically and directs
 three kinds of output to reviewers: towns in the review column, fills that rest on a ZIP code
-alone when the source's ZIP codes are doubtful, and blanks whose recorded reason is that no town
-was written. Table 6 gives the expected error rate of each kind of fill, so review effort can
+alone when the source's ZIP codes are doubtful, and blanks whose recorded reason is a missing town. Table 6 gives the expected error rate of each kind of fill, so review effort can
 follow the risk.
 
 Before relying on R1 for a new source, an organization should check a random sample of its own
-fills by hand. A sample of 50 is a practical first check for gross problems: with no errors among
-50 fills the 95% upper bound is still 7.1%, and about 190 error-free fills are needed to show 98%
+fills by hand. A sample of 50 is a practical first check for gross problems: even with 50 correct fills out of 50, the 95% upper bound is 7.1%, and about 190 error-free fills are needed to show 98%
 precision. `notebooks/01_check_your_dataset.ipynb` draws and scores such a sample.
 
 ### 9.3 Implications beyond address resolution
@@ -736,9 +714,7 @@ wrong province in
 adversarial suite, where the town-clustered upper bound reaches [[r1_prov_adv_clustered]] per
 1,000 (Appendix B, Section B.1). R1 resolves towns and barangays and leaves districts out, so a
 district of Manila is assigned to the City of Manila and the districts of other cities are left
-blank. Barangay accuracy has been measured on synthetic data alone, because no real source records
-the barangay as a separate field. Finally, the resolver reads one edition of the PSGC and holds no
-record of earlier boundaries, so an address that names a barangay with the town from which it was
+blank. Barangay accuracy has been measured on synthetic data alone, because the real sources keep the barangay inside the address text. Finally, the resolver reads one edition of the PSGC and holds that edition's boundaries alone, so an address that names a barangay with the town from which it was
 transferred, as happened when barangays moved to the Special Geographic Area in 2024, resolves to
 the former town.
 
@@ -761,7 +737,7 @@ accept and which to review.
 1. **Label a third sealed set of real addresses** from the strata in which R1 fills, until the
    interval for its real error rate lies entirely above or below the 2% target. Rules adopted
    after gold set 2 was scored need a new set for their validation, and the result will decide
-   whether R1 can run on real data without review.
+   whether R1's fills on real data can be accepted as they stand.
 2. **Reduce province errors and set a province target.** The province field's error rate is
    several times its town rate (Section 9.5), and the causes of these errors remain unexamined.
    One option to test is filling the province when the established town confirms it. The release
@@ -801,12 +777,12 @@ the counts in this report include wrong fills alone.
 The synthetic benchmark, the hashed gold-set labels and every aggregate behind this report are in
 the repository. The real addresses stay with their publishers: some entries contain personal
 details typed into the address field, and redistribution would carry license obligations, such as
-the share-alike terms of the Open Database License, that this repository does not take on. The
+the share-alike terms of the Open Database License, that fall outside this repository's scope. The
 project's commands download the data, verify them by checksum and keep them on the analyst's
 computer, and lines containing telephone numbers, email addresses, links or personal names were
-dropped at extraction and never stored. The gold-set labels are published under a one-way hash of
-each place's identifier, without address text, so that other researchers can rebuild the items
-from the same Overture release. No customer or company data were used at any stage. The author
+dropped at extraction, before anything was written to disk. The gold-set labels are published under a one-way hash of
+each place's identifier, with the address text left out, so that other researchers can rebuild the items
+from the same Overture release. Every input came from public sources or from the synthetic generator. The author
 both labeled the gold sets and wrote the resolver, and Sections 8 and 9.4 discuss this potential
 conflict and the checks applied to it. Any party applying the resolver to customer addresses needs
 a lawful basis to process them under the Philippine Data Privacy Act of 2012 (Republic Act

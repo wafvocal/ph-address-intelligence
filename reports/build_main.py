@@ -72,7 +72,7 @@ def damage_wrong(kinds: list[dict]) -> str:
     """The sentence on how many of R1's wrong towns carry each of the costliest kinds."""
     found = [(DAMAGE_PHRASE[x["noise"]], x["wrong"]) for x in kinds if x["wrong"]]
     if not found:
-        return "None of the three appears among R1's wrong towns (Figure 7)."
+        return "All three are absent from R1's wrong towns (Figure 7)."
     if len(found) == 1:
         phrase, wrong = found[0]
         return (
@@ -125,7 +125,7 @@ STRATUM_NAMES = {
     "barangay": "Barangay only",
     "zip": "ZIP code only",
     "withheld": "Placed in the review column",
-    "none": "Nothing filled",
+    "none": "Left blank",
 }
 EMPTY = {"n": 0, "filled": 0, "wrong": 0, "weight": 0.0}
 

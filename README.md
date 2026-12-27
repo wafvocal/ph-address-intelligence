@@ -81,7 +81,7 @@ R1 separates contact details and notes from the address, repairs encoding and fo
 reads the parts from the end: country, ZIP code, province, town, barangay. It then keeps the
 towns whose names match a part of the address and fills one when the rest of the text supports
 it, through the written province, Metro Manila, the ZIP code, a barangay found in one candidate
-town, or wording such as "City of". A town name written with no such support goes to a review
+town, or wording such as "City of". A town name written alone, with all such support absent, goes to a review
 column for a person to confirm.
 
 The evaluation uses three kinds of data:
@@ -102,8 +102,7 @@ The evaluation uses three kinds of data:
 - The targets cover towns. R1's province error rate is 7.2 to 17 per 1,000 provinces filled,
   several times its town rate (Appendix B).
 - Districts are outside R1's scope: a district of Manila is assigned to the City of Manila.
-- Barangay accuracy is measured on synthetic data, because no real source records barangays
-  separately.
+- Barangay accuracy is measured on synthetic data, because every real source here keeps barangays inside the address text.
 - R1 reads the PSGC of 13 April 2026, so a barangay written with the town it left resolves to
   that former town.
 

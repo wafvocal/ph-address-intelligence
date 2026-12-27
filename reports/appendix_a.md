@@ -24,8 +24,7 @@ each field.
 The oracle described in Section 4.2 of the main report labels each field *fill* when the text
 identifies the value, *either* when the value can be inferred, and *abstain* when the text is
 ambiguous. Table A1 gives the proportion of each label by field and suite. The barangay is the
-field most often left ambiguous, because many addresses name a barangay that exists in several
-towns without naming the town. The adversarial suite raises the proportion of ambiguous towns,
+field most often left ambiguous, because many addresses name a barangay that exists in several towns and leave the town out. The adversarial suite raises the proportion of ambiguous towns,
 which is its purpose.
 
 **Table A1.** Proportion of fields labeled *fill*, *either* and *abstain*, by field and test suite.
@@ -74,9 +73,9 @@ concentration is consistent with the province-as-town confusion described in the
 Damage to the address reduces the coverage of exact matching by up to [[b0_short_drop]] percentage
 points, against at most [[r1_max_drop]] points for R1 (Section 7.4 of the main report). Figure A2
 compares the coverage of B0 on addresses carrying each kind of damage with its coverage of
-[[b0_base_cov]] on addresses to which no damage was added. A city short form such as `QC` reduced
+[[b0_base_cov]] on undamaged addresses. A city short form such as `QC` reduced
 coverage by
-[[b0_short_drop]] percentage points, because the short form matches no official name exactly, and
+[[b0_short_drop]] percentage points, because the short form differs from every official name, and
 an old address written in the same cell reduced it by [[b0_old_drop]] points, for reasons this
 appendix leaves unexamined. The kinds of damage are defined in Table 5 of the main report, and the
 figure includes the kinds that occur in at least 200 addresses whose town the text identifies.
@@ -84,7 +83,7 @@ figure includes the kinds that occur in at least 200 addresses whose town the te
 <<code:figa2>>
 
 **Figure A2.** Change in the coverage of exact matching, in percentage points, for addresses
-carrying each kind of damage relative to addresses with no damage added, in the realistic suite.
+carrying each kind of damage relative to undamaged addresses, in the realistic suite.
 Points to the left of the vertical line indicate lower coverage, and the blue point marks the
 largest reduction. An address carrying several kinds of damage is counted in each corresponding
 row.
