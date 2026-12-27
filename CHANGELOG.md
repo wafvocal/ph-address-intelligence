@@ -5,10 +5,19 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 ### Added
+- `ph_address.validate`: row checks (the barangay in its town, the province the town's own),
+  written by `dataset.run` in a `row checks` column; R1's synthetic output is held to zero
+  problems by a test.
+- A town with a single barangay (Adams, Kalayaan) fills it.
 - Emails and labeled account or customer numbers are separated as contacts; spreadsheet error
   values (`#NAME?`, `#REF!`) are dropped; every CSV export is formula-safe.
 
 ### Fixed
+- A town named like its province and written twice names no town when the written ZIP is
+  another town's of that province, unless a written barangay of the town backs it.
+- Periods glued between words are split ("ST.ERMITA", "BULACAN.3022").
+- "San Andres (Bukid)" is read as Manila's Santa Ana district, and a Manila district written
+  after a street word backs the City of Manila.
 - A town written with its wording at the end of a part, without a comma before it ("Sta Cruz
   1205 Makati City"), is read as the town, with its own ZIP.
 - A barangay of two or more words after a house number is found ("COR 2631 STA CRUZ").

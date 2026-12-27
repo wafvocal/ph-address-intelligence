@@ -9,18 +9,18 @@
     "false_fill_rate": "0.1% [0.0%, 0.1%]",
     "guess_rate": "0.2% [0.1%, 0.7%]",
     "wrong": 11,
-    "blank": 3201,
-    "for_review": 801,
-    "cost": 3740
+    "blank": 3200,
+    "for_review": 800,
+    "cost": 3739
    },
    "strict_zip": {
     "recall": "94.7% [94.3%, 95.0%]",
     "false_fill_rate": "0.1% [0.0%, 0.1%]",
     "guess_rate": "0.2% [0.1%, 0.7%]",
     "wrong": 11,
-    "blank": 3243,
-    "for_review": 843,
-    "cost": 3782
+    "blank": 3242,
+    "for_review": 842,
+    "cost": 3781
    },
    "permissive": {
     "recall": "97.4% [97.2%, 97.7%]",
@@ -38,18 +38,18 @@
     "false_fill_rate": "0.1% [0.1%, 0.2%]",
     "guess_rate": "0.3% [0.2%, 0.6%]",
     "wrong": 20,
-    "blank": 4652,
-    "for_review": 624,
-    "cost": 5632
+    "blank": 4651,
+    "for_review": 623,
+    "cost": 5631
    },
    "strict_zip": {
     "recall": "92.3% [91.8%, 92.7%]",
     "false_fill_rate": "0.1% [0.1%, 0.2%]",
     "guess_rate": "0.3% [0.2%, 0.6%]",
     "wrong": 20,
-    "blank": 4764,
-    "for_review": 736,
-    "cost": 5744
+    "blank": 4763,
+    "for_review": 735,
+    "cost": 5743
    },
    "permissive": {
     "recall": "94.7% [94.3%, 95.0%]",
@@ -97,10 +97,10 @@
    "wrong ZIPs": "0.0%",
    "wrong towns, off": 7,
    "wrong towns, on": 7,
-   "blanks, off": 3197,
-   "blanks, on": 3239,
-   "cost, off": 3540,
-   "cost, on": 3582,
+   "blanks, off": 3196,
+   "blanks, on": 3238,
+   "cost, off": 3539,
+   "cost, on": 3581,
    "cheaper": "off"
   },
   {
@@ -108,10 +108,10 @@
    "wrong ZIPs": "1.3%",
    "wrong towns, off": 11,
    "wrong towns, on": 11,
-   "blanks, off": 3201,
-   "blanks, on": 3243,
-   "cost, off": 3740,
-   "cost, on": 3782,
+   "blanks, off": 3200,
+   "blanks, on": 3242,
+   "cost, off": 3739,
+   "cost, on": 3781,
    "cheaper": "off"
   },
   {
@@ -119,10 +119,10 @@
    "wrong ZIPs": "3.0%",
    "wrong towns, off": 20,
    "wrong towns, on": 19,
-   "blanks, off": 3204,
-   "blanks, on": 3246,
-   "cost, off": 4184,
-   "cost, on": 4177,
+   "blanks, off": 3203,
+   "blanks, on": 3245,
+   "cost, off": 4183,
+   "cost, on": 4176,
    "cheaper": "on"
   },
   {
@@ -130,10 +130,10 @@
    "wrong ZIPs": "5.0%",
    "wrong towns, off": 21,
    "wrong towns, on": 19,
-   "blanks, off": 3213,
-   "blanks, on": 3255,
-   "cost, off": 4242,
-   "cost, on": 4186,
+   "blanks, off": 3212,
+   "blanks, on": 3254,
+   "cost, off": 4241,
+   "cost, on": 4185,
    "cheaper": "on"
   },
   {
@@ -141,10 +141,10 @@
    "wrong ZIPs": "8.0%",
    "wrong towns, off": 29,
    "wrong towns, on": 26,
-   "blanks, off": 3224,
-   "blanks, on": 3266,
-   "cost, off": 4645,
-   "cost, on": 4540,
+   "blanks, off": 3223,
+   "blanks, on": 3265,
+   "cost, off": 4644,
+   "cost, on": 4539,
    "cheaper": "on"
   },
   {
@@ -152,10 +152,10 @@
    "wrong ZIPs": "12.0%",
    "wrong towns, off": 41,
    "wrong towns, on": 37,
-   "blanks, off": 3240,
-   "blanks, on": 3282,
-   "cost, off": 5249,
-   "cost, on": 5095,
+   "blanks, off": 3239,
+   "blanks, on": 3281,
+   "cost, off": 5248,
+   "cost, on": 5094,
    "cheaper": "on"
   },
   {
@@ -163,10 +163,10 @@
    "wrong ZIPs": "20.0%",
    "wrong towns, off": 71,
    "wrong towns, on": 62,
-   "blanks, off": 3280,
-   "blanks, on": 3323,
-   "cost, off": 6759,
-   "cost, on": 6361,
+   "blanks, off": 3279,
+   "blanks, on": 3322,
+   "cost, off": 6758,
+   "cost, on": 6360,
    "cheaper": "on"
   },
   {
@@ -174,10 +174,10 @@
    "wrong ZIPs": "0.0%",
    "wrong towns, off": 18,
    "wrong towns, on": 18,
-   "blanks, off": 4643,
-   "blanks, on": 4755,
-   "cost, off": 5525,
-   "cost, on": 5637,
+   "blanks, off": 4642,
+   "blanks, on": 4754,
+   "cost, off": 5524,
+   "cost, on": 5636,
    "cheaper": "off"
   },
   {
@@ -185,10 +185,10 @@
    "wrong ZIPs": "1.3%",
    "wrong towns, off": 20,
    "wrong towns, on": 20,
-   "blanks, off": 4652,
-   "blanks, on": 4764,
-   "cost, off": 5632,
-   "cost, on": 5744,
+   "blanks, off": 4651,
+   "blanks, on": 4763,
+   "cost, off": 5631,
+   "cost, on": 5743,
    "cheaper": "off"
   },
   {
@@ -196,10 +196,10 @@
    "wrong ZIPs": "3.0%",
    "wrong towns, off": 27,
    "wrong towns, on": 23,
-   "blanks, off": 4673,
-   "blanks, on": 4785,
-   "cost, off": 5996,
-   "cost, on": 5912,
+   "blanks, off": 4672,
+   "blanks, on": 4784,
+   "cost, off": 5995,
+   "cost, on": 5911,
    "cheaper": "on"
   },
   {
@@ -207,10 +207,10 @@
    "wrong ZIPs": "5.0%",
    "wrong towns, off": 44,
    "wrong towns, on": 36,
-   "blanks, off": 4690,
-   "blanks, on": 4802,
-   "cost, off": 6846,
-   "cost, on": 6566,
+   "blanks, off": 4689,
+   "blanks, on": 4801,
+   "cost, off": 6845,
+   "cost, on": 6565,
    "cheaper": "on"
   },
   {
@@ -218,10 +218,10 @@
    "wrong ZIPs": "8.0%",
    "wrong towns, off": 63,
    "wrong towns, on": 49,
-   "blanks, off": 4716,
-   "blanks, on": 4828,
-   "cost, off": 7803,
-   "cost, on": 7229,
+   "blanks, off": 4715,
+   "blanks, on": 4827,
+   "cost, off": 7802,
+   "cost, on": 7228,
    "cheaper": "on"
   },
   {
@@ -229,10 +229,10 @@
    "wrong ZIPs": "12.0%",
    "wrong towns, off": 77,
    "wrong towns, on": 60,
-   "blanks, off": 4745,
-   "blanks, on": 4857,
-   "cost, off": 8518,
-   "cost, on": 7797,
+   "blanks, off": 4744,
+   "blanks, on": 4856,
+   "cost, off": 8517,
+   "cost, on": 7796,
    "cheaper": "on"
   },
   {
@@ -240,10 +240,10 @@
    "wrong ZIPs": "20.0%",
    "wrong towns, off": 119,
    "wrong towns, on": 95,
-   "blanks, off": 4808,
-   "blanks, on": 4920,
-   "cost, off": 10639,
-   "cost, on": 9575,
+   "blanks, off": 4807,
+   "blanks, on": 4919,
+   "cost, off": 10638,
+   "cost, on": 9574,
    "cheaper": "on"
   }
  ],

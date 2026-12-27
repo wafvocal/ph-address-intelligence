@@ -5,7 +5,7 @@
     "suites": 3,
     "generator_version": "17",
     "oracle_version": "8",
-    "git_commit": "0f95f94e504e1464e0772b2b2488c4627b9565af"
+    "git_commit": "4c8b0dc47a509ccfc634233967ffda288bf29ada"
   },
   "pairs": [
     {
@@ -47,10 +47,10 @@
     {
       "verdict": "respell",
       "basis": "address-backed",
-      "rows": 2342,
-      "accuracy": 0.997865072587532,
-      "low": 0.993476203360301,
-      "high": 0.9993034103655635,
+      "rows": 2343,
+      "accuracy": 0.9978659837814767,
+      "low": 0.9934789785048894,
+      "high": 0.9993037077775464,
       "cleared": true
     },
     {

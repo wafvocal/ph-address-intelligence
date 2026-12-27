@@ -923,3 +923,20 @@ costs more than it saves, so the owner's decision of 24 December (off by default
 point rests on one wrong town in the realistic suite.
 
 These changes are unreleased: they reach the hold-out at the next release.
+
+## 27 December 2026: the audit's row checks and smaller resolver rules
+
+Continuing the project owner's logic audit, in its own order. A row validator
+(`ph_address.validate`) checks that a row's places can all be true at once; R1's output on 4,500
+synthetic addresses has no problem, and a test keeps it so. Four resolver rules followed, each
+taken from the audit's synthetic cases: the ZIP veto for a town named like its province written
+twice (audit case 13), glued periods (case 7), San Andres (Bukid) as Manila's Santa Ana district
+with a district after a street word backing Manila (case 17), and the owner's exception that a
+town with one barangay fills it. The oracle already accepts that fill. On identical seed 3 cases
+(20,000 per suite) two Manila addresses gained the right town and nothing else changed; one loss
+the first version of the ZIP veto caused ("CALAHUNAN, ILOILO, 5005, ILOILO") was removed by letting
+a written barangay of the town outweigh the ZIP.
+
+Not adopted yet: "..., MANILA, METRO MANILA" as weak evidence (case 19), which the audit asks to
+re-measure on public data first and which no public source here can measure; and transferred
+barangays, which need a dated list taken from the laws that moved them.
