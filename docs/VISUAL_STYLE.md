@@ -82,7 +82,7 @@ those colors always carry a direct label.
 | 6 | An omitted province costs R1 the most coverage | Dots of the change from a reference |
 | 7 | Most of R1's wrong towns had no town written or another town's ZIP | Ranked bars |
 | 8 | On real addresses R1 had the lowest share of wrong towns | Dots with intervals and counts |
-| 9 | The strict ZIP rule lowers cost above 3% to 5% wrong ZIPs | Line of the cost difference |
+| 9 | The strict ZIP rule lowers cost above 1.3% to 3% wrong ZIPs | Line of the cost difference |
 
 Appendices A and B (`reports/01_baseline_benchmark.ipynb`, `reports/02_resolver_r1.ipynb`) add
 three figures in the same style: exact matching's errors by field (A1), its coverage under each

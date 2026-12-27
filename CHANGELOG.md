@@ -4,6 +4,17 @@ Notable changes go here, in the [Keep a Changelog](https://keepachangelog.com/en
 format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- Emails and labeled account or customer numbers are separated as contacts; spreadsheet error
+  values (`#NAME?`, `#REF!`) are dropped; every CSV export is formula-safe.
+
+### Fixed
+- A town written with its wording at the end of a part, without a comma before it ("Sta Cruz
+  1205 Makati City"), is read as the town, with its own ZIP.
+- A barangay of two or more words after a house number is found ("COR 2631 STA CRUZ").
+- A province or town name is never respelled into a barangay.
+- The ZIP index kept NCR areas in the wrong city: 1205 and 1208 are Makati's, 1621 Pateros's.
+  Generator 17, oracle 8.
 
 ## [1.2.0] - 2026-12-27
 

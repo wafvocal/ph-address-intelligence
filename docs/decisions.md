@@ -894,3 +894,32 @@ stopped, the new code moved to a separate worktree, and the release run again fr
 the clean commit. Of the stopped run, only R1's evidence counts on the realistic suite were seen;
 no rule or setting was changed after it. Releases now run in a checkout that no other work
 touches.
+
+## 27 December 2026: worded towns without a comma, and three NCR ZIPs
+
+The project owner tried a customer-style address in the lookup notebook, "1040 Metropolitan Ave
+Zapote St cor 2631, Sta Cruz 1205 Makati City", and R1 filled nothing, because the parser splits
+parts on commas alone. The owner also supplied a written audit of the logic of a pipeline they
+built during an internship (place names public, examples invented, no company data) and asked
+that its rules be adopted. These were adopted first, each measured on development seed 3:
+
+- a town written with its wording ("X CITY", "CITY OF X", "MUNICIPALITY OF X") at the end of a
+  part is split off, with its own ZIP and a trailing "METRO MANILA" or country;
+- a barangay of two or more words after a house number is read as glued to the site, unless it
+  ends in a street word ("4833 MABINI EXTENSION" stays a street);
+- a province or town name is never respelled into a barangay;
+- the ZIP index keeps an NCR area inside its own city (1205 and 1208 are Makati's, 1621 Pateros's);
+- emails and labeled account numbers are contacts, sheet error values are dropped, and exports
+  are formula-safe.
+
+Generator 17 and oracle 8 follow from the ZIP index. On identical seed 3 cases, town recall rose
+by 0.5 to 1.4 points, wrong towns went from 11 / 21 / 24 to 11 / 20 / 22, and barangay recall
+rose by 0.7 to 1.6 points with no new wrong barangay. The audit's case 15 changes one earlier
+expectation: "MAUBAN QUEZON CITY" now fills Quezon City, which its city wording backs.
+
+The strict ZIP break-even moved from 3% to 5% wrong ZIPs to 1.3% to 3% under the new code and
+generator, mostly because R1 now blanks fewer addresses. At PhilHealth's 1.3% the setting still
+costs more than it saves, so the owner's decision of 24 December (off by default) stands; the 3%
+point rests on one wrong town in the realistic suite.
+
+These changes are unreleased: they reach the hold-out at the next release.

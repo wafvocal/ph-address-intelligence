@@ -181,8 +181,8 @@ class Resolver:
         self.gaz = gaz or load_gazetteer()
         self.cautious = cautious
         # the project owner's ZIP rule (a ZIP alone fills nothing unless backed), independent of
-        # `cautious`. Off by default: it pays only when 3% to 5% or more of a source's ZIPs are
-        # another town's, and 1.3% of PhilHealth's were (docs/decisions.md, 24 December)
+        # `cautious`. Off by default: it lowers the cost once more than 1.3% to 3% of a source's
+        # ZIPs are another town's (seed 3), and 1.3% of PhilHealth's were (docs/decisions.md)
         self.strict_zip = strict_zip
         self.manila = next(
             (t for t in self.gaz.towns.values() if t.name == "City of Manila"), None

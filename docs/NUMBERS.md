@@ -164,8 +164,8 @@ with these labels only as a guide (section 10).
 
 | Number | Value | Where | Kind | Why |
 |---|---|---|---|---|
-| Cautious mode | on by default | `resolve.py` `Resolver(cautious=True)`, `--permissive` | policy, decided 22 December 2026 | See section 9. On synthetic seed 3 permissive costs less (3,849 against 4,331 realistic); real labels favor cautious (5 of 26 withheld towns wrong, gold kit 2). `scripts/measure_switches.py`, [decisions.md](decisions.md), 24 December. |
-| Strict ZIP rule | off by default, independent of cautious mode | `resolve.py` `Resolver(strict_zip=False)` | policy, decided by the owner 24 December 2026 | Pays only when 3% to 5% or more of a source's ZIPs are another town's (seed 3 sweep); PhilHealth's rate is 1.3% [0.4%, 3.8%] (3 of 228). Stored for the notebook in `data/switch_effects.json`. |
+| Cautious mode | on by default | `resolve.py` `Resolver(cautious=True)`, `--permissive` | policy, decided 22 December 2026 | See section 9. On synthetic seed 3 permissive costs less (3,218 against 3,740 realistic, generator 17); real labels favor cautious (5 of 26 withheld towns wrong, gold kit 2). `scripts/measure_switches.py`, [decisions.md](decisions.md), 24 December. |
+| Strict ZIP rule | off by default, independent of cautious mode | `resolve.py` `Resolver(strict_zip=False)` | policy, decided by the owner 24 December 2026 | Lowers the cost once more than 1.3% to 3% of a source's ZIPs are another town's (seed 3 sweep, generator 17; 3% to 5% under generator 16); PhilHealth's rate is 1.3% [0.4%, 3.8%] (3 of 228). Stored for the notebook in `data/switch_effects.json`. |
 | Barangay share guard | 0.1 | `resolve.py` `BARANGAY_SHARE` | tuned on the calibration half (21 Dec) | A lone name is held back when barangays elsewhere with that name have at least 10% of the town's population. Mostly superseded by cautious mode; it still decides in permissive mode. |
 | ZIP-town match | fuzz ratio ≥ 85 | `resolve.py` `ZIP_TOWN_MATCH` | assumption | How close a misspelled written town must be to the ZIP's town. |
 | Letters corrected in a barangay | at most 2, no tie | `resolve.py` `MAX_BARANGAY_EDITS` | policy | As in the oracle. |
@@ -190,8 +190,8 @@ with these labels only as a guide (section 10).
 |---|---|---|---|
 | ZIP index province match | fuzz ratio ≥ 85 | `reference/zips.py` `PROVINCE_MATCH_MIN` | assumption |
 | ZIP index town match by close spelling | fuzz ratio ≥ 90, one town only | `reference/zips.py` `TOWN_MATCH_MIN` | assumption; a sample of 40 recovered entries was all right |
-| ZIP entries matched to one town | 1,549 of 1,783 (87%): 1,316 by their own area name, the rest through their city ("Diliman, Quezon City") or a close spelling ("Dasmarinias"); a ZIP PHLPost gives to several towns names none | `reference/zips.py` | measured |
-| ZIPs that fill a town alone | the 1,316 matched by area name | `resolve.py` `zip_only_town` | measured: using all 1,549 added wrong fills for less recall (seed 3) |
+| ZIP entries matched to one town | 1,549 of 1,783 (87%): 1,313 by their own area name, the rest through their city ("Diliman, Quezon City") or a close spelling ("Dasmarinias"); a ZIP PHLPost gives to several towns names none | `reference/zips.py` | measured |
+| ZIPs that fill a town alone | the 1,313 matched by area name | `resolve.py` `zip_only_town` | measured: using all 1,549 added wrong fills for less recall (seed 3) |
 | Longest cell read | 2,000 characters | `extract.py` `MAX_LENGTH` | policy: bounds the work |
 | Longest address ingested | 1,000 characters | `io.py` `MAX_ADDRESS_LENGTH` | policy |
 | Pause between downloads | 3 s | `sources/philhealth.py` `PAUSE_SECONDS` | policy: polite to the server |
@@ -291,16 +291,16 @@ lower bound is at least the 98% adoption bar. Kind: measured on synthetic data, 
 the checker behaves under the generator's assumed staff errors (`staff:` weights, section 5),
 not on real staff.
 
-Generator 16, oracle 7 (`src/ph_address/data/verdict_audit.json`):
+Generator 17, oracle 8 (`src/ph_address/data/verdict_audit.json`):
 
 | Verdict, basis | Rows | Right | Cleared |
 |---|---|---|---|
-| keep, address-backed | 30,383 | 100.0% | yes |
-| respell, address-backed | 2,351 | 99.8% | yes |
-| correct, address-backed | 7,885 | 99.3% | yes |
-| fill, address-backed | 5,677 | 99.8% | yes |
-| keep, not contradicted | 7,088 | 85.7% | never (rests on the typist alone) |
-| respell, not contradicted | 403 | 94.0% | never |
+| keep, address-backed | 30,901 | 100.0% | yes |
+| respell, address-backed | 2,342 | 99.8% | yes |
+| correct, address-backed | 7,859 | 99.4% | yes |
+| fill, address-backed | 5,665 | 99.8% | yes |
+| keep, not contradicted | 6,749 | 85.7% | never (rests on the typist alone) |
+| respell, not contradicted | 429 | 95.6% | never |
 
 ## 11. Gold set results (23 December 2026)
 
@@ -338,7 +338,7 @@ They are judgment calls, not tuned; each is a named constant in `dataset.py`.
 |---|---|---|---|---|
 | Address-column cue score | 0.3 (mean of address cues per cell, 0 to 1) | `dataset.py` `ADDRESS_CUES` | policy | A column reads as free-text addresses at this score; other column kinds use the 60% match. |
 | Column match | 60% of a column's values | `COLUMN_MATCH` | assumption | A column counts as town, province or ZIP when this share of its values is one. An address column needs a cue score of 30%. |
-| ZIP break-even | 3% to 5% wrong ZIPs | `ZIP_BREAK_EVEN` | measured (section 7, `scripts/measure_switches.py`) | The advice turns the strict ZIP rule on when the share of ZIPs that disagree with the written town is above 5%, keeps it off below 3%, and calls it close between. Disagreement also counts wrong towns, so it is a rough guide. |
+| ZIP break-even | 1.3% to 3% wrong ZIPs | `ZIP_BREAK_EVEN` | measured (section 7, `scripts/measure_switches.py`) | The advice turns the strict ZIP rule on when the share of ZIPs that disagree with the written town is above 3%, keeps it off below 1.3%, and calls it close between. Disagreement also counts wrong towns, so it is a rough guide. |
 | Rows needed to advise on ZIPs | 30 | `MIN_ZIP_ROWS` | assumption | Rows with both a ZIP and a written town. |
 | Spot-check size | 50 filled rows, simple random sample | `SPOT_CHECK` | policy | 0 wrong of 50 gives a Wilson upper bound of 7.1%; showing 98% precision takes about 190 with none wrong. |
 | Notice threshold | 1% of rows (0.1% for personal data) | `NOTICE` | assumption | A problem enters the advice once it touches this share. |

@@ -290,6 +290,7 @@ V: dict[str, str] = {
     # the strict ZIP setting
     "zero_cost": str(sweep[0]["cost, on"] - sweep[0]["cost, off"]),
     "sweep3_wrong": str(sweep[2]["wrong towns, off"]),
+    "sweep3_on": str(sweep[2]["wrong towns, on"]),
     "sweep5_off": str(sweep[3]["wrong towns, off"]),
     "sweep5_on": str(sweep[3]["wrong towns, on"]),
     # reliability

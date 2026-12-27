@@ -37,7 +37,7 @@ from ph_address.text import key, town_base
 # --- thresholds that turn a measurement into advice (docs/NUMBERS.md, "Checking a dataset") ---
 COLUMN_MATCH = 0.6  # a column is a town / province / ZIP column when this share of it matches
 ADDRESS_CUES = 0.3  # a column reads as free-text addresses at this mean cue score (0 to 1)
-ZIP_BREAK_EVEN = (0.03, 0.05)  # the strict ZIP rule pays from 3% to 5% wrong ZIPs (seed 3)
+ZIP_BREAK_EVEN = (0.013, 0.03)  # the strict ZIP rule lowers cost from 1.3% to 3% wrong ZIPs
 MIN_ZIP_ROWS = 30  # fewer rows where a ZIP can be checked against a town: too few to advise on
 SPOT_CHECK = 50  # filled rows to check by hand; 0 wrong of 50 gives an upper bound of 7.1%
 ADOPTION_BAR = 0.98  # precision lower bound at which a 49:1 cost model favors filling

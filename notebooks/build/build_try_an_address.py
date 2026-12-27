@@ -162,12 +162,12 @@ the cost with the rule off and on.
 zip_break_even()
 """),
     md("""
-**Reading it.** The rule costs about 70 to 110 extra blanks per 20,000 addresses, so it pays once
-it avoids two to three wrong towns, which happens when **3% to 5% of your ZIPs** belong to another
-town. On real PhilHealth entries 1.3% did (3 of 228; 95% interval 0.4% to 3.8%), so it is off by
-default.
+**Reading it.** The rule costs about 40 to 110 extra blanks per 20,000 addresses, so it lowers the
+cost once it avoids one to three wrong towns, which happens when **1.3% to 3% of your ZIPs** belong
+to another town. On real PhilHealth entries 1.3% did (3 of 228; 95% interval 0.4% to 3.8%), where
+the rule still costs more than it saves, so it is off by default.
 Turn it on if your source is known for careless ZIPs: copied from a template, typed from memory,
-or filled in by the customer. The differences in wrong towns are small counts (0 to 26), so take
+or filled in by the customer. The differences in wrong towns are small counts (0 to 24), so take
 the break-even as a range.
 """),
     md("""

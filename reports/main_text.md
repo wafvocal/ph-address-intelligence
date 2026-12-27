@@ -609,11 +609,14 @@ The *strict ZIP* setting replaces some fills with blanks, so its value depends o
 source's ZIP codes are wrong. Figure 9 measures this exchange on 20,000 synthetic addresses at
 seven rates of wrong ZIP codes, evaluated with the cost model of Section 4.5. The setting blanks the
 ZIP-only fills that have no written province, town, Metro Manila designation or rare barangay
-behind them, about 69 per 20,000 addresses. Up to 3% wrong ZIP codes, it removed no wrong town (at
-3%, R1 assigned [[sweep3_wrong]] wrong towns with or without it), so its blanks raised the cost by
-about [[zero_cost]] units, one per blank. From 5% onward it removed wrong towns ([[sweep5_off]]
-without the setting and [[sweep5_on]] with it) and lowered the total cost. The break-even rate therefore lies between 3% and 5% wrong ZIP codes. PhilHealth's
-entries carry another town's ZIP code in 1.3% of cases, so the setting stays off by default, for
+behind them, about [[zero_cost]] per 20,000 addresses in the realistic suite. Up to 1.3% wrong ZIP
+codes it removed no wrong town, so its blanks raised the cost by about [[zero_cost]] units, one per
+blank. At 3% it removed few wrong towns ([[sweep3_wrong]] without the setting and [[sweep3_on]]
+with it), roughly offsetting the blanks, and from 5% onward it removed more ([[sweep5_off]] against
+[[sweep5_on]]) and lowered the total cost. The break-even rate therefore lies between 1.3% and 3%
+wrong ZIP codes, and it rests on differences of a few towns. PhilHealth's
+entries carry another town's ZIP code in 1.3% of cases, where the setting still costs more than it
+saves, so it stays off by default, for
 use on sources whose ZIP codes are known to be unreliable.
 
 <<code:fig09>>
@@ -698,7 +701,7 @@ method better than training it, until real labels confirm that the model transfe
 
 The first threat is the assumed cost ratio, under which a wrong town costs as much as
 49 blanks. A lower cost would favor filling more fields, and Figure 9 shows how sensitive such
-choices are: at the assumed ratio, the preferred strict ZIP setting changes from off to on between 3% and 5%
+choices are: at the assumed ratio, the preferred strict ZIP setting changes from off to on between 1.3% and 3%
 wrong ZIP codes.
 
 The second threat concerns the synthetic generator. Its rates were measured on real entries where

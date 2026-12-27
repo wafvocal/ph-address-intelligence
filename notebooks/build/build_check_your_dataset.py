@@ -141,8 +141,8 @@ R1 has two switches, each for something about your source that R1 can't see:
 - **`cautious`** (on by default) holds back a lone town name with nothing to back it, because
   real entries often end at a barangay that shares a town's name. Turn it off only if every
   entry in your file ends with its town.
-- **`strict_zip`** (off by default) stops a ZIP from filling a town on its own. It pays when
-  about 3% to 5% or more of your ZIPs belong to another town.
+- **`strict_zip`** (off by default) stops a ZIP from filling a town on its own. It lowers the
+  cost once more than about 1.3% to 3% of your ZIPs belong to another town.
 
 The first table shows what each setting changes on your rows (up to 5,000, drawn at random).
 It shows *what* changes; the spot-check in step 8 says whether each change is right.

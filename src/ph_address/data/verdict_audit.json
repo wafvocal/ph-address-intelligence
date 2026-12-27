@@ -3,63 +3,63 @@
     "seed": 1,
     "n_per_suite": 20000,
     "suites": 3,
-    "generator_version": "16",
-    "oracle_version": "7",
-    "git_commit": "d4417099f09d239f0ce93d5c10c8020058b21bb7"
+    "generator_version": "17",
+    "oracle_version": "8",
+    "git_commit": "0f95f94e504e1464e0772b2b2488c4627b9565af"
   },
   "pairs": [
     {
       "verdict": "correct",
       "basis": "address-backed",
-      "rows": 7885,
-      "accuracy": 0.9931515535827521,
-      "low": 0.9902290699844698,
-      "high": 0.9952041562871594,
+      "rows": 7859,
+      "accuracy": 0.9938923527166306,
+      "low": 0.9910968235162059,
+      "high": 0.9958138147038658,
       "cleared": true
     },
     {
       "verdict": "fill",
       "basis": "address-backed",
-      "rows": 5677,
-      "accuracy": 0.9984146556279725,
-      "low": 0.996284179466225,
-      "high": 0.999324445563125,
+      "rows": 5665,
+      "accuracy": 0.9982347749338041,
+      "low": 0.9960308111420751,
+      "high": 0.9992159114136389,
       "cleared": true
     },
     {
       "verdict": "keep",
       "basis": "address-backed",
-      "rows": 30383,
-      "accuracy": 0.9999341737155646,
-      "low": 0.9996517821682132,
-      "high": 0.9999875592032046,
+      "rows": 30901,
+      "accuracy": 0.999967638587748,
+      "low": 0.9997137518088162,
+      "high": 0.9999963422470626,
       "cleared": true
     },
     {
       "verdict": "keep",
       "basis": "not contradicted",
-      "rows": 7088,
-      "accuracy": 0.8570823927765236,
-      "low": 0.8457643223196096,
-      "high": 0.8676998428886782,
+      "rows": 6749,
+      "accuracy": 0.8568676841013484,
+      "low": 0.8452531515380695,
+      "high": 0.8677468830643433,
       "cleared": false
     },
     {
       "verdict": "respell",
       "basis": "address-backed",
-      "rows": 2351,
-      "accuracy": 0.9978732454274777,
-      "low": 0.9935010949530366,
-      "high": 0.9993060779618742,
+      "rows": 2342,
+      "accuracy": 0.997865072587532,
+      "low": 0.993476203360301,
+      "high": 0.9993034103655635,
       "cleared": true
     },
     {
       "verdict": "respell",
       "basis": "not contradicted",
-      "rows": 403,
-      "accuracy": 0.9404466501240695,
-      "low": 0.9012382833687885,
-      "high": 0.9646990089944215,
+      "rows": 429,
+      "accuracy": 0.9557109557109557,
+      "low": 0.921440340073727,
+      "high": 0.9754301066630917,
       "cleared": false
     }
   ]

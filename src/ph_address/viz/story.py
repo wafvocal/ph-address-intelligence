@@ -616,7 +616,7 @@ def zip_break_even(shares: Sequence[float], off: Sequence[float], on: Sequence[f
     )
     return pt.frame(
         fig,
-        "The strict ZIP rule lowers cost once over 3% to 5% of ZIPs are wrong",
+        "The strict ZIP rule lowers cost once over 1.3% to 3% of ZIPs are wrong",
         "Change in cost when the rule is on (a wrong town costs 49, a blank costs 1)",
         "Source: 20,000 synthetic addresses per point, realistic suite (development seed 3).",
         height=430,
