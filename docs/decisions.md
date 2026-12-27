@@ -963,3 +963,18 @@ reach the Street column, a choice for privacy that departs from the private pipe
 them at the end. The lossless check (audit case 29) holds on 6,000 generated addresses of
 development seed 3: every word is in the street line, among the places taken out, or among the
 fillers dropped.
+
+## 27 December 2026: same-address consistency
+
+The last large item of the owner's audit (item 4). Rows sharing an address (folded) but typed
+with different towns get a note; a generic address ("NATIONAL ROAD", "PUROK 4", "SAME AS ABOVE")
+gets a note that it is no conflict, and two spellings of one town are one town. On a synthetic
+file of 20,000 rows the remaining notes were the generator's own typing errors ("Mexico,
+Pampanga" typed Lubao and Santa Ana).
+
+R1 reads equal addresses alike, so filling from rows of the *same address* adds nothing; the fill
+groups rows by their Street column instead, as the audit's own example needs ("UNIT 4, SAMPAGUITA
+BLDG" from the row that also names Balagtas). It is off by default. On development seed 3 it was
+wrong in all 5 rows it filled, because the generator repeats street names across unrelated
+towns, and no public source here has real repeated addresses to measure it on. When turned on,
+its fills carry the basis "same address", which triage calls not verified.

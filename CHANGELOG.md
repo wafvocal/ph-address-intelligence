@@ -5,6 +5,9 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 ### Added
+- Same-address consistency (`ph_address.consistency`): `ph-address check` notes rows of one
+  address typed with different towns (generic addresses exempt), and `--fill-same-address`
+  fills a blank town from rows of the same street line, as "not verified".
 - The Street column (`ph_address.street`, `street` in `dataset.run`): the address with its
   settled places taken out, fillers dropped, notes last and contacts left out, with a check
   that no word is lost.

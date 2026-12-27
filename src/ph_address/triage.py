@@ -30,7 +30,13 @@ import pandas as pd
 from ph_address.eval.gate import COST_WRONG
 from ph_address.eval.intervals import wilson
 from ph_address.normalize import normalize
-from ph_address.verdicts import ADDRESS_BACKED, NOT_CHECKED, NOT_CONTRADICTED, PARTS
+from ph_address.verdicts import (
+    ADDRESS_BACKED,
+    NOT_CHECKED,
+    NOT_CONTRADICTED,
+    PARTS,
+    SAME_ADDRESS,
+)
 
 ADOPTION_BAR = COST_WRONG / (COST_WRONG + 1)  # 98%
 GROUPS = ("ready", "not verified", "needs checking", "missing")
@@ -192,7 +198,7 @@ ORDER = ("needs checking", "not verified", "ready")  # worst first
 def _part_group(
     part: str, verdict: str, basis: str, typed: bool, cleared: set[tuple[str, str, str]]
 ) -> str:
-    if basis in (NOT_CONTRADICTED, NOT_CHECKED):
+    if basis in (NOT_CONTRADICTED, NOT_CHECKED, SAME_ADDRESS):
         return "not verified"
     if verdict == "flag":
         # a blank barangay or province that nothing settles is a blank, not a problem

@@ -308,6 +308,13 @@ def check(  # noqa: PLR0917
     typed_province: Annotated[
         str | None, typer.Option(help="Column with the province typed by hand, if any.")
     ] = None,
+    fill_same_address: Annotated[
+        bool,
+        typer.Option(
+            help="Fill a blank town from rows with the same street line (not verified; off by "
+            "default, since it can't be measured)."
+        ),
+    ] = False,
     audit_file: Annotated[
         Path, typer.Option("--audit", help="Reference audit that decides readiness.")
     ] = AUDIT_FILE_DEFAULT,
@@ -345,7 +352,12 @@ def check(  # noqa: PLR0917
 
             columns = {"town": typed, "barangay": typed_barangay, "province": typed_province}
             used = {part: column for part, column in columns.items() if column}
-            checked = RecordChecker().check_frame(frame, address=address, **used)
+            checker = RecordChecker()
+            checked = checker.check_frame(frame, address=address, **used)
+            if fill_same_address:
+                from ph_address.consistency import apply_same_address
+
+                checked = apply_same_address(checked, frame[address], frame[typed], checker)
             groups = triage_parts(
                 checked,
                 frame[address],
@@ -353,6 +365,13 @@ def check(  # noqa: PLR0917
                 load_cleared_parts(audit_file),
             )
             checked = checked.join(groups)
+            from ph_address.consistency import disagreements
+
+            def one_town(value: str) -> str | None:
+                towns = checker.towns.typed_towns(value)
+                return checker.towns.official.get(towns[0].code) if len(towns) == 1 else None
+
+            checked["same-address note"] = disagreements(frame[address], frame[typed], one_town)
         else:
             checked = TownChecker().check_frame(frame, address=address, typed=typed)
             checked["group"] = triage(

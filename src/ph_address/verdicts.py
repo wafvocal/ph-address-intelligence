@@ -143,6 +143,7 @@ class TownChecker:
 
 PARTS = ("town", "barangay", "province")
 NOT_CHECKED = "not checked"  # basis: the town is unsettled, so a lower part can't be judged
+SAME_ADDRESS = "same address"  # basis: filled from other rows with the same street line
 _PROVINCE_OF = re.compile(r"^PROVINCE OF\s+")
 _METRO = {"METRO MANILA", "NCR", "NATIONAL CAPITAL REGION", "M M", "MM"}
 
