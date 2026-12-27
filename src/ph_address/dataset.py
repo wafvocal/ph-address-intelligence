@@ -700,9 +700,12 @@ def score_spot_check(path: str | Path) -> dict[str, object]:
     }
 
 
-def export(data: Dataset, results: pd.DataFrame, folder: str | Path) -> list[Path]:
+def export(
+    data: Dataset, results: pd.DataFrame, folder: str | Path, xlsx: bool = False
+) -> list[Path]:
     """results.csv (every row), review.csv (most repeated texts first), spot_check.csv and
-    quarantine.csv, as UTF-8 with a byte-order mark so Excel shows Ñ correctly."""
+    quarantine.csv, as UTF-8 with a byte-order mark so Excel shows Ñ correctly. With `xlsx`,
+    also results.xlsx with the same four tables as sheets (`workbook.write_xlsx`)."""
     out = Path(folder)
     out.mkdir(parents=True, exist_ok=True)
     review = results[results["status"] == "for review"].copy()
@@ -720,4 +723,11 @@ def export(data: Dataset, results: pd.DataFrame, folder: str | Path) -> list[Pat
         path = out / name
         formula_safe(frame).to_csv(path, index=False, encoding="utf-8-sig")
         written.append(path)
+    if xlsx:
+        from ph_address.workbook import write_xlsx
+
+        sheets = {
+            name.removesuffix(".csv").replace("_", " "): frame for name, frame in files.items()
+        }
+        written += write_xlsx(sheets, out / "results.xlsx")
     return written

@@ -315,6 +315,10 @@ def check(  # noqa: PLR0917
             "rests on the typist alone)."
         ),
     ] = False,
+    workbook: Annotated[
+        Path | None,
+        typer.Option(help="Also write the verdict workbook (Summary, Ready, Spot check) here."),
+    ] = None,
     fill_same_address: Annotated[
         bool,
         typer.Option(
@@ -389,12 +393,55 @@ def check(  # noqa: PLR0917
             checked.insert(0, "case_id", frame["case_id"].to_numpy())
         out.parent.mkdir(parents=True, exist_ok=True)
         checked.to_parquet(out)
+        if workbook is not None:
+            if "group" not in checked.columns or "town group" not in checked.columns:
+                raise InputError("--workbook needs --typed-barangay or --typed-province")
+            from ph_address.workbook import verdict_workbook
+
+            verdict_workbook(checked, frame, workbook)
+            typer.echo(f"wrote {workbook}")
     typer.echo(checked["group"].value_counts().to_string())
     queue = review_queue(checked["group"], frame[address])
     typer.echo(f"review queue: {len(queue):,} distinct addresses")
     if "truth_city_code" in frame.columns and "verdict" in checked.columns:
         typer.echo("this file's own audit (a check only; readiness comes from the reference):")
         typer.echo(audit(checked, frame["truth_city_code"]).round(4).to_string())
+
+
+@app.command("compare-runs")
+def compare_runs(
+    old: Annotated[
+        Path, typer.Argument(help="An earlier results file (CSV or parquet).", **EXISTING_FILE)
+    ],
+    new: Annotated[
+        Path, typer.Argument(help="A later results file of the same rows.", **EXISTING_FILE)
+    ],
+    out: Annotated[Path, typer.Option(help="CSV with one line per changed value.")],
+    key: Annotated[
+        str, typer.Option(help="Column that identifies a row in both runs.")
+    ] = "record_id",
+) -> None:
+    """What changed between two runs of the same file: rows changed per column, and each change."""
+    import pandas as pd
+
+    from ph_address.dataset import formula_safe
+    from ph_address.workbook import change_report
+
+    with _input_errors():
+        frames = [
+            pd.read_csv(p, dtype=str, keep_default_na=False)
+            if p.suffix.lower() == ".csv"
+            else _read_parquet(p, "results")
+            for p in (old, new)
+        ]
+        try:
+            summary, changes = change_report(frames[0], frames[1], key=key)
+        except ValueError as error:
+            raise InputError(str(error)) from error
+        out.parent.mkdir(parents=True, exist_ok=True)
+        formula_safe(changes).to_csv(out, index=False, encoding="utf-8-sig")
+    typer.echo(summary.to_string(index=False))
+    typer.echo(f"wrote {out}")
 
 
 @app.command()
