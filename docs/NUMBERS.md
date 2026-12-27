@@ -164,7 +164,7 @@ with these labels only as a guide (section 10).
 
 | Number | Value | Where | Kind | Why |
 |---|---|---|---|---|
-| Cautious mode | on by default | `resolve.py` `Resolver(cautious=True)`, `--permissive` | policy, decided 22 December 2026 | See section 9. On synthetic seed 3 permissive costs less (3,045 against 3,574 realistic, generator 17); real labels favor cautious (5 of 26 withheld towns wrong, gold kit 2). `scripts/measure_switches.py`, [decisions.md](decisions.md), 24 December. |
+| Cautious mode | on by default | `resolve.py` `Resolver(cautious=True)`, `--permissive` | policy, decided 22 December 2026 | See section 9. On synthetic seed 3 permissive costs less (3,079 against 3,605 realistic, generator 17); real labels favor cautious (5 of 26 withheld towns wrong, gold kit 2). `scripts/measure_switches.py`, [decisions.md](decisions.md), 24 December. |
 | Strict ZIP rule | off by default, independent of cautious mode | `resolve.py` `Resolver(strict_zip=False)` | policy, decided by the owner 24 December 2026 | Lowers the cost once more than 1.3% to 3% of a source's ZIPs are another town's (seed 3 sweep, generator 17; 3% to 5% under generator 16); PhilHealth's rate is 1.3% [0.4%, 3.8%] (3 of 228). Stored for the notebook in `data/switch_effects.json`. |
 | Barangay share guard | 0.1 | `resolve.py` `BARANGAY_SHARE` | tuned on the calibration half (21 Dec) | A lone name is held back when barangays elsewhere with that name have at least 10% of the town's population. Mostly superseded by cautious mode; it still decides in permissive mode. |
 | ZIP-town match | fuzz ratio ≥ 85 | `resolve.py` `ZIP_TOWN_MATCH` | assumption | How close a misspelled written town must be to the ZIP's town. |
@@ -308,7 +308,7 @@ v0.2.0 files had recorded 0.2.0.dev0 and, for B0, a dirty tree (docs/decisions.m
 
 **Verdict audit** (`src/ph_address/data/verdict_audit.json`, `make audit-verdicts`): development seed 1,
 20,000 cases per suite, pooled. Each (verdict, basis) is scored by whether the town written after
-it is the true town, at a Bonferroni-adjusted level for the 18 (part, verdict, basis) pairs; a pair clears when its
+it is the true town, at a Bonferroni-adjusted level for the 19 (part, verdict, basis) pairs; a pair clears when its
 lower bound is at least the 98% adoption bar. Kind: measured on synthetic data, so it says how
 the checker behaves under the generator's assumed staff errors (`staff:` weights, section 5),
 not on real staff.
@@ -317,24 +317,25 @@ Generator 17, oracle 8 (`src/ph_address/data/verdict_audit.json`):
 
 | Part | Verdict, basis | Rows | Right | Cleared |
 |---|---|---|---|---|
-| town | keep, address-backed | 31,247 | 100.0% | yes |
-| town | respell, address-backed | 2,358 | 99.8% | yes |
-| town | correct, address-backed | 7,946 | 99.4% | yes |
-| town | fill, address-backed | 5,732 | 99.8% | yes |
-| town | keep, not contradicted | 6,425 | 85.6% | never (rests on the typist alone) |
-| town | respell, not contradicted | 412 | 95.6% | never |
-| barangay | keep, address-backed | 28,780 | 100.0% | yes |
-| barangay | correct, address-backed | 5,400 | 99.9% | yes |
-| barangay | fill, address-backed | 4,676 | 100.0% | yes |
-| barangay | respell, address-backed | 2 | 50.0% | no (too few rows) |
-| barangay | keep, not contradicted | 12,917 | 92.4% | never |
-| province | keep, address-backed | 34,514 | 100.0% | yes |
-| province | respell, address-backed | 4,982 | 100.0% | yes |
-| province | correct, address-backed | 2,916 | 99.7% | yes |
-| province | fill, address-backed | 5,248 | 99.8% | yes |
-| province | keep, not contradicted | 8,794 | 93.2% | never |
-| province | respell, not contradicted | 1,342 | 100.0% | never |
-| province | correct, not contradicted | 18 | 0.0% | never |
+| town | keep, address-backed | 31,145 | 100.0% | yes |
+| town | respell, address-backed | 2,351 | 99.8% | yes |
+| town | correct, address-backed | 7,933 | 99.4% | yes |
+| town | fill, address-backed | 5,714 | 99.8% | yes |
+| town | keep, not contradicted | 6,509 | 85.6% | never (rests on the typist alone) |
+| town | respell, not contradicted | 420 | 95.7% | never |
+| barangay | keep, address-backed | 28,686 | 100.0% | yes |
+| barangay | correct, address-backed | 5,390 | 99.9% | yes |
+| barangay | fill, address-backed | 4,660 | 100.0% | yes |
+| barangay | respell, address-backed | 1 | 100.0% | no (too few rows) |
+| barangay | keep, not contradicted | 12,988 | 92.4% | never |
+| province | keep, address-backed | 34,379 | 100.0% | yes |
+| province | respell, address-backed | 4,961 | 100.0% | yes |
+| province | correct, address-backed | 2,955 | 99.7% | yes |
+| province | fill, address-backed | 5,232 | 99.8% | yes |
+| province | keep, not contradicted | 8,874 | 93.2% | never |
+| province | respell, not contradicted | 1,355 | 100.0% | never |
+| province | correct, not contradicted | 12 | 83.3% | never |
+| province | correct, none (typed town and province disagree) | 18 | 0.0% | never |
 
 A lower part is judged inside the town that the town verdict writes, and its basis is at most the
 town's. With no town, a province the address writes confirms a typed province but fills and
