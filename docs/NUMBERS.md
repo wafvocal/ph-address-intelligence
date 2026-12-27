@@ -165,7 +165,7 @@ with these labels only as a guide (section 10).
 | Number | Value | Where | Kind | Why |
 |---|---|---|---|---|
 | Cautious mode | on by default | `resolve.py` `Resolver(cautious=True)`, `--permissive` | policy, decided 22 December 2026 | See section 9. On synthetic seed 3 permissive costs less (3,079 against 3,605 realistic, generator 17); real labels favor cautious (5 of 26 withheld towns wrong, gold kit 2). `scripts/measure_switches.py`, [decisions.md](decisions.md), 24 December. |
-| Strict ZIP rule | off by default, independent of cautious mode | `resolve.py` `Resolver(strict_zip=False)` | policy, decided by the owner 24 December 2026 | Lowers the cost once more than 1.3% to 3% of a source's ZIPs are another town's (seed 3 sweep, generator 17; 3% to 5% under generator 16); PhilHealth's rate is 1.3% [0.4%, 3.8%] (3 of 228). Stored for the notebook in `data/switch_effects.json`. |
+| Strict ZIP rule | off by default, independent of cautious mode | `resolve.py` `Resolver(strict_zip=False)` | policy, decided by the owner 24 December 2026 | Lowers the cost when a source's share of wrong ZIPs passes a break-even between 1.3% and 3% (seed 3 sweep, generator 17; 3% to 5% under generator 16); PhilHealth's rate is 1.3% [0.4%, 3.8%] (3 of 228). Stored for the notebook in `data/switch_effects.json`. |
 | Barangay share guard | 0.1 | `resolve.py` `BARANGAY_SHARE` | tuned on the calibration half (21 Dec) | A lone name is held back when barangays elsewhere with that name have at least 10% of the town's population. Mostly superseded by cautious mode; it still decides in permissive mode. |
 | ZIP-town match | fuzz ratio ≥ 85 | `resolve.py` `ZIP_TOWN_MATCH` | assumption | How close a misspelled written town must be to the ZIP's town. |
 | Letters corrected in a barangay | at most 2, no tie | `resolve.py` `MAX_BARANGAY_EDITS` | policy | As in the oracle. |
@@ -225,8 +225,9 @@ both halves, for one right fill on each half, but its upper bounds (4.5% and 4.1
 2% target, so entries without a town remain R1's weak spot. Where every entry ends with its
 town, the withheld towns are right fills thrown away (in the "street and town" layout the
 last part *is* the listed town, so they're right by construction): 14 and 12 points of recall.
-That is the cost. It is handled by the `review_city_code` column, by `--permissive` for a
-source known to end with its town, and it is 2 to 4 points of town recall on synthetic seed 3 (generator 17).
+On synthetic seed 3 (generator 17) this costs 2 to 4 points of town recall. The withheld towns
+go to the `review_city_code` column, and `--permissive` fills them for a source known to end
+with its town.
 
 What the gold set can decide, fixed before it is labeled. The gold set is 200 entries from
 Overture's business listings (scoring half, never used to diagnose R1), drawn in strata by
@@ -274,13 +275,13 @@ interval doesn't overlap 0.4% to 3.8%, the rate is re-measured on a larger sampl
 The v1.3.1 run records version 1.3.1 and a clean tree, and every synthetic release target holds
 (the largest upper bound is 0.71% for guesses and 0.24% for wrong towns; the lowest recall
 bound is 89.4%). Its suites equal v1.3.0's (same generator, oracle and seed; B0 and B0′ give
-the same figures), so the change is R1's alone: the fixes of the 28 December review. Guesses
-fell from 14 / 31 / 24 to 11 / 27 / 22, recall and barangay recall are unchanged, and R1 filled
-90 / 127 / 153 fewer towns. Wrong towns went from 28 / 60 / 69 to 30 / 61 / 71; in the
-realistic suite both extra wrong towns are ZIP-only fills (823 to 856 such fills, 12 to 14
-wrong), where a corrected town name that the ZIP contradicts is now refused and the ZIP alone
-fills the town. ZIP-only fills stay below the adoption bar and are recommended for review
-(section 7).
+the same figures), so the change comes from R1 alone, through the fixes of the 28 December
+review. Guesses fell from 14 / 31 / 24 to 11 / 27 / 22, recall and barangay recall are
+unchanged, and R1 filled 90 / 127 / 153 fewer towns. Wrong towns went from 28 / 60 / 69 to
+30 / 61 / 71. In the realistic suite both extra wrong towns are ZIP-only fills (823 to 856
+such fills, 12 to 14 wrong). R1 now refuses a corrected town name that the ZIP contradicts,
+and the ZIP alone then fills the town. ZIP-only fills stay below the adoption bar and are
+recommended for review (section 7).
 
 **v1.3.0 hold-out** (seed 7; 50,000 per suite; generator 17, oracle 8; code f32aa10), realistic /
 adversarial / shifted:
@@ -293,7 +294,7 @@ adversarial / shifted:
 | barangay recall (R1) | | | 94.5% / 91.9% / 88.1% |
 | province false-fill (R1) | | | 0.72% / 1.72% / 0.78% |
 
-The v1.3.0 run recorded version 1.3.0 and a clean tree, and every synthetic release target holds
+The v1.3.0 run recorded version 1.3.0 and a clean tree, and every synthetic release target held
 (the largest upper bound is 0.78% for guesses and 0.23% for wrong towns; the lowest recall
 bound is 89.4%). R1 filled 28 / 60 / 69 wrong towns. Generator 17 and oracle 8 follow the ZIP index
 change of 27 December (NCR ZIPs 1205, 1208 and 1621), so these suites differ from v1.2.0's.
@@ -402,8 +403,8 @@ They are judgment calls, not tuned; each is a named constant in `dataset.py`.
 | Column match | 60% of a column's values | `COLUMN_MATCH` | assumption | A column counts as town, province or ZIP when this share of its values is one. An address column needs a cue score of 30%. |
 | ZIP break-even | 1.3% to 3% wrong ZIPs | `ZIP_BREAK_EVEN` | measured (section 7, `scripts/measure_switches.py`) | The advice turns the strict ZIP rule on when the share of ZIPs that disagree with the written town is above 3%, keeps it off below 1.3%, and calls it close between. Disagreement also counts wrong towns, so it is a rough guide. |
 | Rows needed to advise on ZIPs | 30 | `MIN_ZIP_ROWS` | assumption | Rows with both a ZIP and a written town. |
-| Informative words for a non-generic address | 2 | `consistency.py` `MIN_INFORMATIVE` | policy (owner's audit) | Fewer words that are not road, hall, purok, school, saint, chain-store, region or placeholder words, numbers or single letters make an address generic: its rows are never a conflict and never fill each other. |
-| Fill from the same street line | off by default | `ph-address check --fill-same-address` | policy | On synthetic seed 3 it was wrong in all 5 rows it filled, because the generator repeats street names across unrelated towns; real repeats can't be measured with the public sources. Its fills are "not verified". |
+| Informative words for a non-generic address | 2 | `consistency.py` `MIN_INFORMATIVE` | policy (owner's audit) | An address with fewer than two informative words is generic. Road, hall, purok, school, saint, chain-store, region and placeholder words, numbers and single letters are uninformative. Rows of a generic address raise no conflict and fill no other row. |
+| Fill from the same street line | off by default | `ph-address check --fill-same-address` | policy | On synthetic seed 3 it was wrong in all 5 rows it filled, because the generator repeats street names across unrelated towns; measuring it needs real repeated addresses, which the public sources lack. Its fills are "not verified". |
 | Town misspelling corrected | one letter, single-word names of at least 6 letters, no other town the written province or Metro Manila allows within two letters, no province name and no barangay of that province within one letter, and a written ZIP must name the corrected town | `resolve.py` `MIN_TOWN_TYPO`, `_misspelled_town` | measured (seed 3) | With the correction off and on, on identical cases: 383 more right towns, no wrong one, one guess (after the review of 28 December; v1.3.0 shipped a looser version that gave 520, 0 and 2 here but read misspelled barangays and provinces as towns). A first version that ignored the province added 11 guesses. |
 | Foreign countries | a fixed list (Japan, USA, Hong Kong, Singapore, the Gulf states and others), less any name that is a PSGC town or province | `parse.py` `_FOREIGN` | policy | An address ending with one fills no town; Mexico (Pampanga) and Jordan (Guimaras) stay towns. |
 | Rows on an Excel sheet | 1,048,575 below the header | `workbook.py` `MAX_SHEET_ROWS` | Excel's limit | A longer table goes to a CSV beside the workbook. |

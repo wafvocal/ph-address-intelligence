@@ -47,6 +47,42 @@ drops = sorted(
     key=lambda x: x["fill_hits"] / x["fill_cases"],
 )
 evidence = {x["evidence"]: x for x in R1["by_evidence"]}
+# how the prose names each kind of damage (Table 5 gives the definitions)
+DAMAGE_PHRASE = {
+    "Province left out": "an omitted province",
+    "Typo in the barangay": "a misspelled barangay",
+    "City short form (QC, GENSAN)": "a city written in a short form such as `QC`",
+    "Town written twice": "a town written twice",
+    "An old address in the same cell": "an old address in the same cell",
+    "Doubled name spelled two ways": "a doubled name spelled two ways",
+    "STA. or STO. for Santa, Santo": "`STA.` for Santa",
+    "Roman numeral as digits": "a Roman numeral written as digits",
+    "Numeral misread by a scanner": "a numeral misread by a scanner",
+}
+
+
+def series(phrases: list[str], last: str = "and") -> str:
+    """'a', 'a and b', 'a, b and c' (no serial comma, as in the rest of the report)."""
+    if len(phrases) == 1:
+        return phrases[0]
+    return f"{', '.join(phrases[:-1])} {last} {phrases[-1]}"
+
+
+def damage_wrong(kinds: list[dict]) -> str:
+    """The sentence on how many of R1's wrong towns carry each of the costliest kinds."""
+    found = [(DAMAGE_PHRASE[x["noise"]], x["wrong"]) for x in kinds if x["wrong"]]
+    if not found:
+        return "None of the three appears among R1's wrong towns (Figure 7)."
+    if len(found) == 1:
+        phrase, wrong = found[0]
+        return (
+            f"Of the three, only {phrase} appears among R1's wrong towns, in {wrong} of them "
+            "(Figure 7)."
+        )
+    listed = series([f"{phrase} in {wrong}" for phrase, wrong in found])
+    return f"Among R1's wrong towns, {listed} carry these kinds (Figure 7)."
+
+
 pair = ("Town left out", "ZIP of another town")
 regions = R1["by_region"]
 worst = max(regions, key=lambda r: r["wrong"] / r["filled"])
@@ -246,6 +282,11 @@ V: dict[str, str] = {
     "drop_hi": f"{100 * (base_cov - share(drops[0])):.1f}",
     "drop_lo": f"{100 * (base_cov - share(drops[2])):.1f}",
     "drop_gain": f"{max(100 * (share(x) - base_cov) for x in drops):.1f}",
+    "drop_kinds": series([DAMAGE_PHRASE[x["noise"]] for x in drops[:3]]),
+    "drop_wrong": damage_wrong(drops[:3]),
+    "gain_kinds": series(
+        [DAMAGE_PHRASE[x["noise"]] for x in reversed(drops) if share(x) > base_cov], "or"
+    ),
     "n_kinds": str(len(drops)),
     "either": str(sum(1 for x in R1["wrong_noise_sets"] if any(p in x.split("|") for p in pair))),
     "named_rate": k(1000 * evidence["named"]["wrong"] / evidence["named"]["filled"]),

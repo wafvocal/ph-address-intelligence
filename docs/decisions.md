@@ -897,7 +897,7 @@ touches.
 
 ## 27 December 2026: worded towns without a comma, and three NCR ZIPs
 
-The project owner tried a customer-style address in the lookup notebook, "27 Kalachuchi Ave
+The project owner tried an address in the lookup notebook, "27 Kalachuchi Ave
 Sampaguita St cor 315, Sta Cruz 1205 Makati City", and R1 filled nothing, because the parser splits
 parts on commas alone. The owner also supplied a written audit of the logic of a pipeline they
 built during an internship (place names public, examples invented, no company data) and asked
@@ -917,12 +917,12 @@ by 0.5 to 1.4 points, wrong towns went from 11 / 21 / 24 to 11 / 20 / 22, and ba
 rose by 0.7 to 1.6 points with no new wrong barangay. The audit's case 15 changes one earlier
 expectation: "MAUBAN QUEZON CITY" now fills Quezon City, which its city wording backs.
 
-The strict ZIP break-even moved from between 3% and 5% wrong ZIPs to between 1.3% and 3% under the new code and
-generator, mostly because R1 now blanks fewer addresses. At PhilHealth's 1.3% the setting adds more
-blanks than it removes wrong towns, so the owner's decision of 24 December (off by default) stands; the 3%
-point rests on one wrong town in the realistic suite.
+The strict ZIP break-even moved from between 3% and 5% wrong ZIPs to between 1.3% and 3% under
+the new code and generator, mostly because R1 now blanks fewer addresses. At PhilHealth's 1.3%
+the setting raises the total cost, so the owner's decision of 24 December (off by default)
+stands. The 3% point rests on one wrong town in the realistic suite.
 
-These changes are unreleased: they reach the hold-out at the next release.
+These changes were unreleased at the time; release 1.3.0 measured them on the hold-out.
 
 ## 27 December 2026: the audit's row checks and smaller resolver rules
 
@@ -951,17 +951,18 @@ or corrects a typed province, because on development seed 1 such fills were 96% 
 "QUEZON" beside Metro Manila is Quezon City; "RIZAL" can be a street). It still confirms a typed
 province. On the reference audit (seed 1, 60,000 rows), every address-backed pair clears the
 98% bar except a barangay respell seen twice. The audit's policy of calling a "not
-contradicted" keep ready stays a policy this repository does not adopt (audit note in A16).
+contradicted" keep ready is left to the user: it became the opt-in switch `--consistent-ready`
+the same day (audit note in A16).
 
 ## 27 December 2026: the Street column
 
 From the owner's audit (items 3 and 45): `street.street` rebuilds a street line from the cell
 and R1's reading. Only settled places come out, from the ends of the parts (a labeled barangay
 also from the start), with the guards of the audit: a name stays after a word that continues
-it, after an initial, or after a barangay label that names an unsettled barangay. Contacts never
-reach the Street column, a choice made for privacy. The lossless check (audit case 29) holds on 6,000 generated addresses of
-development seed 3: every word is in the street line, among the places taken out, or among the
-fillers dropped.
+it, after an initial, or after a barangay label that names an unsettled barangay. Contacts stay out
+of the Street column, for privacy. The lossless check (audit case 29) holds on 6,000 generated
+addresses of development seed 3: every word is in the street line, among the places taken out,
+or among the fillers dropped.
 
 ## 27 December 2026: same-address consistency
 
@@ -972,8 +973,8 @@ file of 20,000 rows the remaining notes were the generator's own typing errors (
 Pampanga" typed Lubao and Santa Ana).
 
 Since R1 reads identical addresses alike, the fill groups rows by their Street column, as the
-audit's own example requires ("UNIT 4, SAMPAGUITA
-BLDG" from the row that also names Balagtas). It is off by default. On development seed 3 it was
+audit's own example requires ("UNIT 4, SAMPAGUITA BLDG" takes its town from the row that also
+names Balagtas). It is off by default. On development seed 3 it was
 wrong in all 5 rows it filled, because the generator repeats street names across unrelated
 towns, and no public source here has real repeated addresses to measure it on. When turned on,
 its fills carry the basis "same address", which triage calls not verified.
@@ -1005,8 +1006,9 @@ false-fill 0.07% / 0.16% / 0.18%, guess rate 0.46% / 0.52% / 0.51%, recall 94.6%
 89.7%, barangay recall 94.5% / 91.9% / 88.1%. Generator 17 and oracle 8 make these suites
 differ from v1.2.0's, and B0 and B0′ moved by up to 0.6 points with them. Against v1.2.0,
 recall rose by 0.6 and 1.4 points on the realistic and shifted suites, and wrong towns stayed
-within 0.02 points. Guesses rose by 0.05 to 0.17 points, all below the 2% target. The guess increase is recorded here for the next review of the town
-misspelling and worded-town rules, which are the new ways R1 fills a town.
+within 0.02 points. Guesses rose by 0.05 to 0.17 points, all below the 2% target. The increase is recorded here
+for the next review of the town misspelling and worded-town rules, the two new ways R1 fills a
+town.
 
 ## 28 December 2026: the review of release 1.3.0's rules
 
@@ -1034,8 +1036,8 @@ The project owner asked for the release, after replacing an example address that
 with an invented one. The hold-out (seed 7) ran on commit 4fa6e9f, a clean tree in a checkout
 that no other work touched, and every synthetic target held: R1 town false-fill 0.07% / 0.16% /
 0.19%, guess rate 0.37% / 0.45% / 0.47%, recall 94.6% / 91.8% / 89.7%. The suites equal
-v1.3.0's, so the change is the review's fixes alone. Guesses fell, recall did not move, and
-R1 filled 90 / 127 / 153 fewer towns. Wrong towns went from 28 / 60 / 69 to 30 / 61 / 71; in
-the realistic suite both extra wrong towns are ZIP-only fills, which the report already
-recommends for review. The address had been published before the change and stays in the
+v1.3.0's, so the change comes from the review's fixes alone. Guesses fell, recall held, and R1
+filled 90 / 127 / 153 fewer towns. Wrong towns went from 28 / 60 / 69 to 30 / 61 / 71. In the
+realistic suite both extra wrong towns are ZIP-only fills, which the report already recommends
+for review. The address had been published before the change and stays in the
 repository's history and in the commit messages of 27 December.

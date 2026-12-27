@@ -507,11 +507,9 @@ methods lie toward the upper left, and the shaded region meets the error and cov
 Damage to the address reduced R1's coverage by at most [[drop_hi]] percentage points, and R1 left
 the affected towns blank. Figure 6 covers the [[n_kinds]] kinds of damage, defined in Table 5,
 that occur in at least 200 addresses whose town the text identifies, and compares R1's coverage on
-each with its coverage of [[base_cov]] on addresses with no damage added. Three kinds reduced coverage by [[drop_lo]] to [[drop_hi]] percentage points: an omitted province,
-a misspelled barangay and a city written in a short form such as `QC`. Of R1's wrong towns, 5
-carry an omitted province and none carry the other two kinds (Figure 7). Addresses with `STA.`
-for Santa or a Roman numeral written as digits were covered more often than undamaged ones, by
-up to [[drop_gain]] percentage points, for reasons this study leaves unexamined. Damage that removes or misspells the town turns its label into *either* or
+each with its coverage of [[base_cov]] on addresses with no damage added. Three kinds reduced coverage by [[drop_lo]] to [[drop_hi]] percentage points: [[drop_kinds]].
+[[drop_wrong]] Addresses with [[gain_kinds]] were covered more often than undamaged ones, by up
+to [[drop_gain]] percentage points, for reasons this study leaves unexamined. Damage that removes or misspells the town turns its label into *either* or
 *abstain*, so Section 7.5 examines that damage through R1's errors.
 
 <<code:fig06>>
@@ -610,14 +608,15 @@ source's ZIP codes are wrong. Figure 9 measures this exchange on 20,000 syntheti
 seven rates of wrong ZIP codes, evaluated with the cost model of Section 4.5. The setting blanks the
 ZIP-only fills that have no written province, town, Metro Manila designation or rare barangay
 behind them, about [[zero_cost]] per 20,000 addresses in the realistic suite. Up to 1.3% wrong ZIP
-codes, it removed no wrong town, so its blanks raised the cost by about [[zero_cost]] units, one per
-blank. At 3% it removed few wrong towns ([[sweep3_wrong]] without the setting and [[sweep3_on]]
-with it), roughly offsetting the blanks, and from 5% onward it removed more ([[sweep5_off]] against
-[[sweep5_on]]) and lowered the total cost. The break-even rate therefore lies between 1.3% and 3%
-wrong ZIP codes, and it rests on differences of a few towns. PhilHealth's
-entries carry another town's ZIP code in 1.3% of cases (3 of 228; 95% interval, 0.4% to 3.8%).
-At that rate the setting adds more blanks than it removes wrong towns, so it is off by default.
-It is intended for sources whose ZIP codes are known to be unreliable.
+codes, the setting left the number of wrong towns unchanged, so its blanks raised the cost by
+about [[zero_cost]] units, one per blank. At 3%, R1 assigned [[sweep3_wrong]] wrong towns
+without the setting and [[sweep3_on]] with it, and the saving about offset the blanks. From 5%
+onward the setting removed more wrong towns ([[sweep5_off]] against [[sweep5_on]]) and lowered
+the total cost. The break-even rate therefore lies between 1.3% and 3% wrong ZIP codes, and
+because it rests on differences of a few wrong towns, its position within that range is
+uncertain. PhilHealth's entries carry another town's ZIP code in 1.3% of cases (3 of 228; 95%
+interval, 0.4% to 3.8%). At that rate the setting raises the total cost, so it is off by
+default and intended for sources whose ZIP codes are known to be unreliable.
 
 <<code:fig09>>
 
