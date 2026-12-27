@@ -32,6 +32,7 @@ from ph_address.parse import parse
 from ph_address.reference.gazetteer import Gazetteer, load_gazetteer
 from ph_address.reference.zips import load_zip_index
 from ph_address.resolve import Resolver
+from ph_address.street import street
 from ph_address.text import key, town_base
 from ph_address.validate import check_rows
 
@@ -301,6 +302,9 @@ def _resolve_unique(texts: Iterable[str], cautious: bool, strict_zip: bool) -> p
     return pd.DataFrame(
         {
             "text": unique,
+            "street": [
+                street(t, f, resolver=resolver).street for t, f in zip(unique, found, strict=True)
+            ],
             "town_code": [f.town_code for f in found],
             "barangay_code": [f.barangay_code for f in found],
             "province_written": [f.province for f in found],
@@ -318,9 +322,9 @@ def _label(gaz: Gazetteer, code: object) -> str:
 
 
 def run(data: Dataset, cautious: bool = True, strict_zip: bool = False) -> pd.DataFrame:
-    """R1 on every row (each distinct text resolved once). One row per record: the names and
-    PSGC codes found, the evidence, a town for review, and a status: filled, for review, or
-    blank."""
+    """R1 on every row (each distinct text resolved once). One row per record: the street line
+    once the settled places are taken out (`street.street`), the names and PSGC codes found,
+    the evidence, a town for review, a status (filled, for review or blank) and row checks."""
     gaz = load_gazetteer()
     found = _resolve_unique(data.rows["text"], cautious, strict_zip)
     out = data.rows[["record_id", "row_number", "address", "text"]].merge(
@@ -345,9 +349,9 @@ def run(data: Dataset, cautious: bool = True, strict_zip: bool = False) -> pd.Da
         out, town="town_code", barangay="barangay_code", province="province"
     )
     columns = [
-        "record_id", "row_number", "address", "text", "status", "barangay", "town or city",
-        "province", "region", "evidence", "for review", "barangay_code", "town_code",
-        "review_town_code", "row checks",
+        "record_id", "row_number", "address", "text", "street", "status", "barangay",
+        "town or city", "province", "region", "evidence", "for review", "barangay_code",
+        "town_code", "review_town_code", "row checks",
     ]  # fmt: skip
     return out[columns]
 

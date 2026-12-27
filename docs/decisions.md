@@ -952,3 +952,14 @@ or corrects a typed province, because on development seed 1 such fills were 96% 
 province. On the reference audit (seed 1, 60,000 rows), every address-backed pair clears the
 98% bar except a barangay respell seen twice. The audit's private policy of calling a "not
 contradicted" keep ready stays a policy this repository does not adopt (audit note in A16).
+
+## 27 December 2026: the Street column
+
+From the owner's audit (items 3 and 45): `street.street` rebuilds a street line from the cell
+and R1's reading. Only settled places come out, from the ends of the parts (a labeled barangay
+also from the start), with the guards of the audit: a name stays after a word that continues
+it, after an initial, or after a barangay label that names an unsettled barangay. Contacts never
+reach the Street column, a choice for privacy that departs from the private pipeline, which kept
+them at the end. The lossless check (audit case 29) holds on 6,000 generated addresses of
+development seed 3: every word is in the street line, among the places taken out, or among the
+fillers dropped.

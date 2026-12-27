@@ -159,6 +159,7 @@ src/ph_address/
   extract.py    contacts, links, notes, landmarks and old addresses out of a cell
   normalize.py  encoding repair, labels, separators
   parse.py      parts read from the end: province, town, barangay, site
+  street.py     the Street column: the address with its settled places taken out
   validate.py   row checks: the barangay in its town, the province the town's own
   verdicts.py   a verdict on a typed town against the address
   triage.py     routes each row (ready, not verified, needs checking, missing)

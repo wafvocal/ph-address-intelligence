@@ -5,6 +5,9 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 ### Added
+- The Street column (`ph_address.street`, `street` in `dataset.run`): the address with its
+  settled places taken out, fillers dropped, notes last and contacts left out, with a check
+  that no word is lost.
 - Typed barangay and province columns are checked (`verdicts.RecordChecker`,
   `ph-address check --typed-barangay --typed-province`), and a row is routed by its worst
   part (`triage.triage_parts`); the verdict audit scores every part.

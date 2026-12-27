@@ -192,7 +192,8 @@ display(Markdown("\\n".join(f"- {line}" for line in dataset.advice(data, results
 
 Writes four CSV files (UTF-8, which Excel opens with Ñ intact) to `RESULTS`:
 
-- `results.csv`: every row, with barangay, town, province, region, PSGC codes and evidence;
+- `results.csv`: every row, with the street line, barangay, town, province, region, PSGC codes,
+  evidence and row checks;
 - `review.csv`: the rows for review, most repeated texts first, so one decision settles many,
   with a column for the confirmed town;
 - `spot_check.csv`: 50 filled rows drawn at random, to mark right or wrong (step 8);
