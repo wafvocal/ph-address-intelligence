@@ -11,7 +11,7 @@ Many Philippine organizations store addresses as typed text. Reporting by area, 
 territories and matching records need the barangay and town as codes from the Philippine
 Standard Geographic Code (PSGC). The resolver in this repository, R1, fills a code when exactly one place fits the text and reports how often its codes are wrong. It runs on your own computer.
 
-![Of every 1,000 towns filled, exact matching gets 188 wrong and R1 about 1, on synthetic addresses](figures/readme_wrong_towns.png)
+![Of every 1,000 towns filled, exact matching gets 189 wrong and R1 about 1, on synthetic addresses](figures/readme_wrong_towns.png)
 
 ## What R1 returns
 
@@ -94,7 +94,7 @@ The evaluation uses three kinds of data:
 - On real addresses, the 95% interval for R1's error rate still reaches above the 2% target.
 - The synthetic labels and the resolver share an author. In a blind review of 300 labels, a
   second person agreed with them on 88% of decisions (Cohen's κ = 0.69).
-- The targets cover towns. R1's province error rate is 7.5 to 17 per 1,000 provinces filled,
+- The targets cover towns. R1's province error rate is 7.2 to 17 per 1,000 provinces filled,
   several times its town rate (Appendix B).
 - Districts are outside R1's scope: a district of Manila is assigned to the City of Manila.
 - Barangay accuracy is measured on synthetic data, because no real source records barangays
@@ -165,7 +165,7 @@ src/ph_address/
   consistency.py  rows sharing an address: conflicting typed towns, fills from the same street
   workbook.py   Excel output, the verdict workbook, a change report between two runs
   validate.py   row checks: the barangay in its town, the province the town's own
-  verdicts.py   a verdict on a typed town against the address
+  verdicts.py   verdicts on typed town, barangay and province columns against the address
   triage.py     routes each row (ready, not verified, needs checking, missing)
   api.py, cli.py  JSON API and the ph-address command
   reference/    PSGC gazetteer (pinned), ZIP index, shared-name index

@@ -32,7 +32,7 @@ Kinds of number:
 | Town-clustered upper bound | the wider of Wilson and `cluster_bootstrap` over towns (2,000 draws); blank under 20 towns | `eval/intervals.py` `clustered_high` | convention | Recorded beside Wilson in every run. The bootstrap alone undercovers rare events, so the wider of the two is kept; on seed 3 it is at most 0.7 points wider than Wilson for any town rate (false-fill 0.194% vs 0.191%). |
 | Precision on fill cases, either coverage | as defined in `eval/aggregate.py` | `metric_table` | definition | Precision also counts `either` cases, where a blank is accepted; these two split it so filling easy optional values can't raise it. |
 | Minimum towns for a bootstrap | 20 | `eval/intervals.py` `MIN_CLUSTERS` | measured (simulation) | A percentile bootstrap over fewer clusters undercovers (83% at 5, 86% at 10). Groups below it get a Wilson interval and are named "too few to test". |
-| Group comparisons | None tested; regions and address profiles are reported with Wilson intervals | Appendix B (`reports/appendix_b.md`) | convention | With at most six errors per region a test has little power, so the tables describe and do not test. |
+| Group comparisons | None tested; regions and address profiles are reported with Wilson intervals | Appendix B (`reports/appendix_b.md`) | convention | With at most seven errors per region a test has little power, so the tables describe and do not test. |
 | Exact test limit | 2,000 discordant pairs | `eval/compare.py` `EXACT_LIMIT` | convention | McNemar's test is exact (binomial) up to it, approximate beyond. |
 | Generator-vs-real tolerance | within a factor of 2 | `eval/profile.py` `FACTOR` | policy | Pre-registered before gate 0. |
 | Rare in both | below 1% | `eval/profile.py` `MIN_RATE` | policy | A feature rare in both sets counts as agreeing. |
@@ -52,8 +52,8 @@ Kinds of number:
 
 | Number | Value | Where | Meaning |
 |---|---|---|---|
-| `GENERATOR_VERSION` | 16 | `synth/generator.py` | Seeds the texts; bump when the same seed would write different cases. 13: wrong ZIPs; 14: calibrated site detail; 15: a ZIP shared by several towns names none, wrong ZIPs at the measured 1.3%; 16: ZIP entries recovered through their city or a close spelling. |
-| `ORACLE_VERSION` | 7 | `synth/expectations.py` | The labeling rules; bump when the same text gets a different label. 2-3: blind-review fixes; 4: truth-free barangay correction, MUNICIPALITY OF; 5: truth-free town correction, barangay known only where the reader lands; 6: a lone province name doubted only when a town of that name lies in another province; 7: a part read as the province that isn't the true province doesn't settle it (it was the town). |
+| `GENERATOR_VERSION` | 17 | `synth/generator.py` | Seeds the texts; bump when the same seed would write different cases. 13: wrong ZIPs; 14: calibrated site detail; 15: a ZIP shared by several towns names none, wrong ZIPs at the measured 1.3%; 16: ZIP entries recovered through their city or a close spelling; 17: the ZIP index keeps NCR areas in their own city (1205 and 1208 Makati, 1621 Pateros). |
+| `ORACLE_VERSION` | 8 | `synth/expectations.py` | The labeling rules; bump when the same text gets a different label. 2-3: blind-review fixes; 4: truth-free barangay correction, MUNICIPALITY OF; 5: truth-free town correction, barangay known only where the reader lands; 6: a lone province name doubted only when a town of that name lies in another province; 7: a part read as the province that isn't the true province doesn't settle it (it was the town); 8: labels follow the corrected NCR ZIP index (27 December). |
 
 Both are recorded in every manifest and prediction file, and `ph-address gate` refuses a
 baseline recorded under other versions.
@@ -226,7 +226,7 @@ both halves, for one right fill on each half, but its upper bounds (4.5% and 4.1
 town, the withheld towns are right fills thrown away (in the "street and town" layout the
 last part *is* the listed town, so they're right by construction): 14 and 12 points of recall.
 That is the cost. It is handled by the `review_city_code` column, by `--permissive` for a
-source known to end with its town, and it is 3 to 5 points of town recall on synthetic seed 3.
+source known to end with its town, and it is 2 to 4 points of town recall on synthetic seed 3 (generator 17).
 
 What the gold set can decide, fixed before it is labeled. The gold set is 200 entries from
 Overture's business listings (scoring half, never used to diagnose R1), drawn in strata by
@@ -273,10 +273,10 @@ interval doesn't overlap 0.4% to 3.8%, the rate is re-measured on a larger sampl
 
 The v1.3.0 run records version 1.3.0 and a clean tree, and every synthetic release target holds
 (the largest upper bound is 0.78% for guesses and 0.23% for wrong towns; the lowest recall
-bound is 89.4%). R1 filled 28 / 60 / 69 wrong towns. Its suites differ from v1.2.0's: generator
-17 and oracle 8 follow the ZIP index change of 27 December (NCR ZIPs 1205, 1208 and 1621), so
-B0 and B0′ also move, by up to 0.6 points, and the change from v1.2.0 below is a
-comparison of two different suites. Against v1.2.0, R1's recall rose on the shifted suite (88.3%
+bound is 89.4%). R1 filled 28 / 60 / 69 wrong towns. Generator 17 and oracle 8 follow the ZIP index
+change of 27 December (NCR ZIPs 1205, 1208 and 1621), so these suites differ from v1.2.0's.
+B0 and B0′ moved by up to 0.6 points, and the change from v1.2.0 below compares two different
+suites. Against v1.2.0, R1's recall rose on the shifted suite (88.3%
 to 89.7%) and the realistic suite (94.0% to 94.6%), its wrong-town rates stayed within 0.02
 points, and its guess rates rose from 0.29% / 0.47% / 0.34% to 0.46% / 0.52% / 0.51%. The rules
 behind the change are the audit rules of 27 December (CHANGELOG, 1.3.0), each measured on
@@ -308,7 +308,7 @@ v0.2.0 files had recorded 0.2.0.dev0 and, for B0, a dirty tree (docs/decisions.m
 
 **Verdict audit** (`src/ph_address/data/verdict_audit.json`, `make audit-verdicts`): development seed 1,
 20,000 cases per suite, pooled. Each (verdict, basis) is scored by whether the town written after
-it is the true town, at a Bonferroni-adjusted level for the six pairs; a pair clears when its
+it is the true town, at a Bonferroni-adjusted level for the 18 (part, verdict, basis) pairs; a pair clears when its
 lower bound is at least the 98% adoption bar. Kind: measured on synthetic data, so it says how
 the checker behaves under the generator's assumed staff errors (`staff:` weights, section 5),
 not on real staff.
@@ -381,7 +381,7 @@ They are judgment calls, not tuned; each is a named constant in `dataset.py`.
 | Rows needed to advise on ZIPs | 30 | `MIN_ZIP_ROWS` | assumption | Rows with both a ZIP and a written town. |
 | Informative words for a non-generic address | 2 | `consistency.py` `MIN_INFORMATIVE` | policy (owner's audit) | Fewer words that are not road, hall, purok, school, saint, chain-store, region or placeholder words, numbers or single letters make an address generic: its rows are never a conflict and never fill each other. |
 | Fill from the same street line | off by default | `ph-address check --fill-same-address` | policy | On synthetic seed 3 it was wrong in all 5 rows it filled, because the generator repeats street names across unrelated towns; real repeats can't be measured with the public sources. Its fills are "not verified". |
-| Town misspelling corrected | one letter, single-word names of at least 6 letters, no other town the written province or Metro Manila allows within two letters | `resolve.py` `MIN_TOWN_TYPO`, `_misspelled_town` | measured (seed 3) | With the correction off and on, on identical cases: 520 more right towns, no wrong one, two guesses. A first version that ignored the province added 11 guesses. |
+| Town misspelling corrected | one letter, single-word names of at least 6 letters, no other town the written province or Metro Manila allows within two letters, no province name and no barangay of that province within one letter, and a written ZIP must name the corrected town | `resolve.py` `MIN_TOWN_TYPO`, `_misspelled_town` | measured (seed 3) | With the correction off and on, on identical cases: 383 more right towns, no wrong one, one guess (after the review of 28 December; v1.3.0 shipped a looser version that gave 520, 0 and 2 here but read misspelled barangays and provinces as towns). A first version that ignored the province added 11 guesses. |
 | Foreign countries | a fixed list (Japan, USA, Hong Kong, Singapore, the Gulf states and others), less any name that is a PSGC town or province | `parse.py` `_FOREIGN` | policy | An address ending with one fills no town; Mexico (Pampanga) and Jordan (Guimaras) stay towns. |
 | Rows on an Excel sheet | 1,048,575 below the header | `workbook.py` `MAX_SHEET_ROWS` | Excel's limit | A longer table goes to a CSV beside the workbook. |
 | Spot-check size | 50 filled rows, simple random sample | `SPOT_CHECK` | policy | 0 wrong of 50 gives a Wilson upper bound of 7.1%; showing 98% precision takes about 190 with none wrong. |

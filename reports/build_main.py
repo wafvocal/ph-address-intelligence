@@ -298,6 +298,7 @@ V: dict[str, str] = {
     "worst_rate": k(1000 * worst["wrong"] / worst["filled"]),
     "worst_region": worst["region"],
     "worst_wrong": str(worst["wrong"]),
+    "max_region_wrong": str(max(r["wrong"] for r in regions)),
     "worst_filled": f"{worst['filled']:,}",
     "table7": table5(),
     # the province field (Appendix B)

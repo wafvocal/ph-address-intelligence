@@ -466,7 +466,7 @@ coverage above 70% at the lower bound.
 [[table4]]
 
 R1 met all three targets in every suite (Table 4). In the realistic suite its town-clustered
-upper bound for the false-fill rate, [[clustered_high]] per 1,000, equals the Wilson bound,
+upper bound for the false-fill rate, [[clustered_high]] per 1,000, matches the Wilson bound to one decimal,
 because each town accounts for at most a few of its errors.
 
 ### 7.2 Sources of error in exact matching
@@ -610,14 +610,14 @@ source's ZIP codes are wrong. Figure 9 measures this exchange on 20,000 syntheti
 seven rates of wrong ZIP codes, evaluated with the cost model of Section 4.5. The setting blanks the
 ZIP-only fills that have no written province, town, Metro Manila designation or rare barangay
 behind them, about [[zero_cost]] per 20,000 addresses in the realistic suite. Up to 1.3% wrong ZIP
-codes it removed no wrong town, so its blanks raised the cost by about [[zero_cost]] units, one per
+codes, it removed no wrong town, so its blanks raised the cost by about [[zero_cost]] units, one per
 blank. At 3% it removed few wrong towns ([[sweep3_wrong]] without the setting and [[sweep3_on]]
 with it), roughly offsetting the blanks, and from 5% onward it removed more ([[sweep5_off]] against
 [[sweep5_on]]) and lowered the total cost. The break-even rate therefore lies between 1.3% and 3%
 wrong ZIP codes, and it rests on differences of a few towns. PhilHealth's
-entries carry another town's ZIP code in 1.3% of cases, where the setting still costs more than it
-saves, so it stays off by default, for
-use on sources whose ZIP codes are known to be unreliable.
+entries carry another town's ZIP code in 1.3% of cases (3 of 228; 95% interval, 0.4% to 3.8%).
+At that rate the setting adds more blanks than it removes wrong towns, so it is off by default.
+It is intended for sources whose ZIP codes are known to be unreliable.
 
 <<code:fig09>>
 
@@ -631,12 +631,12 @@ measured in PhilHealth's lists.
 Four features of the data and the study design could make the results in Section 7 look more
 favorable than they are, and this section examines each. The first is dependence among addresses
 from the same town, which share a name and may share errors. Section 7 therefore also reports
-town-clustered bounds, and for R1 these coincide with the Wilson bounds because its errors are
+town-clustered bounds, and for R1 these lie close to the Wilson bounds because its errors are
 spread across many towns.
 
 The second is that an average error rate could hide a group of addresses on which R1 performs
 poorly. Across the [[regions_n]] regions, no region exceeded [[worst_rate]] wrong towns per 1,000
-([[worst_region]], [[worst_wrong]] of [[worst_filled]]). With at most six errors in any region,
+([[worst_region]], [[worst_wrong]] of [[worst_filled]]). With at most [[max_region_wrong]] errors in any region,
 this comparison can detect a large regional difference and little else.
 
 The third is that the synthetic labels and the resolver share an author, so their blind spots may

@@ -162,13 +162,13 @@ the cost with the rule off and on.
 zip_break_even()
 """),
     md("""
-**Reading it.** The rule costs about 40 to 110 extra blanks per 20,000 addresses, so it lowers the
-cost once it avoids one to three wrong towns, which happens when **1.3% to 3% of your ZIPs** belong
-to another town. On real PhilHealth entries 1.3% did (3 of 228; 95% interval 0.4% to 3.8%), where
-the rule still costs more than it saves, so it is off by default.
+**Reading it.** The rule adds about 40 to 110 blanks per 20,000 addresses. It lowers the total
+cost when it prevents one to three wrong towns, which occurs when **1.3% to 3% of your ZIPs**
+belong to another town. On real PhilHealth entries 1.3% did (3 of 228; 95% interval 0.4% to
+3.8%). At that rate the rule adds more cost than it removes, so it is off by default.
 Turn it on if your source is known for careless ZIPs: copied from a template, typed from memory,
-or filled in by the customer. The differences in wrong towns are small counts (0 to 24), so take
-the break-even as a range.
+or filled in by the customer. The differences in wrong towns are small counts (0 to 24 on
+development seed 3, generator 17), so take the break-even as a range.
 """),
     md("""
 ## Limits to know
@@ -188,8 +188,9 @@ the break-even as a range.
 - **ZIPs are the weakest evidence.** A ZIP alone fills a town only for the 1,313 of 1,783
   PHLPost ZIPs matched by their own name, and a written ZIP is sometimes a neighboring town's.
 - **How often it's wrong.** On held-out synthetic addresses, 0.07% to 0.18% of the towns R1
-  fills are wrong (v1.3.0). On 200 hand-checked real business addresses, 5 of the 116 towns it
-  filled were wrong, and the 95% upper bound is 5.1%. Addresses people type for themselves are
+  fills are wrong (v1.3.0 hold-out, seed 7, 50,000 synthetic addresses per suite). On 200
+  hand-checked real business addresses, 5 of the 116 towns it filled were wrong, and the 95%
+  upper bound is 5.1%. Addresses people type for themselves are
   messier than business listings, so expect more blanks and more errors on them.
 - **The reference is pinned** to the PSGC edition printed above; towns or barangays created or
   renamed after it are unknown.

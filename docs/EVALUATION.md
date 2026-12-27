@@ -39,7 +39,7 @@ correction:
 | Endpoint | B0 (realistic) | Target |
 |---|---|---|
 | Barangay false-fill rate | 2.3% | upper bound below 2% |
-| Barangay recall | 59.8% | lower bound at least 75% |
+| Barangay recall | 59.6% | lower bound at least 75% |
 | Real data (PhilHealth lists, gold set) | see [decisions.md](decisions.md) and [GOLD_SET.md](GOLD_SET.md) | gate 2: upper bound below 2% on the gold set; not shown |
 | Throughput | about 950 addresses a second in one warm process; `ph-address resolve` on 20,000 synthetic addresses, start-up included: 24 s with one process, 14 s with `--workers 4` (16-thread laptop, Windows 11, measured 25 December 2026) | 100,000 addresses in under 5 minutes, with the hardware stated: met |
 

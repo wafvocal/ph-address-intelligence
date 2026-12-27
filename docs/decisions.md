@@ -907,7 +907,7 @@ that its rules be adopted. These were adopted first, each measured on developmen
   part is split off, with its own ZIP and a trailing "METRO MANILA" or country;
 - a barangay of two or more words after a house number is read as glued to the site, unless it
   ends in a street word ("4833 MABINI EXTENSION" stays a street);
-- a province or town name is never respelled into a barangay;
+- barangay respelling skips province and town names;
 - the ZIP index keeps an NCR area inside its own city (1205 and 1208 are Makati's, 1621 Pateros's);
 - emails and labeled account numbers are contacts, sheet error values are dropped, and exports
   are formula-safe.
@@ -917,9 +917,9 @@ by 0.5 to 1.4 points, wrong towns went from 11 / 21 / 24 to 11 / 20 / 22, and ba
 rose by 0.7 to 1.6 points with no new wrong barangay. The audit's case 15 changes one earlier
 expectation: "MAUBAN QUEZON CITY" now fills Quezon City, which its city wording backs.
 
-The strict ZIP break-even moved from 3% to 5% wrong ZIPs to 1.3% to 3% under the new code and
-generator, mostly because R1 now blanks fewer addresses. At PhilHealth's 1.3% the setting still
-costs more than it saves, so the owner's decision of 24 December (off by default) stands; the 3%
+The strict ZIP break-even moved from between 3% and 5% wrong ZIPs to between 1.3% and 3% under the new code and
+generator, mostly because R1 now blanks fewer addresses. At PhilHealth's 1.3% the setting adds more
+blanks than it removes wrong towns, so the owner's decision of 24 December (off by default) stands; the 3%
 point rests on one wrong town in the realistic suite.
 
 These changes are unreleased: they reach the hold-out at the next release.
@@ -950,7 +950,7 @@ rule was changed after measuring it: with no town, a province the address writes
 or corrects a typed province, because on development seed 1 such fills were 96% right (a lone
 "QUEZON" beside Metro Manila is Quezon City; "RIZAL" can be a street). It still confirms a typed
 province. On the reference audit (seed 1, 60,000 rows), every address-backed pair clears the
-98% bar except a barangay respell seen twice. The audit's private policy of calling a "not
+98% bar except a barangay respell seen twice. The audit's policy of calling a "not
 contradicted" keep ready stays a policy this repository does not adopt (audit note in A16).
 
 ## 27 December 2026: the Street column
@@ -959,8 +959,7 @@ From the owner's audit (items 3 and 45): `street.street` rebuilds a street line 
 and R1's reading. Only settled places come out, from the ends of the parts (a labeled barangay
 also from the start), with the guards of the audit: a name stays after a word that continues
 it, after an initial, or after a barangay label that names an unsettled barangay. Contacts never
-reach the Street column, a choice for privacy that departs from the private pipeline, which kept
-them at the end. The lossless check (audit case 29) holds on 6,000 generated addresses of
+reach the Street column, a choice made for privacy. The lossless check (audit case 29) holds on 6,000 generated addresses of
 development seed 3: every word is in the street line, among the places taken out, or among the
 fillers dropped.
 
@@ -972,8 +971,8 @@ gets a note that it is no conflict, and two spellings of one town are one town. 
 file of 20,000 rows the remaining notes were the generator's own typing errors ("Mexico,
 Pampanga" typed Lubao and Santa Ana).
 
-R1 reads equal addresses alike, so filling from rows of the *same address* adds nothing; the fill
-groups rows by their Street column instead, as the audit's own example needs ("UNIT 4, SAMPAGUITA
+Since R1 reads identical addresses alike, the fill groups rows by their Street column, as the
+audit's own example requires ("UNIT 4, SAMPAGUITA
 BLDG" from the row that also names Balagtas). It is off by default. On development seed 3 it was
 wrong in all 5 rows it filled, because the generator repeats street names across unrelated
 towns, and no public source here has real repeated addresses to measure it on. When turned on,
@@ -1004,8 +1003,27 @@ The project owner asked for the release. The hold-out (seed 7) ran on commit f32
 tree in a checkout that no other work touched, and every synthetic target held: R1 town
 false-fill 0.07% / 0.16% / 0.18%, guess rate 0.46% / 0.52% / 0.51%, recall 94.6% / 91.8% /
 89.7%, barangay recall 94.5% / 91.9% / 88.1%. Generator 17 and oracle 8 make these suites
-differ from v1.2.0's, and B0 and B0′ moved by up to 0.6 points with them, so the change from
-v1.2.0 compares two suites: recall rose on the realistic and shifted suites by 0.6 and 1.4
-points, wrong towns stayed within 0.02 points, and guesses rose by 0.05 to 0.17 points, all
-below the 2% target. The guess increase is recorded here for the next review of the town
+differ from v1.2.0's, and B0 and B0′ moved by up to 0.6 points with them. Against v1.2.0,
+recall rose by 0.6 and 1.4 points on the realistic and shifted suites, and wrong towns stayed
+within 0.02 points. Guesses rose by 0.05 to 0.17 points, all below the 2% target. The guess increase is recorded here for the next review of the town
 misspelling and worded-town rules, which are the new ways R1 fills a town.
+
+## 28 December 2026: the review of release 1.3.0's rules
+
+The end-of-day review (four reviewers, every finding reproduced before a fix) found that three
+of the 27 December rules could fill a wrong town that v1.2.0 left blank. A one-letter town
+correction read a misspelled barangay as a town ("PUROK 1, TAMBOGON, CEBU 6011" became
+Tabogon; Tambongon is a barangay of San Remigio, whose ZIP is 6011) and a misspelled province
+as its capital ("GUBAT, SORSOGOM" sent Sorsogon to review). City wording matched a Manila
+district's name ("PUROK 1 SAN MIGUEL CITY" filled the City of Manila). The correction now
+skips names one letter from a province or from a barangay of the written province, and needs a
+written ZIP to name the corrected town; city wording matches cities only.
+
+On development seed 3 (20,000 per suite, e8dedf0 against the fixed code), town recall and the
+wrong towns (11 / 20 / 22) are unchanged, and wrong barangays stay at 0 / 1 / 0. Fills on
+addresses the labels allow either way fell by 31 / 44 / 62, and the misspelling correction
+now adds 383 right towns (against 520), with none wrong and one guess. Two barangay rules were
+also narrowed (a name after a house number waits for the written barangay's correction;
+respelling skips only province names and towns of the same province), which restores the
+barangays v1.2.0 found in the reviewer's cases. The fixes reach the hold-out at the next
+release; v1.3.0's figures stand as measured.

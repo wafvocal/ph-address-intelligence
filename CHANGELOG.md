@@ -5,6 +5,28 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- A one-letter town correction is skipped when the name is one letter from a province's name
+  or from a barangay of the written province, or when a written ZIP names another town:
+  "PUROK 1, TAMBOGON, CEBU 6011" had filled Tabogon, and "GUBAT, SORSOGOM" had sent Sorsogon
+  to review. On seed 3 the correction adds 383 right towns, with none wrong and one guess.
+- City wording names a city only: "PUROK 1 SAN MIGUEL CITY", which names a Manila district,
+  had filled the City of Manila and is now left blank.
+- A name after a house number in the part before the barangay is tried after the written
+  barangay's correction: "45 SAN JOAQUIN, SANTOLN, PASIG CITY" is Santolan.
+- Barangay respelling skips only province names and towns of the same province: "SAN SIMON,
+  CURRIMAO" is San Simeon again.
+- The single-barangay rule applies where corrections are allowed, so the cautious mode sends a
+  lone "ADAMS" to review.
+- Typed values: a typed province that disagrees with the typed town needs checking; a typed
+  barangay must lie in a Manila district the address writes; "QC" typed as a town and
+  "BATANGAS PROVINCE" typed as a province are read; a number read from a file is a typed value.
+- Outputs: control characters in an Excel cell become spaces and a cell holds at most 32,767
+  characters; `compare-runs` refuses a key with repeated values; `check` refuses the per-part
+  options without a typed barangay or province, before writing anything; the same-address
+  fill leaves a row whose typed province names another province; the Street column reports
+  text cut past 2,000 characters as lost.
+
 ## [1.3.0] - 2026-12-27
 
 Hold-out (seed 7, 50,000 per suite, generator 17, oracle 8, code f32aa10): R1 town false-fill
@@ -16,8 +38,10 @@ synthetic release target met. The suites differ from v1.2.0's (generator 17, ora
   (`ph-address check --workbook`) and a change report between two runs
   (`ph-address compare-runs`).
 - A town misspelled by one letter is read when no other town the written province allows is
-  close (520 more right towns on seed 3, none wrong); an address ending with a foreign
-  country fills no town and reports the country; `--consistent-ready` (off by default).
+  close: 520 more right towns, no wrong ones and two guesses (seed 3, 20,000 per suite).
+- An address ending with a foreign country fills no town and reports the country.
+- `ph-address check --consistent-ready` counts a typed value that the address leaves
+  uncontradicted as ready (off by default).
 - Same-address consistency (`ph_address.consistency`): `ph-address check` notes rows of one
   address typed with different towns (generic addresses exempt), and `--fill-same-address`
   fills a blank town from rows of the same street line, as "not verified".
@@ -35,15 +59,15 @@ synthetic release target met. The suites differ from v1.2.0's (generator 17, ora
   values (`#NAME?`, `#REF!`) are dropped; every CSV export is formula-safe.
 
 ### Fixed
-- A town named like its province and written twice names no town when the written ZIP is
-  another town's of that province, unless a written barangay of the town backs it.
+- R1 leaves the town blank when a town that shares its province's name is written twice and
+  the ZIP belongs to another town of that province, unless a written barangay supports it.
 - Periods glued between words are split ("ST.ERMITA", "BULACAN.3022").
 - "San Andres (Bukid)" is read as Manila's Santa Ana district, and a Manila district written
   after a street word backs the City of Manila.
 - A town written with its wording at the end of a part, without a comma before it ("Sta Cruz
   1205 Makati City"), is read as the town, with its own ZIP.
 - A barangay of two or more words after a house number is found ("COR 2631 STA CRUZ").
-- A province or town name is never respelled into a barangay.
+- Barangay respelling skips province and town names.
 - The ZIP index kept NCR areas in the wrong city: 1205 and 1208 are Makati's, 1621 Pateros's.
   Generator 17, oracle 8.
 
