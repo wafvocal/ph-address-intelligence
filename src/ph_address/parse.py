@@ -40,6 +40,29 @@ _SITE_WORD = re.compile(
 )
 
 
+# countries other than the Philippines that addresses end with; a name that is also a PSGC town
+# or province ("MEXICO", Pampanga; "JORDAN", Guimaras) is left out by `foreign_country`
+_FOREIGN = {
+    "JAPAN", "USA", "U S A", "US", "UNITED STATES", "UNITED STATES OF AMERICA", "AMERICA",
+    "CANADA", "HONG KONG", "HK", "SINGAPORE", "MALAYSIA", "AUSTRALIA", "NEW ZEALAND", "UAE",
+    "UNITED ARAB EMIRATES", "DUBAI", "ABU DHABI", "SAUDI ARABIA", "KSA", "KUWAIT", "QATAR",
+    "BAHRAIN", "OMAN", "TAIWAN", "KOREA", "SOUTH KOREA", "CHINA", "MACAU", "MACAO", "UK",
+    "UNITED KINGDOM", "ENGLAND", "IRELAND", "ITALY", "SPAIN", "GERMANY", "FRANCE",
+    "NETHERLANDS", "NORWAY", "SWITZERLAND", "ISRAEL", "GUAM", "INDONESIA", "THAILAND",
+    "VIETNAM", "BRUNEI", "INDIA",
+}  # fmt: skip
+
+
+def foreign_country(text: str) -> str | None:
+    """The foreign country a normalized address ends with ("..., KOWLOON, HONG KONG"), if any;
+    a trailing postcode is allowed ("SINGAPORE 238801")."""
+    last = text.rsplit(",", 1)[-1].strip()
+    folded = re.sub(r"\s+\d[\d-]*$", "", key(last))
+    if folded in _FOREIGN and folded not in _place_names():
+        return re.sub(r"\s+\d[\d-]*$", "", last)
+    return None
+
+
 @dataclass(slots=True)
 class Parsed:
     site: list[str] = field(default_factory=list)

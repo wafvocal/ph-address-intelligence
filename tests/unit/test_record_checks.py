@@ -105,3 +105,17 @@ def test_the_shipped_audit_covers_every_part() -> None:
     parts = {part for part, _, _ in load_cleared_parts()}
     assert parts == set(PARTS)
     assert load_cleared() == {(v, b) for p, v, b in load_cleared_parts() if p == "town"}
+
+
+def test_consistent_rows_are_ready_only_on_request() -> None:
+    checked = pd.DataFrame(
+        {
+            f"{part} {field}": [value]
+            for part in PARTS
+            for field, value in (("verdict", "keep"), ("basis", NOT_CONTRADICTED))
+        }
+    )
+    typed = {part: pd.Series(["x"]) for part in PARTS}
+    args = (checked, pd.Series(["a"]), typed, set())
+    assert triage_parts(*args)["group"].iloc[0] == "not verified"
+    assert triage_parts(*args, consistent_ready=True)["group"].iloc[0] == "ready"

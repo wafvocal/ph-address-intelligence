@@ -451,3 +451,35 @@ def test_a_glued_period_before_a_zip_is_split() -> None:
 def test_a_town_with_one_barangay_fills_it() -> None:
     found = Resolver().resolve("PUROK 2, ADAMS, ILOCOS NORTE")
     assert found.barangay_code is not None
+
+
+@pytest.mark.parametrize(
+    ("text", "town"),
+    [
+        ("PUROK 2, BALAGTS, BULACAN", "0301402000"),  # one letter off Balagtas
+        ("PUROK 1, TANAUN, BATANGAS", "0401031000"),  # the province picks Tanauan, Batangas
+        ("12 MABINI ST, PARANAQE, METRO MANILA", "1381000000"),
+        ("PUROK 1, TANAUN", None),  # Tanauan in Batangas and in Leyte: nothing picks one
+    ],
+)
+def test_a_town_misspelled_by_one_letter(text: str, town: str | None) -> None:
+    assert Resolver().resolve(text).town_code == town
+
+
+@pytest.mark.parametrize(
+    ("text", "country"),
+    [
+        ("123 RIZAL ST, SAN JUAN, BATANGAS, JAPAN", "JAPAN"),
+        ("12 ORCHARD RD, SINGAPORE 238801", "SINGAPORE"),
+        ("FLAT 3, 8 NATHAN RD, KOWLOON, HONG KONG", "HONG KONG"),
+    ],
+)
+def test_a_foreign_address_fills_no_town(text: str, country: str) -> None:
+    found = Resolver().resolve(text)
+    assert found.town_code is None
+    assert found.country == country
+
+
+@pytest.mark.parametrize("text", ["BRGY SAN JOSE, MEXICO, PAMPANGA", "PUROK 2, JORDAN, GUIMARAS"])
+def test_a_country_named_like_a_town_is_the_town(text: str) -> None:
+    assert Resolver().resolve(text).town_code is not None

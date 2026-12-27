@@ -308,6 +308,13 @@ def check(  # noqa: PLR0917
     typed_province: Annotated[
         str | None, typer.Option(help="Column with the province typed by hand, if any.")
     ] = None,
+    consistent_ready: Annotated[
+        bool,
+        typer.Option(
+            help="Call a typed value the address doesn't contradict ready (off by default: it "
+            "rests on the typist alone)."
+        ),
+    ] = False,
     fill_same_address: Annotated[
         bool,
         typer.Option(
@@ -363,6 +370,7 @@ def check(  # noqa: PLR0917
                 frame[address],
                 {part: frame[column] for part, column in used.items()},
                 load_cleared_parts(audit_file),
+                consistent_ready=consistent_ready,
             )
             checked = checked.join(groups)
             from ph_address.consistency import disagreements

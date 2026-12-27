@@ -195,9 +195,16 @@ def triage(
 ORDER = ("needs checking", "not verified", "ready")  # worst first
 
 
-def _part_group(
-    part: str, verdict: str, basis: str, typed: bool, cleared: set[tuple[str, str, str]]
+def _part_group(  # noqa: PLR0917
+    part: str,
+    verdict: str,
+    basis: str,
+    typed: bool,
+    cleared: set[tuple[str, str, str]],
+    consistent_ready: bool = False,
 ) -> str:
+    if basis == NOT_CONTRADICTED and consistent_ready:
+        return "ready"  # the owner's private policy, opt-in only
     if basis in (NOT_CONTRADICTED, NOT_CHECKED, SAME_ADDRESS):
         return "not verified"
     if verdict == "flag":
@@ -211,12 +218,15 @@ def triage_parts(
     addresses: pd.Series,
     typed: dict[str, pd.Series],
     cleared: set[tuple[str, str, str]],
+    *,
+    consistent_ready: bool = False,
 ) -> pd.DataFrame:
     """Each part's group and the row's: the worst group among its parts (needs checking, then
     not verified, then ready), leaving out parts that are blank on purpose, which `blank parts`
     lists. A row whose parts are all blank, or with no address and nothing typed, is missing.
     `checked` is `verdicts.RecordChecker.check_frame` output; `typed` maps a part to its typed
-    column, aligned by position."""
+    column, aligned by position. `consistent_ready` calls a "not contradicted" keep ready, a
+    policy some teams choose; off by default, since such a keep rests on the typist alone."""
     n = len(checked)
     if len(addresses) != n or any(len(column) != n for column in typed.values()):
         raise ValueError("checked, addresses and typed columns must have one entry per row")
@@ -237,6 +247,7 @@ def triage_parts(
                 checked[f"{part} basis"].iloc[i],
                 typed_here[part],
                 cleared,
+                consistent_ready,
             )
             for part in PARTS
         }

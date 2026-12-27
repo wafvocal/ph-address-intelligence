@@ -310,6 +310,7 @@ def _resolve_unique(texts: Iterable[str], cautious: bool, strict_zip: bool) -> p
             "province_written": [f.province for f in found],
             "evidence": [f.evidence for f in found],
             "review_town_code": [f.review_town_code for f in found],
+            "country_written": [f.country for f in found],
         }
     )
 
@@ -340,6 +341,10 @@ def run(data: Dataset, cautious: bool = True, strict_zip: bool = False) -> pd.Da
         for t, p in zip(towns, out["province_written"], strict=True)
     ]
     out["region"] = towns.map(lambda t: gaz.regions.get(t.region_code, "") if t else "")
+    out["country"] = [  # a foreign country written, else the Philippines for a settled town
+        abroad if isinstance(abroad, str) and abroad else "Philippines" if t else ""
+        for t, abroad in zip(towns, out["country_written"], strict=True)
+    ]
     out["for review"] = out["review_town_code"].map(lambda c: _label(gaz, c))
     out["status"] = [
         "filled" if isinstance(t, str) else "for review" if isinstance(r, str) else "blank"
@@ -350,7 +355,7 @@ def run(data: Dataset, cautious: bool = True, strict_zip: bool = False) -> pd.Da
     )
     columns = [
         "record_id", "row_number", "address", "text", "street", "status", "barangay",
-        "town or city", "province", "region", "evidence", "for review", "barangay_code",
+        "town or city", "province", "region", "country", "evidence", "for review", "barangay_code",
         "town_code", "review_town_code", "row checks",
     ]  # fmt: skip
     return out[columns]

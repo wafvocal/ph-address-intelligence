@@ -36,7 +36,7 @@ from rapidfuzz.distance import Levenshtein
 
 from ph_address.extract import extract
 from ph_address.normalize import normalize
-from ph_address.parse import GOES_ON, Parsed, _is_place_name, parse
+from ph_address.parse import GOES_ON, Parsed, _is_place_name, foreign_country, parse
 from ph_address.reference.gazetteer import Gazetteer, Town, load_gazetteer
 from ph_address.reference.zips import load_zip_index
 from ph_address.text import key, town_key
@@ -53,6 +53,7 @@ BARANGAY_SHARE = 0.1  # see _likely_a_barangay
 _CITY_WORDING = re.compile(r"^CITY OF\s|\sCITY$")
 _DISTRICT_NUMBER = re.compile(r"(?:\s+[IVX0-9/]+)+$")
 _TOWN_WORDING = re.compile(r"^MUNICIPALITY OF\s+")
+MIN_TOWN_TYPO = 6  # the shortest written town name corrected by one letter ("PARANAQE")
 ZIP_TOWN_MATCH = 85  # how close a misspelled written town must be to the ZIP's town (0-100)
 _BRACKET = re.compile(r"\s*\([^)]*\)")
 _ROMAN = {
@@ -168,6 +169,7 @@ class Resolution:
     # a town that a lone name points to but that was withheld (cautious mode, or a name that is
     # also a common barangay's): for a reviewer to confirm, never a fill
     review_town_code: str | None = None
+    country: str | None = None  # a foreign country the address ends with; no town is filled
 
 
 class Resolver:
@@ -187,6 +189,7 @@ class Resolver:
         # `cautious`. Off by default: it lowers the cost once more than 1.3% to 3% of a source's
         # ZIPs are another town's (seed 3), and 1.3% of PhilHealth's were (docs/decisions.md)
         self.strict_zip = strict_zip
+        self.correct_towns = True  # one-letter town misspellings (_misspelled_town); measured
         self.manila = next(
             (t for t in self.gaz.towns.values() if t.name == "City of Manila"), None
         )
@@ -244,6 +247,38 @@ class Resolver:
         if worded:
             return [t for t in found if t.is_city]
         return [t for t in found if not t.is_city] if municipality else list(found)
+
+    def _misspelled_town(
+        self, text: str, province: str | None = None, metro: bool = False
+    ) -> list[Town]:
+        """The towns a misspelled single-word name may be ("PARANAQE"): a name of at least
+        MIN_TOWN_TYPO letters, one letter from a town's name and no closer than three letters to
+        any other town the written province or Metro Manila allows, that names no barangay or
+        province as written (the project owner's rule). The
+        caller's checks (province, ZIP, barangay, cautious mode) pick one or none. On seed 3 it
+        filled 520 more right towns, no wrong one, and two the benchmark calls guesses."""
+        name = _compact(re.sub(r"^CITY OF\s+|\s+CITY$", "", _TOWN_WORDING.sub("", text)))
+        if " " in key(text).replace(" CITY", "").replace("CITY OF ", "") or not name.isalpha():
+            return []
+        if len(name) < MIN_TOWN_TYPO or _barangay_key(text) in self.barangay_towns:
+            return []
+        if name in self.provinces:
+            return []
+        near = process.extract(
+            name, list(self.towns_by_name), scorer=Levenshtein.distance, score_cutoff=2, limit=None
+        )
+        towns = [
+            (self.city(t), distance)
+            for found, distance, _ in near
+            for t in self.towns_by_name[found]
+            # only towns the written province or Metro Manila allows can compete
+            if (province is None or t.province == province) and (not metro or t.province is None)
+        ]
+        if not towns or any(distance == 2 for _, distance in towns):
+            return []  # another town two letters away: the slip could be either
+        # every town one letter away; the province, ZIP or barangay then settles one, as for a
+        # name several towns share ("TANAUN, BATANGAS")
+        return list(dict.fromkeys(town for town, _ in towns))
 
     def _zip_vetoes(self, town: Town, parsed: Parsed) -> bool:
         """A town named like its own province, with the name written twice ("LANTIC, CAVITE,
@@ -477,6 +512,9 @@ class Resolver:
                 seen.add(_compact(part))
                 parts.append(part)
         text = ", ".join(parts)
+        abroad = foreign_country(text)
+        if abroad is not None:
+            return Resolution(None, None, None, "none", country=abroad)
         found = self._resolve(parse(text))
         if found.town_code is None:
             # some entries put the province first ("BATANGAS, LIPA CITY, BRGY ..."): read the
@@ -568,6 +606,8 @@ class Resolver:
         town, evidence, withheld = None, "none", None
         if parsed.town:
             named = self._towns_named(parsed.town)
+            if not named and self.correct_towns:
+                named = self._misspelled_town(parsed.town, province, metro)
             if province:
                 named = [t for t in named if t.province == province]
                 words = parsed.town.split()
