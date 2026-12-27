@@ -260,8 +260,30 @@ interval doesn't overlap 0.4% to 3.8%, the rate is re-measured on a larger sampl
 
 ## 10. Release results and the verdict audit
 
-**v1.3.0 hold-out** (seed 7, run once per release; 50,000 per suite; generator 17, oracle 8; code f32aa10;
+**v1.3.1 hold-out** (seed 7, run once per release; 50,000 per suite; generator 17, oracle 8; code 4fa6e9f;
 `benchmarks/r1_holdout.json`, `benchmarks/b0_holdout.json`), realistic / adversarial / shifted:
+
+| Figure | B0 | B0′ | R1 |
+|---|---|---|---|
+| town false-fill | 18.9% / 19.3% / 16.2% | 4.6% / 7.0% / 7.6% | 0.07% / 0.16% / 0.19% |
+| town guess rate | 6.8% / 5.6% / 7.0% | 6.8% / 5.6% / 7.0% | 0.37% / 0.45% / 0.47% |
+| town recall | 68.6% / 51.2% / 64.5% | 81.0% / 59.1% / 71.4% | 94.6% / 91.8% / 89.7% |
+| barangay recall (R1) | | | 94.5% / 91.9% / 88.1% |
+| province false-fill (R1) | | | 0.72% / 1.72% / 0.78% |
+
+The v1.3.1 run records version 1.3.1 and a clean tree, and every synthetic release target holds
+(the largest upper bound is 0.71% for guesses and 0.24% for wrong towns; the lowest recall
+bound is 89.4%). Its suites equal v1.3.0's (same generator, oracle and seed; B0 and B0′ give
+the same figures), so the change is R1's alone: the fixes of the 28 December review. Guesses
+fell from 14 / 31 / 24 to 11 / 27 / 22, recall and barangay recall are unchanged, and R1 filled
+90 / 127 / 153 fewer towns. Wrong towns went from 28 / 60 / 69 to 30 / 61 / 71; in the
+realistic suite both extra wrong towns are ZIP-only fills (823 to 856 such fills, 12 to 14
+wrong), where a corrected town name that the ZIP contradicts is now refused and the ZIP alone
+fills the town. ZIP-only fills stay below the adoption bar and are recommended for review
+(section 7).
+
+**v1.3.0 hold-out** (seed 7; 50,000 per suite; generator 17, oracle 8; code f32aa10), realistic /
+adversarial / shifted:
 
 | Figure | B0 | B0′ | R1 |
 |---|---|---|---|
@@ -271,7 +293,7 @@ interval doesn't overlap 0.4% to 3.8%, the rate is re-measured on a larger sampl
 | barangay recall (R1) | | | 94.5% / 91.9% / 88.1% |
 | province false-fill (R1) | | | 0.72% / 1.72% / 0.78% |
 
-The v1.3.0 run records version 1.3.0 and a clean tree, and every synthetic release target holds
+The v1.3.0 run recorded version 1.3.0 and a clean tree, and every synthetic release target holds
 (the largest upper bound is 0.78% for guesses and 0.23% for wrong towns; the lowest recall
 bound is 89.4%). R1 filled 28 / 60 / 69 wrong towns. Generator 17 and oracle 8 follow the ZIP index
 change of 27 December (NCR ZIPs 1205, 1208 and 1621), so these suites differ from v1.2.0's.

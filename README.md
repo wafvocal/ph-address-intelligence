@@ -39,8 +39,8 @@ Google's servers.
 
 | Test | Measure | Exact matching | R1 |
 |---|---|---|---|
-| Synthetic hold-out set, 3 suites of 50,000 addresses | Wrong towns per 1,000 towns filled | 162 to 193 | 0.7 to 1.8 |
-| | Ambiguous addresses given a town anyway | 5.6% to 7.0% | 0.5% |
+| Synthetic hold-out set, 3 suites of 50,000 addresses | Wrong towns per 1,000 towns filled | 162 to 193 | 0.7 to 1.9 |
+| | Ambiguous addresses given a town anyway | 5.6% to 7.0% | 0.4% to 0.5% |
 | | Identifiable towns filled correctly | 51% to 69% | 90% to 95% |
 | Gold set 1: 200 hand-checked business addresses | Wrong towns among towns filled | 19 of 85 (corrected form) | 5 of 116 |
 | Gold set 2: 400 hand-checked business addresses | Wrong towns among towns filled | (R1 alone was scored) | 5 of 346 |

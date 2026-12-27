@@ -2,7 +2,7 @@
 
 **A technical report on a cautious address resolver and its evaluation**
 
-Welch Allyn Vocal · Version 1.3 of the `ph_address` package · 27 December 2026 ·
+Welch Allyn Vocal · Version 1.3.1 of the `ph_address` package · 28 December 2026 ·
 [Repository](https://github.com/wafvocal/ph-address-intelligence)
 
 **Keywords:** address resolution, record linkage, abstention, selective classification,
@@ -320,7 +320,7 @@ The protocol keeps development data apart from the data behind the reported resu
 used synthetic seeds 1 to 6 and 8, each recorded with its purpose in `docs/NUMBERS.md`. Seed 7 is
 the hold-out set, generated and scored once per release after the code is frozen, so that no rule
 is tuned on its results within a release. The release run scores exact matching, its corrected
-form and R1, and Sections 7.1 to 7.5 report the single hold-out run of release 1.3.0. The real
+form and R1, and Sections 7.1 to 7.5 report the single hold-out run of release 1.3.1. The real
 sources were divided by province into a calibration half and a scoring half before any
 measurement. Both PhilHealth halves were later used to diagnose errors (Section 8), which leaves
 the Overture scoring half, the source of the gold sets, as the untouched real data.
@@ -466,7 +466,7 @@ coverage above 70% at the lower bound.
 [[table4]]
 
 R1 met all three targets in every suite (Table 4). In the realistic suite its town-clustered
-upper bound for the false-fill rate, [[clustered_high]] per 1,000, matches the Wilson bound to one decimal,
+upper bound for the false-fill rate, [[clustered_high]] per 1,000, is close to the Wilson bound of [[wilson_high]],
 because each town accounts for at most a few of its errors.
 
 ### 7.2 Sources of error in exact matching
@@ -668,7 +668,7 @@ this possible transfer gap, the rule-based resolver remains the default.
 ### 9.1 Answer to the problem statement
 
 For synthetic addresses, the answer to the question in Section 1.2 is yes. In all three test
-suites, R1 assigned fewer than two wrong towns per 1,000 towns filled, guessed on about 0.5% of
+suites, R1 assigned fewer than two wrong towns per 1,000 towns filled, guessed on at most 0.5% of
 ambiguous addresses, and filled 90% to 95% of the towns identified by the text.
 
 For real addresses the question remains open, for two reasons. On the 200 addresses of gold set

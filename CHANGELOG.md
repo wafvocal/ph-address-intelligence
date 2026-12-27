@@ -5,6 +5,12 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-28
+
+Hold-out (seed 7, 50,000 per suite, generator 17, oracle 8, code 4fa6e9f; the same suites as
+v1.3.0): R1 town false-fill 0.07% / 0.16% / 0.19%, guess rate 0.37% / 0.45% / 0.47% (v1.3.0:
+0.46% / 0.52% / 0.51%), recall 94.6% / 91.8% / 89.7%; every synthetic release target met.
+
 ### Fixed
 - A one-letter town correction is skipped when the name is one letter from a province's name
   or from a barangay of the written province, or when a written ZIP names another town:

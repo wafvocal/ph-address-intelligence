@@ -20,13 +20,13 @@ is reported with 95% Wilson intervals on these metrics:
 Error rates are judged on the upper 95% Wilson bound and recall on the lower bound, on the
 hold-out suites at 50,000 cases each. Three primary endpoints are fixed in advance, and a release
 passes only if all three hold on all three synthetic suites (`ph-address gate --targets`
-checks them). Hold-out results of v1.3.0 (seed 7, 50,000 cases per suite, generator 17, oracle 8, code f32aa10), realistic
+checks them). Hold-out results of v1.3.1 (seed 7, 50,000 cases per suite, generator 17, oracle 8, code 4fa6e9f), realistic
 / adversarial / shifted:
 
 | Endpoint | B0 | R1 | Target |
 |---|---|---|---|
-| Town false-fill rate | 18.9% / 19.3% / 16.2% | 0.07% / 0.16% / 0.18% | upper bound below 2% |
-| Town guess rate | 6.8% / 5.6% / 7.0% | 0.46% / 0.52% / 0.51% | upper bound below 2% |
+| Town false-fill rate | 18.9% / 19.3% / 16.2% | 0.07% / 0.16% / 0.19% | upper bound below 2% |
+| Town guess rate | 6.8% / 5.6% / 7.0% | 0.37% / 0.45% / 0.47% | upper bound below 2% |
 | Town recall | 68.6% / 51.2% / 64.5% | 94.6% / 91.8% / 89.7% | lower bound at least 70% |
 
 The recall floor exists because the first two endpoints reward leaving fields blank: without
@@ -73,7 +73,7 @@ share the town's name and its neighbors, and B0's main error, reading a province
 the same name, works at the level of the province. The right cluster is the coarsest level
 that shares the error's cause, so the width depends on it.
 
-B0's town false-fill rate on an earlier development run (the v1.3.0 hold-out gives 18.9% /
+B0's town false-fill rate on an earlier development run (the v1.3.1 hold-out gives 18.9% /
 19.3% / 16.2%):
 
 | Suite | Rate | Wilson | Towns resampled | Provinces resampled |

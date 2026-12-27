@@ -9,9 +9,9 @@ current state, with the entry that holds each:
 
 | Item | Current state | Entry |
 |---|---|---|
-| Release | v1.3.0, hold-out at f32aa10 | 27 December, "release 1.3.0" |
+| Release | v1.3.1, hold-out at 4fa6e9f | 28 December, "release 1.3.1" |
 | Gate 0 (generator vs real) | site detail calibrated; 7 of 10 features agree with PhilHealth | 22 December, "the sign-offs" |
-| Gate 1 (synthetic targets) | met on the hold-out: false-fill 0.07% to 0.18% | 27 December, "release 1.3.0" |
+| Gate 1 (synthetic targets) | met on the hold-out: false-fill 0.07% to 0.19% | 28 December, "release 1.3.1" |
 | Gate 2 (real-data target) | not shown: kit 2 (400, sealed against v1.1.0) 1.4% observed, 95% upper bound 3.5%; kit 1 0.5%, 5.1% | 24 December, "gold kit 2" |
 | Gate 3 (room for a model) | no model in v1.0; ZIP-only fills below the bar at the lower bound; a learned scorer (M1) measured and not adopted | 23 December, "gate 3"; 24 December, "outside baselines" |
 | Labels | oracle version 8 | 27 December, "worded towns without a comma, and three NCR ZIPs" |
@@ -1027,3 +1027,15 @@ also narrowed (a name after a house number waits for the written barangay's corr
 respelling skips only province names and towns of the same province), which restores the
 barangays v1.2.0 found in the reviewer's cases. The fixes reach the hold-out at the next
 release; v1.3.0's figures stand as measured.
+
+## 28 December 2026: release 1.3.1
+
+The project owner asked for the release, after replacing an example address that was their own
+with an invented one. The hold-out (seed 7) ran on commit 4fa6e9f, a clean tree in a checkout
+that no other work touched, and every synthetic target held: R1 town false-fill 0.07% / 0.16% /
+0.19%, guess rate 0.37% / 0.45% / 0.47%, recall 94.6% / 91.8% / 89.7%. The suites equal
+v1.3.0's, so the change is the review's fixes alone. Guesses fell, recall did not move, and
+R1 filled 90 / 127 / 153 fewer towns. Wrong towns went from 28 / 60 / 69 to 30 / 61 / 71; in
+the realistic suite both extra wrong towns are ZIP-only fills, which the report already
+recommends for review. The address had been published before the change and stays in the
+repository's history and in the commit messages of 27 December.

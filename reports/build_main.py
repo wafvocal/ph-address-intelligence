@@ -234,6 +234,7 @@ V: dict[str, str] = {
     "r1_low": k(1000 * r1_low),
     "r1_high": k(1000 * r1_high),
     "clustered_high": k(1000 * N.metric("R1", "realistic", "False-fill rate")["high_clustered"]),
+    "wilson_high": k(1000 * N.metric("R1", "realistic", "False-fill rate")["high"]),
     "table4": table3(),
     # sources of error
     "b0_wrong": f"{b0_wrong:,}",

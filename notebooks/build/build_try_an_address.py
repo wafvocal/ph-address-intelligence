@@ -187,8 +187,8 @@ development seed 3, generator 17), so take the break-even as a range.
 - **House, street and building are split off unchecked.** There are no coordinates.
 - **ZIPs are the weakest evidence.** A ZIP alone fills a town only for the 1,313 of 1,783
   PHLPost ZIPs matched by their own name, and a written ZIP is sometimes a neighboring town's.
-- **How often it's wrong.** On held-out synthetic addresses, 0.07% to 0.18% of the towns R1
-  fills are wrong (v1.3.0 hold-out, seed 7, 50,000 synthetic addresses per suite). On 200
+- **How often it's wrong.** On held-out synthetic addresses, 0.07% to 0.19% of the towns R1
+  fills are wrong (v1.3.1 hold-out, seed 7, 50,000 synthetic addresses per suite). On 200
   hand-checked real business addresses, 5 of the 116 towns it filled were wrong, and the 95%
   upper bound is 5.1%. Addresses people type for themselves are
   messier than business listings, so expect more blanks and more errors on them.

@@ -6,7 +6,7 @@ This appendix reports the resolver R1 at a level of detail that the main report 
 covers all three address fields, the distribution of R1's results across regions, kinds of
 address and kinds of damage, the blind review of the benchmark's labels, and the individual errors
 found on the second gold set. Unless stated otherwise, all figures come from the single hold-out
-run of release 1.3.0 (seed 7, 50,000 addresses per suite), read from
+run of release 1.3.1 (seed 7, 50,000 addresses per suite), read from
 `benchmarks/holdout_detail.json`.
 
 ## B.1 Results by field
