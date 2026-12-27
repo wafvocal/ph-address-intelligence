@@ -260,8 +260,30 @@ interval doesn't overlap 0.4% to 3.8%, the rate is re-measured on a larger sampl
 
 ## 10. Release results and the verdict audit
 
-**v1.2.0 hold-out** (seed 7, run once per release; 50,000 per suite; generator 16, oracle 7; code c206d08;
+**v1.3.0 hold-out** (seed 7, run once per release; 50,000 per suite; generator 17, oracle 8; code f32aa10;
 `benchmarks/r1_holdout.json`, `benchmarks/b0_holdout.json`), realistic / adversarial / shifted:
+
+| Figure | B0 | B0′ | R1 |
+|---|---|---|---|
+| town false-fill | 18.9% / 19.3% / 16.2% | 4.6% / 7.0% / 7.6% | 0.07% / 0.16% / 0.18% |
+| town guess rate | 6.8% / 5.6% / 7.0% | 6.8% / 5.6% / 7.0% | 0.46% / 0.52% / 0.51% |
+| town recall | 68.6% / 51.2% / 64.5% | 81.0% / 59.1% / 71.4% | 94.6% / 91.8% / 89.7% |
+| barangay recall (R1) | | | 94.5% / 91.9% / 88.1% |
+| province false-fill (R1) | | | 0.72% / 1.72% / 0.78% |
+
+The v1.3.0 run records version 1.3.0 and a clean tree, and every synthetic release target holds
+(the largest upper bound is 0.78% for guesses and 0.23% for wrong towns; the lowest recall
+bound is 89.4%). R1 filled 28 / 60 / 69 wrong towns. Its suites differ from v1.2.0's: generator
+17 and oracle 8 follow the ZIP index change of 27 December (NCR ZIPs 1205, 1208 and 1621), so
+B0 and B0′ also move, by up to 0.6 points, and the change from v1.2.0 below is a
+comparison of two different suites. Against v1.2.0, R1's recall rose on the shifted suite (88.3%
+to 89.7%) and the realistic suite (94.0% to 94.6%), its wrong-town rates stayed within 0.02
+points, and its guess rates rose from 0.29% / 0.47% / 0.34% to 0.46% / 0.52% / 0.51%. The rules
+behind the change are the audit rules of 27 December (CHANGELOG, 1.3.0), each measured on
+its own on seed 3 before adoption (docs/decisions.md).
+
+**v1.2.0 hold-out** (seed 7; 50,000 per suite; generator 16, oracle 7; code c206d08), realistic /
+adversarial / shifted:
 
 | Figure | B0 | B0′ | R1 |
 |---|---|---|---|

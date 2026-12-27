@@ -7,1466 +7,1466 @@
     "B0": {
      "town": {
       "cases": 50000,
-      "fill_cases": 41674,
-      "fill_hits": 28564,
-      "filled": 37036,
-      "wrong": 6961,
-      "lucky_guess": 39,
-      "abstain_cases": 3135,
-      "guessed": 226
+      "fill_cases": 41725,
+      "fill_hits": 28641,
+      "filled": 37207,
+      "wrong": 7049,
+      "lucky_guess": 33,
+      "abstain_cases": 3011,
+      "guessed": 204
      },
      "metrics": [
       {
        "metric": "Precision",
-       "count": 30036,
-       "n": 37036,
-       "rate": 0.8109947079,
-       "low": 0.8069752017,
-       "high": 0.8149497066,
-       "high_clustered": 0.8397661573
+       "count": 30125,
+       "n": 37207,
+       "rate": 0.8096594727,
+       "low": 0.8056386879,
+       "high": 0.8136163221,
+       "high_clustered": 0.8401785255
       },
       {
        "metric": "Precision on fill cases",
-       "count": 28564,
-       "n": 34662,
-       "rate": 0.8240724713,
-       "low": 0.8200282223,
-       "high": 0.8280448968,
-       "high_clustered": 0.8523046611
+       "count": 28641,
+       "n": 34793,
+       "rate": 0.8231828241,
+       "low": 0.8191384255,
+       "high": 0.8271558661,
+       "high_clustered": 0.8528490014
       },
       {
        "metric": "False-fill rate",
-       "count": 6961,
-       "n": 37036,
-       "rate": 0.1879522627,
-       "low": 0.184005914,
-       "high": 0.1919633372,
-       "high_clustered": 0.2220093001
+       "count": 7049,
+       "n": 37207,
+       "rate": 0.1894535974,
+       "low": 0.1855039635,
+       "high": 0.1934673499,
+       "high_clustered": 0.2222867964
       },
       {
        "metric": "Recall",
-       "count": 28564,
-       "n": 41674,
-       "rate": 0.6854153669,
-       "low": 0.6809402332,
-       "high": 0.689856321,
-       "high_clustered": 0.7257324549
+       "count": 28641,
+       "n": 41725,
+       "rate": 0.6864230078,
+       "low": 0.6819543995,
+       "high": 0.6908572927,
+       "high_clustered": 0.7239821794
       },
       {
        "metric": "Either coverage",
-       "count": 1472,
-       "n": 5191,
-       "rate": 0.2835677134,
-       "low": 0.2714698921,
-       "high": 0.2959856274,
-       "high_clustered": 0.3136619604
+       "count": 1484,
+       "n": 5264,
+       "rate": 0.2819148936,
+       "low": 0.2699228186,
+       "high": 0.2942250363,
+       "high_clustered": 0.3165786986
       },
       {
        "metric": "Guess rate",
-       "count": 226,
-       "n": 3135,
-       "rate": 0.0720893142,
-       "low": 0.0635498816,
-       "high": 0.0816761404,
-       "high_clustered": 0.0947076564
+       "count": 204,
+       "n": 3011,
+       "rate": 0.0677515775,
+       "low": 0.0593144393,
+       "high": 0.0772902427,
+       "high_clustered": 0.0865914899
       }
      ],
      "fields": {
       "town": [
        {
         "metric": "Precision",
-        "count": 30036,
-        "n": 37036,
-        "rate": 0.8109947079,
-        "low": 0.8069752017,
-        "high": 0.8149497066,
-        "high_clustered": 0.8397661573
+        "count": 30125,
+        "n": 37207,
+        "rate": 0.8096594727,
+        "low": 0.8056386879,
+        "high": 0.8136163221,
+        "high_clustered": 0.8401785255
        },
        {
         "metric": "Precision on fill cases",
-        "count": 28564,
-        "n": 34662,
-        "rate": 0.8240724713,
-        "low": 0.8200282223,
-        "high": 0.8280448968,
-        "high_clustered": 0.8523046611
+        "count": 28641,
+        "n": 34793,
+        "rate": 0.8231828241,
+        "low": 0.8191384255,
+        "high": 0.8271558661,
+        "high_clustered": 0.8528490014
        },
        {
         "metric": "False-fill rate",
-        "count": 6961,
-        "n": 37036,
-        "rate": 0.1879522627,
-        "low": 0.184005914,
-        "high": 0.1919633372,
-        "high_clustered": 0.2220093001
+        "count": 7049,
+        "n": 37207,
+        "rate": 0.1894535974,
+        "low": 0.1855039635,
+        "high": 0.1934673499,
+        "high_clustered": 0.2222867964
        },
        {
         "metric": "Recall",
-        "count": 28564,
-        "n": 41674,
-        "rate": 0.6854153669,
-        "low": 0.6809402332,
-        "high": 0.689856321,
-        "high_clustered": 0.7257324549
+        "count": 28641,
+        "n": 41725,
+        "rate": 0.6864230078,
+        "low": 0.6819543995,
+        "high": 0.6908572927,
+        "high_clustered": 0.7239821794
        },
        {
         "metric": "Either coverage",
-        "count": 1472,
-        "n": 5191,
-        "rate": 0.2835677134,
-        "low": 0.2714698921,
-        "high": 0.2959856274,
-        "high_clustered": 0.3136619604
+        "count": 1484,
+        "n": 5264,
+        "rate": 0.2819148936,
+        "low": 0.2699228186,
+        "high": 0.2942250363,
+        "high_clustered": 0.3165786986
        },
        {
         "metric": "Guess rate",
-        "count": 226,
-        "n": 3135,
-        "rate": 0.0720893142,
-        "low": 0.0635498816,
-        "high": 0.0816761404,
-        "high_clustered": 0.0947076564
+        "count": 204,
+        "n": 3011,
+        "rate": 0.0677515775,
+        "low": 0.0593144393,
+        "high": 0.0772902427,
+        "high_clustered": 0.0865914899
        }
       ],
       "barangay": [
        {
         "metric": "Precision",
-        "count": 20498,
-        "n": 21014,
-        "rate": 0.9754449415,
-        "low": 0.9732639306,
-        "high": 0.9774521569,
-        "high_clustered": 0.9821550318
+        "count": 20460,
+        "n": 20973,
+        "rate": 0.97553998,
+        "low": 0.9733606838,
+        "high": 0.9775451062,
+        "high_clustered": 0.9822663196
        },
        {
         "metric": "Precision on fill cases",
-        "count": 20091,
-        "n": 20481,
-        "rate": 0.980957961,
-        "low": 0.9789939936,
-        "high": 0.9827415433,
-        "high_clustered": 0.9861108093
+        "count": 20051,
+        "n": 20444,
+        "rate": 0.980776756,
+        "low": 0.9788022545,
+        "high": 0.9825706141,
+        "high_clustered": 0.9863797311
        },
        {
         "metric": "False-fill rate",
-        "count": 489,
-        "n": 21014,
-        "rate": 0.0232702008,
-        "low": 0.0213172974,
-        "high": 0.0253973693,
-        "high_clustered": 0.0308680587
+        "count": 485,
+        "n": 20973,
+        "rate": 0.0231249702,
+        "low": 0.0211764857,
+        "high": 0.0252481136,
+        "high_clustered": 0.0311664186
        },
        {
         "metric": "Recall",
-        "count": 20091,
-        "n": 33607,
-        "rate": 0.5978218823,
-        "low": 0.5925686116,
-        "high": 0.6030527925,
-        "high_clustered": 0.6443494553
+        "count": 20051,
+        "n": 33665,
+        "rate": 0.5956037428,
+        "low": 0.590350591,
+        "high": 0.6008350787,
+        "high_clustered": 0.6386210229
        },
        {
         "metric": "Either coverage",
-        "count": 407,
-        "n": 4988,
-        "rate": 0.08159583,
-        "low": 0.0743170237,
-        "high": 0.0895186,
-        "high_clustered": 0.0972244085
+        "count": 409,
+        "n": 5085,
+        "rate": 0.080432645,
+        "low": 0.073270491,
+        "high": 0.0882282442,
+        "high_clustered": 0.0976510657
        },
        {
         "metric": "Guess rate",
-        "count": 90,
-        "n": 11405,
-        "rate": 0.0078912758,
-        "low": 0.0064249342,
-        "high": 0.0096890121,
-        "high_clustered": 0.0111688404
+        "count": 91,
+        "n": 11250,
+        "rate": 0.0080888889,
+        "low": 0.0065933787,
+        "high": 0.0099202233,
+        "high_clustered": 0.0114503249
        }
       ],
       "province": [
        {
         "metric": "Precision",
-        "count": 35357,
-        "n": 36461,
-        "rate": 0.9697210718,
-        "low": 0.9679121402,
-        "high": 0.9714310361,
-        "high_clustered": 0.9799754414
+        "count": 35431,
+        "n": 36554,
+        "rate": 0.969278328,
+        "low": 0.9674594246,
+        "high": 0.9709986088,
+        "high_clustered": 0.9799025116
        },
        {
         "metric": "Precision on fill cases",
-        "count": 34146,
-        "n": 35056,
-        "rate": 0.9740415335,
-        "low": 0.9723243309,
-        "high": 0.975654856,
-        "high_clustered": 0.9829903695
+        "count": 34214,
+        "n": 35139,
+        "rate": 0.9736759726,
+        "low": 0.9719495579,
+        "high": 0.9752988323,
+        "high_clustered": 0.983367039
        },
        {
         "metric": "False-fill rate",
-        "count": 1102,
-        "n": 36461,
-        "rate": 0.030224075,
-        "low": 0.0285156599,
-        "high": 0.0320314691,
-        "high_clustered": 0.0486153292
+        "count": 1123,
+        "n": 36554,
+        "rate": 0.030721672,
+        "low": 0.0290013912,
+        "high": 0.0325405754,
+        "high_clustered": 0.0498167649
        },
        {
         "metric": "Recall",
-        "count": 39167,
-        "n": 44520,
-        "rate": 0.8797619048,
-        "low": 0.8767079292,
-        "high": 0.8827503496,
-        "high_clustered": 0.8899680651
+        "count": 39237,
+        "n": 44585,
+        "rate": 0.8800493439,
+        "low": 0.8770007121,
+        "high": 0.883032491,
+        "high_clustered": 0.8906989287
        },
        {
         "metric": "Either coverage",
-        "count": 1211,
-        "n": 3011,
-        "rate": 0.4021919628,
-        "low": 0.3848131071,
-        "high": 0.4198200692,
-        "high_clustered": 0.4550107266
+        "count": 1217,
+        "n": 3070,
+        "rate": 0.3964169381,
+        "low": 0.379253635,
+        "high": 0.413839142,
+        "high_clustered": 0.4515479042
        },
        {
         "metric": "Guess rate",
-        "count": 92,
-        "n": 2469,
-        "rate": 0.0372620494,
-        "low": 0.0304812339,
-        "high": 0.0454805542,
-        "high_clustered": 0.0671884852
+        "count": 80,
+        "n": 2345,
+        "rate": 0.0341151386,
+        "low": 0.0274966051,
+        "high": 0.0422575531,
+        "high_clustered": 0.0554435629
        }
       ]
      },
      "by_name_kind": [
       {
        "kind": "No shared name",
-       "cases": 26827,
-       "fill_cases": 22885,
-       "fill_hits": 19849,
-       "filled": 20901,
-       "wrong": 220,
-       "lucky_guess": 1,
-       "abstain_cases": 1287,
-       "guessed": 12
-      },
-      {
-       "kind": "Province name is also a town",
-       "cases": 14555,
-       "fill_cases": 11967,
-       "fill_hits": 4775,
-       "filled": 11482,
-       "wrong": 6307,
+       "cases": 26995,
+       "fill_cases": 23111,
+       "fill_hits": 20079,
+       "filled": 21111,
+       "wrong": 196,
        "lucky_guess": 0,
-       "abstain_cases": 939,
-       "guessed": 123
-      },
-      {
-       "kind": "Town name shared with another town",
-       "cases": 5418,
-       "fill_cases": 4158,
-       "fill_hits": 2689,
-       "filled": 2895,
-       "wrong": 93,
-       "lucky_guess": 0,
-       "abstain_cases": 676,
+       "abstain_cases": 1237,
        "guessed": 6
       },
       {
-       "kind": "Town named like another province",
-       "cases": 1959,
-       "fill_cases": 1658,
-       "fill_hits": 312,
-       "filled": 665,
-       "wrong": 338,
+       "kind": "Province name is also a town",
+       "cases": 14565,
+       "fill_cases": 11950,
+       "fill_hits": 4747,
+       "filled": 11549,
+       "wrong": 6398,
        "lucky_guess": 0,
-       "abstain_cases": 142,
-       "guessed": 47
+       "abstain_cases": 916,
+       "guessed": 125
+      },
+      {
+       "kind": "Town name shared with another town",
+       "cases": 5373,
+       "fill_cases": 4113,
+       "fill_hits": 2620,
+       "filled": 2839,
+       "wrong": 104,
+       "lucky_guess": 0,
+       "abstain_cases": 655,
+       "guessed": 3
+      },
+      {
+       "kind": "Town named like another province",
+       "cases": 1844,
+       "fill_cases": 1562,
+       "fill_hits": 273,
+       "filled": 634,
+       "wrong": 349,
+       "lucky_guess": 0,
+       "abstain_cases": 128,
+       "guessed": 37
       },
       {
        "kind": "Town named like its own province",
-       "cases": 1241,
-       "fill_cases": 1006,
-       "fill_hits": 939,
-       "filled": 1093,
-       "wrong": 3,
-       "lucky_guess": 38,
-       "abstain_cases": 91,
-       "guessed": 38
+       "cases": 1223,
+       "fill_cases": 989,
+       "fill_hits": 922,
+       "filled": 1074,
+       "wrong": 2,
+       "lucky_guess": 33,
+       "abstain_cases": 75,
+       "guessed": 33
       }
      ],
      "by_noise": [
       {
-       "cases": 4397,
-       "fill_cases": 3543,
-       "fill_hits": 2580,
-       "filled": 2830,
+       "cases": 4251,
+       "fill_cases": 3402,
+       "fill_hits": 2460,
+       "filled": 2697,
        "wrong": 71,
-       "lucky_guess": 5,
-       "abstain_cases": 358,
-       "guessed": 13,
+       "lucky_guess": 8,
+       "abstain_cases": 336,
+       "guessed": 15,
        "noise": "Province left out",
-       "alone_fill_cases": 3125,
-       "alone_fill_hits": 2353
+       "alone_fill_cases": 3026,
+       "alone_fill_hits": 2235
       },
       {
-       "cases": 1965,
+       "cases": 1954,
        "fill_cases": 0,
        "fill_hits": 0,
-       "filled": 304,
+       "filled": 316,
        "wrong": 286,
-       "lucky_guess": 6,
-       "abstain_cases": 675,
-       "guessed": 73,
+       "lucky_guess": 9,
+       "abstain_cases": 628,
+       "guessed": 69,
        "noise": "Town left out",
        "alone_fill_cases": 0,
        "alone_fill_hits": 0
       },
       {
-       "cases": 36974,
-       "fill_cases": 33617,
-       "fill_hits": 23581,
-       "filled": 30016,
-       "wrong": 5545,
-       "lucky_guess": 24,
-       "abstain_cases": 1501,
-       "guessed": 123,
+       "cases": 37019,
+       "fill_cases": 33648,
+       "fill_hits": 23691,
+       "filled": 30116,
+       "wrong": 5491,
+       "lucky_guess": 15,
+       "abstain_cases": 1490,
+       "guessed": 111,
        "noise": "No damage added",
-       "alone_fill_cases": 33617,
-       "alone_fill_hits": 23581
+       "alone_fill_cases": 33648,
+       "alone_fill_hits": 23691
       },
       {
-       "cases": 625,
-       "fill_cases": 552,
-       "fill_hits": 261,
-       "filled": 491,
-       "wrong": 222,
-       "lucky_guess": 2,
-       "abstain_cases": 16,
-       "guessed": 5,
+       "cases": 660,
+       "fill_cases": 601,
+       "fill_hits": 263,
+       "filled": 530,
+       "wrong": 265,
+       "lucky_guess": 0,
+       "abstain_cases": 10,
+       "guessed": 2,
        "noise": "Roman numeral as digits",
-       "alone_fill_cases": 442,
-       "alone_fill_hits": 198
+       "alone_fill_cases": 488,
+       "alone_fill_hits": 197
       },
       {
-       "cases": 111,
+       "cases": 106,
        "fill_cases": 93,
-       "fill_hits": 43,
-       "filled": 89,
-       "wrong": 39,
-       "lucky_guess": 1,
+       "fill_hits": 48,
+       "filled": 88,
+       "wrong": 36,
+       "lucky_guess": 0,
        "abstain_cases": 1,
-       "guessed": 1,
+       "guessed": 0,
        "noise": "Numeral misread by a scanner",
-       "alone_fill_cases": 80,
-       "alone_fill_hits": 33
-      },
-      {
-       "cases": 486,
-       "fill_cases": 411,
-       "fill_hits": 42,
-       "filled": 182,
-       "wrong": 136,
-       "lucky_guess": 1,
-       "abstain_cases": 24,
-       "guessed": 5,
-       "noise": "An old address in the same cell",
-       "alone_fill_cases": 326,
+       "alone_fill_cases": 73,
        "alone_fill_hits": 36
       },
       {
-       "cases": 505,
+       "cases": 491,
+       "fill_cases": 418,
+       "fill_hits": 54,
+       "filled": 198,
+       "wrong": 143,
+       "lucky_guess": 0,
+       "abstain_cases": 22,
+       "guessed": 4,
+       "noise": "An old address in the same cell",
+       "alone_fill_cases": 352,
+       "alone_fill_hits": 48
+      },
+      {
+       "cases": 490,
        "fill_cases": 0,
        "fill_hits": 0,
        "filled": 0,
        "wrong": 0,
        "lucky_guess": 0,
-       "abstain_cases": 505,
+       "abstain_cases": 490,
        "guessed": 0,
        "noise": "Placeholder text",
        "alone_fill_cases": 0,
        "alone_fill_hits": 0
       },
       {
-       "cases": 243,
-       "fill_cases": 228,
-       "fill_hits": 133,
-       "filled": 209,
-       "wrong": 70,
+       "cases": 280,
+       "fill_cases": 264,
+       "fill_hits": 149,
+       "filled": 245,
+       "wrong": 92,
        "lucky_guess": 0,
-       "abstain_cases": 1,
+       "abstain_cases": 0,
        "guessed": 0,
        "noise": "Doubled name spelled two ways",
-       "alone_fill_cases": 181,
-       "alone_fill_hits": 100
+       "alone_fill_cases": 223,
+       "alone_fill_hits": 118
       },
       {
-       "cases": 739,
-       "fill_cases": 676,
-       "fill_hits": 561,
-       "filled": 601,
-       "wrong": 13,
-       "lucky_guess": 0,
+       "cases": 733,
+       "fill_cases": 675,
+       "fill_hits": 562,
+       "filled": 605,
+       "wrong": 23,
+       "lucky_guess": 1,
        "abstain_cases": 14,
-       "guessed": 2,
+       "guessed": 3,
        "noise": "Town written twice",
-       "alone_fill_cases": 559,
+       "alone_fill_cases": 551,
        "alone_fill_hits": 477
       },
       {
-       "cases": 1225,
-       "fill_cases": 1027,
-       "fill_hits": 631,
-       "filled": 849,
-       "wrong": 173,
+       "cases": 1240,
+       "fill_cases": 1046,
+       "fill_hits": 652,
+       "filled": 897,
+       "wrong": 203,
        "lucky_guess": 0,
-       "abstain_cases": 75,
-       "guessed": 7,
+       "abstain_cases": 70,
+       "guessed": 5,
        "noise": "STA. or STO. for Santa, Santo",
-       "alone_fill_cases": 837,
-       "alone_fill_hits": 546
+       "alone_fill_cases": 849,
+       "alone_fill_hits": 555
       },
       {
-       "cases": 678,
-       "fill_cases": 671,
+       "cases": 645,
+       "fill_cases": 639,
        "fill_hits": 0,
-       "filled": 69,
-       "wrong": 69,
+       "filled": 56,
+       "wrong": 56,
        "lucky_guess": 0,
-       "abstain_cases": 4,
-       "guessed": 1,
+       "abstain_cases": 1,
+       "guessed": 0,
        "noise": "City short form (QC, GENSAN)",
-       "alone_fill_cases": 577,
+       "alone_fill_cases": 561,
        "alone_fill_hits": 0
       },
       {
-       "cases": 1748,
-       "fill_cases": 1369,
-       "fill_hits": 952,
-       "filled": 1309,
-       "wrong": 228,
-       "lucky_guess": 1,
-       "abstain_cases": 63,
-       "guessed": 1,
+       "cases": 1789,
+       "fill_cases": 1441,
+       "fill_hits": 1006,
+       "filled": 1380,
+       "wrong": 270,
+       "lucky_guess": 0,
+       "abstain_cases": 49,
+       "guessed": 4,
        "noise": "Typo in the barangay",
-       "alone_fill_cases": 1148,
-       "alone_fill_hits": 819
+       "alone_fill_cases": 1191,
+       "alone_fill_hits": 851
       },
       {
-       "cases": 1091,
+       "cases": 1149,
        "fill_cases": 0,
        "fill_hits": 0,
-       "filled": 171,
-       "wrong": 151,
-       "lucky_guess": 0,
-       "abstain_cases": 55,
-       "guessed": 4,
+       "filled": 202,
+       "wrong": 184,
+       "lucky_guess": 1,
+       "abstain_cases": 44,
+       "guessed": 3,
        "noise": "Typo in the town",
        "alone_fill_cases": 0,
        "alone_fill_hits": 0
       },
       {
-       "cases": 436,
+       "cases": 427,
        "fill_cases": 0,
        "fill_hits": 0,
-       "filled": 334,
-       "wrong": 67,
-       "lucky_guess": 1,
-       "abstain_cases": 22,
-       "guessed": 2,
+       "filled": 332,
+       "wrong": 70,
+       "lucky_guess": 0,
+       "abstain_cases": 26,
+       "guessed": 1,
        "noise": "Metro Manila added wrongly",
        "alone_fill_cases": 0,
        "alone_fill_hits": 0
       },
       {
-       "cases": 193,
-       "fill_cases": 172,
-       "fill_hits": 119,
-       "filled": 157,
-       "wrong": 32,
+       "cases": 185,
+       "fill_cases": 155,
+       "fill_hits": 108,
+       "filled": 145,
+       "wrong": 30,
        "lucky_guess": 0,
-       "abstain_cases": 3,
-       "guessed": 0,
+       "abstain_cases": 4,
+       "guessed": 1,
        "noise": "ZIP of another town",
-       "alone_fill_cases": 135,
-       "alone_fill_hits": 98
+       "alone_fill_cases": 136,
+       "alone_fill_hits": 93
       }
      ]
     },
     "B0p": {
      "town": {
       "cases": 50000,
-      "fill_cases": 41674,
-      "fill_hits": 33683,
-      "filled": 37036,
-      "wrong": 1670,
-      "lucky_guess": 39,
-      "abstain_cases": 3135,
-      "guessed": 226
+      "fill_cases": 41725,
+      "fill_hits": 33808,
+      "filled": 37207,
+      "wrong": 1709,
+      "lucky_guess": 33,
+      "abstain_cases": 3011,
+      "guessed": 204
      },
      "metrics": [
       {
        "metric": "Precision",
-       "count": 35327,
-       "n": 37036,
-       "rate": 0.953855708,
-       "low": 0.9516715655,
-       "high": 0.9559457103,
-       "high_clustered": 0.9670764127
+       "count": 35465,
+       "n": 37207,
+       "rate": 0.9531808531,
+       "low": 0.9509871488,
+       "high": 0.9552809891,
+       "high_clustered": 0.9657763578
       },
       {
        "metric": "Precision on fill cases",
-       "count": 33683,
-       "n": 34662,
-       "rate": 0.9717558133,
-       "low": 0.9699587775,
-       "high": 0.9734482948,
-       "high_clustered": 0.9831541262
+       "count": 33808,
+       "n": 34793,
+       "rate": 0.9716897077,
+       "low": 0.9698941909,
+       "high": 0.9733810785,
+       "high_clustered": 0.9831561739
       },
       {
        "metric": "False-fill rate",
-       "count": 1670,
-       "n": 37036,
-       "rate": 0.0450912626,
-       "low": 0.0430247149,
-       "high": 0.0472521687,
-       "high_clustered": 0.0654754326
+       "count": 1709,
+       "n": 37207,
+       "rate": 0.0459322171,
+       "low": 0.0438516048,
+       "high": 0.0481065807,
+       "high_clustered": 0.0657924349
       },
       {
        "metric": "Recall",
-       "count": 33683,
-       "n": 41674,
-       "rate": 0.808249748,
-       "low": 0.8044417133,
-       "high": 0.8120009598,
-       "high_clustered": 0.8424984262
+       "count": 33808,
+       "n": 41725,
+       "rate": 0.8102576393,
+       "low": 0.8064669273,
+       "high": 0.8139912282,
+       "high_clustered": 0.8432106349
       },
       {
        "metric": "Either coverage",
-       "count": 1644,
-       "n": 5191,
-       "rate": 0.3167019842,
-       "low": 0.3041867475,
-       "high": 0.3294883098,
-       "high_clustered": 0.3464205952
+       "count": 1657,
+       "n": 5264,
+       "rate": 0.3147796353,
+       "low": 0.3023724555,
+       "high": 0.3274569508,
+       "high_clustered": 0.3472409839
       },
       {
        "metric": "Guess rate",
-       "count": 226,
-       "n": 3135,
-       "rate": 0.0720893142,
-       "low": 0.0635498816,
-       "high": 0.0816761404,
-       "high_clustered": 0.0947076564
+       "count": 204,
+       "n": 3011,
+       "rate": 0.0677515775,
+       "low": 0.0593144393,
+       "high": 0.0772902427,
+       "high_clustered": 0.0865914899
       }
      ],
      "fields": {
       "town": [
        {
         "metric": "Precision",
-        "count": 35327,
-        "n": 37036,
-        "rate": 0.953855708,
-        "low": 0.9516715655,
-        "high": 0.9559457103,
-        "high_clustered": 0.9670764127
+        "count": 35465,
+        "n": 37207,
+        "rate": 0.9531808531,
+        "low": 0.9509871488,
+        "high": 0.9552809891,
+        "high_clustered": 0.9657763578
        },
        {
         "metric": "Precision on fill cases",
-        "count": 33683,
-        "n": 34662,
-        "rate": 0.9717558133,
-        "low": 0.9699587775,
-        "high": 0.9734482948,
-        "high_clustered": 0.9831541262
+        "count": 33808,
+        "n": 34793,
+        "rate": 0.9716897077,
+        "low": 0.9698941909,
+        "high": 0.9733810785,
+        "high_clustered": 0.9831561739
        },
        {
         "metric": "False-fill rate",
-        "count": 1670,
-        "n": 37036,
-        "rate": 0.0450912626,
-        "low": 0.0430247149,
-        "high": 0.0472521687,
-        "high_clustered": 0.0654754326
+        "count": 1709,
+        "n": 37207,
+        "rate": 0.0459322171,
+        "low": 0.0438516048,
+        "high": 0.0481065807,
+        "high_clustered": 0.0657924349
        },
        {
         "metric": "Recall",
-        "count": 33683,
-        "n": 41674,
-        "rate": 0.808249748,
-        "low": 0.8044417133,
-        "high": 0.8120009598,
-        "high_clustered": 0.8424984262
+        "count": 33808,
+        "n": 41725,
+        "rate": 0.8102576393,
+        "low": 0.8064669273,
+        "high": 0.8139912282,
+        "high_clustered": 0.8432106349
        },
        {
         "metric": "Either coverage",
-        "count": 1644,
-        "n": 5191,
-        "rate": 0.3167019842,
-        "low": 0.3041867475,
-        "high": 0.3294883098,
-        "high_clustered": 0.3464205952
+        "count": 1657,
+        "n": 5264,
+        "rate": 0.3147796353,
+        "low": 0.3023724555,
+        "high": 0.3274569508,
+        "high_clustered": 0.3472409839
        },
        {
         "metric": "Guess rate",
-        "count": 226,
-        "n": 3135,
-        "rate": 0.0720893142,
-        "low": 0.0635498816,
-        "high": 0.0816761404,
-        "high_clustered": 0.0947076564
+        "count": 204,
+        "n": 3011,
+        "rate": 0.0677515775,
+        "low": 0.0593144393,
+        "high": 0.0772902427,
+        "high_clustered": 0.0865914899
        }
       ],
       "barangay": [
        {
         "metric": "Precision",
-        "count": 24445,
-        "n": 24817,
-        "rate": 0.9850102752,
-        "low": 0.9834216787,
-        "high": 0.9864487441,
-        "high_clustered": 0.9902095191
+        "count": 24387,
+        "n": 24781,
+        "rate": 0.9841007223,
+        "low": 0.9824666155,
+        "high": 0.9855847655,
+        "high_clustered": 0.9896552906
        },
        {
         "metric": "Precision on fill cases",
-        "count": 23965,
-        "n": 24217,
-        "rate": 0.9895940868,
-        "low": 0.9882361053,
-        "high": 0.9907967677,
-        "high_clustered": 0.9934349944
+        "count": 23911,
+        "n": 24192,
+        "rate": 0.9883845899,
+        "low": 0.9869547514,
+        "high": 0.9896593515,
+        "high_clustered": 0.9929613433
        },
        {
         "metric": "False-fill rate",
-        "count": 346,
-        "n": 24817,
-        "rate": 0.0139420558,
-        "low": 0.012556682,
-        "high": 0.0154778816,
-        "high_clustered": 0.0200427827
+        "count": 366,
+        "n": 24781,
+        "rate": 0.0147693798,
+        "low": 0.013340929,
+        "high": 0.0163482445,
+        "high_clustered": 0.0211678244
        },
        {
         "metric": "Recall",
-        "count": 23965,
-        "n": 33607,
-        "rate": 0.7130954861,
-        "low": 0.7082354633,
-        "high": 0.7179067985,
-        "high_clustered": 0.7619397532
+        "count": 23911,
+        "n": 33665,
+        "rate": 0.7102628843,
+        "low": 0.7053932564,
+        "high": 0.7150845321,
+        "high_clustered": 0.75595692
        },
        {
         "metric": "Either coverage",
-        "count": 480,
-        "n": 4988,
-        "rate": 0.0962309543,
-        "low": 0.0883548235,
-        "high": 0.104728524,
-        "high_clustered": 0.1121980811
+        "count": 476,
+        "n": 5085,
+        "rate": 0.0936086529,
+        "low": 0.0859065205,
+        "high": 0.1019243378,
+        "high_clustered": 0.1110131041
        },
        {
         "metric": "Guess rate",
         "count": 87,
-        "n": 11405,
-        "rate": 0.0076282332,
-        "low": 0.0061889067,
-        "high": 0.0093991317,
-        "high_clustered": 0.0108225383
+        "n": 11250,
+        "rate": 0.0077333333,
+        "low": 0.0062742322,
+        "high": 0.0095285014,
+        "high_clustered": 0.0109308125
        }
       ],
       "province": [
        {
         "metric": "Precision",
-        "count": 35357,
-        "n": 36461,
-        "rate": 0.9697210718,
-        "low": 0.9679121402,
-        "high": 0.9714310361,
-        "high_clustered": 0.9799754414
+        "count": 35431,
+        "n": 36554,
+        "rate": 0.969278328,
+        "low": 0.9674594246,
+        "high": 0.9709986088,
+        "high_clustered": 0.9799025116
        },
        {
         "metric": "Precision on fill cases",
-        "count": 34146,
-        "n": 35056,
-        "rate": 0.9740415335,
-        "low": 0.9723243309,
-        "high": 0.975654856,
-        "high_clustered": 0.9829903695
+        "count": 34214,
+        "n": 35139,
+        "rate": 0.9736759726,
+        "low": 0.9719495579,
+        "high": 0.9752988323,
+        "high_clustered": 0.983367039
        },
        {
         "metric": "False-fill rate",
-        "count": 1102,
-        "n": 36461,
-        "rate": 0.030224075,
-        "low": 0.0285156599,
-        "high": 0.0320314691,
-        "high_clustered": 0.0486153292
+        "count": 1123,
+        "n": 36554,
+        "rate": 0.030721672,
+        "low": 0.0290013912,
+        "high": 0.0325405754,
+        "high_clustered": 0.0498167649
        },
        {
         "metric": "Recall",
-        "count": 39167,
-        "n": 44520,
-        "rate": 0.8797619048,
-        "low": 0.8767079292,
-        "high": 0.8827503496,
-        "high_clustered": 0.8899680651
+        "count": 39237,
+        "n": 44585,
+        "rate": 0.8800493439,
+        "low": 0.8770007121,
+        "high": 0.883032491,
+        "high_clustered": 0.8906989287
        },
        {
         "metric": "Either coverage",
-        "count": 1211,
-        "n": 3011,
-        "rate": 0.4021919628,
-        "low": 0.3848131071,
-        "high": 0.4198200692,
-        "high_clustered": 0.4550107266
+        "count": 1217,
+        "n": 3070,
+        "rate": 0.3964169381,
+        "low": 0.379253635,
+        "high": 0.413839142,
+        "high_clustered": 0.4515479042
        },
        {
         "metric": "Guess rate",
-        "count": 92,
-        "n": 2469,
-        "rate": 0.0372620494,
-        "low": 0.0304812339,
-        "high": 0.0454805542,
-        "high_clustered": 0.0671884852
+        "count": 80,
+        "n": 2345,
+        "rate": 0.0341151386,
+        "low": 0.0274966051,
+        "high": 0.0422575531,
+        "high_clustered": 0.0554435629
        }
       ]
      },
      "by_name_kind": [
       {
        "kind": "No shared name",
-       "cases": 26827,
-       "fill_cases": 22885,
-       "fill_hits": 19849,
-       "filled": 20901,
-       "wrong": 220,
-       "lucky_guess": 1,
-       "abstain_cases": 1287,
-       "guessed": 12
-      },
-      {
-       "kind": "Province name is also a town",
-       "cases": 14555,
-       "fill_cases": 11967,
-       "fill_hits": 9896,
-       "filled": 11482,
-       "wrong": 1013,
+       "cases": 26995,
+       "fill_cases": 23111,
+       "fill_hits": 20079,
+       "filled": 21111,
+       "wrong": 196,
        "lucky_guess": 0,
-       "abstain_cases": 939,
-       "guessed": 123
-      },
-      {
-       "kind": "Town name shared with another town",
-       "cases": 5418,
-       "fill_cases": 4158,
-       "fill_hits": 2689,
-       "filled": 2895,
-       "wrong": 93,
-       "lucky_guess": 0,
-       "abstain_cases": 676,
+       "abstain_cases": 1237,
        "guessed": 6
       },
       {
-       "kind": "Town named like another province",
-       "cases": 1959,
-       "fill_cases": 1658,
-       "fill_hits": 312,
-       "filled": 665,
-       "wrong": 338,
+       "kind": "Province name is also a town",
+       "cases": 14565,
+       "fill_cases": 11950,
+       "fill_hits": 9914,
+       "filled": 11549,
+       "wrong": 1058,
        "lucky_guess": 0,
-       "abstain_cases": 142,
-       "guessed": 47
+       "abstain_cases": 916,
+       "guessed": 125
+      },
+      {
+       "kind": "Town name shared with another town",
+       "cases": 5373,
+       "fill_cases": 4113,
+       "fill_hits": 2620,
+       "filled": 2839,
+       "wrong": 104,
+       "lucky_guess": 0,
+       "abstain_cases": 655,
+       "guessed": 3
+      },
+      {
+       "kind": "Town named like another province",
+       "cases": 1844,
+       "fill_cases": 1562,
+       "fill_hits": 273,
+       "filled": 634,
+       "wrong": 349,
+       "lucky_guess": 0,
+       "abstain_cases": 128,
+       "guessed": 37
       },
       {
        "kind": "Town named like its own province",
-       "cases": 1241,
-       "fill_cases": 1006,
-       "fill_hits": 937,
-       "filled": 1093,
-       "wrong": 6,
-       "lucky_guess": 38,
-       "abstain_cases": 91,
-       "guessed": 38
+       "cases": 1223,
+       "fill_cases": 989,
+       "fill_hits": 922,
+       "filled": 1074,
+       "wrong": 2,
+       "lucky_guess": 33,
+       "abstain_cases": 75,
+       "guessed": 33
       }
      ]
     },
     "R1": {
      "town": {
       "cases": 50000,
-      "fill_cases": 41674,
-      "fill_hits": 39162,
-      "filled": 41596,
-      "wrong": 37,
-      "lucky_guess": 5,
-      "abstain_cases": 3135,
-      "guessed": 9
+      "fill_cases": 41725,
+      "fill_hits": 39486,
+      "filled": 42337,
+      "wrong": 28,
+      "lucky_guess": 8,
+      "abstain_cases": 3011,
+      "guessed": 14
      },
      "metrics": [
       {
        "metric": "Precision",
-       "count": 41554,
-       "n": 41596,
-       "rate": 0.9989902875,
-       "low": 0.9986355524,
-       "high": 0.9992528661,
-       "high_clustered": 0.9993250764
+       "count": 42301,
+       "n": 42337,
+       "rate": 0.9991496799,
+       "low": 0.998823089,
+       "high": 0.9993856982,
+       "high_clustered": 0.9995050785
       },
       {
        "metric": "Precision on fill cases",
-       "count": 39162,
-       "n": 39167,
-       "rate": 0.9998723415,
-       "low": 0.999701168,
-       "high": 0.9999454707,
+       "count": 39486,
+       "n": 39490,
+       "rate": 0.9998987085,
+       "low": 0.9997395604,
+       "high": 0.999960609,
        "high_clustered": 1.0
       },
       {
        "metric": "False-fill rate",
-       "count": 37,
-       "n": 41596,
-       "rate": 0.0008895086,
-       "low": 0.0006454409,
-       "high": 0.0012257552,
-       "high_clustered": 0.0012609129
+       "count": 28,
+       "n": 42337,
+       "rate": 0.00066136,
+       "low": 0.0004576335,
+       "high": 0.0009556936,
+       "high_clustered": 0.0010274778
       },
       {
        "metric": "Recall",
-       "count": 39162,
-       "n": 41674,
-       "rate": 0.9397226088,
-       "low": 0.9373967919,
-       "high": 0.941967367,
-       "high_clustered": 0.9465891695
+       "count": 39486,
+       "n": 41725,
+       "rate": 0.9463391252,
+       "low": 0.9441355139,
+       "high": 0.9484605587,
+       "high_clustered": 0.9531750283
       },
       {
        "metric": "Either coverage",
-       "count": 2392,
-       "n": 5191,
-       "rate": 0.4607975342,
-       "low": 0.4472716976,
-       "high": 0.4743813493,
-       "high_clustered": 0.4867726772
+       "count": 2815,
+       "n": 5264,
+       "rate": 0.5347644377,
+       "low": 0.5212696253,
+       "high": 0.5482085477,
+       "high_clustered": 0.558026758
       },
       {
        "metric": "Guess rate",
-       "count": 9,
-       "n": 3135,
-       "rate": 0.0028708134,
-       "low": 0.0015110996,
-       "high": 0.0054473464,
-       "high_clustered": 0.0054473464
+       "count": 14,
+       "n": 3011,
+       "rate": 0.0046496181,
+       "low": 0.0027717437,
+       "high": 0.0077898262,
+       "high_clustered": 0.0077898262
       }
      ],
      "fields": {
       "town": [
        {
         "metric": "Precision",
-        "count": 41554,
-        "n": 41596,
-        "rate": 0.9989902875,
-        "low": 0.9986355524,
-        "high": 0.9992528661,
-        "high_clustered": 0.9993250764
+        "count": 42301,
+        "n": 42337,
+        "rate": 0.9991496799,
+        "low": 0.998823089,
+        "high": 0.9993856982,
+        "high_clustered": 0.9995050785
        },
        {
         "metric": "Precision on fill cases",
-        "count": 39162,
-        "n": 39167,
-        "rate": 0.9998723415,
-        "low": 0.999701168,
-        "high": 0.9999454707,
+        "count": 39486,
+        "n": 39490,
+        "rate": 0.9998987085,
+        "low": 0.9997395604,
+        "high": 0.999960609,
         "high_clustered": 1.0
        },
        {
         "metric": "False-fill rate",
-        "count": 37,
-        "n": 41596,
-        "rate": 0.0008895086,
-        "low": 0.0006454409,
-        "high": 0.0012257552,
-        "high_clustered": 0.0012609129
+        "count": 28,
+        "n": 42337,
+        "rate": 0.00066136,
+        "low": 0.0004576335,
+        "high": 0.0009556936,
+        "high_clustered": 0.0010274778
        },
        {
         "metric": "Recall",
-        "count": 39162,
-        "n": 41674,
-        "rate": 0.9397226088,
-        "low": 0.9373967919,
-        "high": 0.941967367,
-        "high_clustered": 0.9465891695
+        "count": 39486,
+        "n": 41725,
+        "rate": 0.9463391252,
+        "low": 0.9441355139,
+        "high": 0.9484605587,
+        "high_clustered": 0.9531750283
        },
        {
         "metric": "Either coverage",
-        "count": 2392,
-        "n": 5191,
-        "rate": 0.4607975342,
-        "low": 0.4472716976,
-        "high": 0.4743813493,
-        "high_clustered": 0.4867726772
+        "count": 2815,
+        "n": 5264,
+        "rate": 0.5347644377,
+        "low": 0.5212696253,
+        "high": 0.5482085477,
+        "high_clustered": 0.558026758
        },
        {
         "metric": "Guess rate",
-        "count": 9,
-        "n": 3135,
-        "rate": 0.0028708134,
-        "low": 0.0015110996,
-        "high": 0.0054473464,
-        "high_clustered": 0.0054473464
+        "count": 14,
+        "n": 3011,
+        "rate": 0.0046496181,
+        "low": 0.0027717437,
+        "high": 0.0077898262,
+        "high_clustered": 0.0077898262
        }
       ],
       "barangay": [
        {
         "metric": "Precision",
-        "count": 33934,
-        "n": 33945,
-        "rate": 0.9996759464,
-        "low": 0.9994197737,
-        "high": 0.9998190381,
-        "high_clustered": 0.9998584596
+        "count": 34707,
+        "n": 34716,
+        "rate": 0.9997407535,
+        "low": 0.9995073232,
+        "high": 0.9998635996,
+        "high_clustered": 0.9998872065
        },
        {
         "metric": "Precision on fill cases",
-        "count": 31417,
-        "n": 31421,
-        "rate": 0.9998726966,
-        "low": 0.9996726885,
-        "high": 0.9999504931,
-        "high_clustered": 0.9999711022
+        "count": 31824,
+        "n": 31824,
+        "rate": 1.0,
+        "low": 0.9998793051,
+        "high": 1.0,
+        "high_clustered": 1.0
        },
        {
         "metric": "False-fill rate",
-        "count": 10,
-        "n": 33945,
-        "rate": 0.0002945942,
-        "low": 0.0001600307,
-        "high": 0.0005422453,
-        "high_clustered": 0.0005422453
+        "count": 2,
+        "n": 34716,
+        "rate": 5.76103e-05,
+        "low": 1.5799e-05,
+        "high": 0.0002100505,
+        "high_clustered": 0.0002100505
        },
        {
         "metric": "Recall",
-        "count": 31417,
-        "n": 33607,
-        "rate": 0.9348350046,
-        "low": 0.9321461806,
-        "high": 0.9374244321,
-        "high_clustered": 0.9420022821
+        "count": 31824,
+        "n": 33665,
+        "rate": 0.9453141245,
+        "low": 0.9428341642,
+        "high": 0.9476924681,
+        "high_clustered": 0.9529348949
        },
        {
         "metric": "Either coverage",
-        "count": 2517,
-        "n": 4988,
-        "rate": 0.5046110666,
-        "low": 0.4907377485,
-        "high": 0.5184772878,
-        "high_clustered": 0.525748105
+        "count": 2883,
+        "n": 5085,
+        "rate": 0.5669616519,
+        "low": 0.5532972325,
+        "high": 0.5805249754,
+        "high_clustered": 0.5875534026
        },
        {
         "metric": "Guess rate",
-        "count": 6,
-        "n": 11405,
-        "rate": 0.0005260851,
-        "low": 0.0002411311,
-        "high": 0.0011473937,
-        "high_clustered": 0.0011473937
+        "count": 9,
+        "n": 11250,
+        "rate": 0.0008,
+        "low": 0.0004209505,
+        "high": 0.0015198498,
+        "high_clustered": 0.0015198498
        }
       ],
       "province": [
        {
         "metric": "Precision",
-        "count": 38290,
-        "n": 38586,
-        "rate": 0.9923288239,
-        "low": 0.9914079329,
-        "high": 0.9931516964,
-        "high_clustered": 0.9986062912
+        "count": 38611,
+        "n": 38897,
+        "rate": 0.9926472479,
+        "low": 0.9917482388,
+        "high": 0.9934489591,
+        "high_clustered": 0.9986423371
        },
        {
         "metric": "Precision on fill cases",
-        "count": 37201,
-        "n": 37417,
-        "rate": 0.9942272229,
-        "low": 0.9934072277,
-        "high": 0.9949457477,
-        "high_clustered": 0.9993326711
+        "count": 37410,
+        "n": 37624,
+        "rate": 0.9943121412,
+        "low": 0.9935001501,
+        "high": 0.9950232027,
+        "high_clustered": 0.9995394438
        },
        {
         "metric": "False-fill rate",
-        "count": 293,
-        "n": 38586,
-        "rate": 0.0075934277,
-        "low": 0.0067749442,
-        "high": 0.0085099452,
-        "high_clustered": 0.021599063
+        "count": 281,
+        "n": 38897,
+        "rate": 0.0072242075,
+        "low": 0.0064298953,
+        "high": 0.008115843,
+        "high_clustered": 0.0188395607
        },
        {
         "metric": "Recall",
-        "count": 42374,
-        "n": 44520,
-        "rate": 0.9517969452,
-        "low": 0.9497680038,
-        "high": 0.9537479257,
-        "high_clustered": 0.9570483045
+        "count": 42612,
+        "n": 44585,
+        "rate": 0.9557474487,
+        "low": 0.9537989137,
+        "high": 0.9576174557,
+        "high_clustered": 0.9614444557
        },
        {
         "metric": "Either coverage",
-        "count": 1089,
-        "n": 3011,
-        "rate": 0.3616738625,
-        "low": 0.3446979616,
-        "high": 0.3790022689,
-        "high_clustered": 0.4124489295
+        "count": 1201,
+        "n": 3070,
+        "rate": 0.3912052117,
+        "low": 0.3740884136,
+        "high": 0.4085939371,
+        "high_clustered": 0.4447665786
        },
        {
         "metric": "Guess rate",
-        "count": 67,
-        "n": 2469,
-        "rate": 0.0271364925,
-        "low": 0.0214250534,
-        "high": 0.0343170801,
-        "high_clustered": 0.0573630368
+        "count": 60,
+        "n": 2345,
+        "rate": 0.0255863539,
+        "low": 0.0199297452,
+        "high": 0.0327947409,
+        "high_clustered": 0.0480970536
        }
       ]
      },
      "by_region": [
       {
        "region": "BARMM",
-       "cases": 2021,
-       "fill_cases": 1686,
-       "fill_hits": 1543,
-       "filled": 1637,
-       "wrong": 1,
+       "cases": 1997,
+       "fill_cases": 1687,
+       "fill_hits": 1529,
+       "filled": 1631,
+       "wrong": 2,
        "lucky_guess": 0,
-       "abstain_cases": 102,
+       "abstain_cases": 94,
        "guessed": 0
       },
       {
        "region": "Bicol Region",
-       "cases": 2773,
-       "fill_cases": 2296,
-       "fill_hits": 2181,
-       "filled": 2306,
+       "cases": 2745,
+       "fill_cases": 2270,
+       "fill_hits": 2161,
+       "filled": 2317,
        "wrong": 2,
        "lucky_guess": 0,
-       "abstain_cases": 196,
-       "guessed": 1
-      },
-      {
-       "region": "CALABARZON",
-       "cases": 7469,
-       "fill_cases": 6092,
-       "fill_hits": 5836,
-       "filled": 6325,
-       "wrong": 3,
-       "lucky_guess": 2,
-       "abstain_cases": 478,
-       "guessed": 2
-      },
-      {
-       "region": "CAR",
-       "cases": 762,
-       "fill_cases": 655,
-       "fill_hits": 617,
-       "filled": 650,
-       "wrong": 0,
-       "lucky_guess": 1,
-       "abstain_cases": 32,
-       "guessed": 1
-      },
-      {
-       "region": "Cagayan Valley",
-       "cases": 1687,
-       "fill_cases": 1371,
-       "fill_hits": 1287,
-       "filled": 1398,
-       "wrong": 2,
-       "lucky_guess": 0,
-       "abstain_cases": 110,
+       "abstain_cases": 187,
        "guessed": 0
       },
       {
+       "region": "CALABARZON",
+       "cases": 7380,
+       "fill_cases": 6046,
+       "fill_hits": 5823,
+       "filled": 6345,
+       "wrong": 2,
+       "lucky_guess": 3,
+       "abstain_cases": 434,
+       "guessed": 3
+      },
+      {
+       "region": "CAR",
+       "cases": 827,
+       "fill_cases": 701,
+       "fill_hits": 672,
+       "filled": 719,
+       "wrong": 1,
+       "lucky_guess": 0,
+       "abstain_cases": 36,
+       "guessed": 0
+      },
+      {
+       "region": "Cagayan Valley",
+       "cases": 1648,
+       "fill_cases": 1366,
+       "fill_hits": 1293,
+       "filled": 1396,
+       "wrong": 0,
+       "lucky_guess": 1,
+       "abstain_cases": 97,
+       "guessed": 1
+      },
+      {
        "region": "Caraga",
-       "cases": 1279,
+       "cases": 1301,
        "fill_cases": 1056,
-       "fill_hits": 1011,
-       "filled": 1070,
+       "fill_hits": 1006,
+       "filled": 1093,
        "wrong": 0,
        "lucky_guess": 0,
-       "abstain_cases": 92,
+       "abstain_cases": 94,
        "guessed": 0
       },
       {
        "region": "Central Luzon",
-       "cases": 5704,
-       "fill_cases": 4734,
-       "fill_hits": 4475,
-       "filled": 4774,
-       "wrong": 5,
+       "cases": 5740,
+       "fill_cases": 4722,
+       "fill_hits": 4491,
+       "filled": 4852,
+       "wrong": 2,
        "lucky_guess": 0,
-       "abstain_cases": 371,
-       "guessed": 1
-      },
-      {
-       "region": "Central Visayas",
-       "cases": 2888,
-       "fill_cases": 2362,
-       "fill_hits": 2272,
-       "filled": 2433,
-       "wrong": 6,
-       "lucky_guess": 0,
-       "abstain_cases": 225,
+       "abstain_cases": 380,
        "guessed": 0
       },
       {
+       "region": "Central Visayas",
+       "cases": 2931,
+       "fill_cases": 2376,
+       "fill_hits": 2278,
+       "filled": 2504,
+       "wrong": 3,
+       "lucky_guess": 0,
+       "abstain_cases": 205,
+       "guessed": 1
+      },
+      {
        "region": "Davao Region",
-       "cases": 2358,
-       "fill_cases": 2004,
-       "fill_hits": 1907,
-       "filled": 2009,
+       "cases": 2371,
+       "fill_cases": 2045,
+       "fill_hits": 1947,
+       "filled": 2056,
        "wrong": 0,
        "lucky_guess": 0,
-       "abstain_cases": 135,
+       "abstain_cases": 132,
        "guessed": 0
       },
       {
        "region": "Eastern Visayas",
-       "cases": 2089,
-       "fill_cases": 1742,
-       "fill_hits": 1629,
-       "filled": 1725,
-       "wrong": 0,
-       "lucky_guess": 1,
-       "abstain_cases": 138,
-       "guessed": 1
+       "cases": 2009,
+       "fill_cases": 1691,
+       "fill_hits": 1589,
+       "filled": 1698,
+       "wrong": 2,
+       "lucky_guess": 0,
+       "abstain_cases": 111,
+       "guessed": 0
       },
       {
        "region": "Ilocos Region",
-       "cases": 2330,
-       "fill_cases": 1889,
-       "fill_hits": 1798,
-       "filled": 1945,
-       "wrong": 3,
+       "cases": 2323,
+       "fill_cases": 1904,
+       "fill_hits": 1843,
+       "filled": 2001,
+       "wrong": 1,
        "lucky_guess": 0,
-       "abstain_cases": 170,
+       "abstain_cases": 149,
        "guessed": 0
       },
       {
        "region": "MIMAROPA Region",
-       "cases": 1434,
-       "fill_cases": 1127,
-       "fill_hits": 1054,
-       "filled": 1146,
-       "wrong": 0,
+       "cases": 1447,
+       "fill_cases": 1161,
+       "fill_hits": 1103,
+       "filled": 1191,
+       "wrong": 1,
        "lucky_guess": 0,
-       "abstain_cases": 125,
-       "guessed": 0
-      },
-      {
-       "region": "NCR",
-       "cases": 6171,
-       "fill_cases": 5311,
-       "fill_hits": 4727,
-       "filled": 4887,
-       "wrong": 6,
-       "lucky_guess": 0,
-       "abstain_cases": 339,
+       "abstain_cases": 131,
        "guessed": 1
       },
       {
+       "region": "NCR",
+       "cases": 6172,
+       "fill_cases": 5348,
+       "fill_hits": 4863,
+       "filled": 5085,
+       "wrong": 7,
+       "lucky_guess": 2,
+       "abstain_cases": 294,
+       "guessed": 5
+      },
+      {
        "region": "NIR",
-       "cases": 2183,
-       "fill_cases": 1852,
-       "fill_hits": 1777,
-       "filled": 1858,
+       "cases": 2188,
+       "fill_cases": 1846,
+       "fill_hits": 1776,
+       "filled": 1869,
        "wrong": 1,
        "lucky_guess": 0,
-       "abstain_cases": 151,
+       "abstain_cases": 148,
        "guessed": 0
       },
       {
        "region": "Northern Mindanao",
-       "cases": 2365,
-       "fill_cases": 1978,
-       "fill_hits": 1882,
-       "filled": 1997,
-       "wrong": 2,
+       "cases": 2340,
+       "fill_cases": 1966,
+       "fill_hits": 1888,
+       "filled": 2000,
+       "wrong": 1,
        "lucky_guess": 0,
-       "abstain_cases": 141,
-       "guessed": 0
+       "abstain_cases": 160,
+       "guessed": 1
       },
       {
        "region": "SOCCSKSARGEN",
-       "cases": 1964,
-       "fill_cases": 1680,
-       "fill_hits": 1562,
-       "filled": 1638,
-       "wrong": 1,
+       "cases": 2074,
+       "fill_cases": 1765,
+       "fill_hits": 1677,
+       "filled": 1769,
+       "wrong": 0,
        "lucky_guess": 0,
-       "abstain_cases": 91,
+       "abstain_cases": 108,
        "guessed": 0
       },
       {
        "region": "Western Visayas",
-       "cases": 2147,
-       "fill_cases": 1815,
-       "fill_hits": 1709,
-       "filled": 1806,
-       "wrong": 5,
-       "lucky_guess": 0,
-       "abstain_cases": 118,
-       "guessed": 1
+       "cases": 2176,
+       "fill_cases": 1792,
+       "fill_hits": 1674,
+       "filled": 1810,
+       "wrong": 2,
+       "lucky_guess": 2,
+       "abstain_cases": 135,
+       "guessed": 2
       },
       {
        "region": "Zamboanga Peninsula",
-       "cases": 2376,
-       "fill_cases": 2024,
-       "fill_hits": 1895,
-       "filled": 1992,
-       "wrong": 0,
-       "lucky_guess": 1,
-       "abstain_cases": 121,
-       "guessed": 1
+       "cases": 2331,
+       "fill_cases": 1983,
+       "fill_hits": 1873,
+       "filled": 2001,
+       "wrong": 1,
+       "lucky_guess": 0,
+       "abstain_cases": 116,
+       "guessed": 0
       }
      ],
      "by_profile": [
       {
        "profile": "commercial",
-       "cases": 11604,
-       "fill_cases": 9725,
-       "fill_hits": 9224,
-       "filled": 9752,
-       "wrong": 7,
+       "cases": 11657,
+       "fill_cases": 9768,
+       "fill_hits": 9322,
+       "filled": 9998,
+       "wrong": 9,
        "lucky_guess": 0,
-       "abstain_cases": 739,
-       "guessed": 1
+       "abstain_cases": 674,
+       "guessed": 0
       },
       {
        "profile": "residential",
-       "cases": 21798,
-       "fill_cases": 18205,
-       "fill_hits": 17044,
-       "filled": 18087,
-       "wrong": 16,
-       "lucky_guess": 3,
-       "abstain_cases": 1352,
-       "guessed": 3
+       "cases": 21793,
+       "fill_cases": 18215,
+       "fill_hits": 17199,
+       "filled": 18397,
+       "wrong": 8,
+       "lucky_guess": 5,
+       "abstain_cases": 1306,
+       "guessed": 8
       },
       {
        "profile": "rural",
-       "cases": 16598,
-       "fill_cases": 13744,
-       "fill_hits": 12894,
-       "filled": 13757,
-       "wrong": 14,
-       "lucky_guess": 2,
-       "abstain_cases": 1044,
-       "guessed": 5
+       "cases": 16550,
+       "fill_cases": 13742,
+       "fill_hits": 12965,
+       "filled": 13942,
+       "wrong": 11,
+       "lucky_guess": 3,
+       "abstain_cases": 1031,
+       "guessed": 6
       }
      ],
      "by_noise": [
       {
-       "cases": 4397,
-       "fill_cases": 3543,
-       "fill_hits": 3074,
-       "filled": 3258,
-       "wrong": 3,
-       "lucky_guess": 0,
-       "abstain_cases": 358,
-       "guessed": 2,
+       "cases": 4251,
+       "fill_cases": 3402,
+       "fill_hits": 2968,
+       "filled": 3194,
+       "wrong": 5,
+       "lucky_guess": 3,
+       "abstain_cases": 336,
+       "guessed": 5,
        "noise": "Province left out",
-       "alone_fill_cases": 3125,
-       "alone_fill_hits": 2720
+       "alone_fill_cases": 3026,
+       "alone_fill_hits": 2668
       },
       {
-       "cases": 1965,
+       "cases": 1954,
        "fill_cases": 0,
        "fill_hits": 0,
-       "filled": 676,
-       "wrong": 16,
+       "filled": 703,
+       "wrong": 11,
        "lucky_guess": 0,
-       "abstain_cases": 675,
-       "guessed": 0,
+       "abstain_cases": 628,
+       "guessed": 3,
        "noise": "Town left out",
        "alone_fill_cases": 0,
        "alone_fill_hits": 0
       },
       {
-       "cases": 36974,
-       "fill_cases": 33617,
-       "fill_hits": 31800,
-       "filled": 32658,
-       "wrong": 5,
-       "lucky_guess": 2,
-       "abstain_cases": 1501,
-       "guessed": 2,
+       "cases": 37019,
+       "fill_cases": 33648,
+       "fill_hits": 32083,
+       "filled": 32950,
+       "wrong": 4,
+       "lucky_guess": 1,
+       "abstain_cases": 1490,
+       "guessed": 1,
        "noise": "No damage added",
-       "alone_fill_cases": 33617,
-       "alone_fill_hits": 31800
+       "alone_fill_cases": 33648,
+       "alone_fill_hits": 32083
       },
       {
-       "cases": 625,
-       "fill_cases": 552,
-       "fill_hits": 534,
-       "filled": 566,
+       "cases": 660,
+       "fill_cases": 601,
+       "fill_hits": 583,
+       "filled": 610,
        "wrong": 0,
        "lucky_guess": 0,
-       "abstain_cases": 16,
+       "abstain_cases": 10,
        "guessed": 0,
        "noise": "Roman numeral as digits",
-       "alone_fill_cases": 442,
-       "alone_fill_hits": 431
+       "alone_fill_cases": 488,
+       "alone_fill_hits": 479
       },
       {
-       "cases": 111,
+       "cases": 106,
        "fill_cases": 93,
-       "fill_hits": 82,
-       "filled": 95,
+       "fill_hits": 85,
+       "filled": 90,
        "wrong": 0,
        "lucky_guess": 0,
        "abstain_cases": 1,
        "guessed": 0,
        "noise": "Numeral misread by a scanner",
-       "alone_fill_cases": 80,
-       "alone_fill_hits": 75
+       "alone_fill_cases": 73,
+       "alone_fill_hits": 69
       },
       {
-       "cases": 486,
-       "fill_cases": 411,
+       "cases": 491,
+       "fill_cases": 418,
        "fill_hits": 389,
-       "filled": 414,
-       "wrong": 0,
+       "filled": 420,
+       "wrong": 1,
        "lucky_guess": 0,
-       "abstain_cases": 24,
-       "guessed": 0,
+       "abstain_cases": 22,
+       "guessed": 1,
        "noise": "An old address in the same cell",
-       "alone_fill_cases": 326,
-       "alone_fill_hits": 310
+       "alone_fill_cases": 352,
+       "alone_fill_hits": 329
       },
       {
-       "cases": 505,
+       "cases": 490,
        "fill_cases": 0,
        "fill_hits": 0,
        "filled": 0,
        "wrong": 0,
        "lucky_guess": 0,
-       "abstain_cases": 505,
+       "abstain_cases": 490,
        "guessed": 0,
        "noise": "Placeholder text",
        "alone_fill_cases": 0,
        "alone_fill_hits": 0
       },
       {
-       "cases": 243,
-       "fill_cases": 228,
-       "fill_hits": 220,
-       "filled": 227,
+       "cases": 280,
+       "fill_cases": 264,
+       "fill_hits": 251,
+       "filled": 258,
+       "wrong": 1,
+       "lucky_guess": 0,
+       "abstain_cases": 0,
+       "guessed": 0,
+       "noise": "Doubled name spelled two ways",
+       "alone_fill_cases": 223,
+       "alone_fill_hits": 216
+      },
+      {
+       "cases": 733,
+       "fill_cases": 675,
+       "fill_hits": 628,
+       "filled": 658,
+       "wrong": 4,
+       "lucky_guess": 1,
+       "abstain_cases": 14,
+       "guessed": 3,
+       "noise": "Town written twice",
+       "alone_fill_cases": 551,
+       "alone_fill_hits": 516
+      },
+      {
+       "cases": 1240,
+       "fill_cases": 1046,
+       "fill_hits": 1019,
+       "filled": 1115,
+       "wrong": 1,
+       "lucky_guess": 0,
+       "abstain_cases": 70,
+       "guessed": 0,
+       "noise": "STA. or STO. for Santa, Santo",
+       "alone_fill_cases": 849,
+       "alone_fill_hits": 832
+      },
+      {
+       "cases": 645,
+       "fill_cases": 639,
+       "fill_hits": 588,
+       "filled": 590,
        "wrong": 0,
        "lucky_guess": 0,
        "abstain_cases": 1,
        "guessed": 0,
-       "noise": "Doubled name spelled two ways",
-       "alone_fill_cases": 181,
-       "alone_fill_hits": 175
-      },
-      {
-       "cases": 739,
-       "fill_cases": 676,
-       "fill_hits": 629,
-       "filled": 653,
-       "wrong": 3,
-       "lucky_guess": 0,
-       "abstain_cases": 14,
-       "guessed": 1,
-       "noise": "Town written twice",
-       "alone_fill_cases": 559,
-       "alone_fill_hits": 524
-      },
-      {
-       "cases": 1225,
-       "fill_cases": 1027,
-       "fill_hits": 1000,
-       "filled": 1081,
-       "wrong": 1,
-       "lucky_guess": 0,
-       "abstain_cases": 75,
-       "guessed": 0,
-       "noise": "STA. or STO. for Santa, Santo",
-       "alone_fill_cases": 837,
-       "alone_fill_hits": 818
-      },
-      {
-       "cases": 678,
-       "fill_cases": 671,
-       "fill_hits": 633,
-       "filled": 635,
-       "wrong": 0,
-       "lucky_guess": 0,
-       "abstain_cases": 4,
-       "guessed": 0,
        "noise": "City short form (QC, GENSAN)",
-       "alone_fill_cases": 577,
-       "alone_fill_hits": 542
+       "alone_fill_cases": 561,
+       "alone_fill_hits": 514
       },
       {
-       "cases": 1748,
-       "fill_cases": 1369,
-       "fill_hits": 1244,
-       "filled": 1379,
+       "cases": 1789,
+       "fill_cases": 1441,
+       "fill_hits": 1310,
+       "filled": 1453,
        "wrong": 0,
-       "lucky_guess": 0,
-       "abstain_cases": 63,
-       "guessed": 0,
+       "lucky_guess": 1,
+       "abstain_cases": 49,
+       "guessed": 1,
        "noise": "Typo in the barangay",
-       "alone_fill_cases": 1148,
-       "alone_fill_hits": 1063
+       "alone_fill_cases": 1191,
+       "alone_fill_hits": 1113
       },
       {
-       "cases": 1091,
+       "cases": 1149,
        "fill_cases": 0,
        "fill_hits": 0,
-       "filled": 253,
-       "wrong": 6,
-       "lucky_guess": 1,
-       "abstain_cases": 55,
-       "guessed": 1,
+       "filled": 654,
+       "wrong": 4,
+       "lucky_guess": 5,
+       "abstain_cases": 44,
+       "guessed": 5,
        "noise": "Typo in the town",
        "alone_fill_cases": 0,
        "alone_fill_hits": 0
       },
       {
-       "cases": 436,
+       "cases": 427,
        "fill_cases": 0,
        "fill_hits": 0,
-       "filled": 387,
-       "wrong": 0,
-       "lucky_guess": 2,
-       "abstain_cases": 22,
+       "filled": 366,
+       "wrong": 2,
+       "lucky_guess": 1,
+       "abstain_cases": 26,
        "guessed": 2,
        "noise": "Metro Manila added wrongly",
        "alone_fill_cases": 0,
        "alone_fill_hits": 0
       },
       {
-       "cases": 193,
-       "fill_cases": 172,
-       "fill_hits": 164,
-       "filled": 181,
-       "wrong": 11,
+       "cases": 185,
+       "fill_cases": 155,
+       "fill_hits": 144,
+       "filled": 165,
+       "wrong": 12,
        "lucky_guess": 0,
-       "abstain_cases": 3,
+       "abstain_cases": 4,
        "guessed": 2,
        "noise": "ZIP of another town",
-       "alone_fill_cases": 135,
-       "alone_fill_hits": 133
+       "alone_fill_cases": 136,
+       "alone_fill_hits": 129
       }
      ],
      "by_evidence": [
       {
        "evidence": "barangay",
-       "cases": 684,
-       "fill_cases": 149,
-       "fill_hits": 149,
-       "filled": 684,
+       "cases": 660,
+       "fill_cases": 160,
+       "fill_hits": 160,
+       "filled": 660,
        "wrong": 0,
        "lucky_guess": 0,
        "abstain_cases": 0,
@@ -1474,95 +1474,86 @@
       },
       {
        "evidence": "named",
-       "cases": 38778,
-       "fill_cases": 37726,
-       "fill_hits": 37722,
-       "filled": 38778,
-       "wrong": 24,
-       "lucky_guess": 3,
-       "abstain_cases": 4,
-       "guessed": 4
+       "cases": 39618,
+       "fill_cases": 38095,
+       "fill_hits": 38092,
+       "filled": 39618,
+       "wrong": 16,
+       "lucky_guess": 4,
+       "abstain_cases": 8,
+       "guessed": 8
       },
       {
        "evidence": "named+barangay",
-       "cases": 780,
-       "fill_cases": 667,
-       "fill_hits": 667,
-       "filled": 780,
-       "wrong": 2,
-       "lucky_guess": 0,
-       "abstain_cases": 1,
-       "guessed": 1
+       "cases": 822,
+       "fill_cases": 662,
+       "fill_hits": 662,
+       "filled": 822,
+       "wrong": 0,
+       "lucky_guess": 3,
+       "abstain_cases": 3,
+       "guessed": 3
       },
       {
        "evidence": "named+zip",
-       "cases": 425,
-       "fill_cases": 422,
-       "fill_hits": 422,
-       "filled": 425,
+       "cases": 414,
+       "fill_cases": 409,
+       "fill_hits": 409,
+       "filled": 414,
        "wrong": 0,
-       "lucky_guess": 1,
-       "abstain_cases": 1,
-       "guessed": 1
+       "lucky_guess": 0,
+       "abstain_cases": 0,
+       "guessed": 0
       },
       {
        "evidence": "none",
-       "cases": 8404,
-       "fill_cases": 2507,
+       "cases": 7663,
+       "fill_cases": 2235,
        "fill_hits": 0,
        "filled": 0,
        "wrong": 0,
        "lucky_guess": 0,
-       "abstain_cases": 3126,
+       "abstain_cases": 2997,
        "guessed": 0
       },
       {
        "evidence": "zip",
-       "cases": 929,
-       "fill_cases": 203,
-       "fill_hits": 202,
-       "filled": 929,
-       "wrong": 11,
+       "cases": 823,
+       "fill_cases": 164,
+       "fill_hits": 163,
+       "filled": 823,
+       "wrong": 12,
        "lucky_guess": 1,
        "abstain_cases": 3,
        "guessed": 3
       }
      ],
      "wrong_noise_sets": [
+      "An old address in the same cell|Province left out|Town left out|ZIP of another town",
+      "Doubled name spelled two ways|Typo in the town",
+      "Metro Manila added wrongly",
+      "Metro Manila added wrongly|Province left out|Town left out",
       "No damage added",
       "No damage added",
       "No damage added",
       "No damage added",
-      "No damage added",
-      "Province left out",
-      "Province left out",
-      "Province left out|ZIP of another town",
-      "STA. or STO. for Santa, Santo",
+      "Province left out|Town left out|ZIP of another town",
+      "Province left out|Town left out|ZIP of another town",
+      "Province left out|Typo in the town|ZIP of another town",
+      "STA. or STO. for Santa, Santo|Town left out",
       "Town left out",
       "Town left out",
       "Town left out",
-      "Town left out",
-      "Town left out",
-      "Town left out",
-      "Town left out",
-      "Town left out",
-      "Town left out",
-      "Town left out",
-      "Town left out",
-      "Town left out",
-      "Town left out|ZIP of another town",
       "Town left out|ZIP of another town",
       "Town left out|ZIP of another town",
       "Town left out|ZIP of another town",
       "Town written twice",
       "Town written twice",
       "Town written twice",
-      "Typo in the town",
-      "Typo in the town",
+      "Town written twice",
       "Typo in the town",
       "Typo in the town|ZIP of another town",
-      "Typo in the town|ZIP of another town",
-      "Typo in the town|ZIP of another town",
+      "ZIP of another town",
       "ZIP of another town",
       "ZIP of another town",
       "ZIP of another town"
@@ -1571,30 +1562,30 @@
    },
    "expectations": {
     "town": {
-     "fill": 0.8335,
-     "either": 0.1038,
-     "abstain": 0.0627
+     "fill": 0.8345,
+     "either": 0.1053,
+     "abstain": 0.0602
     },
     "barangay": {
-     "fill": 0.6721,
-     "abstain": 0.2281,
-     "either": 0.0998
+     "fill": 0.6733,
+     "abstain": 0.225,
+     "either": 0.1017
     },
     "province": {
-     "fill": 0.8904,
-     "either": 0.0602,
-     "abstain": 0.0494
+     "fill": 0.8917,
+     "either": 0.0614,
+     "abstain": 0.0469
     }
    },
    "staff_errors": {
-    "correct": 0.5836,
-    "correct_variant": 0.1209,
-    "blank": 0.1202,
-    "nearby_wrong": 0.0624,
-    "copy_paste": 0.0486,
-    "typo": 0.0321,
-    "homonym_wrong": 0.0307,
-    "stale_region": 0.0015
+    "correct": 0.5849,
+    "correct_variant": 0.1212,
+    "blank": 0.1204,
+    "nearby_wrong": 0.0613,
+    "copy_paste": 0.0494,
+    "typo": 0.0327,
+    "homonym_wrong": 0.0289,
+    "stale_region": 0.0013
    }
   },
   "adversarial": {
@@ -1603,237 +1594,237 @@
     "B0": {
      "town": {
       "cases": 50000,
-      "fill_cases": 37777,
-      "fill_hits": 19511,
-      "filled": 26171,
-      "wrong": 4988,
-      "lucky_guess": 133,
-      "abstain_cases": 6012,
-      "guessed": 348
+      "fill_cases": 37846,
+      "fill_hits": 19366,
+      "filled": 26033,
+      "wrong": 5019,
+      "lucky_guess": 136,
+      "abstain_cases": 5992,
+      "guessed": 333
      },
      "metrics": [
       {
        "metric": "Precision",
-       "count": 21050,
-       "n": 26171,
-       "rate": 0.8043253983,
-       "low": 0.7994744676,
-       "high": 0.8090870025,
-       "high_clustered": 0.8338310992
+       "count": 20878,
+       "n": 26033,
+       "rate": 0.8019820996,
+       "low": 0.7970968595,
+       "high": 0.8067782313,
+       "high_clustered": 0.8298650552
       },
       {
        "metric": "Precision on fill cases",
-       "count": 19511,
-       "n": 23487,
-       "rate": 0.8307148635,
-       "low": 0.8258649733,
-       "high": 0.8354565901,
-       "high_clustered": 0.8591202011
+       "count": 19366,
+       "n": 23415,
+       "rate": 0.8270766603,
+       "low": 0.8221791474,
+       "high": 0.8318668705,
+       "high_clustered": 0.8552746566
       },
       {
        "metric": "False-fill rate",
-       "count": 4988,
-       "n": 26171,
-       "rate": 0.1905926407,
-       "low": 0.1858796331,
-       "high": 0.1953964665,
-       "high_clustered": 0.223409312
+       "count": 5019,
+       "n": 26033,
+       "rate": 0.1927937618,
+       "low": 0.1880471386,
+       "high": 0.197631035,
+       "high_clustered": 0.2251167241
       },
       {
        "metric": "Recall",
-       "count": 19511,
-       "n": 37777,
-       "rate": 0.5164782804,
-       "low": 0.5114375821,
-       "high": 0.5215156278,
-       "high_clustered": 0.559188965
+       "count": 19366,
+       "n": 37846,
+       "rate": 0.5117053321,
+       "low": 0.5066683608,
+       "high": 0.5167399274,
+       "high_clustered": 0.5528570455
       },
       {
        "metric": "Either coverage",
-       "count": 1539,
-       "n": 6211,
-       "rate": 0.2477861858,
-       "low": 0.2372074275,
-       "high": 0.2586767362,
-       "high_clustered": 0.2794906973
+       "count": 1512,
+       "n": 6162,
+       "rate": 0.2453748783,
+       "low": 0.2347916439,
+       "high": 0.2562753871,
+       "high_clustered": 0.2741141257
       },
       {
        "metric": "Guess rate",
-       "count": 348,
-       "n": 6012,
-       "rate": 0.0578842315,
-       "low": 0.0522587093,
-       "high": 0.0640743862,
-       "high_clustered": 0.0755828334
+       "count": 333,
+       "n": 5992,
+       "rate": 0.0555740988,
+       "low": 0.0500529829,
+       "high": 0.0616646906,
+       "high_clustered": 0.0741525535
       }
      ],
      "fields": {
       "town": [
        {
         "metric": "Precision",
-        "count": 21050,
-        "n": 26171,
-        "rate": 0.8043253983,
-        "low": 0.7994744676,
-        "high": 0.8090870025,
-        "high_clustered": 0.8338310992
+        "count": 20878,
+        "n": 26033,
+        "rate": 0.8019820996,
+        "low": 0.7970968595,
+        "high": 0.8067782313,
+        "high_clustered": 0.8298650552
        },
        {
         "metric": "Precision on fill cases",
-        "count": 19511,
-        "n": 23487,
-        "rate": 0.8307148635,
-        "low": 0.8258649733,
-        "high": 0.8354565901,
-        "high_clustered": 0.8591202011
+        "count": 19366,
+        "n": 23415,
+        "rate": 0.8270766603,
+        "low": 0.8221791474,
+        "high": 0.8318668705,
+        "high_clustered": 0.8552746566
        },
        {
         "metric": "False-fill rate",
-        "count": 4988,
-        "n": 26171,
-        "rate": 0.1905926407,
-        "low": 0.1858796331,
-        "high": 0.1953964665,
-        "high_clustered": 0.223409312
+        "count": 5019,
+        "n": 26033,
+        "rate": 0.1927937618,
+        "low": 0.1880471386,
+        "high": 0.197631035,
+        "high_clustered": 0.2251167241
        },
        {
         "metric": "Recall",
-        "count": 19511,
-        "n": 37777,
-        "rate": 0.5164782804,
-        "low": 0.5114375821,
-        "high": 0.5215156278,
-        "high_clustered": 0.559188965
+        "count": 19366,
+        "n": 37846,
+        "rate": 0.5117053321,
+        "low": 0.5066683608,
+        "high": 0.5167399274,
+        "high_clustered": 0.5528570455
        },
        {
         "metric": "Either coverage",
-        "count": 1539,
-        "n": 6211,
-        "rate": 0.2477861858,
-        "low": 0.2372074275,
-        "high": 0.2586767362,
-        "high_clustered": 0.2794906973
+        "count": 1512,
+        "n": 6162,
+        "rate": 0.2453748783,
+        "low": 0.2347916439,
+        "high": 0.2562753871,
+        "high_clustered": 0.2741141257
        },
        {
         "metric": "Guess rate",
-        "count": 348,
-        "n": 6012,
-        "rate": 0.0578842315,
-        "low": 0.0522587093,
-        "high": 0.0640743862,
-        "high_clustered": 0.0755828334
+        "count": 333,
+        "n": 5992,
+        "rate": 0.0555740988,
+        "low": 0.0500529829,
+        "high": 0.0616646906,
+        "high_clustered": 0.0741525535
        }
       ],
       "barangay": [
        {
         "metric": "Precision",
-        "count": 14252,
-        "n": 14706,
-        "rate": 0.969128247,
-        "low": 0.9662078352,
-        "high": 0.9718036341,
-        "high_clustered": 0.9758133712
+        "count": 14157,
+        "n": 14576,
+        "rate": 0.9712541164,
+        "low": 0.9684148844,
+        "high": 0.9738450187,
+        "high_clustered": 0.977449213
        },
        {
         "metric": "Precision on fill cases",
-        "count": 13732,
-        "n": 14023,
-        "rate": 0.9792483777,
-        "low": 0.9767544113,
-        "high": 0.9814798454,
-        "high_clustered": 0.9844843682
+        "count": 13614,
+        "n": 13893,
+        "rate": 0.9799179443,
+        "low": 0.9774491878,
+        "high": 0.9821213765,
+        "high_clustered": 0.9850345175
        },
        {
         "metric": "False-fill rate",
-        "count": 397,
-        "n": 14706,
-        "rate": 0.026995784,
-        "low": 0.0244973133,
-        "high": 0.0297413039,
-        "high_clustered": 0.0346188481
+        "count": 351,
+        "n": 14576,
+        "rate": 0.0240806806,
+        "low": 0.0217145582,
+        "high": 0.0266975909,
+        "high_clustered": 0.0310349657
        },
        {
         "metric": "Recall",
-        "count": 13732,
-        "n": 32211,
-        "rate": 0.4263139921,
-        "low": 0.4209224203,
-        "high": 0.4317231373,
-        "high_clustered": 0.4634709407
+        "count": 13614,
+        "n": 32162,
+        "rate": 0.4232945712,
+        "low": 0.4179042806,
+        "high": 0.4287031832,
+        "high_clustered": 0.45868561
        },
        {
         "metric": "Either coverage",
-        "count": 520,
-        "n": 5662,
-        "rate": 0.0918403391,
-        "low": 0.0845920538,
-        "high": 0.0996420916,
-        "high_clustered": 0.1070510473
+        "count": 543,
+        "n": 5675,
+        "rate": 0.0956828194,
+        "low": 0.0883008314,
+        "high": 0.103611809,
+        "high_clustered": 0.1115373601
        },
        {
         "metric": "Guess rate",
-        "count": 118,
-        "n": 12127,
-        "rate": 0.0097303538,
-        "low": 0.0081319191,
-        "high": 0.0116392946,
-        "high_clustered": 0.0135812292
+        "count": 112,
+        "n": 12163,
+        "rate": 0.0092082545,
+        "low": 0.0076589304,
+        "high": 0.0110674958,
+        "high_clustered": 0.013354574
        }
       ],
       "province": [
        {
         "metric": "Precision",
-        "count": 24948,
-        "n": 27208,
-        "rate": 0.9169361952,
-        "low": 0.9135977847,
-        "high": 0.9201568891,
-        "high_clustered": 0.9298153462
+        "count": 24756,
+        "n": 27148,
+        "rate": 0.9118903787,
+        "low": 0.9084600364,
+        "high": 0.9152041719,
+        "high_clustered": 0.925733866
        },
        {
         "metric": "Precision on fill cases",
-        "count": 23800,
-        "n": 25381,
-        "rate": 0.9377093101,
-        "low": 0.9346692546,
-        "high": 0.9406168895,
-        "high_clustered": 0.9483806773
+        "count": 23622,
+        "n": 25358,
+        "rate": 0.9315403423,
+        "low": 0.9283663279,
+        "high": 0.9345836292,
+        "high_clustered": 0.943550484
        },
        {
         "metric": "False-fill rate",
-        "count": 2257,
-        "n": 27208,
-        "rate": 0.0829535431,
-        "low": 0.0797348442,
-        "high": 0.0862899897,
-        "high_clustered": 0.097776877
+        "count": 2389,
+        "n": 27148,
+        "rate": 0.087999116,
+        "low": 0.0846872486,
+        "high": 0.0914275636,
+        "high_clustered": 0.1037357234
        },
        {
         "metric": "Recall",
-        "count": 25634,
-        "n": 39954,
-        "rate": 0.641587826,
-        "low": 0.6368723688,
-        "high": 0.6462760593,
-        "high_clustered": 0.6729014238
+        "count": 25435,
+        "n": 39997,
+        "rate": 0.6359226942,
+        "low": 0.6311942885,
+        "high": 0.6406249934,
+        "high_clustered": 0.6671187728
        },
        {
         "metric": "Either coverage",
-        "count": 1148,
-        "n": 4620,
-        "rate": 0.2484848485,
-        "low": 0.2362364302,
-        "high": 0.2611511812,
-        "high_clustered": 0.2814140823
+        "count": 1134,
+        "n": 4598,
+        "rate": 0.2466289691,
+        "low": 0.2343846814,
+        "high": 0.2592962677,
+        "high_clustered": 0.2829069362
        },
        {
         "metric": "Guess rate",
-        "count": 249,
-        "n": 5426,
-        "rate": 0.0458901585,
-        "low": 0.0406365444,
-        "high": 0.0517863122,
-        "high_clustered": 0.0621034647
+        "count": 243,
+        "n": 5405,
+        "rate": 0.0449583719,
+        "low": 0.0397498987,
+        "high": 0.050813203,
+        "high_clustered": 0.0603370493
        }
       ]
      }
@@ -1841,237 +1832,237 @@
     "B0p": {
      "town": {
       "cases": 50000,
-      "fill_cases": 37777,
-      "fill_hits": 22518,
-      "filled": 26171,
-      "wrong": 1767,
-      "lucky_guess": 133,
-      "abstain_cases": 6012,
-      "guessed": 348
+      "fill_cases": 37846,
+      "fill_hits": 22353,
+      "filled": 26033,
+      "wrong": 1827,
+      "lucky_guess": 136,
+      "abstain_cases": 5992,
+      "guessed": 333
      },
      "metrics": [
       {
        "metric": "Precision",
-       "count": 24271,
-       "n": 26171,
-       "rate": 0.9274005579,
-       "low": 0.9241937574,
-       "high": 0.9304819064,
-       "high_clustered": 0.9383687251
+       "count": 24070,
+       "n": 26033,
+       "rate": 0.9245957055,
+       "low": 0.9213252353,
+       "high": 0.9277408865,
+       "high_clustered": 0.935248836
       },
       {
        "metric": "Precision on fill cases",
-       "count": 22518,
-       "n": 23487,
-       "rate": 0.9587431345,
-       "low": 0.9561237074,
-       "high": 0.961212525,
-       "high_clustered": 0.9663817336
+       "count": 22353,
+       "n": 23415,
+       "rate": 0.9546444587,
+       "low": 0.9519038132,
+       "high": 0.957235951,
+       "high_clustered": 0.9631806104
       },
       {
        "metric": "False-fill rate",
-       "count": 1767,
-       "n": 26171,
-       "rate": 0.0675174812,
-       "low": 0.0645405637,
-       "high": 0.0706213422,
-       "high_clustered": 0.0796732773
+       "count": 1827,
+       "n": 26033,
+       "rate": 0.070180156,
+       "low": 0.0671400753,
+       "high": 0.0733470673,
+       "high_clustered": 0.0839049872
       },
       {
        "metric": "Recall",
-       "count": 22518,
-       "n": 37777,
-       "rate": 0.5960769781,
-       "low": 0.5911193925,
-       "high": 0.6010150259,
-       "high_clustered": 0.6318604313
+       "count": 22353,
+       "n": 37846,
+       "rate": 0.5906304497,
+       "low": 0.5856675196,
+       "high": 0.5955749833,
+       "high_clustered": 0.623159645
       },
       {
        "metric": "Either coverage",
-       "count": 1753,
-       "n": 6211,
-       "rate": 0.282241185,
-       "low": 0.2711849117,
-       "high": 0.2935666563,
-       "high_clustered": 0.3124544456
+       "count": 1717,
+       "n": 6162,
+       "rate": 0.2786432976,
+       "low": 0.2675898128,
+       "high": 0.2899726029,
+       "high_clustered": 0.3049129361
       },
       {
        "metric": "Guess rate",
-       "count": 348,
-       "n": 6012,
-       "rate": 0.0578842315,
-       "low": 0.0522587093,
-       "high": 0.0640743862,
-       "high_clustered": 0.0755828334
+       "count": 333,
+       "n": 5992,
+       "rate": 0.0555740988,
+       "low": 0.0500529829,
+       "high": 0.0616646906,
+       "high_clustered": 0.0741525535
       }
      ],
      "fields": {
       "town": [
        {
         "metric": "Precision",
-        "count": 24271,
-        "n": 26171,
-        "rate": 0.9274005579,
-        "low": 0.9241937574,
-        "high": 0.9304819064,
-        "high_clustered": 0.9383687251
+        "count": 24070,
+        "n": 26033,
+        "rate": 0.9245957055,
+        "low": 0.9213252353,
+        "high": 0.9277408865,
+        "high_clustered": 0.935248836
        },
        {
         "metric": "Precision on fill cases",
-        "count": 22518,
-        "n": 23487,
-        "rate": 0.9587431345,
-        "low": 0.9561237074,
-        "high": 0.961212525,
-        "high_clustered": 0.9663817336
+        "count": 22353,
+        "n": 23415,
+        "rate": 0.9546444587,
+        "low": 0.9519038132,
+        "high": 0.957235951,
+        "high_clustered": 0.9631806104
        },
        {
         "metric": "False-fill rate",
-        "count": 1767,
-        "n": 26171,
-        "rate": 0.0675174812,
-        "low": 0.0645405637,
-        "high": 0.0706213422,
-        "high_clustered": 0.0796732773
+        "count": 1827,
+        "n": 26033,
+        "rate": 0.070180156,
+        "low": 0.0671400753,
+        "high": 0.0733470673,
+        "high_clustered": 0.0839049872
        },
        {
         "metric": "Recall",
-        "count": 22518,
-        "n": 37777,
-        "rate": 0.5960769781,
-        "low": 0.5911193925,
-        "high": 0.6010150259,
-        "high_clustered": 0.6318604313
+        "count": 22353,
+        "n": 37846,
+        "rate": 0.5906304497,
+        "low": 0.5856675196,
+        "high": 0.5955749833,
+        "high_clustered": 0.623159645
        },
        {
         "metric": "Either coverage",
-        "count": 1753,
-        "n": 6211,
-        "rate": 0.282241185,
-        "low": 0.2711849117,
-        "high": 0.2935666563,
-        "high_clustered": 0.3124544456
+        "count": 1717,
+        "n": 6162,
+        "rate": 0.2786432976,
+        "low": 0.2675898128,
+        "high": 0.2899726029,
+        "high_clustered": 0.3049129361
        },
        {
         "metric": "Guess rate",
-        "count": 348,
-        "n": 6012,
-        "rate": 0.0578842315,
-        "low": 0.0522587093,
-        "high": 0.0640743862,
-        "high_clustered": 0.0755828334
+        "count": 333,
+        "n": 5992,
+        "rate": 0.0555740988,
+        "low": 0.0500529829,
+        "high": 0.0616646906,
+        "high_clustered": 0.0741525535
        }
       ],
       "barangay": [
        {
         "metric": "Precision",
-        "count": 16638,
-        "n": 17026,
-        "rate": 0.9772113239,
-        "low": 0.9748598123,
-        "high": 0.9793475442,
-        "high_clustered": 0.9850034123
+        "count": 16530,
+        "n": 16867,
+        "rate": 0.9800201577,
+        "low": 0.9777965205,
+        "high": 0.9820251955,
+        "high_clustered": 0.9869689487
        },
        {
         "metric": "Precision on fill cases",
-        "count": 16050,
-        "n": 16264,
-        "rate": 0.9868421053,
-        "low": 0.984972317,
-        "high": 0.9884819695,
-        "high_clustered": 0.9924661531
+        "count": 15921,
+        "n": 16107,
+        "rate": 0.9884522257,
+        "low": 0.9866819118,
+        "high": 0.9899896072,
+        "high_clustered": 0.9931432173
        },
        {
         "metric": "False-fill rate",
-        "count": 331,
-        "n": 17026,
-        "rate": 0.0194408552,
-        "low": 0.0174727654,
-        "high": 0.0216257465,
-        "high_clustered": 0.0294346238
+        "count": 270,
+        "n": 16867,
+        "rate": 0.0160075888,
+        "low": 0.0142207698,
+        "high": 0.0180148161,
+        "high_clustered": 0.0243490544
        },
        {
         "metric": "Recall",
-        "count": 16050,
-        "n": 32211,
-        "rate": 0.4982769861,
-        "low": 0.492817256,
-        "high": 0.5037371272,
-        "high_clustered": 0.5353694828
+        "count": 15921,
+        "n": 32162,
+        "rate": 0.495025185,
+        "low": 0.4895619244,
+        "high": 0.5004896338,
+        "high_clustered": 0.5308997702
        },
        {
         "metric": "Either coverage",
-        "count": 588,
-        "n": 5662,
-        "rate": 0.1038502296,
-        "low": 0.0961708172,
-        "high": 0.1120668237,
-        "high_clustered": 0.1191795648
+        "count": 609,
+        "n": 5675,
+        "rate": 0.1073127753,
+        "low": 0.09952407,
+        "high": 0.1156327482,
+        "high_clustered": 0.1238871842
        },
        {
         "metric": "Guess rate",
-        "count": 126,
-        "n": 12127,
-        "rate": 0.0103900388,
-        "low": 0.0087339909,
-        "high": 0.012356175,
-        "high_clustered": 0.0144159327
+        "count": 114,
+        "n": 12163,
+        "rate": 0.0093726877,
+        "low": 0.007808433,
+        "high": 0.0112467556,
+        "high_clustered": 0.0135148327
        }
       ],
       "province": [
        {
         "metric": "Precision",
-        "count": 24948,
-        "n": 27208,
-        "rate": 0.9169361952,
-        "low": 0.9135977847,
-        "high": 0.9201568891,
-        "high_clustered": 0.9298153462
+        "count": 24756,
+        "n": 27148,
+        "rate": 0.9118903787,
+        "low": 0.9084600364,
+        "high": 0.9152041719,
+        "high_clustered": 0.925733866
        },
        {
         "metric": "Precision on fill cases",
-        "count": 23800,
-        "n": 25381,
-        "rate": 0.9377093101,
-        "low": 0.9346692546,
-        "high": 0.9406168895,
-        "high_clustered": 0.9483806773
+        "count": 23622,
+        "n": 25358,
+        "rate": 0.9315403423,
+        "low": 0.9283663279,
+        "high": 0.9345836292,
+        "high_clustered": 0.943550484
        },
        {
         "metric": "False-fill rate",
-        "count": 2257,
-        "n": 27208,
-        "rate": 0.0829535431,
-        "low": 0.0797348442,
-        "high": 0.0862899897,
-        "high_clustered": 0.097776877
+        "count": 2389,
+        "n": 27148,
+        "rate": 0.087999116,
+        "low": 0.0846872486,
+        "high": 0.0914275636,
+        "high_clustered": 0.1037357234
        },
        {
         "metric": "Recall",
-        "count": 25634,
-        "n": 39954,
-        "rate": 0.641587826,
-        "low": 0.6368723688,
-        "high": 0.6462760593,
-        "high_clustered": 0.6729014238
+        "count": 25435,
+        "n": 39997,
+        "rate": 0.6359226942,
+        "low": 0.6311942885,
+        "high": 0.6406249934,
+        "high_clustered": 0.6671187728
        },
        {
         "metric": "Either coverage",
-        "count": 1148,
-        "n": 4620,
-        "rate": 0.2484848485,
-        "low": 0.2362364302,
-        "high": 0.2611511812,
-        "high_clustered": 0.2814140823
+        "count": 1134,
+        "n": 4598,
+        "rate": 0.2466289691,
+        "low": 0.2343846814,
+        "high": 0.2592962677,
+        "high_clustered": 0.2829069362
        },
        {
         "metric": "Guess rate",
-        "count": 249,
-        "n": 5426,
-        "rate": 0.0458901585,
-        "low": 0.0406365444,
-        "high": 0.0517863122,
-        "high_clustered": 0.0621034647
+        "count": 243,
+        "n": 5405,
+        "rate": 0.0449583719,
+        "low": 0.0397498987,
+        "high": 0.050813203,
+        "high_clustered": 0.0603370493
        }
       ]
      }
@@ -2079,237 +2070,237 @@
     "R1": {
      "town": {
       "cases": 50000,
-      "fill_cases": 37777,
-      "fill_hits": 34695,
-      "filled": 38120,
-      "wrong": 57,
-      "lucky_guess": 19,
-      "abstain_cases": 6012,
-      "guessed": 28
+      "fill_cases": 37846,
+      "fill_hits": 34724,
+      "filled": 38398,
+      "wrong": 60,
+      "lucky_guess": 21,
+      "abstain_cases": 5992,
+      "guessed": 31
      },
      "metrics": [
       {
        "metric": "Precision",
-       "count": 38044,
-       "n": 38120,
-       "rate": 0.9980062959,
-       "low": 0.9975055509,
-       "high": 0.9984066801,
-       "high_clustered": 0.9986879322
+       "count": 38317,
+       "n": 38398,
+       "rate": 0.9978905151,
+       "low": 0.9973791319,
+       "high": 0.9983022872,
+       "high_clustered": 0.9984789815
       },
       {
        "metric": "Precision on fill cases",
-       "count": 34695,
-       "n": 34699,
-       "rate": 0.9998847229,
-       "low": 0.9997036054,
-       "high": 0.9999551701,
-       "high_clustered": 0.9999726126
+       "count": 34724,
+       "n": 34734,
+       "rate": 0.9997120977,
+       "low": 0.9994700701,
+       "high": 0.9998436046,
+       "high_clustered": 0.999879446
       },
       {
        "metric": "False-fill rate",
-       "count": 57,
-       "n": 38120,
-       "rate": 0.0014952781,
-       "low": 0.0011544001,
-       "high": 0.0019366174,
-       "high_clustered": 0.0020179737
+       "count": 60,
+       "n": 38398,
+       "rate": 0.0015625814,
+       "low": 0.001214256,
+       "high": 0.0020106273,
+       "high_clustered": 0.0020193791
       },
       {
        "metric": "Recall",
-       "count": 34695,
-       "n": 37777,
-       "rate": 0.9184159674,
-       "low": 0.9156129341,
-       "high": 0.9211339138,
-       "high_clustered": 0.9258222271
+       "count": 34724,
+       "n": 37846,
+       "rate": 0.9175077947,
+       "low": 0.9146935173,
+       "high": 0.9202373248,
+       "high_clustered": 0.9242467307
       },
       {
        "metric": "Either coverage",
-       "count": 3349,
-       "n": 6211,
-       "rate": 0.5392046369,
-       "low": 0.5267877379,
-       "high": 0.5515730704,
-       "high_clustered": 0.5586041529
+       "count": 3593,
+       "n": 6162,
+       "rate": 0.5830899059,
+       "low": 0.5707313509,
+       "high": 0.5953449271,
+       "high_clustered": 0.6012214231
       },
       {
        "metric": "Guess rate",
-       "count": 28,
-       "n": 6012,
-       "rate": 0.004657352,
-       "low": 0.0032243186,
-       "high": 0.0067229945,
-       "high_clustered": 0.0092808861
+       "count": 31,
+       "n": 5992,
+       "rate": 0.0051735648,
+       "low": 0.0036472284,
+       "high": 0.007333959,
+       "high_clustered": 0.0087292581
       }
      ],
      "fields": {
       "town": [
        {
         "metric": "Precision",
-        "count": 38044,
-        "n": 38120,
-        "rate": 0.9980062959,
-        "low": 0.9975055509,
-        "high": 0.9984066801,
-        "high_clustered": 0.9986879322
+        "count": 38317,
+        "n": 38398,
+        "rate": 0.9978905151,
+        "low": 0.9973791319,
+        "high": 0.9983022872,
+        "high_clustered": 0.9984789815
        },
        {
         "metric": "Precision on fill cases",
-        "count": 34695,
-        "n": 34699,
-        "rate": 0.9998847229,
-        "low": 0.9997036054,
-        "high": 0.9999551701,
-        "high_clustered": 0.9999726126
+        "count": 34724,
+        "n": 34734,
+        "rate": 0.9997120977,
+        "low": 0.9994700701,
+        "high": 0.9998436046,
+        "high_clustered": 0.999879446
        },
        {
         "metric": "False-fill rate",
-        "count": 57,
-        "n": 38120,
-        "rate": 0.0014952781,
-        "low": 0.0011544001,
-        "high": 0.0019366174,
-        "high_clustered": 0.0020179737
+        "count": 60,
+        "n": 38398,
+        "rate": 0.0015625814,
+        "low": 0.001214256,
+        "high": 0.0020106273,
+        "high_clustered": 0.0020193791
        },
        {
         "metric": "Recall",
-        "count": 34695,
-        "n": 37777,
-        "rate": 0.9184159674,
-        "low": 0.9156129341,
-        "high": 0.9211339138,
-        "high_clustered": 0.9258222271
+        "count": 34724,
+        "n": 37846,
+        "rate": 0.9175077947,
+        "low": 0.9146935173,
+        "high": 0.9202373248,
+        "high_clustered": 0.9242467307
        },
        {
         "metric": "Either coverage",
-        "count": 3349,
-        "n": 6211,
-        "rate": 0.5392046369,
-        "low": 0.5267877379,
-        "high": 0.5515730704,
-        "high_clustered": 0.5586041529
+        "count": 3593,
+        "n": 6162,
+        "rate": 0.5830899059,
+        "low": 0.5707313509,
+        "high": 0.5953449271,
+        "high_clustered": 0.6012214231
        },
        {
         "metric": "Guess rate",
-        "count": 28,
-        "n": 6012,
-        "rate": 0.004657352,
-        "low": 0.0032243186,
-        "high": 0.0067229945,
-        "high_clustered": 0.0092808861
+        "count": 31,
+        "n": 5992,
+        "rate": 0.0051735648,
+        "low": 0.0036472284,
+        "high": 0.007333959,
+        "high_clustered": 0.0087292581
        }
       ],
       "barangay": [
        {
         "metric": "Precision",
-        "count": 32638,
-        "n": 32655,
-        "rate": 0.9994794059,
-        "low": 0.9991663836,
-        "high": 0.9996749268,
-        "high_clustered": 0.9997564111
+        "count": 32937,
+        "n": 32962,
+        "rate": 0.9992415509,
+        "low": 0.9988805577,
+        "high": 0.9994861923,
+        "high_clustered": 0.9995470054
        },
        {
         "metric": "Precision on fill cases",
-        "count": 29494,
-        "n": 29496,
-        "rate": 0.9999321942,
-        "low": 0.9997527814,
-        "high": 0.999981405,
-        "high_clustered": 1.0
+        "count": 29545,
+        "n": 29550,
+        "rate": 0.9998307953,
+        "low": 0.999603929,
+        "high": 0.9999277238,
+        "high_clustered": 0.9999654117
        },
        {
         "metric": "False-fill rate",
-        "count": 10,
-        "n": 32655,
-        "rate": 0.0003062318,
-        "low": 0.0001663529,
-        "high": 0.0005636626,
-        "high_clustered": 0.0005636626
+        "count": 11,
+        "n": 32962,
+        "rate": 0.0003337176,
+        "low": 0.0001863589,
+        "high": 0.000597527,
+        "high_clustered": 0.000597527
        },
        {
         "metric": "Recall",
-        "count": 29494,
-        "n": 32211,
-        "rate": 0.9156499333,
-        "low": 0.9125651821,
-        "high": 0.9186355561,
-        "high_clustered": 0.9237457131
+        "count": 29545,
+        "n": 32162,
+        "rate": 0.9186306822,
+        "low": 0.9155924688,
+        "high": 0.9215689042,
+        "high_clustered": 0.9262735304
        },
        {
         "metric": "Either coverage",
-        "count": 3144,
-        "n": 5662,
-        "rate": 0.5552808195,
-        "low": 0.5423038545,
-        "high": 0.5681828233,
-        "high_clustered": 0.5788193293
+        "count": 3392,
+        "n": 5675,
+        "rate": 0.5977092511,
+        "low": 0.5848893714,
+        "high": 0.6103969397,
+        "high_clustered": 0.6191534798
        },
        {
         "metric": "Guess rate",
-        "count": 12,
-        "n": 12127,
-        "rate": 0.0009895275,
-        "low": 0.0005661596,
-        "high": 0.0017289374,
-        "high_clustered": 0.0017494835
+        "count": 18,
+        "n": 12163,
+        "rate": 0.0014798981,
+        "low": 0.0009363447,
+        "high": 0.0023382487,
+        "high_clustered": 0.0023382487
        }
       ],
       "province": [
        {
         "metric": "Precision",
-        "count": 37572,
-        "n": 38195,
-        "rate": 0.9836889645,
-        "low": 0.9823691313,
-        "high": 0.9849115135,
-        "high_clustered": 0.990567747
+        "count": 37685,
+        "n": 38352,
+        "rate": 0.9826084689,
+        "low": 0.9812509893,
+        "high": 0.983869279,
+        "high_clustered": 0.990099987
        },
        {
         "metric": "Precision on fill cases",
-        "count": 35300,
-        "n": 35679,
-        "rate": 0.989377505,
-        "low": 0.9882598327,
-        "high": 0.9903898087,
-        "high_clustered": 0.9945701087
+        "count": 35295,
+        "n": 35727,
+        "rate": 0.9879083046,
+        "low": 0.9867213788,
+        "high": 0.9889903194,
+        "high_clustered": 0.9934611842
        },
        {
         "metric": "False-fill rate",
-        "count": 617,
-        "n": 38195,
-        "rate": 0.0161539469,
-        "low": 0.0149374393,
-        "high": 0.0174677702,
-        "high_clustered": 0.0240419756
+        "count": 658,
+        "n": 38352,
+        "rate": 0.0171568627,
+        "low": 0.0159047704,
+        "high": 0.0185056716,
+        "high_clustered": 0.0258455135
        },
        {
         "metric": "Recall",
-        "count": 37181,
-        "n": 39954,
-        "rate": 0.9305951845,
-        "low": 0.9280615919,
-        "high": 0.933045984,
-        "high_clustered": 0.9376809129
+        "count": 37155,
+        "n": 39997,
+        "rate": 0.9289446709,
+        "low": 0.9263854242,
+        "high": 0.9314215306,
+        "high_clustered": 0.9360797624
        },
        {
         "metric": "Either coverage",
-        "count": 2272,
-        "n": 4620,
-        "rate": 0.4917748918,
-        "low": 0.4773719267,
-        "high": 0.5061915236,
-        "high_clustered": 0.5318641501
+        "count": 2390,
+        "n": 4598,
+        "rate": 0.5197912136,
+        "low": 0.5053398495,
+        "high": 0.5342095356,
+        "high_clustered": 0.5602920691
        },
        {
         "metric": "Guess rate",
-        "count": 183,
-        "n": 5426,
-        "rate": 0.033726502,
-        "low": 0.0292434127,
-        "high": 0.0388693419,
-        "high_clustered": 0.0501135362
+        "count": 175,
+        "n": 5405,
+        "rate": 0.0323774283,
+        "low": 0.027980819,
+        "high": 0.0374382659,
+        "high_clustered": 0.0475653019
        }
       ]
      }
@@ -2317,30 +2308,30 @@
    },
    "expectations": {
     "town": {
-     "fill": 0.7555,
-     "either": 0.1242,
-     "abstain": 0.1202
+     "fill": 0.7569,
+     "either": 0.1232,
+     "abstain": 0.1198
     },
     "barangay": {
-     "fill": 0.6442,
-     "abstain": 0.2425,
-     "either": 0.1132
+     "fill": 0.6432,
+     "abstain": 0.2433,
+     "either": 0.1135
     },
     "province": {
-     "fill": 0.7991,
-     "abstain": 0.1085,
-     "either": 0.0924
+     "fill": 0.7999,
+     "abstain": 0.1081,
+     "either": 0.092
     }
    },
    "staff_errors": {
-    "correct": 0.5839,
-    "blank": 0.1206,
-    "correct_variant": 0.119,
-    "nearby_wrong": 0.0588,
-    "copy_paste": 0.0509,
-    "typo": 0.0356,
-    "homonym_wrong": 0.0301,
-    "stale_region": 0.0011
+    "correct": 0.5816,
+    "blank": 0.1213,
+    "correct_variant": 0.1177,
+    "nearby_wrong": 0.0609,
+    "copy_paste": 0.0503,
+    "typo": 0.0363,
+    "homonym_wrong": 0.0309,
+    "stale_region": 0.001
    }
   },
   "shifted": {
@@ -2349,237 +2340,237 @@
     "B0": {
      "town": {
       "cases": 50000,
-      "fill_cases": 37446,
-      "fill_hits": 24214,
-      "filled": 30990,
-      "wrong": 4996,
-      "lucky_guess": 43,
-      "abstain_cases": 4675,
-      "guessed": 301
+      "fill_cases": 37380,
+      "fill_hits": 24124,
+      "filled": 30989,
+      "wrong": 5031,
+      "lucky_guess": 63,
+      "abstain_cases": 4716,
+      "guessed": 329
      },
      "metrics": [
       {
        "metric": "Precision",
-       "count": 25951,
-       "n": 30990,
-       "rate": 0.837399161,
-       "low": 0.8332490581,
-       "high": 0.8414656276,
-       "high_clustered": 0.8607055709
+       "count": 25895,
+       "n": 30989,
+       "rate": 0.8356190906,
+       "low": 0.8314511107,
+       "high": 0.8397038728,
+       "high_clustered": 0.8614403622
       },
       {
        "metric": "Precision on fill cases",
-       "count": 24214,
-       "n": 28029,
-       "rate": 0.8638909701,
-       "low": 0.8598267015,
-       "high": 0.8678555076,
-       "high_clustered": 0.8854930923
+       "count": 24124,
+       "n": 27922,
+       "rate": 0.8639782251,
+       "low": 0.8599071549,
+       "high": 0.8679491581,
+       "high_clustered": 0.8868158801
       },
       {
        "metric": "False-fill rate",
-       "count": 4996,
-       "n": 30990,
-       "rate": 0.1612132946,
-       "low": 0.1571611755,
-       "high": 0.165349394,
-       "high_clustered": 0.1862675189
+       "count": 5031,
+       "n": 30989,
+       "rate": 0.1623479299,
+       "low": 0.1582840056,
+       "high": 0.166495556,
+       "high_clustered": 0.1904039197
       },
       {
        "metric": "Recall",
-       "count": 24214,
-       "n": 37446,
-       "rate": 0.6466378251,
-       "low": 0.6417814414,
-       "high": 0.6514641258,
-       "high_clustered": 0.6817471776
+       "count": 24124,
+       "n": 37380,
+       "rate": 0.6453718566,
+       "low": 0.6405073869,
+       "high": 0.6502064503,
+       "high_clustered": 0.6815361494
       },
       {
        "metric": "Either coverage",
-       "count": 1737,
-       "n": 7879,
-       "rate": 0.2204594492,
-       "low": 0.2114432003,
-       "high": 0.229748149,
-       "high_clustered": 0.2443772857
+       "count": 1771,
+       "n": 7904,
+       "rate": 0.2240637652,
+       "low": 0.21500678,
+       "high": 0.2333888381,
+       "high_clustered": 0.2492094188
       },
       {
        "metric": "Guess rate",
-       "count": 301,
-       "n": 4675,
-       "rate": 0.0643850267,
-       "low": 0.057700925,
-       "high": 0.0717844325,
-       "high_clustered": 0.0777279522
+       "count": 329,
+       "n": 4716,
+       "rate": 0.0697625106,
+       "low": 0.0628366256,
+       "high": 0.0773887325,
+       "high_clustered": 0.0861667787
       }
      ],
      "fields": {
       "town": [
        {
         "metric": "Precision",
-        "count": 25951,
-        "n": 30990,
-        "rate": 0.837399161,
-        "low": 0.8332490581,
-        "high": 0.8414656276,
-        "high_clustered": 0.8607055709
+        "count": 25895,
+        "n": 30989,
+        "rate": 0.8356190906,
+        "low": 0.8314511107,
+        "high": 0.8397038728,
+        "high_clustered": 0.8614403622
        },
        {
         "metric": "Precision on fill cases",
-        "count": 24214,
-        "n": 28029,
-        "rate": 0.8638909701,
-        "low": 0.8598267015,
-        "high": 0.8678555076,
-        "high_clustered": 0.8854930923
+        "count": 24124,
+        "n": 27922,
+        "rate": 0.8639782251,
+        "low": 0.8599071549,
+        "high": 0.8679491581,
+        "high_clustered": 0.8868158801
        },
        {
         "metric": "False-fill rate",
-        "count": 4996,
-        "n": 30990,
-        "rate": 0.1612132946,
-        "low": 0.1571611755,
-        "high": 0.165349394,
-        "high_clustered": 0.1862675189
+        "count": 5031,
+        "n": 30989,
+        "rate": 0.1623479299,
+        "low": 0.1582840056,
+        "high": 0.166495556,
+        "high_clustered": 0.1904039197
        },
        {
         "metric": "Recall",
-        "count": 24214,
-        "n": 37446,
-        "rate": 0.6466378251,
-        "low": 0.6417814414,
-        "high": 0.6514641258,
-        "high_clustered": 0.6817471776
+        "count": 24124,
+        "n": 37380,
+        "rate": 0.6453718566,
+        "low": 0.6405073869,
+        "high": 0.6502064503,
+        "high_clustered": 0.6815361494
        },
        {
         "metric": "Either coverage",
-        "count": 1737,
-        "n": 7879,
-        "rate": 0.2204594492,
-        "low": 0.2114432003,
-        "high": 0.229748149,
-        "high_clustered": 0.2443772857
+        "count": 1771,
+        "n": 7904,
+        "rate": 0.2240637652,
+        "low": 0.21500678,
+        "high": 0.2333888381,
+        "high_clustered": 0.2492094188
        },
        {
         "metric": "Guess rate",
-        "count": 301,
-        "n": 4675,
-        "rate": 0.0643850267,
-        "low": 0.057700925,
-        "high": 0.0717844325,
-        "high_clustered": 0.0777279522
+        "count": 329,
+        "n": 4716,
+        "rate": 0.0697625106,
+        "low": 0.0628366256,
+        "high": 0.0773887325,
+        "high_clustered": 0.0861667787
        }
       ],
       "barangay": [
        {
         "metric": "Precision",
-        "count": 15794,
-        "n": 16147,
-        "rate": 0.9781383539,
-        "low": 0.9757665272,
-        "high": 0.9802827313,
-        "high_clustered": 0.9839013992
+        "count": 15927,
+        "n": 16285,
+        "rate": 0.9780165797,
+        "low": 0.9756492586,
+        "high": 0.9801584358,
+        "high_clustered": 0.9833852533
        },
        {
         "metric": "Precision on fill cases",
-        "count": 15313,
-        "n": 15540,
-        "rate": 0.9853925354,
-        "low": 0.9833826823,
-        "high": 0.9871624716,
-        "high_clustered": 0.9893813381
+        "count": 15420,
+        "n": 15628,
+        "rate": 0.9866905554,
+        "low": 0.9847705332,
+        "high": 0.9883713734,
+        "high_clustered": 0.9902400386
        },
        {
         "metric": "False-fill rate",
-        "count": 331,
-        "n": 16147,
-        "rate": 0.0204991639,
-        "low": 0.0184248887,
-        "high": 0.0228015366,
-        "high_clustered": 0.0272385772
+        "count": 327,
+        "n": 16285,
+        "rate": 0.0200798281,
+        "low": 0.0180358763,
+        "high": 0.0223501426,
+        "high_clustered": 0.0262212108
        },
        {
         "metric": "Recall",
-        "count": 15313,
-        "n": 28524,
-        "rate": 0.5368461646,
-        "low": 0.5310548976,
-        "high": 0.5426275085,
-        "high_clustered": 0.5782323041
+        "count": 15420,
+        "n": 28574,
+        "rate": 0.5396514314,
+        "low": 0.5338673551,
+        "high": 0.5454248477,
+        "high_clustered": 0.5796535064
        },
        {
         "metric": "Either coverage",
-        "count": 481,
-        "n": 8212,
-        "rate": 0.0585728203,
-        "low": 0.0536973655,
-        "high": 0.0638610689,
-        "high_clustered": 0.068430879
+        "count": 507,
+        "n": 8282,
+        "rate": 0.0612170973,
+        "low": 0.0562547466,
+        "high": 0.0665863027,
+        "high_clustered": 0.0711962437
        },
        {
         "metric": "Guess rate",
-        "count": 91,
-        "n": 13264,
-        "rate": 0.0068606755,
-        "low": 0.0055916688,
-        "high": 0.0084152411,
-        "high_clustered": 0.0097705964
+        "count": 107,
+        "n": 13144,
+        "rate": 0.0081405965,
+        "low": 0.0067416575,
+        "high": 0.0098269526,
+        "high_clustered": 0.0111320591
        }
       ],
       "province": [
        {
         "metric": "Precision",
-        "count": 30283,
-        "n": 32034,
-        "rate": 0.945339327,
-        "low": 0.942796225,
-        "high": 0.9477756331,
-        "high_clustered": 0.9571131222
+        "count": 30266,
+        "n": 32095,
+        "rate": 0.9430129304,
+        "low": 0.9404233515,
+        "high": 0.9454964732,
+        "high_clustered": 0.9556451426
        },
        {
         "metric": "Precision on fill cases",
-        "count": 28697,
-        "n": 30096,
-        "rate": 0.9535154173,
-        "low": 0.951078437,
-        "high": 0.9558366389,
-        "high_clustered": 0.9639311929
+        "count": 28603,
+        "n": 30076,
+        "rate": 0.9510240724,
+        "low": 0.9485268734,
+        "high": 0.9534060719,
+        "high_clustered": 0.9625546242
        },
        {
         "metric": "False-fill rate",
-        "count": 1745,
-        "n": 32034,
-        "rate": 0.054473372,
-        "low": 0.0520411091,
-        "high": 0.0570124757,
-        "high_clustered": 0.0739049357
+        "count": 1822,
+        "n": 32095,
+        "rate": 0.0567689671,
+        "low": 0.0542900137,
+        "high": 0.0593540087,
+        "high_clustered": 0.078235937
        },
        {
         "metric": "Recall",
-        "count": 33353,
-        "n": 41342,
-        "rate": 0.8067582604,
-        "low": 0.8029237791,
-        "high": 0.8105357396,
-        "high_clustered": 0.8196978488
+        "count": 33254,
+        "n": 41339,
+        "rate": 0.8044219744,
+        "low": 0.8005701821,
+        "high": 0.8082171947,
+        "high_clustered": 0.8179890041
        },
        {
         "metric": "Either coverage",
-        "count": 1586,
-        "n": 4899,
-        "rate": 0.3237395387,
-        "low": 0.3107796962,
-        "high": 0.3369755872,
-        "high_clustered": 0.3664711133
+        "count": 1663,
+        "n": 4940,
+        "rate": 0.3366396761,
+        "low": 0.3235933466,
+        "high": 0.3499398738,
+        "high_clustered": 0.3780989457
        },
        {
         "metric": "Guess rate",
-        "count": 117,
-        "n": 3759,
-        "rate": 0.0311252993,
-        "low": 0.0260347958,
-        "high": 0.0371731446,
-        "high_clustered": 0.0455659056
+        "count": 141,
+        "n": 3721,
+        "rate": 0.0378930395,
+        "low": 0.0322193555,
+        "high": 0.0445198728,
+        "high_clustered": 0.0552720081
        }
       ]
      }
@@ -2587,237 +2578,237 @@
     "B0p": {
      "town": {
       "cases": 50000,
-      "fill_cases": 37446,
-      "fill_hits": 26811,
-      "filled": 30990,
-      "wrong": 2271,
-      "lucky_guess": 44,
-      "abstain_cases": 4675,
-      "guessed": 301
+      "fill_cases": 37380,
+      "fill_hits": 26687,
+      "filled": 30989,
+      "wrong": 2343,
+      "lucky_guess": 63,
+      "abstain_cases": 4716,
+      "guessed": 329
      },
      "metrics": [
       {
        "metric": "Precision",
-       "count": 28675,
-       "n": 30990,
-       "rate": 0.9252984834,
-       "low": 0.9223183413,
-       "high": 0.9281732002,
-       "high_clustered": 0.9402768396
+       "count": 28583,
+       "n": 30989,
+       "rate": 0.9223595469,
+       "low": 0.9193274554,
+       "high": 0.9252869383,
+       "high_clustered": 0.9383025553
       },
       {
        "metric": "Precision on fill cases",
-       "count": 26811,
-       "n": 28029,
-       "rate": 0.956545007,
-       "low": 0.9540949839,
-       "high": 0.9588699054,
-       "high_clustered": 0.9689861578
+       "count": 26687,
+       "n": 27922,
+       "rate": 0.955769644,
+       "low": 0.9532946642,
+       "high": 0.9581192331,
+       "high_clustered": 0.9685739157
       },
       {
        "metric": "False-fill rate",
-       "count": 2271,
-       "n": 30990,
-       "rate": 0.0732817038,
-       "low": 0.0704328812,
-       "high": 0.0762363036,
-       "high_clustered": 0.0933553723
+       "count": 2343,
+       "n": 30989,
+       "rate": 0.0756074736,
+       "low": 0.0727163501,
+       "high": 0.0786038012,
+       "high_clustered": 0.0994560851
       },
       {
        "metric": "Recall",
-       "count": 26811,
-       "n": 37446,
-       "rate": 0.7159910271,
-       "low": 0.7114016926,
-       "high": 0.7205360505,
-       "high_clustered": 0.7506914648
+       "count": 26687,
+       "n": 37380,
+       "rate": 0.7139379347,
+       "low": 0.7093348329,
+       "high": 0.7184970692,
+       "high_clustered": 0.7493003634
       },
       {
        "metric": "Either coverage",
-       "count": 1864,
-       "n": 7879,
-       "rate": 0.236578246,
-       "low": 0.22732415,
-       "high": 0.2460890828,
-       "high_clustered": 0.2602238456
+       "count": 1896,
+       "n": 7904,
+       "rate": 0.2398785425,
+       "low": 0.2305926106,
+       "high": 0.2494171972,
+       "high_clustered": 0.2646745336
       },
       {
        "metric": "Guess rate",
-       "count": 301,
-       "n": 4675,
-       "rate": 0.0643850267,
-       "low": 0.057700925,
-       "high": 0.0717844325,
-       "high_clustered": 0.0777279522
+       "count": 329,
+       "n": 4716,
+       "rate": 0.0697625106,
+       "low": 0.0628366256,
+       "high": 0.0773887325,
+       "high_clustered": 0.0861667787
       }
      ],
      "fields": {
       "town": [
        {
         "metric": "Precision",
-        "count": 28675,
-        "n": 30990,
-        "rate": 0.9252984834,
-        "low": 0.9223183413,
-        "high": 0.9281732002,
-        "high_clustered": 0.9402768396
+        "count": 28583,
+        "n": 30989,
+        "rate": 0.9223595469,
+        "low": 0.9193274554,
+        "high": 0.9252869383,
+        "high_clustered": 0.9383025553
        },
        {
         "metric": "Precision on fill cases",
-        "count": 26811,
-        "n": 28029,
-        "rate": 0.956545007,
-        "low": 0.9540949839,
-        "high": 0.9588699054,
-        "high_clustered": 0.9689861578
+        "count": 26687,
+        "n": 27922,
+        "rate": 0.955769644,
+        "low": 0.9532946642,
+        "high": 0.9581192331,
+        "high_clustered": 0.9685739157
        },
        {
         "metric": "False-fill rate",
-        "count": 2271,
-        "n": 30990,
-        "rate": 0.0732817038,
-        "low": 0.0704328812,
-        "high": 0.0762363036,
-        "high_clustered": 0.0933553723
+        "count": 2343,
+        "n": 30989,
+        "rate": 0.0756074736,
+        "low": 0.0727163501,
+        "high": 0.0786038012,
+        "high_clustered": 0.0994560851
        },
        {
         "metric": "Recall",
-        "count": 26811,
-        "n": 37446,
-        "rate": 0.7159910271,
-        "low": 0.7114016926,
-        "high": 0.7205360505,
-        "high_clustered": 0.7506914648
+        "count": 26687,
+        "n": 37380,
+        "rate": 0.7139379347,
+        "low": 0.7093348329,
+        "high": 0.7184970692,
+        "high_clustered": 0.7493003634
        },
        {
         "metric": "Either coverage",
-        "count": 1864,
-        "n": 7879,
-        "rate": 0.236578246,
-        "low": 0.22732415,
-        "high": 0.2460890828,
-        "high_clustered": 0.2602238456
+        "count": 1896,
+        "n": 7904,
+        "rate": 0.2398785425,
+        "low": 0.2305926106,
+        "high": 0.2494171972,
+        "high_clustered": 0.2646745336
        },
        {
         "metric": "Guess rate",
-        "count": 301,
-        "n": 4675,
-        "rate": 0.0643850267,
-        "low": 0.057700925,
-        "high": 0.0717844325,
-        "high_clustered": 0.0777279522
+        "count": 329,
+        "n": 4716,
+        "rate": 0.0697625106,
+        "low": 0.0628366256,
+        "high": 0.0773887325,
+        "high_clustered": 0.0861667787
        }
       ],
       "barangay": [
        {
         "metric": "Precision",
-        "count": 17617,
-        "n": 17907,
-        "rate": 0.9838052158,
-        "low": 0.9818499864,
-        "high": 0.9855529153,
-        "high_clustered": 0.9889102129
+        "count": 17660,
+        "n": 17954,
+        "rate": 0.983624819,
+        "low": 0.9816622661,
+        "high": 0.9853804622,
+        "high_clustered": 0.9882328481
        },
        {
         "metric": "Precision on fill cases",
-        "count": 17098,
-        "n": 17265,
-        "rate": 0.9903272517,
-        "low": 0.9887543511,
-        "high": 0.9916820053,
-        "high_clustered": 0.9936626164
+        "count": 17113,
+        "n": 17264,
+        "rate": 0.9912534754,
+        "low": 0.989751098,
+        "high": 0.9925372812,
+        "high_clustered": 0.9943673533
        },
        {
         "metric": "False-fill rate",
-        "count": 268,
-        "n": 17907,
-        "rate": 0.0149662143,
-        "low": 0.0132890391,
-        "high": 0.0168514465,
-        "high_clustered": 0.0208888959
+        "count": 264,
+        "n": 17954,
+        "rate": 0.0147042442,
+        "low": 0.0130445402,
+        "high": 0.0165715727,
+        "high_clustered": 0.0199485954
        },
        {
         "metric": "Recall",
-        "count": 17098,
-        "n": 28524,
-        "rate": 0.5994250456,
-        "low": 0.5937254306,
-        "high": 0.6050978841,
-        "high_clustered": 0.6445441295
+        "count": 17113,
+        "n": 28574,
+        "rate": 0.5989010989,
+        "low": 0.5932053253,
+        "high": 0.6045702838,
+        "high_clustered": 0.6409122843
        },
        {
         "metric": "Either coverage",
-        "count": 519,
-        "n": 8212,
-        "rate": 0.0632001948,
-        "low": 0.0581390252,
-        "high": 0.0686698311,
-        "high_clustered": 0.0735355978
+        "count": 547,
+        "n": 8282,
+        "rate": 0.0660468486,
+        "low": 0.0608965371,
+        "high": 0.0715995364,
+        "high_clustered": 0.0762999072
        },
        {
         "metric": "Guess rate",
-        "count": 89,
-        "n": 13264,
-        "rate": 0.0067098914,
-        "low": 0.0054562589,
-        "high": 0.0082491701,
-        "high_clustered": 0.0096094281
+        "count": 102,
+        "n": 13144,
+        "rate": 0.0077601948,
+        "low": 0.0063972241,
+        "high": 0.0094108048,
+        "high_clustered": 0.0106786709
        }
       ],
       "province": [
        {
         "metric": "Precision",
-        "count": 30283,
-        "n": 32034,
-        "rate": 0.945339327,
-        "low": 0.942796225,
-        "high": 0.9477756331,
-        "high_clustered": 0.9571131222
+        "count": 30266,
+        "n": 32095,
+        "rate": 0.9430129304,
+        "low": 0.9404233515,
+        "high": 0.9454964732,
+        "high_clustered": 0.9556451426
        },
        {
         "metric": "Precision on fill cases",
-        "count": 28697,
-        "n": 30096,
-        "rate": 0.9535154173,
-        "low": 0.951078437,
-        "high": 0.9558366389,
-        "high_clustered": 0.9639311929
+        "count": 28603,
+        "n": 30076,
+        "rate": 0.9510240724,
+        "low": 0.9485268734,
+        "high": 0.9534060719,
+        "high_clustered": 0.9625546242
        },
        {
         "metric": "False-fill rate",
-        "count": 1745,
-        "n": 32034,
-        "rate": 0.054473372,
-        "low": 0.0520411091,
-        "high": 0.0570124757,
-        "high_clustered": 0.0739049357
+        "count": 1822,
+        "n": 32095,
+        "rate": 0.0567689671,
+        "low": 0.0542900137,
+        "high": 0.0593540087,
+        "high_clustered": 0.078235937
        },
        {
         "metric": "Recall",
-        "count": 33353,
-        "n": 41342,
-        "rate": 0.8067582604,
-        "low": 0.8029237791,
-        "high": 0.8105357396,
-        "high_clustered": 0.8196978488
+        "count": 33254,
+        "n": 41339,
+        "rate": 0.8044219744,
+        "low": 0.8005701821,
+        "high": 0.8082171947,
+        "high_clustered": 0.8179890041
        },
        {
         "metric": "Either coverage",
-        "count": 1586,
-        "n": 4899,
-        "rate": 0.3237395387,
-        "low": 0.3107796962,
-        "high": 0.3369755872,
-        "high_clustered": 0.3664711133
+        "count": 1663,
+        "n": 4940,
+        "rate": 0.3366396761,
+        "low": 0.3235933466,
+        "high": 0.3499398738,
+        "high_clustered": 0.3780989457
        },
        {
         "metric": "Guess rate",
-        "count": 117,
-        "n": 3759,
-        "rate": 0.0311252993,
-        "low": 0.0260347958,
-        "high": 0.0371731446,
-        "high_clustered": 0.0455659056
+        "count": 141,
+        "n": 3721,
+        "rate": 0.0378930395,
+        "low": 0.0322193555,
+        "high": 0.0445198728,
+        "high_clustered": 0.0552720081
        }
       ]
      }
@@ -2825,237 +2816,237 @@
     "R1": {
      "town": {
       "cases": 50000,
-      "fill_cases": 37446,
-      "fill_hits": 33071,
-      "filled": 36400,
-      "wrong": 61,
-      "lucky_guess": 6,
-      "abstain_cases": 4675,
-      "guessed": 16
+      "fill_cases": 37380,
+      "fill_hits": 33530,
+      "filled": 37443,
+      "wrong": 69,
+      "lucky_guess": 13,
+      "abstain_cases": 4716,
+      "guessed": 24
      },
      "metrics": [
       {
        "metric": "Precision",
-       "count": 36333,
-       "n": 36400,
-       "rate": 0.9981593407,
-       "low": 0.9976633337,
-       "high": 0.9985502126,
-       "high_clustered": 0.998640053
+       "count": 37361,
+       "n": 37443,
+       "rate": 0.9978100045,
+       "low": 0.997282728,
+       "high": 0.9982351461,
+       "high_clustered": 0.9983945183
       },
       {
        "metric": "Precision on fill cases",
-       "count": 33071,
-       "n": 33081,
-       "rate": 0.9996977117,
-       "low": 0.9994435948,
-       "high": 0.9998357894,
-       "high_clustered": 0.9999053902
+       "count": 33530,
+       "n": 33543,
+       "rate": 0.9996124378,
+       "low": 0.9993369709,
+       "high": 0.9997734831,
+       "high_clustered": 0.9999136151
       },
       {
        "metric": "False-fill rate",
-       "count": 61,
-       "n": 36400,
-       "rate": 0.0016758242,
-       "low": 0.0013049618,
-       "high": 0.0021518563,
-       "high_clustered": 0.0021563425
+       "count": 69,
+       "n": 37443,
+       "rate": 0.0018428011,
+       "low": 0.0014565192,
+       "high": 0.0023312892,
+       "high_clustered": 0.002484844
       },
       {
        "metric": "Recall",
-       "count": 33071,
-       "n": 37446,
-       "rate": 0.8831650911,
-       "low": 0.8798722033,
-       "high": 0.8863793717,
-       "high_clustered": 0.8911871356
+       "count": 33530,
+       "n": 37380,
+       "rate": 0.8970037453,
+       "low": 0.8938815222,
+       "high": 0.9000443784,
+       "high_clustered": 0.9050989038
       },
       {
        "metric": "Either coverage",
-       "count": 3262,
-       "n": 7879,
-       "rate": 0.4140119304,
-       "low": 0.40318055,
-       "high": 0.4249271182,
-       "high_clustered": 0.4347798543
+       "count": 3831,
+       "n": 7904,
+       "rate": 0.4846912955,
+       "low": 0.4736837053,
+       "high": 0.4957137591,
+       "high_clustered": 0.5016255768
       },
       {
        "metric": "Guess rate",
-       "count": 16,
-       "n": 4675,
-       "rate": 0.0034224599,
-       "low": 0.0021077991,
-       "high": 0.0055525286,
-       "high_clustered": 0.0057002423
+       "count": 24,
+       "n": 4716,
+       "rate": 0.0050890585,
+       "low": 0.0034222903,
+       "high": 0.0075614385,
+       "high_clustered": 0.0075614385
       }
      ],
      "fields": {
       "town": [
        {
         "metric": "Precision",
-        "count": 36333,
-        "n": 36400,
-        "rate": 0.9981593407,
-        "low": 0.9976633337,
-        "high": 0.9985502126,
-        "high_clustered": 0.998640053
+        "count": 37361,
+        "n": 37443,
+        "rate": 0.9978100045,
+        "low": 0.997282728,
+        "high": 0.9982351461,
+        "high_clustered": 0.9983945183
        },
        {
         "metric": "Precision on fill cases",
-        "count": 33071,
-        "n": 33081,
-        "rate": 0.9996977117,
-        "low": 0.9994435948,
-        "high": 0.9998357894,
-        "high_clustered": 0.9999053902
+        "count": 33530,
+        "n": 33543,
+        "rate": 0.9996124378,
+        "low": 0.9993369709,
+        "high": 0.9997734831,
+        "high_clustered": 0.9999136151
        },
        {
         "metric": "False-fill rate",
-        "count": 61,
-        "n": 36400,
-        "rate": 0.0016758242,
-        "low": 0.0013049618,
-        "high": 0.0021518563,
-        "high_clustered": 0.0021563425
+        "count": 69,
+        "n": 37443,
+        "rate": 0.0018428011,
+        "low": 0.0014565192,
+        "high": 0.0023312892,
+        "high_clustered": 0.002484844
        },
        {
         "metric": "Recall",
-        "count": 33071,
-        "n": 37446,
-        "rate": 0.8831650911,
-        "low": 0.8798722033,
-        "high": 0.8863793717,
-        "high_clustered": 0.8911871356
+        "count": 33530,
+        "n": 37380,
+        "rate": 0.8970037453,
+        "low": 0.8938815222,
+        "high": 0.9000443784,
+        "high_clustered": 0.9050989038
        },
        {
         "metric": "Either coverage",
-        "count": 3262,
-        "n": 7879,
-        "rate": 0.4140119304,
-        "low": 0.40318055,
-        "high": 0.4249271182,
-        "high_clustered": 0.4347798543
+        "count": 3831,
+        "n": 7904,
+        "rate": 0.4846912955,
+        "low": 0.4736837053,
+        "high": 0.4957137591,
+        "high_clustered": 0.5016255768
        },
        {
         "metric": "Guess rate",
-        "count": 16,
-        "n": 4675,
-        "rate": 0.0034224599,
-        "low": 0.0021077991,
-        "high": 0.0055525286,
-        "high_clustered": 0.0057002423
+        "count": 24,
+        "n": 4716,
+        "rate": 0.0050890585,
+        "low": 0.0034222903,
+        "high": 0.0075614385,
+        "high_clustered": 0.0075614385
        }
       ],
       "barangay": [
        {
         "metric": "Precision",
-        "count": 28333,
-        "n": 28347,
-        "rate": 0.9995061206,
-        "low": 0.9991711057,
-        "high": 0.9997057721,
-        "high_clustered": 0.9997574449
+        "count": 29339,
+        "n": 29353,
+        "rate": 0.999523047,
+        "low": 0.9991995082,
+        "high": 0.9997158567,
+        "high_clustered": 0.9997614598
        },
        {
         "metric": "Precision on fill cases",
-        "count": 24743,
-        "n": 24747,
-        "rate": 0.9998383642,
-        "low": 0.9995844322,
-        "high": 0.9999371413,
-        "high_clustered": 0.9999622217
+        "count": 25163,
+        "n": 25166,
+        "rate": 0.9998807915,
+        "low": 0.9996495404,
+        "high": 0.9999594576,
+        "high_clustered": 1.0
        },
        {
         "metric": "False-fill rate",
-        "count": 10,
-        "n": 28347,
-        "rate": 0.000352771,
-        "low": 0.0001916356,
-        "high": 0.000649308,
-        "high_clustered": 0.000649308
+        "count": 7,
+        "n": 29353,
+        "rate": 0.0002384765,
+        "low": 0.0001155248,
+        "high": 0.0004922197,
+        "high_clustered": 0.0004922197
        },
        {
         "metric": "Recall",
-        "count": 24743,
-        "n": 28524,
-        "rate": 0.8674449586,
-        "low": 0.8634602776,
-        "high": 0.871330682,
-        "high_clustered": 0.8760455235
+        "count": 25163,
+        "n": 28574,
+        "rate": 0.8806257437,
+        "low": 0.8768151269,
+        "high": 0.8843340324,
+        "high_clustered": 0.8886172652
        },
        {
         "metric": "Either coverage",
-        "count": 3590,
-        "n": 8212,
-        "rate": 0.4371651242,
-        "low": 0.4264685246,
-        "high": 0.4479204829,
-        "high_clustered": 0.4554299872
+        "count": 4176,
+        "n": 8282,
+        "rate": 0.5042260324,
+        "low": 0.4934585712,
+        "high": 0.5149895749,
+        "high_clustered": 0.5200103045
        },
        {
         "metric": "Guess rate",
-        "count": 7,
-        "n": 13264,
-        "rate": 0.0005277443,
-        "low": 0.0002556668,
-        "high": 0.0010890477,
-        "high_clustered": 0.0010890477
+        "count": 9,
+        "n": 13144,
+        "rate": 0.0006847231,
+        "low": 0.0003602864,
+        "high": 0.0013009338,
+        "high_clustered": 0.0013009338
        }
       ],
       "province": [
        {
         "metric": "Precision",
-        "count": 33774,
-        "n": 34021,
-        "rate": 0.9927397784,
-        "low": 0.9917803584,
-        "high": 0.9935879361,
-        "high_clustered": 0.9979426471
+        "count": 34393,
+        "n": 34676,
+        "rate": 0.9918387357,
+        "low": 0.990835779,
+        "high": 0.9927327313,
+        "high_clustered": 0.9976870998
        },
        {
         "metric": "Precision on fill cases",
-        "count": 32054,
-        "n": 32223,
-        "rate": 0.994755299,
-        "low": 0.99390552,
-        "high": 0.9954871277,
-        "high_clustered": 0.9990271023
+        "count": 32503,
+        "n": 32691,
+        "rate": 0.9942491817,
+        "low": 0.9933694198,
+        "high": 0.9950128007,
+        "high_clustered": 0.9990772092
        },
        {
         "metric": "False-fill rate",
-        "count": 241,
-        "n": 34021,
-        "rate": 0.00708386,
-        "low": 0.0062466445,
-        "high": 0.0080323775,
-        "high_clustered": 0.0188524606
+        "count": 271,
+        "n": 34676,
+        "rate": 0.0078152036,
+        "low": 0.0069413418,
+        "high": 0.0087981033,
+        "high_clustered": 0.0201643034
        },
        {
         "metric": "Recall",
-        "count": 36942,
-        "n": 41342,
-        "rate": 0.8935707029,
-        "low": 0.8905613745,
-        "high": 0.8965068977,
-        "high_clustered": 0.9008677229
+        "count": 37393,
+        "n": 41339,
+        "rate": 0.9045453446,
+        "low": 0.9016750599,
+        "high": 0.9073404509,
+        "high_clustered": 0.9116100139
        },
        {
         "metric": "Either coverage",
-        "count": 1720,
-        "n": 4899,
-        "rate": 0.3510920596,
-        "low": 0.3378476143,
-        "high": 0.3645698486,
-        "high_clustered": 0.3969888395
+        "count": 1890,
+        "n": 4940,
+        "rate": 0.3825910931,
+        "low": 0.3691341862,
+        "high": 0.3962304579,
+        "high_clustered": 0.4273203201
        },
        {
         "metric": "Guess rate",
-        "count": 58,
-        "n": 3759,
-        "rate": 0.0154296355,
-        "low": 0.0119552391,
-        "high": 0.019893421,
-        "high_clustered": 0.028864823
+        "count": 74,
+        "n": 3721,
+        "rate": 0.0198871271,
+        "low": 0.0158715019,
+        "high": 0.0248930408,
+        "high_clustered": 0.0348634789
        }
       ]
      }
@@ -3063,36 +3054,36 @@
    },
    "expectations": {
     "town": {
-     "fill": 0.7489,
-     "either": 0.1576,
-     "abstain": 0.0935
+     "fill": 0.7476,
+     "either": 0.1581,
+     "abstain": 0.0943
     },
     "barangay": {
-     "fill": 0.5705,
-     "abstain": 0.2653,
-     "either": 0.1642
+     "fill": 0.5715,
+     "abstain": 0.2629,
+     "either": 0.1656
     },
     "province": {
      "fill": 0.8268,
-     "either": 0.098,
-     "abstain": 0.0752
+     "either": 0.0988,
+     "abstain": 0.0744
     }
    },
    "staff_errors": {
-    "correct": 0.588,
-    "correct_variant": 0.1199,
-    "blank": 0.1192,
-    "nearby_wrong": 0.0595,
-    "copy_paste": 0.0491,
-    "typo": 0.0331,
-    "homonym_wrong": 0.0299,
-    "stale_region": 0.0013
+    "correct": 0.5849,
+    "correct_variant": 0.1215,
+    "blank": 0.1201,
+    "nearby_wrong": 0.0596,
+    "copy_paste": 0.0504,
+    "typo": 0.0335,
+    "homonym_wrong": 0.0284,
+    "stale_region": 0.0016
    }
   }
  },
  "manifest": {
   "seed": 7,
-  "generator_version": "16",
+  "generator_version": "17",
   "n": 50000
  }
 }

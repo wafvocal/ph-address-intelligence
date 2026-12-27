@@ -4,6 +4,13 @@ Notable changes go here, in the [Keep a Changelog](https://keepachangelog.com/en
 format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [1.3.0] - 2026-12-27
+
+Hold-out (seed 7, 50,000 per suite, generator 17, oracle 8, code f32aa10): R1 town false-fill
+0.07% / 0.16% / 0.18%, guess rate 0.46% / 0.52% / 0.51%, recall 94.6% / 91.8% / 89.7%; every
+synthetic release target met. The suites differ from v1.2.0's (generator 17, oracle 8).
+
 ### Added
 - Excel output (`workbook.write_xlsx`, `dataset.export(..., xlsx=True)`), the verdict workbook
   (`ph-address check --workbook`) and a change report between two runs

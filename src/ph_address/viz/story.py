@@ -193,6 +193,7 @@ def wrong_per_thousand(
         subplot_titles=[s.capitalize() for s in suites],
     )
     top = max(per_thousand(wrong[r, s], filled[r, s]) for r in resolvers for s in suites)
+    r1_top = max(per_thousand(wrong[pt.NAMES["R1"], s], filled[pt.NAMES["R1"], s]) for s in suites)
     for c, suite in enumerate(suites, start=1):
         values = [per_thousand(wrong[r, suite], filled[r, suite]) for r in resolvers]
         colors = [pt.FOCUS if r == pt.NAMES["R1"] else pt.CONTEXT for r in resolvers]
@@ -223,7 +224,8 @@ def wrong_per_thousand(
     fig.update_yaxes(autorange="reversed", tickfont={"size": pt.TEXT_SIZE, "color": pt.INK})
     return pt.frame(
         fig,
-        "R1 fills 1 to 2 wrong towns per 1,000; exact matching, up to 191",
+        f"R1 fills under {math.ceil(r1_top)} wrong towns per 1,000; exact matching, up to"
+        f" {round(top)}",
         "Wrong towns per 1,000 towns filled, on 50,000 synthetic test addresses per suite",
         "Source: synthetic hold-out set. Shaded: the release target, under 20 per 1,000 (2%).",
         height=330,

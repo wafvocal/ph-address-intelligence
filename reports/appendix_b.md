@@ -6,7 +6,7 @@ This appendix reports the resolver R1 at a level of detail that the main report 
 covers all three address fields, the distribution of R1's results across regions, kinds of
 address and kinds of damage, the blind review of the benchmark's labels, and the individual errors
 found on the second gold set. Unless stated otherwise, all figures come from the single hold-out
-run of release 1.2.0 (seed 7, 50,000 addresses per suite), read from
+run of release 1.3.0 (seed 7, 50,000 addresses per suite), read from
 `benchmarks/holdout_detail.json`.
 
 ## B.1 Results by field
@@ -104,7 +104,7 @@ fill it or leave it blank.
 | Reviewer and second rater | 85.0% | 0.62 |
 
 The oracle agrees with each reader about as often as the two readers agree with each other. The
-oracle's rules were later revised (its current version is 7), so this review measures an earlier version of
+oracle's rules were later revised (its current version is 8), so this review measures an earlier version of
 the labeling rules; the disagreements it found were among the inputs to that revision.
 
 ## B.6 Errors on the second gold set

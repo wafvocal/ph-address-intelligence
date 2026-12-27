@@ -67,6 +67,15 @@ b0_base = next(x for x in b0_noise if x["noise"] == "No damage added")
 b0_base_cov = b0_base["fill_hits"] / b0_base["fill_cases"]
 
 
+r1_noise = H["realistic"]["resolvers"]["R1"]["by_noise"]
+r1_base = next(x for x in r1_noise if x["noise"] == "No damage added")
+r1_max_drop = max(  # the kinds main-report Figure 6 plots: at least 200 identified towns
+    r1_base["fill_hits"] / r1_base["fill_cases"] - x["fill_hits"] / x["fill_cases"]
+    for x in r1_noise
+    if x["fill_cases"] >= 200 and x is not r1_base
+)
+
+
 def b0_drop(kind: str) -> str:
     x = next(x for x in b0_noise if x["noise"] == kind)
     return f"{100 * (b0_base_cov - x['fill_hits'] / x['fill_cases']):.0f}"
@@ -122,6 +131,7 @@ A = {
     "b0_base_cov": pct(b0_base_cov, 0),
     "b0_short_drop": b0_drop("City short form (QC, GENSAN)"),
     "b0_old_drop": b0_drop("An old address in the same cell"),
+    "r1_max_drop": f"{100 * r1_max_drop:.1f}",
     "staff_correct": pct(H["realistic"]["staff_errors"]["correct"], 0),
     "staff_variant": pct(H["realistic"]["staff_errors"]["correct_variant"], 0),
 }

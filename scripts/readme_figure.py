@@ -24,7 +24,7 @@ def main() -> None:
         list(methods.values()),
         [numbers.per_thousand(r, "realistic") for r in methods],
         focus=pt.NAMES["R1"],
-        source="Source: synthetic hold-out set of release 1.2.0, realistic suite, "
+        source="Source: synthetic hold-out set of release 1.3.0, realistic suite, "
         "50,000 addresses.",
     )
     pt.save(fig, OUT.with_suffix(".png"))

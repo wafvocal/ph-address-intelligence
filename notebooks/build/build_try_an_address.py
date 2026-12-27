@@ -185,10 +185,10 @@ the break-even as a range.
 - **The barangay is looked up only inside the resolved town.** A numbered barangay ("Brgy 2")
   plays no part in choosing the town, and spelling slips of up to two letters are corrected.
 - **House, street and building are split off unchecked.** There are no coordinates.
-- **ZIPs are the weakest evidence.** A ZIP alone fills a town only for the 1,316 of 1,783
+- **ZIPs are the weakest evidence.** A ZIP alone fills a town only for the 1,313 of 1,783
   PHLPost ZIPs matched by their own name, and a written ZIP is sometimes a neighboring town's.
-- **How often it's wrong.** On held-out synthetic addresses, 0.09% to 0.17% of the towns R1
-  fills are wrong (v1.1.0). On 200 hand-checked real business addresses, 5 of the 116 towns it
+- **How often it's wrong.** On held-out synthetic addresses, 0.07% to 0.18% of the towns R1
+  fills are wrong (v1.3.0). On 200 hand-checked real business addresses, 5 of the 116 towns it
   filled were wrong, and the 95% upper bound is 5.1%. Addresses people type for themselves are
   messier than business listings, so expect more blanks and more errors on them.
 - **The reference is pinned** to the PSGC edition printed above; towns or barangays created or

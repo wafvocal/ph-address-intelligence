@@ -9,13 +9,13 @@ current state, with the entry that holds each:
 
 | Item | Current state | Entry |
 |---|---|---|
-| Release | v1.1.0, hold-out at 8621a9d | 23 December, "release v1.1.0" |
+| Release | v1.3.0, hold-out at f32aa10 | 27 December, "release 1.3.0" |
 | Gate 0 (generator vs real) | site detail calibrated; 7 of 10 features agree with PhilHealth | 22 December, "the sign-offs" |
-| Gate 1 (synthetic targets) | met on the hold-out: false-fill 0.09% to 0.17% | 23 December, "release v1.1.0" |
+| Gate 1 (synthetic targets) | met on the hold-out: false-fill 0.07% to 0.18% | 27 December, "release 1.3.0" |
 | Gate 2 (real-data target) | not shown: kit 2 (400, sealed against v1.1.0) 1.4% observed, 95% upper bound 3.5%; kit 1 0.5%, 5.1% | 24 December, "gold kit 2" |
 | Gate 3 (room for a model) | no model in v1.0; ZIP-only fills below the bar at the lower bound; a learned scorer (M1) measured and not adopted | 23 December, "gate 3"; 24 December, "outside baselines" |
-| Labels | oracle version 7 | 23 December, late night, "the audit's remaining weaknesses" |
-| Generator | version 16, wrong ZIPs at 1.3% | same |
+| Labels | oracle version 8 | 27 December, "worded towns without a comma, and three NCR ZIPs" |
+| Generator | version 17, wrong ZIPs at 1.3% | same |
 | Superseded | "Gate 2 passes" (23 December, gate 2 entry); "barangay-only fills clear on the gold set" (gate 3 entry); the 3% wrong-ZIP rate (22 December sign-offs) | corrected in the entries named above |
 
 ## 16 December 2026: the real public set
@@ -997,3 +997,15 @@ the laws), "MANILA, METRO MANILA" as weak (item 21, a public measurement), sourc
 coordinate and sitio tables (items 27 to 29), map hints (item 32, an online service), and a
 crosswalk with a gaps sheet (items 33 to 35, the user's own reference list). Not needed at this
 size: a persistent cache (item 38) and Spark (item 39).
+
+## 27 December 2026: release 1.3.0
+
+The project owner asked for the release. The hold-out (seed 7) ran on commit f32aa10, a clean
+tree in a checkout that no other work touched, and every synthetic target held: R1 town
+false-fill 0.07% / 0.16% / 0.18%, guess rate 0.46% / 0.52% / 0.51%, recall 94.6% / 91.8% /
+89.7%, barangay recall 94.5% / 91.9% / 88.1%. Generator 17 and oracle 8 make these suites
+differ from v1.2.0's, and B0 and B0′ moved by up to 0.6 points with them, so the change from
+v1.2.0 compares two suites: recall rose on the realistic and shifted suites by 0.6 and 1.4
+points, wrong towns stayed within 0.02 points, and guesses rose by 0.05 to 0.17 points, all
+below the 2% target. The guess increase is recorded here for the next review of the town
+misspelling and worded-town rules, which are the new ways R1 fills a town.

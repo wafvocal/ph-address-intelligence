@@ -6,7 +6,7 @@ This appendix reports the two exact-matching methods of the technical report in 
 three address fields and all three test suites. The main report concentrates on the town field;
 the tables below add the barangay and province fields, the town-clustered bounds, and the
 composition of the synthetic test data. All figures come from the single hold-out run of release
-1.2.0 (seed 7, 50,000 addresses per suite), read from `benchmarks/holdout_detail.json`.
+1.3.0 (seed 7, 50,000 addresses per suite), read from `benchmarks/holdout_detail.json`.
 
 ## A.1 The methods
 
@@ -71,7 +71,7 @@ concentration is consistent with the province-as-town confusion described in the
 ## A.4 Coverage under each kind of damage
 
 Damage to the address reduces the coverage of exact matching by up to [[b0_short_drop]]
-percentage points, against at most 5.1 points for R1 (Section 7.4 of the main report). Figure A2 compares the
+percentage points, against at most [[r1_max_drop]] points for R1 (Section 7.4 of the main report). Figure A2 compares the
 coverage of B0 on addresses carrying each kind of damage with its coverage of [[b0_base_cov]] on
 addresses to which no damage was added. A city short form such as `QC` reduced coverage by
 [[b0_short_drop]] percentage points, because the short form matches no official name exactly, and
