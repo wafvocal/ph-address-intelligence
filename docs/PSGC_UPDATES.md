@@ -1,9 +1,9 @@
 # Taking in a new PSGC edition
 
-PSA publishes the PSGC every quarter. Barangays are created, merged and renamed, and towns
-become cities, so an answer is only right for the edition it was made with. The edition is
-pinned in `pyproject.toml` (`psgc==…`) and recorded in every output manifest
-([ADR 0004](adr/0004-pin-psgc-edition.md)).
+Because PSA publishes the PSGC every quarter, and barangays are created, merged and renamed and
+towns become cities between editions, an answer is only right for the edition it was made with.
+The edition is pinned in `pyproject.toml` (`psgc==…`) and recorded in every output manifest ([ADR
+0004](adr/0004-pin-psgc-edition.md)).
 
 ## Where editions come from
 

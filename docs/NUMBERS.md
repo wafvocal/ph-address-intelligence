@@ -229,7 +229,8 @@ On synthetic seed 3 (generator 17) this costs 2 to 4 points of town recall. The 
 go to the `review_city_code` column, and `--permissive` fills them for a source known to end
 with its town.
 
-What the gold set can decide, fixed before it is labeled. The gold set is 200 entries from
+The rules below fix what the gold set could decide, and they were written before it was
+labeled. The gold set is 200 entries from
 Overture's business listings (scoring half, never used to diagnose R1), drawn in strata by
 R1's cautious outcome on the typed line and weighted back to the pool by each stratum's share
 (the kit is private; its summary records the strata). Overture keeps the town in a separate
@@ -261,8 +262,9 @@ interval doesn't overlap 0.4% to 3.8%, the rate is re-measured on a larger sampl
 
 ## 10. Release results and the verdict audit
 
-**v1.3.1 hold-out** (seed 7, run once per release; 50,000 per suite; generator 17, oracle 8; code 4fa6e9f;
-`benchmarks/r1_holdout.json`, `benchmarks/b0_holdout.json`), realistic / adversarial / shifted:
+**v1.3.1 hold-out** (seed 7, run once per release; 50,000 per suite; generator 17, oracle 8; code
+4fa6e9f; `benchmarks/r1_holdout.json`, `benchmarks/b0_holdout.json`), realistic / adversarial /
+shifted:
 
 | Figure | B0 | B0′ | R1 |
 |---|---|---|---|
@@ -315,26 +317,26 @@ adversarial / shifted:
 | town recall | 68.5% / 51.6% / 64.7% | 80.8% / 59.6% / 71.6% | 94.0% / 91.8% / 88.3% |
 | barangay recall (R1) | | | 93.5% / 91.6% / 86.7% |
 
-The v1.2.0 run records version 1.2.0 and a clean tree. Its suites equal v1.1.0's (same generator,
-oracle and seed; B0 and B0′ give the same figures), so the change from v1.1.0 is R1's alone:
-recall rose from 90.7% / 89.9% / 84.7%, with the same wrong-town rates, after the owner's rules
-of 24 December. A first v1.2.0 run on 27 December was stopped part-way because the working tree
-had uncommitted code by then; its results were discarded, and only R1's evidence counts for
+The v1.2.0 run recorded version 1.2.0 and a clean tree, and its suites equal v1.1.0's (same
+generator, oracle and seed; B0 and B0′ give the same figures), so the change from v1.1.0 is R1's
+alone: recall rose from 90.7% / 89.9% / 84.7%, with the same wrong-town rates, after the owner's
+rules of 24 December. A first v1.2.0 run on 27 December was stopped part-way because the working
+tree had uncommitted code by then; its results were discarded, and only R1's evidence counts for
 the realistic suite were seen (docs/decisions.md).
 
-The v1.1.0 run's suites differ from v1.0.0's
-(generator 16 writes ZIPs for more towns, oracle 7 labels one province case differently), so
-the two runs aren't a like-for-like comparison; for the record, v1.0.0 gave R1 0.08% / 0.13% /
-0.23% wrong towns and 90.0% / 88.4% / 83.3% recall. Against v0.2.0, v1.0.0 had moved only on
-the shifted suite (recall 83.5% to 83.3%, guesses 0.45% to 0.43%), from the leading-number ZIP fix. The
-v0.2.0 files had recorded 0.2.0.dev0 and, for B0, a dirty tree (docs/decisions.md, 22 December).
+The v1.1.0 run's suites differ from v1.0.0's (generator 16 writes ZIPs for more towns, oracle 7
+labels one province case differently), so the two runs aren't a like-for-like comparison; for the
+record, v1.0.0 gave R1 0.08% / 0.13% / 0.23% wrong towns and 90.0% / 88.4% / 83.3% recall. Against
+v0.2.0, v1.0.0 had moved only on the shifted suite (recall 83.5% to 83.3%, guesses 0.45% to
+0.43%), from the leading-number ZIP fix. The v0.2.0 files had recorded 0.2.0.dev0 and, for B0, a
+dirty tree (docs/decisions.md, 22 December).
 
-**Verdict audit** (`src/ph_address/data/verdict_audit.json`, `make audit-verdicts`): development seed 1,
-20,000 cases per suite, pooled. Each (verdict, basis) is scored by whether the town written after
-it is the true town, at a Bonferroni-adjusted level for the 19 (part, verdict, basis) pairs; a pair clears when its
-lower bound is at least the 98% adoption bar. Kind: measured on synthetic data, so it says how
-the checker behaves under the generator's assumed staff errors (`staff:` weights, section 5),
-not on real staff.
+**Verdict audit** (`src/ph_address/data/verdict_audit.json`, `make audit-verdicts`): development
+seed 1, 20,000 cases per suite, pooled. Each (verdict, basis) is scored by whether the town
+written after it is the true town, at a Bonferroni-adjusted level for the 19 (part, verdict,
+basis) pairs; a pair clears when its lower bound is at least the 98% adoption bar. Kind: measured
+on synthetic data, so it says how the checker behaves under the generator's assumed staff errors
+(`staff:` weights, section 5), not on real staff.
 
 Generator 17, oracle 8 (`src/ph_address/data/verdict_audit.json`):
 
@@ -367,15 +369,16 @@ word is often a street or a town's name.
 
 ## 11. Gold set results (23 December 2026)
 
-Scored once by the rules in section 9 (`docs/decisions.md`, 23 December, has the table).
-Cautious R1 on the typed line, as released (sealed answers): 5 of 116 wrong fills; pool-weighted,
-a median of 1.3% with a 95% interval of [0.5%, 5.1%] (stratified Jeffreys; P(above 2%) 0.27). The figure leans on the prior, because most of the weight sits in strata with no errors: under a uniform prior the same data give 2.4% [0.8%, 7.2%], P(above 2%) 0.63.
-The point estimate is 0.5%. Rule 1: 16 of
-37 withheld towns wrong, so cautious stays the default. Rule 2: 17 of 19 candidates right where
-the line names its town, below the bar. Rule 4: the human and the model rater named the same town on all 193 the
-human could place (on 5 of the 7 the human couldn't, the rater named one),
-κ 0.88 on whether the town is written. Postcode field: 8 of 144 wrong, 5.6% [2.8, 10.6],
-overlapping the measured rate, so `wrong_zip` stays at 1.3%.
+Scored once by the rules in section 9 (`docs/decisions.md`, 23 December, has the table). Cautious
+R1 on the typed line, as released (sealed answers): 5 of 116 wrong fills; pool-weighted, a median
+of 1.3% with a 95% interval of [0.5%, 5.1%] (stratified Jeffreys; P(above 2%) 0.27). The figure
+leans on the prior, because most of the weight sits in strata with no errors: under a uniform
+prior the same data give 2.4% [0.8%, 7.2%], P(above 2%) 0.63. The point estimate is 0.5%. Rule 1:
+16 of 37 withheld towns wrong, so cautious stays the default. Rule 2: 17 of 19 candidates right
+where the line names its town, below the bar. Rule 4: the human and the model rater named the same
+town on all 193 the human could place (on 5 of the 7 the human couldn't, the rater named one), κ
+0.88 on whether the town is written. Postcode field: 8 of 144 wrong, 5.6% [2.8, 10.6], overlapping
+the measured rate, so `wrong_zip` stays at 1.3%.
 
 
 **Kit 2** (24 December 2026; 400 items sealed against R1 v1.1.0; `benchmarks/gold_set_2`): R1

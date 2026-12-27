@@ -11,11 +11,11 @@ run of release 1.3.1 (seed 7, 50,000 addresses per suite), read from
 
 ## B.1 Results by field
 
-R1's error rate is highest in the province field and lowest in the barangay field (Figure B1 and
-Table B1). In the realistic suite it assigned a wrong barangay in [[r1_brgy_real]] of every 1,000
-barangays filled, a wrong town in [[r1_town_real]] of every 1,000 towns, and a wrong province in
-[[r1_prov_real]] of every 1,000 provinces. The barangay rate is the lowest because R1 searches for the barangay only within
-the town it has already established. The province rate is the highest, and in the adversarial
+Across the three fields of the realistic suite, R1 assigned a wrong barangay in
+[[r1_brgy_real]] of every 1,000 barangays filled, a wrong town in [[r1_town_real]] of every 1,000
+towns and a wrong province in [[r1_prov_real]] of every 1,000 provinces (Figure B1 and Table B1).
+The barangay rate is the lowest because R1 searches for the barangay only within the town it has
+already established. The province rate is the highest, and in the adversarial
 suite it reaches [[r1_prov_adv]] per 1,000, with a town-clustered upper bound of
 [[r1_prov_adv_clustered]]. The release targets of Section 4.5 of the main report apply only to
 the town field. Measured against the town target of 20 per 1,000, this clustered bound would
@@ -37,10 +37,10 @@ coverage of *either* fields is the proportion of inferable values filled correct
 
 ## B.2 Results by region
 
-R1's town results vary little across the [[regions_n]] regions (Table B2). Coverage ranges from
-[[cov_min]] in [[cov_min_region]] to [[cov_max]] in [[cov_max_region]], and no region has more than
-[[wrong_max]] wrong towns, so the comparison can detect a large regional difference and little else; the table is
-descriptive.
+R1's town results vary little across the [[regions_n]] regions, with coverage ranging from
+[[cov_min]] in [[cov_min_region]] to [[cov_max]] in [[cov_max_region]] (Table B2). Because no region
+has more than [[wrong_max]] wrong towns, the comparison can detect a large regional difference
+and little else, and the table is descriptive.
 
 **Table B2.** R1's town results in the realistic suite by region, with 95% Wilson intervals.
 Coverage is the proportion of identified towns filled correctly; wrong towns are per 1,000 towns
@@ -103,17 +103,18 @@ fill it or leave it blank.
 | Second rater and oracle | 85.7% | 0.66 |
 | Reviewer and second rater | 85.0% | 0.62 |
 
-The oracle agrees with each reader about as often as the two readers agree with each other. The
-oracle's rules were later revised (its current version is 8), so this review measures an earlier version of
-the labeling rules; the disagreements it found were among the inputs to that revision.
+In Table B5 the oracle agrees with each reader about as often as the two readers agree with each
+other. The oracle's rules were later revised (its current version is 8), so this review measures
+an earlier version of the labeling rules; the disagreements it found were among the inputs to
+that revision.
 
 ## B.6 Errors on the second gold set
 
-R1 assigned [[g2_wrong]] wrong towns among the [[g2_filled]] towns it filled on gold set 2, and each
-has an identifiable cause. In one address the business wrote a ZIP code that belongs to another
-town. In a second, a barangay name was spelled exactly like the name of a barangay in another
-town. In a third, R1 took a barangay named Poblacion, the usual name of a town's central barangay, as
-support for a town whose name is also a barangay name. A fourth address named two
+R1 assigned [[g2_wrong]] wrong towns among the [[g2_filled]] towns it filled on gold set 2, and
+each has an identifiable cause. In one address the business wrote a ZIP code that belongs to
+another town. In a second, a barangay name was spelled exactly like the name of a barangay in
+another town. In a third, R1 took a barangay named Poblacion, the usual name of a town's central
+barangay, as support for a town whose name is also a barangay name. A fourth address named two
 towns, and R1 chose the wrong one. In the fifth, the barangay had been transferred to a new town
 in 2024, while the address still named its former town.
 

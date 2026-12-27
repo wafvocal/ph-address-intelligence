@@ -19,9 +19,9 @@ is reported with 95% Wilson intervals on these metrics:
 
 Error rates are judged on the upper 95% Wilson bound and recall on the lower bound, on the
 hold-out suites at 50,000 cases each. Three primary endpoints are fixed in advance, and a release
-passes only if all three hold on all three synthetic suites (`ph-address gate --targets`
-checks them). Hold-out results of v1.3.1 (seed 7, 50,000 cases per suite, generator 17, oracle 8, code 4fa6e9f), realistic
-/ adversarial / shifted:
+passes only if all three hold on all three synthetic suites (`ph-address gate --targets` checks
+them). Hold-out results of v1.3.1 (seed 7, 50,000 cases per suite, generator 17, oracle 8, code
+4fa6e9f), realistic / adversarial / shifted:
 
 | Endpoint | B0 | R1 | Target |
 |---|---|---|---|
@@ -33,8 +33,8 @@ The recall floor exists because the first two endpoints reward leaving fields bl
 it, a resolver that fills nothing would pass. A rate that can't be computed (nothing filled)
 counts as a missed target.
 
-Secondary endpoints guide the work but don't block a release. Comparisons on them use Holm's
-correction:
+The secondary endpoints below guide the work without blocking a release, and comparisons on them
+use Holm's correction:
 
 | Endpoint | B0 (realistic) | Target |
 |---|---|---|
@@ -68,10 +68,10 @@ At 50,000 cases a resolver with a true guess rate of 1% or less passes reliably,
 
 ## Intervals when cases cluster
 
-Wilson intervals assume every case is independent. Cases from the same town aren't, since they
-share the town's name and its neighbors, and B0's main error, reading a province as a town of
-the same name, works at the level of the province. The right cluster is the coarsest level
-that shares the error's cause, so the width depends on it.
+Wilson intervals assume that every case is independent, an assumption that fails for cases from
+the same town, since they share the town's name and its neighbors, and B0's main error, reading a
+province as a town of the same name, works at the level of the province. The right cluster is the
+coarsest level that shares the error's cause, so the width depends on it.
 
 B0's town false-fill rate on an earlier development run (the v1.3.1 hold-out gives 18.9% /
 19.3% / 16.2%):
@@ -147,26 +147,28 @@ overlap, so a difference between two of them isn't a tested effect.
 
 ## Human gold set
 
-The oracle's own labels also need an independent check. Before the targets are treated as
-final, about 300 oracle labels, stratified by expectation and noise type, should be reviewed by
-someone who didn't write the oracle, and the label error rate reported with an interval: an
-audit on 15 December 2026 found label errors of about 1%, the same order as the 2% targets.
+Because an audit on 15 December 2026 found label errors of about 1%, the same order as the 2%
+targets, the oracle's own labels needed an independent check. A reviewer who did not write the
+oracle labeled 300 addresses, stratified by expectation and noise type, and agreed with the
+oracle on 88.0% of the decisions to fill or leave blank (κ = 0.69; Appendix B of the report).
 
-Claims about accuracy on real customer data need a human gold set. The plan was 600 to 1,000
-addresses with two human labelers; the set built is 200 business addresses labeled by one person,
-with a model rater for agreement ([GOLD_SET.md](GOLD_SET.md)). That is enough to bound R1's real
-error rate at 5.1%, not to show it is under 2%.
+A claim about accuracy on real data needs addresses checked by hand. The plan was 600 to 1,000
+addresses with two human labelers, and the sets built are 600 business addresses (gold sets 1
+and 2) labeled by one person, with a model rater for agreement ([GOLD_SET.md](GOLD_SET.md)).
+They bound R1's real error rate at 3.5% (gold set 2, 95% upper bound), which is too wide to show
+that it stays under 2%.
 
 ## Rule adoption bar
 
 A new rule that fills values is adopted only if the lower Wilson bound of its precision, on
 held-out data, is at least `C_wrong / (C_wrong + C_blank)`. That's the point where the expected
-cost of a wrong value equals the cost of a blank. The project assumes a wrong value costs 49
-times as much as a blank (a failed visit against a two-minute lookup), which puts the bar at
-98%, the same level as the 2% false-fill target. The ratio stays an assumption until the cost
-of a manual lookup is measured. A new rule below the bar may only write a hint. ZIP-only fills, which predate the bar, fall below it at the lower bound (gate 3); whether to demote them to hints is an open decision. Each rule will store
-its bar and its measured lower bound, with a test that fails if the bound falls below the bar;
-that test arrives with the first resolver rule.
+cost of a wrong value equals the cost of a blank. The project assumes a wrong value costs 49 times
+as much as a blank (a failed visit against a two-minute lookup), which puts the bar at 98%, the
+same level as the 2% false-fill target. The ratio stays an assumption until the cost of a manual
+lookup is measured. A new rule below the bar may only write a hint. ZIP-only fills, which predate
+the bar, fall below it at the lower bound (gate 3); whether to demote them to hints is an open
+decision. Each rule will store its bar and its measured lower bound, with a test that fails if the
+bound falls below the bar; that test arrives with the first resolver rule.
 
 ## Stratified review samples
 

@@ -31,9 +31,9 @@ both labeled (κ 0.88 on whether the line names its town). The labeler's town is
 
 ## Rebuilding the items
 
-No address text is published. `place_key` is the first 16 hex digits of the SHA-256 of the
-Overture place `id`. To get the items back, download the same release, hash each place's `id`
-the same way and join on `place_key`.
+The published labels carry no address text: each item's `place_key` is the first 16 hex digits of
+the SHA-256 of the Overture place `id`. To get the items back, download the same release, hash
+each place's `id` the same way and join on `place_key`.
 
 ## Kit 2: 400 more, sealed against v1.1.0
 
@@ -59,7 +59,8 @@ same form as kit 1's; `uv run python scripts/score_gold.py 2` rebuilds the figur
 ## Limits
 
 - 200 items is small: the 95% upper bound on R1's error rate is 5.1%, so the set can't show
-  the 2% target is met. That figure leans on the prior, because most of the weight sits in strata with no errors: under a uniform prior the same data give 2.4% [0.8%, 7.2%], P(above 2%) 0.63.
+the 2% target is met. That figure leans on the prior, because most of the weight sits in strata
+with no errors: under a uniform prior the same data give 2.4% [0.8%, 7.2%], P(above 2%) 0.63.
 - They are business addresses, typed by businesses. Customer and household entries are messier.
 - One labeler, plus a model rater that agreed on every item. That agreement shows the labels
   are consistent, not that they are right, since both read the same text.

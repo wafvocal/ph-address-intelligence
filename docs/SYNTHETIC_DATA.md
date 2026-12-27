@@ -36,8 +36,9 @@ would make the same seed produce different cases.
 
 ## 2. Expectations: what a resolver that never guesses can know
 
-Scoring against the truth alone would reward guessing. Given only `PUROK 2, SAN ISIDRO`, a
-resolver that picks one of the San Isidros will sometimes be right by luck. The oracle reads
+Scoring a resolver against the true place alone would reward guessing, because given only
+`PUROK 2, SAN ISIDRO` a resolver that picks one of the San Isidros will sometimes be right by
+luck. The oracle reads
 the written parts the way a resolver must, without being told which part is the town, the
 province or the barangay:
 
@@ -121,8 +122,8 @@ with an error of a known type:
 | `typo` | misspelled town that isn't a real place | `correct` |
 | `stale_region` | an NIR province written with its pre-2024 region | `keep_valid_psgc`; a current value should never be "corrected" back to an old one |
 
-With these, the check-existing logic gets an exact confusion matrix. The number to watch is the
-precision of `correct`: how often the system is right when it overrides a person.
+These simulated values give the value checking an exact confusion matrix, and the number to watch
+in it is the precision of `correct`: how often the system is right when it overrides a person.
 
 ## 4. Suites
 

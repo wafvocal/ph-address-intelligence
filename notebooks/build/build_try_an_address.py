@@ -94,10 +94,10 @@ look_up("123 Rizal St, Capas", cautious=False)
     md("""
 ## Choose the settings
 
-R1 has two switches. The defaults suit most data; change one when you know something about your
-source that R1 can't see. Set them in the next cell and run the cells below it: one shows what
-changes for a few addresses, the others what each setting did on 60,000 synthetic addresses with
-known answers.
+The defaults of R1's two switches suit most data, and you change one when you know something
+about your source that R1 can't see. Set them in the next cell and run the cells below it: one
+shows what changes for a few addresses, the others what each setting did on 60,000 synthetic
+addresses with known answers.
 """),
     code("""
 from ph_address.explain import SWITCHES, compare_switches, switch_effects, zip_break_even

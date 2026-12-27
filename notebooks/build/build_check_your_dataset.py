@@ -33,8 +33,8 @@ makes of it, which settings suit it, and what to do next. It ends with files to 
 small sample to check by hand, which is the only way to learn how often R1 is wrong on *your*
 data.
 
-Run on your own computer, nothing leaves it. In Colab the file is uploaded to Google's servers,
-so use Colab only for files you are allowed to share. It starts on
+When the notebook runs on your own computer, your file stays there; in Colab it is uploaded to
+Google's servers, so use Colab only for files you are allowed to share. It starts on
 `sample_addresses.csv`, 1,500 made-up addresses from the project's generator laid out like a
 typical export (most rows keep the town in a separate column). Replace the path to use your own.
 

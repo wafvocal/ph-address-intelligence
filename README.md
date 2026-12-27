@@ -7,9 +7,11 @@
 **A resolver that turns free-text Philippine addresses into official place codes, and leaves a
 field blank when the text could mean more than one place.**
 
-Many Philippine organizations store addresses as typed text. Reporting by area, assigning
-territories and matching records need the barangay and town as codes from the Philippine
-Standard Geographic Code (PSGC). The resolver in this repository, R1, fills a code when exactly one place fits the text and reports how often its codes are wrong. It runs on your own computer.
+Reporting by area, assigning territories and matching records need the barangay and town of each
+address as codes from the Philippine Standard Geographic Code (PSGC), yet many Philippine
+organizations store their addresses as typed text. R1, the resolver in this repository, runs on
+your own computer, fills a code when exactly one place fits the text, and reports how often its
+codes are wrong.
 
 ![Of every 1,000 towns filled, exact matching gets 189 wrong and R1 about 1, on synthetic addresses](figures/readme_wrong_towns.png)
 
@@ -46,8 +48,9 @@ Google's servers.
 | Gold set 2: 400 hand-checked business addresses | Wrong towns among towns filled | (R1 alone was scored) | 5 of 346 |
 
 R1 meets the three release targets on every synthetic suite: wrong towns and guesses below 2% at
-the upper 95% bound, and coverage above 70% at the lower bound. On gold set 1, R1 had the lowest proportion of wrong towns among five methods, including fuzzy
-matching and a learned model. Two limits apply on real data:
+the upper 95% bound, and coverage above 70% at the lower bound. On gold set 1, R1 had the lowest
+proportion of wrong towns among five methods, including fuzzy matching and a learned model. Two
+limits apply on real data:
 
 - 600 hand-checked addresses leave R1's real error rate uncertain (95% upper bound 3.5% on gold
   set 2, against the 2% target);
@@ -58,15 +61,17 @@ The [technical report](main.ipynb) gives every figure with its interval (Section
 
 ## Why addresses are hard to code
 
-One name can mean several places. Of the 1,656 towns in the PSGC, 366 share their name with
-another town, and 4,019 barangay names occur in more than one town. Bulacan is both a province
+Matching addresses by name goes wrong because one name can mean several places, and the PSGC
+holds many such names: 366 of its 1,656 towns share their name with another town, and 4,019
+barangay names occur in more than one town. Bulacan is both a province
 and a town within it, and 91% of the wrong towns that exact matching assigns in the realistic
 suite come from reading a province as a town.
 
-The two possible failures also cost different amounts. A blank costs one manual lookup; a wrong
-code can send a visit, a report or a record to the wrong place and usually goes unnoticed. The
-evaluation assumes that a wrong town costs as much as 49 blanks, so a filling rule lowers the expected cost when it is right more than 98% of the time. Guesses on
-ambiguous text are right far less often.
+When the text fits more than one place, leaving the field blank costs one manual lookup, while a
+wrong code can send a visit, a report or a record to the wrong place and usually goes unnoticed.
+The evaluation assumes that a wrong town costs as much as 49 blanks, so a filling rule lowers
+the expected cost only when it is right more than 98% of the time, and guesses on ambiguous text
+are right far less often.
 
 ## How R1 works
 
@@ -195,11 +200,12 @@ tests/          unit, property-based (Hypothesis) and integration tests
 
 ## Data and privacy
 
-The repository holds code, synthetic data and aggregate figures. The real sources are reduced to
-their address fields and kept on the analyst's computer. OpenStreetMap data are © OpenStreetMap
-contributors (Open Database License), and the PSGC is read through the `psgc` package, built
-from Philippine Statistics Authority data. Running the resolver on customer addresses requires a
-lawful basis under the Philippine Data Privacy Act of 2012 (Republic Act No. 10173).
+The repository holds code, synthetic data and aggregate figures, while the real sources are
+reduced to their address fields and kept on the analyst's computer. OpenStreetMap data are ©
+OpenStreetMap contributors (Open Database License), and the PSGC is read through the `psgc`
+package, built from Philippine Statistics Authority data. Running the resolver on customer
+addresses requires a lawful basis under the Philippine Data Privacy Act of 2012 (Republic Act No.
+10173).
 
 ## Citation and development
 

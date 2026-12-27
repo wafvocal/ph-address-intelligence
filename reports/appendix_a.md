@@ -37,7 +37,8 @@ which is its purpose.
 ## A.3 Results by field
 
 Exact matching assigns wrong values six to eight times as often in the town field as in the
-barangay and province fields in the realistic suite (Figure A1 and Table A2). In the realistic suite, B0 assigned a wrong town in
+barangay and province fields in the realistic suite (Figure A1 and Table A2). In the realistic
+suite, B0 assigned a wrong town in
 [[b0_town_real]] of every 1,000 towns it filled, compared with [[b0_brgy_real]] wrong barangays
 and [[b0_prov_real]] wrong provinces per 1,000. The town field is the most error-prone because the
 province named at the end of an address is often also the name of a town. The correction in B0′
@@ -70,14 +71,15 @@ concentration is consistent with the province-as-town confusion described in the
 
 ## A.4 Coverage under each kind of damage
 
-Damage to the address reduces the coverage of exact matching by up to [[b0_short_drop]]
-percentage points, against at most [[r1_max_drop]] points for R1 (Section 7.4 of the main report). Figure A2 compares the
-coverage of B0 on addresses carrying each kind of damage with its coverage of [[b0_base_cov]] on
-addresses to which no damage was added. A city short form such as `QC` reduced coverage by
+Damage to the address reduces the coverage of exact matching by up to [[b0_short_drop]] percentage
+points, against at most [[r1_max_drop]] points for R1 (Section 7.4 of the main report). Figure A2
+compares the coverage of B0 on addresses carrying each kind of damage with its coverage of
+[[b0_base_cov]] on addresses to which no damage was added. A city short form such as `QC` reduced
+coverage by
 [[b0_short_drop]] percentage points, because the short form matches no official name exactly, and
 an old address written in the same cell reduced it by [[b0_old_drop]] points, for reasons this
-appendix leaves unexamined. The kinds of damage are defined in Table 5 of the main report, and the figure includes the
-kinds that occur in at least 200 addresses whose town the text identifies.
+appendix leaves unexamined. The kinds of damage are defined in Table 5 of the main report, and the
+figure includes the kinds that occur in at least 200 addresses whose town the text identifies.
 
 <<code:figa2>>
 
@@ -90,9 +92,9 @@ row.
 ## A.5 Simulated values typed by staff
 
 Each synthetic address also carries a simulated town value of the sort that staff type into a
-separate column, so that the package's value checking (`ph-address check`) can be evaluated against a
-known mix of errors. Table A3 gives that mix. In the realistic suite, [[staff_correct]] of the
-typed values are correct as written and a further [[staff_variant]] are correct but spelled
+separate column, so that the package's value checking (`ph-address check`) can be evaluated
+against a known mix of errors. Table A3 gives that mix. In the realistic suite, [[staff_correct]]
+of the typed values are correct as written and a further [[staff_variant]] are correct but spelled
 differently; the remainder are blank, wrong in one of the ways listed, or correct with an outdated
 region.
 

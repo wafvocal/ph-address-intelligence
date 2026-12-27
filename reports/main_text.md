@@ -10,25 +10,25 @@ Philippine Standard Geographic Code, synthetic benchmark, data quality
 
 ## Abstract
 
-Reporting by area, assigning sales territories and matching records all require the barangay
-and town of each address as codes from the Philippine Standard Geographic Code (PSGC), yet
-Philippine organizations commonly store addresses as free text. Converting that text to codes is
-error-prone because place names recur across the country: [[shared_towns]] of the [[towns]] towns
-share their name with another town, and [[shared_brgy]] barangay names occur in more than one
-town. This study asks whether a resolver can assign these codes automatically, with a measured
-error rate below a stated target of 2%, and leave a field blank whenever the text fits more than
-one place. The proposed resolver, R1, applies explicit rules, fills a field when exactly one place
-is consistent with the text, and stores the evidence for each fill. R1 was evaluated on 150,000
-synthetic addresses labeled by what a careful reader could conclude from the text alone, on three
-public sources of real addresses, and on 600 business addresses checked by hand. On the
-synthetic hold-out set, R1 assigned a wrong town in [[r1_pt_real]] to [[r1_pt_shift]] of every
-1,000 towns it filled, against [[b0_pt_shift]] to [[b0_pt_adv]] for exact name matching, and it
-filled [[r1_cov_shift]] to [[r1_cov_real]] of the towns that the text identifies. On the first
+Reporting by area, assigning sales territories and matching records all require the barangay and
+town of each address as codes from the Philippine Standard Geographic Code (PSGC), yet Philippine
+organizations commonly store addresses as free text. Converting that text to codes is error-prone
+because place names recur across the country: [[shared_towns]] of the [[towns]] towns share their
+name with another town, and [[shared_brgy]] barangay names occur in more than one town. This study
+asks whether a resolver can assign these codes automatically, with a measured error rate below a
+stated target of 2%, and leave a field blank whenever the text fits more than one place. The
+proposed resolver, R1, applies explicit rules, fills a field when exactly one place is consistent
+with the text, and stores the evidence for each fill. R1 was evaluated on 150,000 synthetic
+addresses labeled by what a careful reader could conclude from the text alone, on three public
+sources of real addresses, and on 600 business addresses checked by hand. On the synthetic
+hold-out set, R1 assigned a wrong town in [[r1_pt_real]] to [[r1_pt_shift]] of every 1,000 towns
+it filled, against [[b0_pt_shift]] to [[b0_pt_adv]] for exact name matching, and it filled
+[[r1_cov_shift]] to [[r1_cov_real]] of the towns that the text identifies. On the first
 hand-checked set, R1 assigned [[g1_wrong]] wrong towns among [[g1_filled]] filled, a lower
 proportion than any of the four alternative methods applied to the same addresses; on the second,
-it assigned [[g2_wrong]] wrong towns among [[g2_filled]]. These 600 addresses are too few to show that R1's error rate on real data stays below 2% (95%
-upper bound, [[g2_high]]). Real business addresses usually omit the town, and R1 filled about
-[[g2_recall]] of their towns. The
+it assigned [[g2_wrong]] wrong towns among [[g2_filled]]. These 600 addresses are too few to show
+that R1's error rate on real data stays below 2% (95% upper bound, [[g2_high]]), and because real
+business addresses usually omit the town, R1 filled about [[g2_recall]] of their towns. The
 results support accepting R1's towns when the town is written or confirmed by a barangay,
 reviewing fills that rest on a ZIP code alone, and labeling a further sample of real addresses
 before relying on the 2% target.
@@ -50,11 +50,12 @@ for example `PRK 2, BRGY TAGUMPAY, MUNICIPALITY OF GABALDON, 3131, NUEVA ECIJA`.
 assign sales territories, verify a typed town field or remove duplicate records, an organization
 must first convert each line to PSGC codes.
 
-Most errors in this conversion arise because one name can refer to several places. Bulacan is
-both a province and a town within it, so an address ending in `BALAGTAS, BULACAN` admits a reading
-in which the province is taken for the town. Nine towns are named San Isidro, and Quezon is the
-name of a city, a province and several towns. Section 6.1 counts these shared names in the PSGC,
-and Section 7.2 shows that they cause most of the errors of simple name matching.
+Most errors in this conversion arise because one name can refer to several places, as Bulacan does
+when it names both a province and a town within it, so that an address ending in `BALAGTAS,
+BULACAN` admits a reading in which the province is taken for the town. Nine towns are named San
+Isidro, and Quezon is the name of a city, a province and several towns. Section 6.1 counts these
+shared names in the PSGC, and Section 7.2 shows that they cause most of the errors of simple name
+matching.
 
 ### 1.2 Problem statement
 
@@ -64,13 +65,14 @@ not identify a single place?**
 
 ### 1.3 Motivation
 
-A resolver should abstain on ambiguous text because its two possible failures have unequal costs.
-A blank field costs one manual lookup. A wrong code is rarely detected at entry, and it can send a
-field visit to the wrong barangay, assign a customer to the wrong territory or merge the records
-of two people.
+When the text fits more than one place, a resolver can leave the field blank or fill it with a
+possibly wrong code, and the two failures carry unequal costs. A blank field costs one manual
+lookup. A wrong code is rarely detected at entry, and it can send a field visit to the wrong
+barangay, assign a customer to the wrong territory or merge the records of two people.
 
-This study assumes that a wrong town costs as much as 49 blank fields (Section 4.5). At that ratio, a filling rule lowers the expected cost when it is correct more than 98% of the
-time. Guesses on ambiguous text are correct far less often. The tools reviewed in Section 2 return an
+If a wrong town costs as much as 49 blank fields, the ratio this study assumes (Section 4.5), a
+filling rule lowers the expected cost only when it is correct more than 98% of the time, and
+guesses on ambiguous text are correct far less often. The tools reviewed in Section 2 return an
 answer for nearly every input and report no error rate. A resolver that abstains by design and
 reports its error rate lets an organization code the unambiguous addresses automatically and send
 the remainder to reviewers.
@@ -90,11 +92,11 @@ This report makes four contributions:
 
 ### 1.5 Organization of the report
 
-Section 2 reviews related work. Sections 3 to 5 describe the data, the method and the computing
-environment, and Section 6 explores the data and documents each filtering step. Section 7 presents
-the results, and Section 8 examines their reliability. Section 9 answers the problem statement
-and discusses its limits, Section 10 concludes, Section 11 recommends further work, and Section 12
-explains how to reproduce every number.
+After a review of related work in Section 2, Sections 3 to 5 describe the data, the method and the
+computing environment, and Section 6 explores the data and documents each filtering step. Section
+7 presents the results, and Section 8 examines their reliability. Section 9 answers the problem
+statement and discusses its limits, Section 10 concludes, Section 11 recommends further work, and
+Section 12 explains how to reproduce every number.
 
 ## 2 Related work
 
@@ -121,13 +123,13 @@ package (psgc contributors, 2026), both described in Section 4.4.
 
 ### 2.3 Abstention and the cost of errors
 
-Classification research has formalized the trade-off between answering more inputs and answering
-them correctly. Chow (1970) derived the optimal rule for rejecting an input when errors and
-rejections carry known costs. Geifman and El-Yaniv (2017) describe the same trade-off for modern
-classifiers as a risk-coverage curve, which plots the error rate against the proportion of inputs
-answered. Elkan (2001) shows that unequal misclassification costs should set the decision
-threshold. Section 4.5 applies this reasoning to address resolution, deriving the minimum
-precision of a filling rule from the relative costs of a wrong town and a blank.
+The trade-off between answering more inputs and answering them correctly has a formal treatment in
+classification research, beginning with Chow (1970), who derived the optimal rule for rejecting an
+input when errors and rejections carry known costs. Geifman and El-Yaniv (2017) describe the same
+trade-off for modern classifiers as a risk-coverage curve, which plots the error rate against the
+proportion of inputs answered. Elkan (2001) shows that unequal misclassification costs should set
+the decision threshold. Section 4.5 applies this reasoning to address resolution, deriving the
+minimum precision of a filling rule from the relative costs of a wrong town and a blank.
 
 ### 2.4 Uncertainty in small error rates
 
@@ -183,8 +185,8 @@ province precedes the town.
 
 ### 4.1 Overview
 
-Figure 1 traces one address from the input file to its PSGC codes. The resolver reads the file
-with every cell left as typed, separates telephone numbers, links and notes from the address, and
+As Figure 1 traces for a single address, the resolver reads the input file with every cell left
+as typed, separates telephone numbers, links and notes from the address, and
 repairs encoding and formatting. It then reads the components from the end of the address, from
 the country, ZIP code and province to the town and barangay, and decides whether exactly one place
 is consistent with the text. That decision has three possible outcomes: a PSGC code, a blank with
@@ -221,7 +223,7 @@ second, independent rater (85.0%, κ = 0.62; Cohen, 1960).
 
 ### 4.3 The resolver R1
 
-R1 applies explicit rules after the preparation steps of Figure 1. It collects every town whose
+After the preparation steps of Figure 1, R1 applies explicit rules: it collects every town whose
 name matches a component of the address, discards each candidate that another component
 contradicts, and fills the town when one candidate remains with supporting evidence. Each fill is
 stored with one of five kinds of evidence, named the same way in every table of this report:
@@ -241,19 +243,21 @@ By default, R1 runs in a *cautious* mode, which places a town name written witho
 province, ZIP code or barangay in the review column for a person to confirm. This default was
 adopted on 22 December 2026, before either gold set existed, on the calibration half of the
 PhilHealth data (Section 4.7). That half contains street lines whose sole place name matches a
-town but in fact denotes a barangay of the same name. Measured with the current code, cautious mode
-reduced wrong fills on these lines from 6.3% to 2.1% (95% interval, 1.0% to 4.5%), and 13 of the 14
-fills it withheld had been wrong. On lines that end with their town, it reduced coverage from 85.2%
-to 71.6% and sent 533 towns to the review column. Results from the second gold set, collected later, support the choice: the
-towns that cautious R1 withheld would have been wrong in 5 of 26 cases (19%).
+town but in fact denotes a barangay of the same name. Measured with the current code, cautious
+mode reduced wrong fills on these lines from 6.3% to 2.1% (95% interval, 1.0% to 4.5%), and 13 of
+the 14 fills it withheld had been wrong. On lines that end with their town, it reduced coverage
+from 85.2% to 71.6% and sent 533 towns to the review column. Results from the second gold set,
+collected later, support the choice: the towns that cautious R1 withheld would have been wrong in
+5 of 26 cases (19%).
 
-Two optional settings modify the default. The *permissive* setting turns cautious mode off, and
-the *strict ZIP* setting declines to fill a town from a ZIP code alone; Section 7.7 evaluates the
-second.
+Users can change this default through two optional settings: the *permissive* setting turns
+cautious mode off, and the *strict ZIP* setting declines to fill a town from a ZIP code alone, a
+choice that Section 7.7 evaluates.
 
 ### 4.4 Comparison methods
 
-Five alternative methods show what R1 adds to simpler and learned approaches.
+To show what R1 adds to simpler and to learned approaches, the study compares it with five
+alternative methods.
 
 - **Exact match (B0)** fills the first town whose name is identical to a component of the
   address, the simplest method an analyst is likely to write.
@@ -284,10 +288,10 @@ The **guess rate** is the proportion of ambiguous addresses that receive a town.
 equivalent to recall, is the proportion of towns identified by the text that the resolver fills
 correctly.
 
-The target for the false-fill rate follows from the costs of the two kinds of failure. Filling a
-field is justified when its expected cost is lower than the cost of a blank. Let a wrong fill cost
-$c_w$ and a blank $c_b$, and let a filling rule be correct with probability $p$, its precision.
-The rule lowers the expected cost when
+The target for the false-fill rate follows from the costs of the two kinds of failure, since
+filling a field is justified only when its expected cost is lower than the cost of a blank. Let a
+wrong fill cost $c_w$ and a blank $c_b$, and let a filling rule be correct with probability $p$,
+its precision. The rule lowers the expected cost when
 
 $$p \, c_b > (1 - p) \, c_w \quad\Longleftrightarrow\quad p > \frac{c_w}{c_w + c_b}. \tag{1}$$
 
@@ -316,8 +320,8 @@ its 95% interval.
 
 ### 4.7 Release protocol
 
-The protocol keeps development data apart from the data behind the reported results. Development
-used synthetic seeds 1 to 6 and 8, each recorded with its purpose in `docs/NUMBERS.md`. Seed 7 is
+To keep development data apart from the data behind the reported results, development used
+synthetic seeds 1 to 6 and 8, each recorded with its purpose in `docs/NUMBERS.md`. Seed 7 is
 the hold-out set, generated and scored once per release after the code is frozen, so that no rule
 is tuned on its results within a release. The release run scores exact matching, its corrected
 form and R1, and Sections 7.1 to 7.5 report the single hold-out run of release 1.3.1. The real
@@ -340,12 +344,12 @@ after every change.
 
 ### 6.1 Prevalence of shared place names
 
-The PSGC itself shows why simple name matching errs. Of the [[towns]] towns, [[shared_towns]] share
-their name with at least one other town; [[own_prov]] of these bear the name of their own
-province, as Tarlac City does in Tarlac, and [[other_prov]] bear the name of a different province.
-Among barangays, [[shared_brgy]] distinct names occur in more than one town. A resolver that
-accepts the first matching name is therefore liable to err whenever an address names a place
-whose name is shared and no other component settles which place is meant.
+Counts taken from the PSGC itself show why simple name matching errs, since [[shared_towns]] of
+the [[towns]] towns share their name with at least one other town; [[own_prov]] of these bear the
+name of their own province, as Tarlac City does in Tarlac, and [[other_prov]] bear the name of a
+different province. Among barangays, [[shared_brgy]] distinct names occur in more than one town. A
+resolver that accepts the first matching name is therefore liable to err whenever an address names
+a place whose name is shared and no other component settles which place is meant.
 
 ### 6.2 Fields recorded by the real sources
 
@@ -404,24 +408,24 @@ missingness decides whether it can bias the results. No value was imputed.
 
 ### 6.5 The synthetic test sets
 
-Each of the three synthetic test suites contains 50,000 addresses. In the realistic suite, the
+Each of the three synthetic test suites contains 50,000 addresses, and in the realistic suite the
 oracle labeled the town *fill* for [[fill_real]] addresses ([[fill_real_share]]) and *abstain* for
 [[abstain_real]] ([[abstain_real_share]]); the remaining addresses either allow the town to be
-inferred or contain no town information. The adversarial suite draws places whose names are shared, and [[abstain_adv_share]] of its towns
-are labeled *abstain*; in the rest, the province or the ZIP code usually settles which place is
-meant.
+inferred or contain no town information. The adversarial suite draws places whose names are
+shared, and [[abstain_adv_share]] of its towns are labeled *abstain*; in the rest, the province or
+the ZIP code usually settles which place is meant.
 
 ### 6.6 The gold sets
 
-Both gold sets were drawn from the scoring half of the Overture data. R1's output for every item
-was recorded and locked before any address was checked by hand, so that R1 could not be adjusted
-after its errors became known; this report calls such a set *sealed*. Sampling was stratified by
-the evidence R1 had recorded, with rare strata sampled above their share of the source, and each
-stratum carries a weight equal to that share. Because R1 reads the typed street line and ignores
-Overture's separate locality field, one person labeled every address from that line and then
-checked each label against the business's own locality and postcode fields and against the PSGC.
-A language-model rater labeled the same addresses without access to the human labels, and its
-labels served to measure agreement. Table 3 lists the strata.
+Both gold sets were drawn from the scoring half of the Overture data, and R1's output for every
+item was recorded and locked before any address was checked by hand, so that R1 could not be
+adjusted after its errors became known; this report calls such a set *sealed*. Sampling was
+stratified by the evidence R1 had recorded, with rare strata sampled above their share of the
+source, and each stratum carries a weight equal to that share. Because R1 reads the typed street
+line and ignores Overture's separate locality field, one person labeled every address from that
+line and then checked each label against the business's own locality and postcode fields and
+against the PSGC. A language-model rater labeled the same addresses without access to the human
+labels, and its labels served to measure agreement. Table 3 lists the strata.
 
 **Table 3.** Strata of the two gold sets: addresses drawn, R1's fills and wrong fills, and the
 weight of each stratum as a percentage of the Overture scoring half.
@@ -430,11 +434,11 @@ weight of each stratum as a percentage of the Overture scoring half.
 |---|---|---|---|---|---|---|---|---|
 [[strata_rows]]
 
-The strata explain why R1's weighted and unweighted error rates on real data differ. All
-[[g1_wrong]] wrong towns in gold set 1 fall in the ZIP-only stratum ([[zip1]]), which represents
-[[zipw1]] of the source. Weighting each stratum by its share of the source therefore lowers the
-error rate. Most of the weight lies in the stratum in which R1 fills nothing, which also makes
-R1's weighted coverage of real towns low.
+R1's weighted and unweighted error rates on real data differ because of how the strata were
+sampled: all [[g1_wrong]] wrong towns in gold set 1 fall in the ZIP-only stratum ([[zip1]]), which
+represents [[zipw1]] of the source. Weighting each stratum by its share of the source therefore
+lowers the error rate. Most of the weight lies in the stratum in which R1 fills nothing, which
+also makes R1's weighted coverage of real towns low.
 
 ## 7 Results
 
@@ -465,18 +469,19 @@ coverage above 70% at the lower bound.
 |---|---|---|---|---|
 [[table4]]
 
-R1 met all three targets in every suite (Table 4). In the realistic suite its town-clustered
-upper bound for the false-fill rate, [[clustered_high]] per 1,000, is close to the Wilson bound of [[wilson_high]],
-because each town accounts for at most a few of its errors.
+Measured against the release targets of Section 4.5, R1 met all three in every suite (Table 4).
+In the realistic suite its
+town-clustered upper bound for the false-fill rate, [[clustered_high]] per 1,000, is close to the
+Wilson bound of [[wilson_high]], because each town accounts for at most a few of its errors.
 
 ### 7.2 Sources of error in exact matching
 
-One kind of name confusion accounts for most of the errors of exact matching. Of the [[b0_wrong]]
-wrong towns that exact matching assigned in the realistic suite, [[province_town]]
-([[province_town_share]]) occurred when the address ended with a province whose name is also the
-name of a town, as in `BALAGTAS, BULACAN`, and the method read the province as the town
-(Figure 4). Towns named after another province contributed a further [[other_prov_share]]. The
-corrected exact match targets the first confusion with one added rule and removes about three
+Most of the wrong towns that exact matching assigned came from a single kind of name confusion,
+in which an address ends with a province whose name is also a town's, as in `BALAGTAS, BULACAN`,
+and the method reads the province as the town. In the realistic suite this confusion produced
+[[province_town]] of the [[b0_wrong]] wrong towns ([[province_town_share]]; Figure 4), and towns
+named after another province contributed a further [[other_prov_share]]. The corrected exact
+match targets the first confusion with one added rule and removes about three
 quarters of the errors in Figure 3. Its rule applies when another town of the same province is
 also written, which leaves [[b0p_province_town]] province-as-town errors in addresses with no
 other town; these, with the remaining confusions, are the cases that R1's evidence checks address.
@@ -504,13 +509,16 @@ methods lie toward the upper left, and the shaded region meets the error and cov
 
 ### 7.4 Conditions under which R1 loses coverage
 
-Damage to the address reduced R1's coverage by at most [[drop_hi]] percentage points, and R1 left
-the affected towns blank. Figure 6 covers the [[n_kinds]] kinds of damage, defined in Table 5,
-that occur in at least 200 addresses whose town the text identifies, and compares R1's coverage on
-each with its coverage of [[base_cov]] on addresses with no damage added. Three kinds reduced coverage by [[drop_lo]] to [[drop_hi]] percentage points: [[drop_kinds]].
+When damage made an address harder to read, R1's coverage fell by at most [[drop_hi]] percentage
+points, and the towns it lost were left blank. Figure 6 covers the [[n_kinds]] kinds of damage,
+defined in Table 5, that occur in at least 200 addresses whose town the text identifies, and
+compares R1's coverage on each with its coverage of [[base_cov]] on addresses with no damage
+added. Three kinds reduced coverage by [[drop_lo]] to [[drop_hi]] percentage points:
+[[drop_kinds]].
 [[drop_wrong]] Addresses with [[gain_kinds]] were covered more often than undamaged ones, by up
-to [[drop_gain]] percentage points, for reasons this study leaves unexamined. Damage that removes or misspells the town turns its label into *either* or
-*abstain*, so Section 7.5 examines that damage through R1's errors.
+to [[drop_gain]] percentage points, for reasons this study leaves unexamined. Damage that removes
+or misspells the town turns its label into *either* or *abstain*, so Section 7.5 examines that
+damage through R1's errors.
 
 <<code:fig06>>
 
@@ -538,8 +546,9 @@ kinds of damage counts in each corresponding row.
 
 ### 7.5 Sources of R1's remaining errors
 
-R1's few wrong towns concentrated in addresses that omitted the town or carried another town's ZIP
-code. Of the [[r1_wrong]] wrong towns among [[r1_filled]] filled in the realistic suite,
+The few wrong towns that R1 did assign concentrated in addresses that omitted the town or carried
+another town's ZIP code. Of the [[r1_wrong]] wrong towns among [[r1_filled]] filled in the
+realistic suite,
 [[either]] occurred in addresses with at least one of these two kinds of damage (Figure 7), where
 R1 had to infer the town from a barangay or a ZIP code. Table 6 classifies the same errors by the
 evidence R1 stored. Fills with the evidence "town written" were wrong [[named_rate]] times per
@@ -585,16 +594,17 @@ the learned model's and extends above the target. Weighted to the source, R1's p
 about [[g1_weighted_k]] per 1,000 and its stratified estimate about [[g1_median_k]] per 1,000 (95%
 interval, [[g1_low_k]] to [[g1_high_k]]).
 
-Gold set 2 comprises 400 further addresses, sealed with the output of release 1.1.0. On this set,
-R1 assigned [[g2_wrong]] wrong towns among [[g2_filled]] filled, a weighted rate of [[g2_weighted]]
-and a stratified estimate of [[g2_median]] (95% interval, [[g2_low]] to [[g2_high]]). Under this
-estimate, the probability that R1's true error rate on such addresses exceeds 2% is about
+Gold set 2, which comprises 400 further addresses sealed with the output of release 1.1.0,
+enlarges the real sample, and on it R1 assigned [[g2_wrong]] wrong towns among [[g2_filled]]
+filled, a weighted rate of [[g2_weighted]] and a stratified estimate of [[g2_median]] (95%
+interval, [[g2_low]] to [[g2_high]]). Under this estimate, the probability that R1's true error
+rate on such addresses exceeds 2% is about
 [[g2_above]], so the present data neither confirm nor refute the target on real addresses. The
 seal of gold set 2 covers R1's output alone, and the comparison methods were not scored on it.
 
-R1's coverage of real addresses was low because business street lines usually omit the town.
-Overture records each business's town in a separate locality field (Figure 2), and R1 reads the
-typed street line. Weighted to the source, R1 filled the correct town for [[g2_recall]] of the
+R1's coverage of real addresses was low because business street lines usually omit the town,
+which Overture records in a separate locality field (Figure 2), while R1 reads the typed street
+line. Weighted to the source, R1 filled the correct town for [[g2_recall]] of the
 addresses whose town is known and left the remainder blank or in the review column. The unweighted
 share of addresses filled ([[g2_filled]] of [[g2_known]]) is much higher because the sample
 deliberately over-represents addresses that R1 fills. An organization that holds a separate town
@@ -605,18 +615,18 @@ field should resolve the street line and the town field together;
 
 The *strict ZIP* setting replaces some fills with blanks, so its value depends on how often a
 source's ZIP codes are wrong. Figure 9 measures this exchange on 20,000 synthetic addresses at
-seven rates of wrong ZIP codes, evaluated with the cost model of Section 4.5. The setting blanks the
-ZIP-only fills that have no written province, town, Metro Manila designation or rare barangay
+seven rates of wrong ZIP codes, evaluated with the cost model of Section 4.5. The setting blanks
+the ZIP-only fills that have no written province, town, Metro Manila designation or rare barangay
 behind them, about [[zero_cost]] per 20,000 addresses in the realistic suite. Up to 1.3% wrong ZIP
 codes, the setting left the number of wrong towns unchanged, so its blanks raised the cost by
-about [[zero_cost]] units, one per blank. At 3%, R1 assigned [[sweep3_wrong]] wrong towns
-without the setting and [[sweep3_on]] with it, and the saving about offset the blanks. From 5%
-onward the setting removed more wrong towns ([[sweep5_off]] against [[sweep5_on]]) and lowered
-the total cost. The break-even rate therefore lies between 1.3% and 3% wrong ZIP codes, and
-because it rests on differences of a few wrong towns, its position within that range is
-uncertain. PhilHealth's entries carry another town's ZIP code in 1.3% of cases (3 of 228; 95%
-interval, 0.4% to 3.8%). At that rate the setting raises the total cost, so it is off by
-default and intended for sources whose ZIP codes are known to be unreliable.
+about [[zero_cost]] units, one per blank. At 3%, R1 assigned [[sweep3_wrong]] wrong towns without
+the setting and [[sweep3_on]] with it, and the saving about offset the blanks. From 5% onward the
+setting removed more wrong towns ([[sweep5_off]] against [[sweep5_on]]) and lowered the total
+cost. The break-even rate therefore lies between 1.3% and 3% wrong ZIP codes, and because it rests
+on differences of a few wrong towns, its position within that range is uncertain. PhilHealth's
+entries carry another town's ZIP code in 1.3% of cases (3 of 228; 95% interval, 0.4% to 3.8%). At
+that rate the setting raises the total cost, so it is off by default and intended for sources
+whose ZIP codes are known to be unreliable.
 
 <<code:fig09>>
 
@@ -635,8 +645,8 @@ spread across many towns.
 
 The second is that an average error rate could hide a group of addresses on which R1 performs
 poorly. Across the [[regions_n]] regions, no region exceeded [[worst_rate]] wrong towns per 1,000
-([[worst_region]], [[worst_wrong]] of [[worst_filled]]). With at most [[max_region_wrong]] errors in any region,
-this comparison can detect a large regional difference and little else.
+([[worst_region]], [[worst_wrong]] of [[worst_filled]]). With at most [[max_region_wrong]] errors
+in any region, this comparison can detect a large regional difference and little else.
 
 The third is that the synthetic labels and the resolver share an author, so their blind spots may
 coincide. Two checks address this. The blind human review (Section 4.2) indicates that the
@@ -645,9 +655,9 @@ wrong town on real text; they also show that real addresses omit the town far mo
 synthetic ones. Both PhilHealth halves were used to diagnose earlier errors, so figures measured on
 them are optimistic, and the sealed gold sets are the least biased real-data measure available.
 
-The fourth is that the hold-out run scored the exact-matching methods and R1 alone. Table 7
-therefore compares R1 with four of the alternative methods on 20,000 synthetic addresses from
-development seed 2.
+The fourth is that the hold-out run scored the exact-matching methods and R1 alone, so Table 7
+compares R1 with four of the alternative methods on 20,000 synthetic addresses from development
+seed 2.
 
 **Table 7.** Wrong towns per 1,000 towns filled and coverage of each method on synthetic
 development seed 2.
@@ -659,29 +669,30 @@ development seed 2.
 On these synthetic data, the learned model assigned fewer wrong towns than R1 in the realistic
 suite and covered about ten percentage points fewer towns. On real addresses (Figure 8), its
 proportion of wrong towns was higher than R1's, although the two intervals overlap. A plausible
-explanation is that the model learned regularities of the generator that real typing lacks. Because of
-this possible transfer gap, the rule-based resolver remains the default.
+explanation is that the model learned regularities of the generator that real typing lacks.
+Because of this possible transfer gap, the rule-based resolver remains the default.
 
 ## 9 Discussion
 
 ### 9.1 Answer to the problem statement
 
-For synthetic addresses, the answer to the question in Section 1.2 is yes. In all three test
-suites, R1 assigned fewer than two wrong towns per 1,000 towns filled, guessed on at most 0.5% of
+For synthetic addresses the answer to the question in Section 1.2 is yes, since in all three test
+suites R1 assigned fewer than two wrong towns per 1,000 towns filled, guessed on at most 0.5% of
 ambiguous addresses, and filled 90% to 95% of the towns identified by the text.
 
-For real addresses the question remains open, for two reasons. On the 200 addresses of gold set
-1, R1's proportion of wrong towns was lower than that of every comparison method, yet the 600
-addresses of both gold sets are too few to show that R1's real error rate stays below 2%. On real
-business addresses, which usually omit the town, R1 also filled about [[g2_recall]] of the towns.
+For real addresses the question remains open, although on the 200 addresses of gold set 1 R1's
+proportion of wrong towns was lower than that of every comparison method. The 600 addresses of
+both gold sets are too few to show that R1's real error rate stays below 2%, and on real business
+addresses, which usually omit the town, R1 filled about [[g2_recall]] of the towns.
 
 ### 9.2 Implications for organizations
 
-The results suggest a division of labor between the resolver and human reviewers. An organization
-adopting R1 can code the addresses that name their town without manual review and direct three
-kinds of output to reviewers: towns in the review column, fills that rest on a ZIP code alone when
-the source's ZIP codes are doubtful, and blanks whose recorded reason is that no town was written.
-Table 6 gives the expected error rate of each kind of fill, so review effort can follow the risk.
+The results suggest a division of labor between the resolver and human reviewers, in which an
+organization adopting R1 codes the addresses that name their town without manual review and directs
+three kinds of output to reviewers: towns in the review column, fills that rest on a ZIP code
+alone when the source's ZIP codes are doubtful, and blanks whose recorded reason is that no town
+was written. Table 6 gives the expected error rate of each kind of fill, so review effort can
+follow the risk.
 
 Before relying on R1 for a new source, an organization should check a random sample of its own
 fills by hand. A sample of 50 is a practical first check for gross problems: with no errors among
@@ -690,35 +701,37 @@ precision. `notebooks/01_check_your_dataset.ipynb` draws and scores such a sampl
 
 ### 9.3 Implications beyond address resolution
 
-Two findings bear on matching problems in general. First, labeling a benchmark by what the input
-identifies makes abstention measurable; under labels that record the true place, a method that
-guesses scores at least as well as one that abstains. Second, the learned model's proportion of wrong towns was lower than R1's on synthetic data and
-higher on real text, with overlapping intervals. Synthetic data may therefore suit testing a
+Beyond address resolution, the study suggests that labeling a benchmark by what the input
+identifies makes abstention measurable, because under labels that record the true place a method
+that guesses scores at least as well as one that abstains. A second general finding is that the
+learned model's proportion of wrong towns was lower than R1's on synthetic data and higher on
+real text, with overlapping intervals. Synthetic data may therefore suit testing a
 method better than training it, until real labels confirm that the model transfers.
 
 ### 9.4 Threats to validity
 
-The first threat is the assumed cost ratio, under which a wrong town costs as much as
-49 blanks. A lower cost would favor filling more fields, and Figure 9 shows how sensitive such
-choices are: at the assumed ratio, the preferred strict ZIP setting changes from off to on between 1.3% and 3%
+The first threat is the assumed cost ratio, under which a wrong town costs as much as 49 blanks.
+A lower cost would favor filling more fields, and Figure 9 shows how sensitive such choices are:
+at the assumed ratio, the preferred strict ZIP setting changes from off to on between 1.3% and 3%
 wrong ZIP codes.
 
-The second threat concerns the synthetic generator. Its rates were measured on real entries where
-possible and are recorded as assumptions elsewhere (`docs/NUMBERS.md`). Real business lines omit
-the town more often than the generator does, so synthetic coverage overstates real coverage.
+The second threat concerns the synthetic generator, whose rates were measured on real entries
+where possible and are recorded as assumptions elsewhere (`docs/NUMBERS.md`). Real business lines
+omit the town more often than the generator does, so synthetic coverage overstates real coverage.
 
-The third threat concerns the labels. One person, the author, labeled the gold sets, and the
+The third threat concerns the labels, because one person, the author, labeled the gold sets; the
 labels were compared with a language-model rater that labeled the same addresses blind (Section
 6.6) and with the PSGC. A second human labeler would strengthen them.
 
-The fourth threat concerns the kinds of address. The real sources consist of institutional and
-business addresses, and addresses typed by customers are likely to be more irregular, with a
+The fourth threat concerns the kinds of address, since the real sources consist of institutional
+and business addresses, and addresses typed by customers are likely to be more irregular, with a
 higher error rate and lower coverage.
 
 ### 9.5 Limitations
 
-Four further limitations follow from the resolver's scope and the available data. The release targets
-cover the town field, and the province field is less reliable: R1 assigned a wrong province in
+The resolver's scope and the available data impose four further limitations, the first of which
+concerns the province field: the release targets cover the town field alone, and R1 assigned a
+wrong province in
 [[r1_prov_real]] of every 1,000 provinces filled in the realistic suite and [[r1_prov_adv]] in the
 adversarial suite, where the town-clustered upper bound reaches [[r1_prov_adv_clustered]] per
 1,000 (Appendix B, Section B.1). R1 resolves towns and barangays and leaves districts out, so a
@@ -739,8 +752,9 @@ wrong towns was lower than that of the four alternative methods applied to them,
 learned model. R1 filled few of these towns, because the typed lines usually omit the town, and
 the real samples remain too small to confirm the 2% target. Most errors of simple matching arise
 from one confusion, a province read as a town, and most of R1's remaining errors arise from
-addresses that omit the town or carry another town's ZIP code. Such a resolver suits uses in which a wrong code costs far more than a blank, and its stored
-evidence shows which kinds of fill to accept and which to review.
+addresses that omit the town or carry another town's ZIP code. Such a resolver suits uses in which
+a wrong code costs far more than a blank, and its stored evidence shows which kinds of fill to
+accept and which to review.
 
 ## 11 Recommendations and future work
 
@@ -754,13 +768,10 @@ evidence shows which kinds of fill to accept and which to review.
    targets should also cover the province field.
 3. **Handle transferred barangays** by reading the PSGC's record of barangays moved between towns,
    so that an address written with the former town resolves correctly.
-4. **Extend value checking to barangays and provinces.** The package already checks a typed town
-   against the address, and equivalent checks for barangay and province columns would let an
-   organization audit complete records.
-5. **Reproduce the town-omission pattern of real business lines in the generator,** so that
+4. **Reproduce the town-omission pattern of real business lines in the generator,** so that
    synthetic coverage predicts real coverage more closely, and reconsider a learned model after
    that change.
-6. **Add districts** wherever a public source records them, beginning with the cities that use
+5. **Add districts** wherever a public source records them, beginning with the cities that use
    districts in their addresses.
 
 ## 12 Reproducibility statement
@@ -803,7 +814,8 @@ No. 10173).
 
 ## References
 
-Bachmann, M. (2024). *RapidFuzz* (Version 3) [Computer software]. https://github.com/rapidfuzz/RapidFuzz
+Bachmann, M. (2024). *RapidFuzz* (Version 3) [Computer software].
+https://github.com/rapidfuzz/RapidFuzz
 
 Barrentine, A. (2016). *libpostal: A C library for parsing/normalizing street addresses around
 the world* [Computer software]. https://github.com/openvenues/libpostal
@@ -837,7 +849,8 @@ Geifman, Y., & El-Yaniv, R. (2017). Selective classification for deep neural net
 *Advances in Neural Information Processing Systems 30* (pp. 4878–4887). Curran Associates.
 
 Gigerenzer, G., & Hoffrage, U. (1995). How to improve Bayesian reasoning without instruction:
-Frequency formats. *Psychological Review, 102*(4), 684–704. https://doi.org/10.1037/0033-295X.102.4.684
+Frequency formats. *Psychological Review, 102*(4), 684–704.
+https://doi.org/10.1037/0033-295X.102.4.684
 
 Olbricht, R. (2026). *Overpass API* [Computer software]. https://overpass-api.de
 
