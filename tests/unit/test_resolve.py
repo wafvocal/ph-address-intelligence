@@ -417,3 +417,37 @@ def test_a_province_name_is_never_respelled_a_barangay() -> None:
     found = Resolver().resolve("pampanga angeles city, lourdes north west")
     assert found.town_code == "0330100000"  # Angeles City
     assert found.barangay_code != "0330100017"  # Pampang
+
+
+def test_a_province_named_twice_with_another_towns_zip_names_no_town() -> None:
+    # 4116 is another Cavite town's ZIP and Lantic is not Cavite City's barangay: the second
+    # "CAVITE" is the province alone (audit case 13)
+    found = Resolver().resolve("PUROK 3, LANTIC, CAVITE, 4116 CAVITE")
+    assert found.town_code is None
+    assert found.province == "Cavite"
+
+
+def test_a_barangay_of_the_town_outweighs_the_zip_veto() -> None:
+    found = Resolver().resolve("9 Del Pilar St, Calahunan, Iloilo, 5005, Iloilo")
+    assert found.town_code == "0631000000"  # Iloilo City, backed by its barangay Calahunan
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "12 SAN MARCELINO ST.ERMITA, MANILA",  # a glued period, a district after a street word
+        "BRGY 770 ZONE 84, SAN ANDRES BUKID, MANILA",  # San Andres Bukid is in Santa Ana
+        "BOUGAINVILLEA HOMES SANTA ANA, MANILA",
+    ],
+)
+def test_a_manila_district_backs_the_city_of_manila(text: str) -> None:
+    assert Resolver().resolve(text).town_code == "1380600000"
+
+
+def test_a_glued_period_before_a_zip_is_split() -> None:
+    assert Resolver().resolve("45 MABINI ST, BULACAN.3022").evidence == "zip"
+
+
+def test_a_town_with_one_barangay_fills_it() -> None:
+    found = Resolver().resolve("PUROK 2, ADAMS, ILOCOS NORTE")
+    assert found.barangay_code is not None

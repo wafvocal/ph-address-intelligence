@@ -70,6 +70,9 @@ _ROMAN = {
 _BARANGAY_LABEL = re.compile(r"\b(?:BARANGAY|BRGY|BGY)\b\.?:?\s*(.+)$")
 # words that end a site part, so a barangay written right after one without a comma can be
 # split off ("PEACE STREET GUADALUPE")
+# common names of Manila areas that the PSGC files under another district: San Andres (Bukid)
+# is in the Santa Ana district
+_DISTRICT_ALIASES = {"SANANDRESBUKID": "SANTAANA", "SANANDRES": "SANTAANA"}
 _SITE_ENDINGS = frozenset(
     [
         "ST",
@@ -242,6 +245,28 @@ class Resolver:
             return [t for t in found if t.is_city]
         return [t for t in found if not t.is_city] if municipality else list(found)
 
+    def _zip_vetoes(self, town: Town, parsed: Parsed) -> bool:
+        """A town named like its own province, with the name written twice ("LANTIC, CAVITE,
+        4116 CAVITE"), is read as town and province only when the written ZIP doesn't belong to
+        another town of that province: there the second copy is the province alone, and the
+        town was left out, unless a written barangay of the town backs it (the project owner's
+        rule)."""
+        if not (parsed.town and parsed.province and parsed.zip_code):
+            return False
+        if key(parsed.town) != key(parsed.province):
+            return False
+        zip_code = self.zip_town.get(parsed.zip_code)
+        if zip_code is None:
+            return False
+        zip_town = self.city(self.gaz.towns[zip_code])
+        if zip_town == town or zip_town.province != town.province:
+            return False
+        # a written barangay of the town outweighs the ZIP ("CALAHUNAN, ILOILO, 5005, ILOILO")
+        return not (
+            self._part_of(town, parsed.barangay)
+            or self._find_barangay(town, parsed, correct=False)
+        )
+
     def _agrees_with_zip(self, written: str, zip_town: Town) -> bool:
         """A written part that names no known town agrees with the ZIP's town unless it is
         plainly a town ("CITY OF CGAYAN DE ORO", "MUNICIPALITY OF ...") that isn't the ZIP's,
@@ -295,10 +320,23 @@ class Resolver:
             return True
         # "TONDO", "TONDO I" and "TONDO 2" all name the district Tondo I/II
         written = _compact(_DISTRICT_NUMBER.sub("", part))
+        written = _DISTRICT_ALIASES.get(written, written)
         return town is self.manila and any(
             t.is_manila_district and _compact(_DISTRICT_NUMBER.sub("", t.name)) == written
             for t in self.gaz.towns.values()
         )
+
+    def _site_tails(self, parsed: Parsed) -> list[str]:
+        """Names glued after a street word at the end of the last site part ("SAN MARCELINO
+        ST. ERMITA" -> "ERMITA")."""
+        if not parsed.site:
+            return []
+        words = key(parsed.site[-1]).split()
+        return [
+            " ".join(words[cut:])
+            for cut in range(1, len(words))
+            if words[cut - 1] in _SITE_ENDINGS
+        ]
 
     @cached_property
     def barangay_towns(self) -> dict[str, int]:
@@ -558,6 +596,7 @@ class Resolver:
                 elif self.cautious and not (
                     zip_says == only
                     or self._part_of(only, parsed.barangay)
+                    or any(self._part_of(only, tail) for tail in self._site_tails(parsed))
                     or self._find_barangay(only, parsed, correct=False)  # "BRGY: SIDEM, GATTARAN"
                     or _CITY_WORDING.search(parsed.town)
                     or _TOWN_WORDING.search(parsed.town)
@@ -574,6 +613,8 @@ class Resolver:
                 elif deciding is not None:
                     town, evidence = chosen, "named+barangay"
                     parsed = dataclasses.replace(parsed, barangay=deciding)
+                if town is not None and evidence == "named" and self._zip_vetoes(town, parsed):
+                    town, evidence = None, "none"
             elif len(named) > 1:
                 zip_town = self.zip_town.get(parsed.zip_code or "")
                 by_zip = [
@@ -643,6 +684,9 @@ class Resolver:
         share stops the search with a blank. `correct=False` skips the correction (as support
         for a lone town name, only a barangay written exactly counts)."""
         index = self.barangays.get(town.code, {})
+        only = {code for found in index.values() for code in found}
+        if len(only) == 1:
+            return only.pop()  # a town with a single barangay (Adams, Kalayaan): the owner's rule
 
         def codes(text: str, labeled: bool) -> set[str]:
             return {code for k in _barangay_keys(text, labeled) for code in index.get(k, [])}

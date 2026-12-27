@@ -179,3 +179,16 @@ def test_a_customer_service_building_is_kept() -> None:
 def test_spreadsheet_error_values_are_dropped() -> None:
     assert extract("#NAME?").address == ""
     assert extract("#REF!, 12 Mabini St, Balagtas").address == "12 Mabini St, Balagtas"
+
+
+@pytest.mark.parametrize(
+    ("text", "normalized"),
+    [
+        ("12 San Marcelino St.Ermita, Manila", "12 SAN MARCELINO ST. ERMITA, MANILA"),
+        ("45 Mabini St, Bulacan.3022", "45 MABINI ST, BULACAN. 3022"),
+        ("1.Barangay Santol, Balagtas", "1. BARANGAY SANTOL, BALAGTAS"),
+        ("J.P.Rizal St, Lipa City", "J.P.RIZAL ST, LIPA CITY"),  # initials keep their periods
+    ],
+)
+def test_glued_periods_are_split(text: str, normalized: str) -> None:
+    assert normalize(text) == normalized

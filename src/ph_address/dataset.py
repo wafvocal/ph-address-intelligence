@@ -33,6 +33,7 @@ from ph_address.reference.gazetteer import Gazetteer, load_gazetteer
 from ph_address.reference.zips import load_zip_index
 from ph_address.resolve import Resolver
 from ph_address.text import key, town_base
+from ph_address.validate import check_rows
 
 # --- thresholds that turn a measurement into advice (docs/NUMBERS.md, "Checking a dataset") ---
 COLUMN_MATCH = 0.6  # a column is a town / province / ZIP column when this share of it matches
@@ -340,10 +341,13 @@ def run(data: Dataset, cautious: bool = True, strict_zip: bool = False) -> pd.Da
         "filled" if isinstance(t, str) else "for review" if isinstance(r, str) else "blank"
         for t, r in zip(out["town_code"], out["review_town_code"], strict=True)
     ]
+    out["row checks"] = check_rows(
+        out, town="town_code", barangay="barangay_code", province="province"
+    )
     columns = [
         "record_id", "row_number", "address", "text", "status", "barangay", "town or city",
         "province", "region", "evidence", "for review", "barangay_code", "town_code",
-        "review_town_code",
+        "review_town_code", "row checks",
     ]  # fmt: skip
     return out[columns]
 

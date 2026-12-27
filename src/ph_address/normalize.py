@@ -138,6 +138,9 @@ def normalize(text: object) -> str:
     text = _BARANGAY_LABEL.sub(lambda m: f"{m.group(1).upper()} ", text)
     text = re.sub(r"\s*,\s*", ", ", text)  # "SAN JOSE,BATANGAS" -> "SAN JOSE, BATANGAS"
     text = re.sub(r"\s+", " ", text).upper()
+    # a period glued between words: "ST.ERMITA", "BULACAN.3022", "1.BARANGAY"; initials keep
+    # theirs ("J.P. RIZAL"), and so do decimals
+    text = re.sub(r"(?<=[A-Z]{2})\.(?=[A-Z]{2}|\d)|(?<=\d)\.(?=[A-Z]{2})", ". ", text)
     parts = (
         _TRAILING_FILLER.sub("", _LEADING_FILLER.sub("", part.strip())).strip()
         for part in text.split(",")
