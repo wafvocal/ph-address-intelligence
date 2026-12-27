@@ -38,7 +38,7 @@ from ph_address.synth.sampler import Truth
 # to the nearest town name, never to the true one, and the barangay is known only in the town
 # the reader lands on; 6: a lone province name is doubted only when a town of that name lies in
 # another province; 7: a part read as the province that isn't the true province doesn't settle it
-# (it was the town).
+# (it was the town); 8: labels follow the corrected NCR ZIP index (generator 17).
 ORACLE_VERSION = "8"
 # the most letters a careful reader corrects in a misspelled town or barangay name
 MAX_BARANGAY_EDITS = 2

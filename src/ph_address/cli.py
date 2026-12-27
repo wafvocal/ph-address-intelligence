@@ -317,7 +317,9 @@ def check(  # noqa: PLR0917
     ] = False,
     workbook: Annotated[
         Path | None,
-        typer.Option(help="Also write the verdict workbook (Summary, Ready, Spot check) here."),
+        typer.Option(
+            help="Also write the verdict workbook (Summary, By place, Ready, Spot check) here."
+        ),
     ] = None,
     fill_same_address: Annotated[
         bool,
@@ -357,6 +359,17 @@ def check(  # noqa: PLR0917
         if missing:
             raise InputError(f"{rows} has no column {', '.join(map(repr, missing))}")
         frame = frame.reset_index(drop=True)
+        per_part = [
+            name
+            for name, on in (
+                ("--consistent-ready", consistent_ready),
+                ("--fill-same-address", fill_same_address),
+                ("--workbook", workbook is not None),
+            )
+            if on
+        ]
+        if per_part and not (typed_barangay or typed_province):
+            raise InputError(f"{', '.join(per_part)} needs --typed-barangay or --typed-province")
         if typed_barangay or typed_province:
             from ph_address.triage import load_cleared_parts, triage_parts
             from ph_address.verdicts import RecordChecker

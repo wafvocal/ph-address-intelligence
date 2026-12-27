@@ -31,11 +31,24 @@ from dataclasses import dataclass
 import pandas as pd
 
 from ph_address.reference.gazetteer import Gazetteer, Town
-from ph_address.resolve import Resolution, Resolver
+from ph_address.resolve import SHORT_FORMS_COMPACT, Resolution, Resolver
 from ph_address.text import key
 
 VERDICTS = ("keep", "respell", "fill", "correct", "flag")
 ADDRESS_BACKED, NOT_CONTRADICTED, NO_BASIS = "address-backed", "not contradicted", "none"
+
+
+def cell_text(value: object) -> str:
+    """A typed cell as text: a number read from a file ("20") counts, a blank or NaN is empty."""
+    if isinstance(value, str):
+        return value.strip()
+    if value is None or (isinstance(value, float) and pd.isna(value)) or value is pd.NA:
+        return ""
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return str(value).strip()
+
+
 _CITY_WORDS = re.compile(r"^CITY OF\s+|\s+CITY$")
 _MUNICIPALITY = re.compile(r"^MUNICIPALITY OF\s+")
 _DISTRICT_NUMBER = re.compile(r"(?:\s+[IVX0-9]+(?:\s*/\s*[IVX0-9]+)*)+$")  # "TONDO I/II"
@@ -91,12 +104,19 @@ class TownChecker:
         if _CITY_WORDS.search(folded):
             name = _CITY_WORDS.sub("", folded)
             return list(self.by_city.get(name, []))
+        short = SHORT_FORMS_COMPACT.get(folded.replace(" ", ""))
+        if short:  # "QC", "GENSAN": the city, never a namesake town
+            return [
+                t
+                for name, towns in self.by_city.items()
+                if name.replace(" ", "") == short
+                for t in towns
+            ]
         return list(self.by_name.get(folded, []) or self.by_city.get(folded, []))
 
     def check(self, address: object, typed: object) -> Verdict:
         found = self.resolver.resolve(address)
-        typed_text = typed.strip() if isinstance(typed, str) else ""
-        return self.judge(found, typed_text)
+        return self.judge(found, cell_text(typed))
 
     def judge(self, found: Resolution, typed: str) -> Verdict:
         settled = self.gaz.towns[found.town_code] if found.town_code else None
@@ -144,7 +164,7 @@ class TownChecker:
 PARTS = ("town", "barangay", "province")
 NOT_CHECKED = "not checked"  # basis: the town is unsettled, so a lower part can't be judged
 SAME_ADDRESS = "same address"  # basis: filled from other rows with the same street line
-_PROVINCE_OF = re.compile(r"^PROVINCE OF\s+")
+_PROVINCE_OF = re.compile(r"^PROVINCE OF\s+|\s+PROVINCE$")
 _METRO = {"METRO MANILA", "NCR", "NATIONAL CAPITAL REGION", "M M", "MM"}
 
 
@@ -195,24 +215,44 @@ class RecordChecker:
     ) -> dict[str, PartVerdict]:
         found = self.resolver.resolve(address)
         text = {
-            part: value.strip() if isinstance(value, str) else ""
+            part: cell_text(value)
             for part, value in (("town", town), ("barangay", barangay), ("province", province))
         }
         town_verdict = self.towns.judge(found, text["town"])
         written = self.gaz.towns[town_verdict.town_code] if town_verdict.town_code else None
+        districts = self._districts(address) if written is self.resolver.manila else set()
         return {
             "town": PartVerdict(town_verdict.verdict, town_verdict.basis, town_verdict.town_code),
-            "barangay": self._barangay(found, written, town_verdict.basis, text["barangay"]),
+            "barangay": self._barangay(
+                found, written, town_verdict.basis, text["barangay"], districts
+            ),
             "province": self._province(found, written, town_verdict.basis, text["province"]),
         }
 
+    def _districts(self, address: object) -> set[str]:
+        """Codes of the Manila districts the address writes as a part ("ERMITA", "TONDO I")."""
+        from ph_address.normalize import normalize
+
+        return {
+            t.code
+            for part in normalize(address).split(",")
+            for t in self.resolver.manila_districts(part.strip())
+        }
+
     def _barangay(
-        self, found: Resolution, town: Town | None, town_basis: str, typed: str
+        self,
+        found: Resolution,
+        town: Town | None,
+        town_basis: str,
+        typed: str,
+        districts: set[str] | frozenset[str] = frozenset(),
     ) -> PartVerdict:
         if town is None:
             return PartVerdict("flag", NOT_CHECKED if typed else NO_BASIS, None)
         settled = found.barangay_code if found.town_code == town.code else None
         candidates = self.typed_barangays(town, typed) if typed else set()
+        if districts:  # a district the address writes: a typed barangay must lie in it
+            candidates = {c for c in candidates if self.gaz.barangays[c].town_code in districts}
         if settled:
             basis = ADDRESS_BACKED if town_basis == ADDRESS_BACKED else NOT_CONTRADICTED
             if not typed:
@@ -239,6 +279,9 @@ class RecordChecker:
             if known and named == expected:
                 exact = expected is not None and typed == expected
                 return PartVerdict("keep" if exact else "respell", basis, expected)
+            if known and basis == NOT_CONTRADICTED:
+                # the typist's town and province disagree and the address settles neither
+                return PartVerdict("correct", NO_BASIS, expected)
             return PartVerdict("correct", basis, expected)
         if found.province:
             # no town: a province the address writes confirms a typed one, but alone it fills or

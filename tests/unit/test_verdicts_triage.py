@@ -69,10 +69,15 @@ def test_a_review_candidate_contradicts_another_typed_town(
     assert checker.judge(withheld, "City of Lipa").verdict == "keep"
 
 
-@pytest.mark.parametrize("typed", [None, float("nan"), pd.NA, 42])
-def test_a_typed_value_that_isnt_text_is_blank(checker: TownChecker, typed: object) -> None:
+@pytest.mark.parametrize("typed", [None, float("nan"), pd.NA])
+def test_a_blank_typed_value_is_blank(checker: TownChecker, typed: object) -> None:
     assert checker.check(LIPA, typed).verdict == "fill"
     assert checker.check(None, typed).verdict == "flag"
+
+
+def test_a_number_read_from_a_file_is_a_typed_value(checker: TownChecker) -> None:
+    # a number is what was typed (review of 28 December): it is judged, never dropped
+    assert checker.check(LIPA, 42).verdict == "correct"
 
 
 def test_triage_routes_by_verdict_basis_and_reference() -> None:

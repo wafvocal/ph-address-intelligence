@@ -7,13 +7,13 @@ many units. Two checks use that:
   naming the towns typed. A *generic* address is exempt: "NATIONAL ROAD", "PUROK 4" or a
   chain store's name says too little for its rows to be the same place, so differing towns
   there are no conflict, and the note says so.
-- **Fill from the same address.** R1 reads equal addresses alike, so the fill groups rows by
-  their Street column instead (`ph_address.street`): "UNIT 4, SAMPAGUITA BLDG" with no town
-  takes the town of "UNIT 4, SAMPAGUITA BLDG, BRGY SANTOL, BALAGTAS, BULACAN". A row is filled
-  only when its town is blank and nothing was typed, its street line isn't generic, every row
-  of that street line whose town the address settles has the same town, and no typed town in
-  the group names another. Such a fill rests on the other rows, not on its own text, so it
-  gets the basis "same address", and triage calls it "not verified". The fill is off by
+- **Fill from the same address.** R1 reads identical addresses alike, so the fill groups rows by
+  their Street column (`ph_address.street`): "UNIT 4, GOLDEN SAMPAGUITA BLDG" with no town takes
+  the town of "UNIT 4, GOLDEN SAMPAGUITA BLDG, BRGY SANTOL, BALAGTAS, BULACAN". A row is filled
+  only when its town is blank and nothing was typed, its street line isn't generic, every row of
+  that street line whose town the address settles has the same town, and no typed town in the
+  group names another. Such a fill rests on the other rows, not on its own text, so it gets the
+  basis "same address", and triage calls it "not verified". The fill is off by
   default: on synthetic data, whose street names repeat across unrelated towns, it was wrong
   in all 5 rows it filled (development seed 3), and no public source can measure it on real
   repeats.
@@ -205,12 +205,15 @@ def apply_same_address(
         if town_code is None:
             continue
         row = out.index[position]
+        province = checker.gaz.towns[town_code].province
+        typed_province = out.loc[row, "province value"]
+        if isinstance(typed_province, str) and typed_province != province:
+            continue  # the typed province names another province: the fill would contradict it
         out.loc[row, ["town verdict", "town basis", "town value"]] = [
             "fill",
             SAME_ADDRESS,
             town_code,
         ]
-        province = checker.gaz.towns[town_code].province
         if out.loc[row, "province verdict"] == "flag" and province:
             out.loc[row, ["province verdict", "province basis", "province value"]] = [
                 "fill",

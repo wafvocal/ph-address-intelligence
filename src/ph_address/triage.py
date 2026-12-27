@@ -36,6 +36,7 @@ from ph_address.verdicts import (
     NOT_CONTRADICTED,
     PARTS,
     SAME_ADDRESS,
+    cell_text,
 )
 
 ADOPTION_BAR = COST_WRONG / (COST_WRONG + 1)  # 98%
@@ -179,9 +180,7 @@ def triage(
     for verdict, basis, address, value in zip(
         checked["verdict"], checked["basis"], addresses, typed, strict=True
     ):
-        if not (isinstance(address, str) and address.strip()) and not (
-            isinstance(value, str) and value.strip()
-        ):
+        if not (isinstance(address, str) and address.strip()) and not cell_text(value):
             groups.append("missing")
         elif basis == NOT_CONTRADICTED:
             groups.append("not verified")
@@ -232,7 +231,7 @@ def triage_parts(
         raise ValueError("checked, addresses and typed columns must have one entry per row")
 
     def filled(value: object) -> bool:
-        return isinstance(value, str) and bool(value.strip())
+        return bool(cell_text(value))
 
     columns: dict[str, list[str]] = {f"{part} group": [] for part in PARTS}
     rows, blanks = [], []

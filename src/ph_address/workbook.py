@@ -23,6 +23,7 @@ from typing import Any
 import pandas as pd
 
 MAX_SHEET_ROWS = 1_048_575  # an Excel sheet's rows, less the header
+MAX_CELL_TEXT = 32_767  # the most characters an Excel cell holds
 PRIORITY = {"needs checking": 1, "not verified": 2, "missing": 3}
 
 
@@ -36,10 +37,14 @@ def _openpyxl() -> Any:
 
 def _cell(sheet: Any, value: object) -> Any:
     from openpyxl.cell import WriteOnlyCell  # type: ignore[import-untyped]
+    from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE  # type: ignore[import-untyped]
 
     if value is None or (isinstance(value, float) and pd.isna(value)):  # NaN is blank
         return WriteOnlyCell(sheet, value=None)
-    cell = WriteOnlyCell(sheet, value=value if isinstance(value, (int, float)) else str(value))
+    if not isinstance(value, (int, float)):
+        # control characters an XML sheet can't hold become spaces; Excel holds 32,767 per cell
+        value = ILLEGAL_CHARACTERS_RE.sub(" ", str(value))[:MAX_CELL_TEXT]
+    cell = WriteOnlyCell(sheet, value=value)
     if isinstance(cell.value, str):
         cell.data_type = "s"  # text stays text, even "=..."
     return cell
@@ -78,6 +83,9 @@ def change_report(
     are counted as added or removed."""
     if key not in old or key not in new:
         raise ValueError(f"both runs need the {key!r} column")
+    for name, run in (("old", old), ("new", new)):
+        if run[key].duplicated().any():
+            raise ValueError(f"the {name} run repeats values of {key!r}; pick a unique key")
     columns = [c for c in new.columns if c in old.columns and c != key]
     merged = old[[key, *columns]].merge(
         new[[key, *columns]], on=key, how="outer", suffixes=(" (old)", " (new)"), indicator=True
@@ -110,7 +118,7 @@ def verdict_workbook(
     checked: pd.DataFrame, rows: pd.DataFrame, path: str | Path, gazetteer: Any | None = None
 ) -> list[Path]:
     """The verdict workbook of a `ph-address check` run in per-part mode: `checked` its output,
-    `rows` the input rows (same order). Writes Summary, Ready and Spot check sheets."""
+    `rows` the input rows (same order). Writes Summary, By place, Ready and Spot check sheets."""
     from ph_address.reference.gazetteer import load_gazetteer
 
     gaz = gazetteer or load_gazetteer()

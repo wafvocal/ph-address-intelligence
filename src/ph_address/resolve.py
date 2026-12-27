@@ -36,7 +36,7 @@ from rapidfuzz.distance import Levenshtein
 
 from ph_address.extract import extract
 from ph_address.normalize import normalize
-from ph_address.parse import GOES_ON, Parsed, _is_place_name, foreign_country, parse
+from ph_address.parse import GOES_ON, Parsed, foreign_country, parse
 from ph_address.reference.gazetteer import Gazetteer, Town, load_gazetteer
 from ph_address.reference.zips import load_zip_index
 from ph_address.text import key, town_key
@@ -215,6 +215,29 @@ class Resolver:
         return dict(index)
 
     @cached_property
+    def cities_by_name(self) -> dict[str, list[Town]]:
+        """Names of the towns that are cities themselves: "X CITY" never names a Manila
+        district ("SAN MIGUEL CITY" is no city, though San Miguel is a Manila district)."""
+        index: dict[str, list[Town]] = defaultdict(list)
+        for town in self.gaz.towns.values():
+            if town.is_city:
+                for name in {_compact(town_key(town.name)), _compact(town.name)}:
+                    if town not in index[name]:
+                        index[name].append(town)
+        return dict(index)
+
+    @cached_property
+    def barangay_names(self) -> dict[str | None, list[str]]:
+        """Barangay names, compact, by province (None: Metro Manila) and under "" for the whole
+        country, for the misspelled-town check."""
+        index: dict[str | None, set[str]] = defaultdict(set)
+        for bgy in self.gaz.barangays.values():
+            name = _compact(bgy.name)
+            index[self.gaz.towns[bgy.town_code].province].add(name)
+            index[""].add(name)
+        return {province: sorted(names) for province, names in index.items()}
+
+    @cached_property
     def provinces(self) -> dict[str, str]:
         names = {_compact(p): p for p in self.gaz.towns_by_province}
         names.update({_compact(f"PROVINCE OF {p}"): p for p in self.gaz.towns_by_province})
@@ -243,9 +266,9 @@ class Resolver:
         short = SHORT_FORMS_COMPACT.get(_compact(text))
         if short:  # "QC", "Q.C.", "GEN. SANTOS": the city, never a namesake town
             name, worded = short, True
-        found = self.towns_by_name.get(name, [])
         if worded:
-            return [t for t in found if t.is_city]
+            return list(self.cities_by_name.get(name, []))
+        found = self.towns_by_name.get(name, [])
         return [t for t in found if not t.is_city] if municipality else list(found)
 
     def _misspelled_town(
@@ -253,17 +276,23 @@ class Resolver:
     ) -> list[Town]:
         """The towns a misspelled single-word name may be ("PARANAQE"): a name of at least
         MIN_TOWN_TYPO letters, one letter from a town's name and no closer than three letters to
-        any other town the written province or Metro Manila allows, that names no barangay or
-        province as written (the project owner's rule). The
-        caller's checks (province, ZIP, barangay, cautious mode) pick one or none. On seed 3 it
-        filled 520 more right towns, no wrong one, and two the benchmark calls guesses."""
+        any other town the written province or Metro Manila allows, and at least two letters from
+        every province name and every barangay name there (the slip may be theirs: "SORSOGOM",
+        "TAMBOGON, CEBU"); the project owner's rule. A written ZIP must name the corrected town.
+        The caller's checks (province, barangay, cautious mode) pick one or none. On seed 3 it
+        filled 383 more right towns, no wrong one, and one the benchmark calls a guess."""
         name = _compact(re.sub(r"^CITY OF\s+|\s+CITY$", "", _TOWN_WORDING.sub("", text)))
         if " " in key(text).replace(" CITY", "").replace("CITY OF ", "") or not name.isalpha():
             return []
         if len(name) < MIN_TOWN_TYPO or _barangay_key(text) in self.barangay_towns:
             return []
-        if name in self.provinces:
-            return []
+        if process.extract(
+            name, list(self.provinces), scorer=Levenshtein.distance, score_cutoff=1
+        ):
+            return []  # a province's name or one letter from it ("SORSOGOM")
+        barangays = self.barangay_names.get(None if metro else (province or ""), [])
+        if process.extract(name, barangays, scorer=Levenshtein.distance, score_cutoff=1):
+            return []  # one letter from a barangay's name there: the slip may be the barangay's
         near = process.extract(
             name, list(self.towns_by_name), scorer=Levenshtein.distance, score_cutoff=2, limit=None
         )
@@ -353,13 +382,20 @@ class Resolver:
             return False
         if self._with_barangay([town], part):
             return True
-        # "TONDO", "TONDO I" and "TONDO 2" all name the district Tondo I/II
+        return town is self.manila and bool(self.manila_districts(part))
+
+    def manila_districts(self, part: str) -> list[Town]:
+        """The Manila districts a part names: "TONDO", "TONDO I" and "TONDO 2" all name the
+        district Tondo I/II, and "SAN ANDRES BUKID" names Santa Ana."""
         written = _compact(_DISTRICT_NUMBER.sub("", part))
         written = _DISTRICT_ALIASES.get(written, written)
-        return town is self.manila and any(
-            t.is_manila_district and _compact(_DISTRICT_NUMBER.sub("", t.name)) == written
+        if not written:
+            return []
+        return [
+            t
             for t in self.gaz.towns.values()
-        )
+            if t.is_manila_district and _compact(_DISTRICT_NUMBER.sub("", t.name)) == written
+        ]
 
     def _site_tails(self, parsed: Parsed) -> list[str]:
         """Names glued after a street word at the end of the last site part ("SAN MARCELINO
@@ -608,6 +644,9 @@ class Resolver:
             named = self._towns_named(parsed.town)
             if not named and self.correct_towns:
                 named = self._misspelled_town(parsed.town, province, metro)
+                zip_code = self.zip_town.get(parsed.zip_code or "")
+                if zip_code and self.city(self.gaz.towns[zip_code]) not in named:
+                    named = []  # a corrected name needs a ZIP that agrees, or none
             if province:
                 named = [t for t in named if t.province == province]
                 words = parsed.town.split()
@@ -725,13 +764,14 @@ class Resolver:
         for a lone town name, only a barangay written exactly counts)."""
         index = self.barangays.get(town.code, {})
         only = {code for found in index.values() for code in found}
-        if len(only) == 1:
+        if len(only) == 1 and correct:
             return only.pop()  # a town with a single barangay (Adams, Kalayaan): the owner's rule
 
         def codes(text: str, labeled: bool) -> set[str]:
             return {code for k in _barangay_keys(text, labeled) for code in index.get(k, [])}
 
         readings = [(parsed.barangay, parsed.barangay_labeled)] if parsed.barangay else []
+        late: list[tuple[str, bool]] = []  # tried after the written barangay's correction
         for part in [parsed.barangay, *parsed.site[-1:]]:
             if not part:
                 continue
@@ -748,8 +788,12 @@ class Resolver:
                     and not _SITE_ENDINGS.intersection(words[cut:])
                 ):
                     # a name of two or more words after a house or lot number ("COR 2631 STA
-                    # CRUZ"); one word after a number is usually a street ("123 MABINI")
-                    readings.append((" ".join(words[cut:]), False))
+                    # CRUZ"); one word after a number is usually a street ("123 MABINI"); in a
+                    # part before the barangay it is often the street ("45 SAN JOAQUIN,
+                    # SANTOLN"), so it waits for the written barangay's correction
+                    (readings if part == parsed.barangay else late).append(
+                        (" ".join(words[cut:]), False)
+                    )
         if parsed.town:
             words, base = key(parsed.town).split(), key(town_key(town.name)).split()
             if len(words) > len(base) and words[-len(base) :] == base:  # "ASTURIAS JOLO"
@@ -758,13 +802,25 @@ class Resolver:
             found = codes(text, is_labeled)
             if found:
                 return found.pop() if len(found) == 1 else None
-        if not correct:
-            return None
+        corrected = self._corrected_barangay(town, parsed, index) if correct else None
+        if corrected is not None:
+            return corrected or None
+        for text, is_labeled in late:
+            found = codes(text, is_labeled)
+            if found:
+                return found.pop() if len(found) == 1 else None
+        return None
+
+    def _corrected_barangay(
+        self, town: Town, parsed: Parsed, index: dict[str, list[str]]
+    ) -> str | None:
+        """The written barangay with up to two letters corrected: its code, "" when the nearest
+        names are several barangays (a blank), or None when nothing is near."""
         typed = _barangay_key(parsed.barangay) if parsed.barangay else ""
         if len(typed) < MIN_FUZZY_LENGTH or any(char.isdigit() for char in typed):
-            return None  # numbered names differ by one digit: never corrected
-        if parsed.barangay and _is_place_name(parsed.barangay):
-            return None  # a province or town name ("PAMPANGA") is never respelled a barangay
+            return None  # numbered names differ by one digit: not corrected
+        if parsed.barangay and self._names_a_place_near(town, parsed.barangay):
+            return None  # a province's name, or a town of the same province ("PAMPANGA")
         near = process.extract(
             typed,
             list(index),
@@ -777,7 +833,15 @@ class Resolver:
         best = min(distance for _, distance, _ in near)
         # every name at the nearest distance, which may be two keys of the same barangay
         found = {code for name, distance, _ in near if distance == best for code in index[name]}
-        return found.pop() if len(found) == 1 else None
+        return found.pop() if len(found) == 1 else ""
+
+    def _names_a_place_near(self, town: Town, text: str) -> bool:
+        """A province's name, or the name of a town of the town's own province (itself
+        included): such a part is a place, not a misspelled barangay. A town elsewhere in the
+        country with that name doesn't count ("SAN SIMON, CURRIMAO" is San Simeon)."""
+        if _compact(text) in self.provinces:
+            return True
+        return any(t.province == town.province for t in self._towns_named(text))
 
     def resolve_frame(self, cases: pd.DataFrame, text_col: str = "text") -> pd.DataFrame:
         rows = []

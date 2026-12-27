@@ -28,7 +28,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from functools import cache
 
-from ph_address.extract import extract
+from ph_address.extract import MAX_LENGTH, extract
 from ph_address.parse import GOES_ON
 from ph_address.reference.gazetteer import Town
 from ph_address.reference.zips import load_zip_index
@@ -234,6 +234,8 @@ def street(
         kept = [" ".join(_abbreviate(w) for w in part.split()) for part in kept]
     extras = parts.notes + parts.landmarks + parts.old_addresses + parts.links
     lost = _canonical([text]) - _canonical(kept + removed + dropped)
+    if isinstance(cell, str) and len(cell) > MAX_LENGTH:  # the cut tail is reported as lost
+        lost += _canonical([cell[MAX_LENGTH:]])
     line = ", ".join(kept + extras)
     return Street(
         street=line, removed=removed, extras=extras, dropped=dropped, lost=sorted(lost.elements())
