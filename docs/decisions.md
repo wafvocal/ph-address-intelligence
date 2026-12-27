@@ -897,8 +897,8 @@ touches.
 
 ## 27 December 2026: worded towns without a comma, and three NCR ZIPs
 
-The project owner tried a customer-style address in the lookup notebook, "1040 Metropolitan Ave
-Zapote St cor 2631, Sta Cruz 1205 Makati City", and R1 filled nothing, because the parser splits
+The project owner tried a customer-style address in the lookup notebook, "27 Kalachuchi Ave
+Sampaguita St cor 315, Sta Cruz 1205 Makati City", and R1 filled nothing, because the parser splits
 parts on commas alone. The owner also supplied a written audit of the logic of a pipeline they
 built during an internship (place names public, examples invented, no company data) and asked
 that its rules be adopted. These were adopted first, each measured on development seed 3:

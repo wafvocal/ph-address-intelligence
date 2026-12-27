@@ -787,7 +787,7 @@ class Resolver:
                     and len(words) - cut >= 2
                     and not _SITE_ENDINGS.intersection(words[cut:])
                 ):
-                    # a name of two or more words after a house or lot number ("COR 2631 STA
+                    # a name of two or more words after a house or lot number ("COR 315 STA
                     # CRUZ"); one word after a number is usually a street ("123 MABINI"); in a
                     # part before the barangay it is often the street ("45 SAN JOAQUIN,
                     # SANTOLN"), so it waits for the written barangay's correction

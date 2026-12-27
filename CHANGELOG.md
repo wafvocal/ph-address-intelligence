@@ -66,7 +66,7 @@ synthetic release target met. The suites differ from v1.2.0's (generator 17, ora
   after a street word backs the City of Manila.
 - A town written with its wording at the end of a part, without a comma before it ("Sta Cruz
   1205 Makati City"), is read as the town, with its own ZIP.
-- A barangay of two or more words after a house number is found ("COR 2631 STA CRUZ").
+- A barangay of two or more words after a house number is found ("COR 315 STA CRUZ").
 - Barangay respelling skips province and town names.
 - The ZIP index kept NCR areas in the wrong city: 1205 and 1208 are Makati's, 1621 Pateros's.
   Generator 17, oracle 8.

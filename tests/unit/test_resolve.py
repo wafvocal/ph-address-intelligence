@@ -375,9 +375,9 @@ def test_labeled_barangay_is_not_a_town_before_its_province(text: str) -> None:
     "text",
     [
         # a town written with its city wording, the comma before it left out
-        "1040 Metropolitan Ave Zapote St cor 2631, Sta Cruz 1205 Makati City",
-        "1040 Metropolitan Ave Zapote St cor 2631 Sta Cruz Makati City 1205",
-        "1040 METROPOLITAN AVE, STA CRUZ MAKATI CITY METRO MANILA",
+        "27 Kalachuchi Ave Sampaguita St cor 315, Sta Cruz 1205 Makati City",
+        "27 Kalachuchi Ave Sampaguita St cor 315 Sta Cruz Makati City 1205",
+        "27 KALACHUCHI AVE, STA CRUZ MAKATI CITY METRO MANILA",
     ],
 )
 def test_worded_town_without_a_comma(text: str) -> None:

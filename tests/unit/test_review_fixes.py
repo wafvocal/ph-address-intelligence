@@ -133,7 +133,7 @@ def test_a_misspelled_province_is_no_town(resolver, text, town) -> None:
         ("45 SAN JOAQUIN, SANTOLN, PASIG CITY", "Santolan"),
         ("123 SANTA ANA, BAGUMBAYN, TAGUIG CITY", "Bagumbayan"),
         ("PUROK 1, SAN SIMON, CURRIMAO, ILOCOS NORTE", "San Simeon"),
-        ("1040 METROPOLITAN AVE ZAPOTE ST COR 2631 STA CRUZ 1205 MAKATI CITY", "Santa Cruz"),
+        ("27 KALACHUCHI AVE SAMPAGUITA ST COR 315 STA CRUZ 1205 MAKATI CITY", "Santa Cruz"),
     ],
 )
 def test_the_written_barangay_is_corrected_before_a_street(resolver, text, barangay) -> None:

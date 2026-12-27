@@ -19,8 +19,8 @@ pytestmark = pytest.mark.slow
         ("PILA PILA ST, BRGY SAN JUAN, CAINTA, RIZAL", "PILA PILA ST"),  # a doubled name stays
         ("12 CITIMART-BAUAN RD, BAUAN, BATANGAS", "12 CITIMART-BAUAN RD."),  # cut between words
         # the comma before the town left out
-        ("1040 Metropolitan Ave Zapote St cor 2631 Sta Cruz Makati City 1205",
-         "1040 Metropolitan Ave. Zapote St cor 2631"),
+        ("27 Kalachuchi Ave Sampaguita St cor 315 Sta Cruz Makati City 1205",
+         "27 Kalachuchi Ave. Sampaguita St cor 315"),
         ("PUROK 2, SAN ISIDRO", "PRK. 2, SAN ISIDRO"),  # an unsettled town stays
         ("QUEZON CITY HALL, ELLIPTICAL RD, QUEZON CITY", "QUEZON CITY HALL, ELLIPTICAL RD."),
         ("J. LUNA ST, LIPA CITY, BATANGAS", "J. LUNA ST"),  # a name after an initial stays
