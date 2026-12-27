@@ -293,14 +293,31 @@ not on real staff.
 
 Generator 17, oracle 8 (`src/ph_address/data/verdict_audit.json`):
 
-| Verdict, basis | Rows | Right | Cleared |
-|---|---|---|---|
-| keep, address-backed | 30,901 | 100.0% | yes |
-| respell, address-backed | 2,342 | 99.8% | yes |
-| correct, address-backed | 7,859 | 99.4% | yes |
-| fill, address-backed | 5,665 | 99.8% | yes |
-| keep, not contradicted | 6,749 | 85.7% | never (rests on the typist alone) |
-| respell, not contradicted | 429 | 95.6% | never |
+| Part | Verdict, basis | Rows | Right | Cleared |
+|---|---|---|---|---|
+| town | keep, address-backed | 30,901 | 100.0% | yes |
+| town | respell, address-backed | 2,343 | 99.8% | yes |
+| town | correct, address-backed | 7,859 | 99.4% | yes |
+| town | fill, address-backed | 5,665 | 99.8% | yes |
+| town | keep, not contradicted | 6,749 | 85.7% | never (rests on the typist alone) |
+| town | respell, not contradicted | 429 | 95.6% | never |
+| barangay | keep, address-backed | 28,474 | 100.0% | yes |
+| barangay | correct, address-backed | 5,336 | 99.9% | yes |
+| barangay | fill, address-backed | 4,620 | 100.0% | yes |
+| barangay | respell, address-backed | 2 | 50.0% | no (too few rows) |
+| barangay | keep, not contradicted | 13,192 | 92.3% | never |
+| province | keep, address-backed | 34,174 | 100.0% | yes |
+| province | respell, address-backed | 4,936 | 100.0% | yes |
+| province | correct, address-backed | 2,883 | 99.7% | yes |
+| province | fill, address-backed | 5,195 | 99.8% | yes |
+| province | keep, not contradicted | 9,126 | 93.3% | never |
+| province | respell, not contradicted | 1,388 | 100.0% | never |
+| province | correct, not contradicted | 18 | 0.0% | never |
+
+A lower part is judged inside the town that the town verdict writes, and its basis is at most the
+town's. With no town, a province the address writes confirms a typed province but fills and
+corrects nothing: on seed 1 such fills were 96% right, below the bar, because a lone province
+word is often a street or a town's name.
 
 ## 11. Gold set results (23 December 2026)
 

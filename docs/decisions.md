@@ -940,3 +940,15 @@ a written barangay of the town outweigh the ZIP.
 Not adopted yet: "..., MANILA, METRO MANILA" as weak evidence (case 19), which the audit asks to
 re-measure on public data first and which no public source here can measure; and transferred
 barangays, which need a dated list taken from the laws that moved them.
+
+## 27 December 2026: verdicts for the barangay and the province
+
+The next items of the owner's audit: typed barangay and province columns get verdicts, and a
+row is routed by its worst part. Each lower part is judged inside the town that the town
+verdict writes and inherits its basis, so nothing a typist alone supports is called ready. One
+rule was changed after measuring it: with no town, a province the address writes no longer fills
+or corrects a typed province, because on development seed 1 such fills were 96% right (a lone
+"QUEZON" beside Metro Manila is Quezon City; "RIZAL" can be a street). It still confirms a typed
+province. On the reference audit (seed 1, 60,000 rows), every address-backed pair clears the
+98% bar except a barangay respell seen twice. The audit's private policy of calling a "not
+contradicted" keep ready stays a policy this repository does not adopt (audit note in A16).

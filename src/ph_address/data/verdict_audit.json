@@ -5,61 +5,187 @@
     "suites": 3,
     "generator_version": "17",
     "oracle_version": "8",
-    "git_commit": "4c8b0dc47a509ccfc634233967ffda288bf29ada"
+    "git_commit": "42bfae6e2396e1453c3c229a975ec3c223607b2e"
   },
   "pairs": [
     {
+      "part": "town",
       "verdict": "correct",
       "basis": "address-backed",
       "rows": 7859,
       "accuracy": 0.9938923527166306,
-      "low": 0.9910968235162059,
-      "high": 0.9958138147038658,
+      "low": 0.9906438247623695,
+      "high": 0.99601750390006,
       "cleared": true
     },
     {
+      "part": "town",
       "verdict": "fill",
       "basis": "address-backed",
       "rows": 5665,
       "accuracy": 0.9982347749338041,
-      "low": 0.9960308111420751,
-      "high": 0.9992159114136389,
+      "low": 0.9956061488870402,
+      "high": 0.9992919410772498,
       "cleared": true
     },
     {
+      "part": "town",
       "verdict": "keep",
       "basis": "address-backed",
       "rows": 30901,
       "accuracy": 0.999967638587748,
-      "low": 0.9997137518088162,
-      "high": 0.9999963422470626,
+      "low": 0.9996487917408861,
+      "high": 0.9999970189828706,
       "cleared": true
     },
     {
+      "part": "town",
       "verdict": "keep",
       "basis": "not contradicted",
       "rows": 6749,
       "accuracy": 0.8568676841013484,
-      "low": 0.8452531515380695,
-      "high": 0.8677468830643433,
+      "low": 0.8436431479727826,
+      "high": 0.8691471871831209,
       "cleared": false
     },
     {
+      "part": "town",
       "verdict": "respell",
       "basis": "address-backed",
       "rows": 2343,
       "accuracy": 0.9978659837814767,
-      "low": 0.9934789785048894,
-      "high": 0.9993037077775464,
+      "low": 0.9925529013983672,
+      "high": 0.9993908098036999,
       "cleared": true
     },
     {
+      "part": "town",
       "verdict": "respell",
       "basis": "not contradicted",
       "rows": 429,
       "accuracy": 0.9557109557109557,
-      "low": 0.921440340073727,
-      "high": 0.9754301066630917,
+      "low": 0.9155534803907206,
+      "high": 0.977246634938651,
+      "cleared": false
+    },
+    {
+      "part": "barangay",
+      "verdict": "correct",
+      "basis": "address-backed",
+      "rows": 5336,
+      "accuracy": 0.9992503748125937,
+      "low": 0.9970172404303993,
+      "high": 0.9998119200797831,
+      "cleared": true
+    },
+    {
+      "part": "barangay",
+      "verdict": "fill",
+      "basis": "address-backed",
+      "rows": 4620,
+      "accuracy": 1.0,
+      "low": 0.9980669534082282,
+      "high": 0.9999999999999999,
+      "cleared": true
+    },
+    {
+      "part": "barangay",
+      "verdict": "keep",
+      "basis": "address-backed",
+      "rows": 28474,
+      "accuracy": 1.0,
+      "low": 0.9996858481042858,
+      "high": 0.9999999999999998,
+      "cleared": true
+    },
+    {
+      "part": "barangay",
+      "verdict": "keep",
+      "basis": "not contradicted",
+      "rows": 13192,
+      "accuracy": 0.9226046088538509,
+      "low": 0.9153552110530592,
+      "high": 0.9292811001849326,
+      "cleared": false
+    },
+    {
+      "part": "barangay",
+      "verdict": "respell",
+      "basis": "address-backed",
+      "rows": 2,
+      "accuracy": 0.5,
+      "low": 0.047971857594265255,
+      "high": 0.9520281424057347,
+      "cleared": false
+    },
+    {
+      "part": "province",
+      "verdict": "correct",
+      "basis": "address-backed",
+      "rows": 2883,
+      "accuracy": 0.9965313909122442,
+      "low": 0.9913818671363303,
+      "high": 0.9986082805495121,
+      "cleared": true
+    },
+    {
+      "part": "province",
+      "verdict": "correct",
+      "basis": "not contradicted",
+      "rows": 18,
+      "accuracy": 0.0,
+      "low": 0.0,
+      "high": 0.3320462136236226,
+      "cleared": false
+    },
+    {
+      "part": "province",
+      "verdict": "fill",
+      "basis": "address-backed",
+      "rows": 5195,
+      "accuracy": 0.9978825794032724,
+      "low": 0.994936994703294,
+      "high": 0.9991159873274884,
+      "cleared": true
+    },
+    {
+      "part": "province",
+      "verdict": "keep",
+      "basis": "address-backed",
+      "rows": 34174,
+      "accuracy": 0.9998829519517762,
+      "low": 0.9995335624562094,
+      "high": 0.9999706355984816,
+      "cleared": true
+    },
+    {
+      "part": "province",
+      "verdict": "keep",
+      "basis": "not contradicted",
+      "rows": 9126,
+      "accuracy": 0.9329388560157791,
+      "low": 0.9246749305704434,
+      "high": 0.9403546267005445,
+      "cleared": false
+    },
+    {
+      "part": "province",
+      "verdict": "respell",
+      "basis": "address-backed",
+      "rows": 4936,
+      "accuracy": 1.0,
+      "low": 0.9981904820533115,
+      "high": 1.0,
+      "cleared": true
+    },
+    {
+      "part": "province",
+      "verdict": "respell",
+      "basis": "not contradicted",
+      "rows": 1388,
+      "accuracy": 1.0,
+      "low": 0.9935946275167996,
+      "high": 1.0,
       "cleared": false
     }
   ]

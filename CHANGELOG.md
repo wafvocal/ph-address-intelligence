@@ -5,6 +5,9 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 ### Added
+- Typed barangay and province columns are checked (`verdicts.RecordChecker`,
+  `ph-address check --typed-barangay --typed-province`), and a row is routed by its worst
+  part (`triage.triage_parts`); the verdict audit scores every part.
 - `ph_address.validate`: row checks (the barangay in its town, the province the town's own),
   written by `dataset.run` in a `row checks` column; R1's synthetic output is held to zero
   problems by a test.

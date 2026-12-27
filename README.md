@@ -123,11 +123,12 @@ results = dataset.run(data)  # cautious by default; run(data, cautious=False) fi
 dataset.export(data, results, "my_results")  # results, review list and a spot-check sample
 ```
 
-Or use the command line, which can also check a typed town column and serve a small JSON API:
+Or use the command line, which can also check typed town, barangay and province columns and serve
+a small JSON API:
 
 ```bash
 uv run ph-address ingest my_addresses.csv --column address --out data/ingested
-uv run ph-address check data/ingested/records.parquet --address address --typed town --out data/checked.parquet
+uv run ph-address check data/ingested/records.parquet --address address --typed town --typed-barangay barangay --typed-province province --out data/checked.parquet
 uv run ph-address serve --port 8000
 curl -s localhost:8000/resolve -d '{"address": "BRGY SAN CARLOS, LIPA CITY, BATANGAS"}'
 ```
