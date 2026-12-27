@@ -879,3 +879,18 @@ per-address effect. Two findings on the way:
   which filling pays). Cautious stays the default; the notebook shows both figures. A generator
   that imitates such entries is future work, and until it exists the synthetic suites
   understate the value of cautious mode.
+
+## 27 December 2026: release 1.2.0
+
+The project owner asked for the release. The hold-out (seed 7) ran on commit c206d08, a clean
+tree, and every synthetic target held: R1 town false-fill 0.09% / 0.15% / 0.17%, guess rate
+0.29% / 0.47% / 0.34%, recall 94.0% / 91.8% / 88.3%. The suites equal v1.1.0's (same generator,
+oracle and seed; B0 and B0′ give identical figures), so the recall gain of 2 to 4 points comes
+from R1's changes since v1.1.0, chiefly the owner's rules of 24 December.
+
+A first run was stopped part-way. While it ran, new parser code was written in the same working
+tree, and the realistic suite's R1 predictions were made with that uncommitted code. The run was
+stopped, the new code moved to a separate worktree, and the release run again from the start on
+the clean commit. Of the stopped run, only R1's evidence counts on the realistic suite were seen;
+no rule or setting was changed after it. Releases now run in a checkout that no other work
+touches.

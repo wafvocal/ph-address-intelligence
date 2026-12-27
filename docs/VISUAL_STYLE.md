@@ -79,7 +79,7 @@ those colors always carry a direct label.
 | 3 | R1 fills 1 to 2 wrong towns per 1,000; exact matching up to 191 | Bars in three panels on one axis |
 | 4 | One confusion causes most errors of exact matching | Ranked bars, the cause in red |
 | 5 | R1 alone meets the error and coverage targets | Scatter on a log axis with the target region |
-| 6 | A town written twice costs R1 the most coverage | Dots of the change from a reference |
+| 6 | An omitted province costs R1 the most coverage | Dots of the change from a reference |
 | 7 | Most of R1's wrong towns had no town written or another town's ZIP | Ranked bars |
 | 8 | On real addresses R1 had the lowest share of wrong towns | Dots with intervals and counts |
 | 9 | The strict ZIP rule lowers cost above 3% to 5% wrong ZIPs | Line of the cost difference |

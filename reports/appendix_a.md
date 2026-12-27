@@ -6,7 +6,7 @@ This appendix reports the two exact-matching methods of the technical report in 
 three address fields and all three test suites. The main report concentrates on the town field;
 the tables below add the barangay and province fields, the town-clustered bounds, and the
 composition of the synthetic test data. All figures come from the single hold-out run of release
-1.1.0 (seed 7, 50,000 addresses per suite), read from `benchmarks/holdout_detail.json`.
+1.2.0 (seed 7, 50,000 addresses per suite), read from `benchmarks/holdout_detail.json`.
 
 ## A.1 The methods
 

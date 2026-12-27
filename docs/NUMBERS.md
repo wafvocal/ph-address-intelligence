@@ -260,17 +260,24 @@ interval doesn't overlap 0.4% to 3.8%, the rate is re-measured on a larger sampl
 
 ## 10. Release results and the verdict audit
 
-**v1.1.0 hold-out** (seed 7, run once per release; 50,000 per suite; generator 16, oracle 7; code 8621a9d;
+**v1.2.0 hold-out** (seed 7, run once per release; 50,000 per suite; generator 16, oracle 7; code c206d08;
 `benchmarks/r1_holdout.json`, `benchmarks/b0_holdout.json`), realistic / adversarial / shifted:
 
 | Figure | B0 | B0′ | R1 |
 |---|---|---|---|
 | town false-fill | 18.8% / 19.1% / 16.1% | 4.5% / 6.8% / 7.3% | 0.09% / 0.15% / 0.17% |
-| town guess rate | 7.2% / 5.8% / 6.4% | 7.2% / 5.8% / 6.4% | 0.29% / 0.48% / 0.34% |
-| town recall | 68.5% / 51.6% / 64.7% | 80.8% / 59.6% / 71.6% | 90.7% / 89.9% / 84.7% |
-| barangay recall (R1) | | | 92.0% / 90.6% / 85.1% |
+| town guess rate | 7.2% / 5.8% / 6.4% | 7.2% / 5.8% / 6.4% | 0.29% / 0.47% / 0.34% |
+| town recall | 68.5% / 51.6% / 64.7% | 80.8% / 59.6% / 71.6% | 94.0% / 91.8% / 88.3% |
+| barangay recall (R1) | | | 93.5% / 91.6% / 86.7% |
 
-The v1.1.0 run records version 1.1.0 and a clean tree. Its suites differ from v1.0.0's
+The v1.2.0 run records version 1.2.0 and a clean tree. Its suites equal v1.1.0's (same generator,
+oracle and seed; B0 and B0′ give the same figures), so the change from v1.1.0 is R1's alone:
+recall rose from 90.7% / 89.9% / 84.7%, with the same wrong-town rates, after the owner's rules
+of 24 December. A first v1.2.0 run on 27 December was stopped part-way because the working tree
+had uncommitted code by then; its results were discarded, and only R1's evidence counts for
+the realistic suite were seen (docs/decisions.md).
+
+The v1.1.0 run's suites differ from v1.0.0's
 (generator 16 writes ZIPs for more towns, oracle 7 labels one province case differently), so
 the two runs aren't a like-for-like comparison; for the record, v1.0.0 gave R1 0.08% / 0.13% /
 0.23% wrong towns and 90.0% / 88.4% / 83.3% recall. Against v0.2.0, v1.0.0 had moved only on

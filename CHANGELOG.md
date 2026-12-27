@@ -4,6 +4,13 @@ Notable changes go here, in the [Keep a Changelog](https://keepachangelog.com/en
 format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [1.2.0] - 2026-12-27
+
+Hold-out (seed 7, 50,000 per suite, generator 16, oracle 7, code c206d08): R1 town false-fill
+0.09% / 0.15% / 0.17%, guess rate 0.29% / 0.47% / 0.34%, recall 94.0% / 91.8% / 88.3% (v1.1.0:
+90.7% / 89.9% / 84.7% on the same suites); every synthetic release target met.
+
 ### Added
 - `main.ipynb`, the technical report: abstract, problem statement, related work, data sources,
   methodology with a pipeline figure, data preparation (filtering counts, missing values),

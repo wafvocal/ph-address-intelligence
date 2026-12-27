@@ -1,7 +1,7 @@
 """Every number in the technical report (main.ipynb), read from committed files only.
 
 The report's text and its figures both call `load()`, so a sentence cannot quote a number the
-figures do not show. Sources, all committed: benchmarks/holdout_detail.json (the v1.1.0
+figures do not show. Sources, all committed: benchmarks/holdout_detail.json (the v1.2.0
 hold-out run, scripts/report_aggregates.py), benchmarks/eda_sources.json (scripts/eda_sources.py),
 benchmarks/outside_baselines.json, benchmarks/gold_set*/labels.csv, the switch measurements in
 ph_address/data/switch_effects.json, and the pinned PSGC gazetteer.

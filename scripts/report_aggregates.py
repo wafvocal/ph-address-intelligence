@@ -1,4 +1,4 @@
-"""Aggregate tables from the stored v1.1.0 hold-out run, for the technical report (main.ipynb).
+"""Aggregate tables from the stored release hold-out run, for the technical report (main.ipynb).
 
 Reads the predictions that `make release` wrote to data/holdout (no new hold-out run: the files
 are read, not regenerated) and writes benchmarks/holdout_detail.json: counts only, so the report

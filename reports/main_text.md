@@ -2,7 +2,7 @@
 
 **A technical report on a cautious address resolver and its evaluation**
 
-Welch Allyn Vocal · Version 1.1 of the `ph_address` package · 25 December 2026 ·
+Welch Allyn Vocal · Version 1.2 of the `ph_address` package · 27 December 2026 ·
 [Repository](https://github.com/wafvocal/ph-address-intelligence)
 
 **Keywords:** address resolution, record linkage, abstention, selective classification,
@@ -320,7 +320,7 @@ The protocol keeps development data apart from the data behind the reported resu
 used synthetic seeds 1 to 6 and 8, each recorded with its purpose in `docs/NUMBERS.md`. Seed 7 is
 the hold-out set, generated and scored once per release after the code is frozen, so that no rule
 is tuned on its results within a release. The release run scores exact matching, its corrected
-form and R1, and Sections 7.1 to 7.5 report the single hold-out run of release 1.1.0. The real
+form and R1, and Sections 7.1 to 7.5 report the single hold-out run of release 1.2.0. The real
 sources were divided by province into a calibration half and a scoring half before any
 measurement. Both PhilHealth halves were later used to diagnose errors (Section 8), which leaves
 the Overture scoring half, the source of the gold sets, as the untouched real data.
@@ -507,11 +507,10 @@ methods lie toward the upper left, and the shaded region meets the error and cov
 Damage to the address reduced R1's coverage by at most [[drop_hi]] percentage points, and R1 left
 the affected towns blank. Figure 6 covers the [[n_kinds]] kinds of damage, defined in Table 5,
 that occur in at least 200 addresses whose town the text identifies, and compares R1's coverage on
-each with its coverage of [[base_cov]] on addresses with no damage added. Three kinds reduced
-coverage by [[drop_lo]] to [[drop_hi]] percentage points: a town written twice, an omitted province
-and a misspelled barangay. Each of the three accounts for at most three of R1's wrong towns
-(Figure 7). Addresses with short forms such as `QC` or abbreviations such as `STA.` were covered
-more often than undamaged ones, by up to [[drop_gain]] percentage points, for reasons this study
+each with its coverage of [[base_cov]] on addresses with no damage added. Three kinds reduced coverage by [[drop_lo]] to [[drop_hi]] percentage points: an omitted province,
+a misspelled barangay and a town written twice. Each of the three accounts for at most three of R1's wrong towns
+(Figure 7). Addresses with `STA.` for Santa, a Roman numeral written as digits or a doubled name spelled two
+ways were covered more often than undamaged ones, by up to [[drop_gain]] percentage points, for reasons this study
 leaves unexamined. Damage that removes or misspells the town turns its label into *either* or
 *abstain*, so Section 7.5 examines that damage through R1's errors.
 
@@ -667,7 +666,7 @@ this possible transfer gap, the rule-based resolver remains the default.
 
 For synthetic addresses, the answer to the question in Section 1.2 is yes. In all three test
 suites, R1 assigned one to two wrong towns per 1,000 towns filled, guessed on at most 0.5% of
-ambiguous addresses, and filled 85% to 91% of the towns identified by the text.
+ambiguous addresses, and filled 88% to 94% of the towns identified by the text.
 
 For real addresses the question remains open, for two reasons. On the 200 addresses of gold set
 1, R1's proportion of wrong towns was lower than that of every comparison method, yet the 600
@@ -732,7 +731,7 @@ the former town.
 
 On synthetic data, a rule-based resolver that fills a PSGC code when exactly one place is
 consistent with the text assigned one to two wrong towns per 1,000 towns filled, a rate
-[[ratio_lo]] to [[ratio_hi]] times lower than that of exact matching, while filling 85% to 91% of
+[[ratio_lo]] to [[ratio_hi]] times lower than that of exact matching, while filling 88% to 94% of
 the towns the text identifies. On the real business addresses of gold set 1, R1's proportion of
 wrong towns was lower than that of the four alternative methods applied to them, including a
 learned model. R1 filled few of these towns, because the typed lines usually omit the town, and
