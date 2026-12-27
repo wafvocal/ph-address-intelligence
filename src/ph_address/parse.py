@@ -24,6 +24,15 @@ _ZIP_PROVINCE = re.compile(r"^(\d{4})\s+(.+)$")  # "4027 LAGUNA", map style
 _CITY_WORDS = re.compile(r"^CITY OF\s+|\s+CITY$")
 _PLACE_ZIP = re.compile(r"^(\D.*?)\s+(\d{4})$")  # "QUEZON CITY 1105", the ZIP after a place
 _BARANGAY_LABEL = re.compile(r"^(?:BRGY|BGY|BARANGAY)\b\.?\s*")
+_TOWN_WORDING = re.compile(r"^(?:CITY OF|MUNICIPALITY OF)\s+|\s+CITY$")
+_REGION_TAIL = ("METRO MANILA", "NCR", "PHILIPPINES", "PH")
+# words that make the next name part of a longer one ("SAN PABLO" is not the town of Pablo)
+GOES_ON = {
+    "SAN", "SANTA", "SANTO", "STA", "STO", "DE", "DEL", "LA", "LAS", "LOS", "CALLE", "PASEO",
+    "AVENIDA", "DAANG", "NEW", "OLD", "MT", "MOUNT", "BAGONG", "NG", "NA", "AND", "COR",
+    "CORNER", "UPPER", "LOWER", "NORTH", "SOUTH", "EAST", "WEST", "GREATER", "LITTLE",
+    "CENTRAL", "ESKINA", "SITIO", "GEN", "GOV", "SEN", "PRES", "DR", "ATTY", "KAP", "CAPT",
+}  # fmt: skip
 _SITE_WORD = re.compile(
     r"\b(?:ST|STREET|AVE|AVENUE|RD|ROAD|DRIVE|DR|BLVD|HIGHWAY|HI WAY|HWY|EXT|EXTENSION|LANE"
     r"|BLK|BLOCK|LOT|LT|PHASE|PH|UNIT|RM|FLOOR|FLR|BLDG|BUILDING|TOWER|SUBD|SUBDIVISION"
@@ -74,10 +83,70 @@ def _is_place_name(text: str) -> bool:
     )
 
 
+@cache
+def _worded_towns() -> dict[str, frozenset[str]]:
+    """Town codes by folded base name, for names written with city or municipality wording."""
+    from ph_address.reference.gazetteer import load_gazetteer
+
+    out: dict[str, set[str]] = {}
+    for code, town in load_gazetteer().towns.items():
+        for name in {key(town.base), _CITY_WORDS.sub("", key(town.name))}:
+            out.setdefault(name, set()).add(code)
+    return {name: frozenset(codes) for name, codes in out.items()}
+
+
+def _own_zip(number: str, codes: frozenset[str]) -> bool:
+    from ph_address.reference.zips import load_zip_index
+
+    index = load_zip_index()
+    return any(number in index.zips_for(code) for code in codes)
+
+
+def _split_worded_town(part: str) -> list[str]:
+    """A town written with its wording at the end of a part, without a comma before it, as its
+    own part: "STA CRUZ 1205 MAKATI CITY" -> "STA CRUZ", "MAKATI CITY", "1205". A ZIP next to
+    the town is split off when it is that town's own ZIP; "METRO MANILA" or the country after
+    the town is split off too. The name must not continue a longer one ("SAN PABLO CITY" stays
+    whole when "PABLO" would be read). Parts that are already a place name are left as they are.
+    """
+    words = part.split()
+    tail: list[str] = []
+    while words:  # region and country words written after the town
+        for phrase in _REGION_TAIL:
+            n = len(phrase.split())
+            if len(words) > n and " ".join(words[-n:]) == phrase:
+                tail.insert(0, " ".join(words[-n:]))
+                del words[-n:]
+                break
+        else:
+            break
+    zip_after = words.pop() if len(words) > 2 and _ZIP.match(words[-1]) else None
+    for size in range(len(words) - 1, 0, -1):  # the longest town form first
+        candidate = " ".join(words[-size:])
+        folded = key(candidate)
+        if not _TOWN_WORDING.search(folded):
+            continue
+        codes = _worded_towns().get(_TOWN_WORDING.sub("", folded))
+        before = words[:-size]
+        if not codes or before[-1] in GOES_ON:
+            continue
+        zips = [z for z in (zip_after,) if z and _own_zip(z, codes)]
+        if before and _ZIP.match(before[-1]) and _own_zip(before[-1], codes):
+            zips.append(before.pop())
+        town = candidate if zip_after is None or zips else f"{candidate} {zip_after}"
+        return [p for p in (" ".join(before), town, *zips, *tail) if p]
+    return [part]
+
+
 def parse(text: str) -> Parsed:
     """Parts of a normalized address (upper case, ", " between parts), by role."""
     out = Parsed()
     parts = [part.strip() for part in text.split(",") if part.strip()]
+    parts = [
+        piece
+        for part in parts
+        for piece in ([part] if _is_place_name(part) else _split_worded_town(part))
+    ]
     while parts:  # the tail: country, region, ZIP, province, in any order
         last = parts[-1]
         folded = key(last)

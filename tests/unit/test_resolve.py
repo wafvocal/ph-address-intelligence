@@ -323,7 +323,10 @@ def test_rules_from_the_owners_observations(resolver, text: str, town) -> None:
         ("Purok 2 Capas Tarlac", "Capas"),
         ("Brgy Ibaba Lemery Batangas", "Lemery"),
         ("Lot 3 San Pablo St Laguna", None),  # part of a street name
-        ("Mauban Quezon City", None),  # another city follows
+        (
+            "Mauban Quezon City",
+            "Quezon City",
+        ),  # the city wording backs Quezon City (audit case 15)
         ("Pulong Sta Cruz Laguna", None),  # with the word before, a barangay's name
         ("J P Rizal Batangas", None),  # after an initial
     ],
@@ -366,3 +369,51 @@ def test_owner_rules_after_review_fixes(text: str, town: str) -> None:
 def test_labeled_barangay_is_not_a_town_before_its_province(text: str) -> None:
     # San Nicolas is a barangay of two Ilocos Norte towns and a town too: the label says which
     assert Resolver().resolve(text).town_code is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # a town written with its city wording, the comma before it left out
+        "1040 Metropolitan Ave Zapote St cor 2631, Sta Cruz 1205 Makati City",
+        "1040 Metropolitan Ave Zapote St cor 2631 Sta Cruz Makati City 1205",
+        "1040 METROPOLITAN AVE, STA CRUZ MAKATI CITY METRO MANILA",
+    ],
+)
+def test_worded_town_without_a_comma(text: str) -> None:
+    found = Resolver().resolve(text)
+    assert found.town_code == "1380300000"  # City of Makati
+    assert found.barangay_code is not None  # Santa Cruz
+
+
+@pytest.mark.parametrize(
+    ("text", "town"),
+    [
+        ("BRGY SAN ANTONIO PASIG CITY METRO MANILA", "1381200000"),  # City of Pasig
+        ("12 SAMPAGUITA ST, MAUBAN QUEZON CITY", "1381300000"),  # Quezon City, not Mauban
+    ],
+)
+def test_worded_town_at_the_end_of_a_part(text: str, town: str) -> None:
+    assert Resolver().resolve(text).town_code == town
+
+
+def test_a_city_hall_is_no_town() -> None:
+    assert Resolver().resolve("QUEZON CITY HALL").town_code is None
+
+
+def test_one_word_after_a_number_is_a_street() -> None:
+    # "MABINI" after a house number names a street, even where a barangay shares the name
+    found = Resolver().resolve("123 MABINI, LIPA CITY, BATANGAS")
+    assert found.town_code == "0401014000"
+
+
+def test_a_street_after_a_number_is_no_barangay() -> None:
+    # Cabanatuan has a barangay "Mabini Extension"; after a house number it is the street
+    found = Resolver().resolve("RM 1252 GROUND FLOOR, 4833 MABINI EXTENSION, CABANATUAN CITY")
+    assert found.barangay_code != "0304903046"
+
+
+def test_a_province_name_is_never_respelled_a_barangay() -> None:
+    found = Resolver().resolve("pampanga angeles city, lourdes north west")
+    assert found.town_code == "0330100000"  # Angeles City
+    assert found.barangay_code != "0330100017"  # Pampang

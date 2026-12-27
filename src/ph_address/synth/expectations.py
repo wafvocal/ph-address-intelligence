@@ -39,7 +39,7 @@ from ph_address.synth.sampler import Truth
 # the reader lands on; 6: a lone province name is doubted only when a town of that name lies in
 # another province; 7: a part read as the province that isn't the true province doesn't settle it
 # (it was the town).
-ORACLE_VERSION = "7"
+ORACLE_VERSION = "8"
 # the most letters a careful reader corrects in a misspelled town or barangay name
 MAX_BARANGAY_EDITS = 2
 

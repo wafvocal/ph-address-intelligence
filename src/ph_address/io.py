@@ -327,7 +327,11 @@ def write_ingested(ingested: Ingested, out_dir: str | Path) -> Path:
     folder = Path(out_dir)
     folder.mkdir(parents=True, exist_ok=True)
     ingested.records.to_parquet(folder / "records.parquet", index=False)
-    ingested.quarantine.to_csv(folder / "quarantine.csv", index=False, lineterminator="\n")
+    from ph_address.dataset import formula_safe
+
+    formula_safe(ingested.quarantine).to_csv(
+        folder / "quarantine.csv", index=False, lineterminator="\n"
+    )
     summary = {
         "source": ingested.source,
         "records": len(ingested.records),

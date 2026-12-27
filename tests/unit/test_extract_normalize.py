@@ -155,3 +155,27 @@ def test_noise_never_changes_the_letters_of_the_address(suite: str) -> None:
         if noisy != clean:
             failures.append((rendered.text, rendered.clean_text))
     assert not failures, failures[:3]
+
+
+@pytest.mark.parametrize(
+    ("cell", "contact"),
+    [
+        ("owner@example.com / 12 Mabini St, Balagtas, Bulacan", "owner@example.com"),
+        ("Acct# 123456 12 Mabini St, Balagtas, Bulacan", "Acct# 123456"),
+        ("Account no. 1234-5678, Purok 2, Santol, Balagtas, Bulacan", "Account no. 1234-5678"),
+        ("CID: 1234, 12 Mabini St, Balagtas", "CID: 1234"),
+    ],
+)
+def test_emails_and_account_numbers_are_contacts(cell: str, contact: str) -> None:
+    parts = extract(cell)
+    assert parts.contacts == [contact]
+    assert contact not in parts.address
+
+
+def test_a_customer_service_building_is_kept() -> None:
+    assert extract("Customer Service Bldg, Mabini St").contacts == []
+
+
+def test_spreadsheet_error_values_are_dropped() -> None:
+    assert extract("#NAME?").address == ""
+    assert extract("#REF!, 12 Mabini St, Balagtas").address == "12 Mabini St, Balagtas"

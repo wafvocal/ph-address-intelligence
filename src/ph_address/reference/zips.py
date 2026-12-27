@@ -52,15 +52,31 @@ def _match_province(name: str, gaz: Gazetteer) -> str | None:
     return None
 
 
+def _the_city(name: str, pool: list[Town]) -> Town | None:
+    """The one town of the pool that the entry's city names, if any."""
+    wanted = town_key(name)
+    found = [town for town in pool if wanted and town_key(town.name) == wanted]
+    return found[0] if len(found) == 1 else None
+
+
+def _within(town: Town, city: Town) -> bool:
+    """The city itself, or one of its districts (Manila's sub-municipalities share its code
+    prefix)."""
+    return town.code == city.code or (town.level == "SubMun" and town.code[:5] == city.code[:5])
+
+
 def _match_town(names: list[str], pool: list[Town]) -> tuple[Town, bool] | None:
     """The one town of the pool the entry names: its area first, then its city ("Tondo North,
     Manila" is the City of Manila's), exactly or, failing that, by a single close spelling."""
+    city = _the_city(names[-1], pool) if len(names) > 1 else None
     for name in names:
         wanted = town_key(name)
         if not wanted:
             continue
         exact = [town for town in pool if town_key(town.name) == wanted]
         if len(exact) == 1:
+            if city is not None and not _within(exact[0], city):
+                continue  # "Santa Cruz, Makati" is an area of Makati, not Manila's Santa Cruz
             return exact[0], name is names[0]
         if exact:
             return None  # several towns of the province share the name

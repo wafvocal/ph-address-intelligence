@@ -50,6 +50,22 @@ NOT_AN_ADDRESS = re.compile(
     r"^(N/?A|NA|NONE|NIL|NULL|-+|\.+|X+|TBA|TBD|TO FOLLOW|SAME|SAME AS (ABOVE|BILLING|HOME)\b.*"
     r"|NO ADDRESS|NOT APPLICABLE|UNKNOWN|WALA|\?+|0+)$"
 )
+# a cell that starts like a formula runs as one when the CSV is opened in a spreadsheet
+_FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
+def formula_safe(frame: pd.DataFrame) -> pd.DataFrame:
+    """The frame with every text cell that starts like a formula prefixed with an apostrophe, the
+    usual defense against formula injection through CSV files ("=HYPERLINK(...)" stays text)."""
+    out = frame.copy()
+    for column in out.columns:
+        if pd.api.types.is_object_dtype(out[column]) or pd.api.types.is_string_dtype(out[column]):
+            out[column] = out[column].map(
+                lambda v: f"'{v}" if isinstance(v, str) and v.startswith(_FORMULA_START) else v
+            )
+    return out
+
+
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 _DAMAGED = re.compile(r"Ã|�|\w\?\w")
 _ZIP = re.compile(r"\b\d{4}\b")
@@ -689,6 +705,6 @@ def export(data: Dataset, results: pd.DataFrame, folder: str | Path) -> list[Pat
     written = []
     for name, frame in files.items():
         path = out / name
-        frame.to_csv(path, index=False, encoding="utf-8-sig")
+        formula_safe(frame).to_csv(path, index=False, encoding="utf-8-sig")
         written.append(path)
     return written

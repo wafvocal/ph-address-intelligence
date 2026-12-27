@@ -212,3 +212,14 @@ def test_spot_check_saved_by_excel_as_windows_1252(tmp_path) -> None:
         path, index=False, encoding="cp1252"
     )
     assert dataset.score_spot_check(path)["right"] == 1
+
+
+def test_exports_are_formula_safe() -> None:
+    import pandas as pd
+
+    from ph_address.dataset import formula_safe
+
+    frame = pd.DataFrame({"text": ['=HYPERLINK("x")', "@SUM(1)", "12 Mabini St"], "n": [1, 2, 3]})
+    safe = formula_safe(frame)
+    assert safe["text"].tolist() == ['\'=HYPERLINK("x")', "'@SUM(1)", "12 Mabini St"]
+    assert safe["n"].tolist() == [1, 2, 3]

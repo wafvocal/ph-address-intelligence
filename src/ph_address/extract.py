@@ -43,6 +43,15 @@ _PHONE = re.compile(
     r"|(?<!\w)\(?02\)?[\s.-]?8\d{3}[\s.-]?\d{4}\b"  # a Manila landline with its area code
     r"|(?<!\w)\(0\d{2,3}\)\s?\d{3}[\s.-]\d{4}\b",  # a provincial landline, "(032) 234-5678"
 )
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+# account and customer numbers typed with a label: private, and never part of the address
+_ACCOUNT = re.compile(
+    r"\b(?:ACCT|ACCOUNT|CUSTOMER|CUST|SUBSCRIBER)\.?\s*(?:NO|NUMBER|#)?\.?\s*[:#]?\s*\d[\d-]{3,}"
+    r"|\b(?:CID|EID)\s*[:#]\s*\d+",
+    re.IGNORECASE,
+)
+# error values a spreadsheet writes when a formula breaks on export
+_SHEET_ERROR = re.compile(r"#(?:NAME\?|REF!|VALUE!|N/A|DIV/0!|NULL!|NUM!)", re.IGNORECASE)
 _UNIT_WORD = re.compile(r"\b(?:LOT|BLK|BLOCK|UNIT|RM|ROOM|DOOR|STALL|BLDG)\s*$", re.IGNORECASE)
 # contact labels that are never place names: a name may follow without a number
 _CONTACT_NAMED = re.compile(
@@ -143,15 +152,18 @@ def extract(cell: object) -> Parts:
     if not isinstance(cell, str):
         return parts
     text = re.sub(r"[ \t]+", " ", cell[:MAX_LENGTH]).replace("_", " ")
+    text = _SHEET_ERROR.sub(" ", text)
     text = _take(_LINK, text, parts.links)
+    text = _take(_EMAIL, text, parts.contacts)
     text = _take(_OLD, text, parts.old_addresses)
     text = _take(_NOTE, text, parts.notes)  # before contacts, which could swallow a note
     text = _take(_CONTACT_NAMED, text, parts.contacts)
     text = _take(_CONTACT_NUMBERED, text, parts.contacts)
     text = _take(_PHONE, text, parts.contacts)
+    text = _take(_ACCOUNT, text, parts.contacts)
     text = _take(_LANDMARK, text, parts.landmarks)
     text = text.replace("|", ",")
     # tidy the seams the removals left: repeated or dangling separators
     text = re.sub(r"\s*,\s*(?:,\s*)+", ", ", text)
-    parts.address = text.strip(" ,\n\t")
+    parts.address = text.strip(" ,/\n\t")
     return parts

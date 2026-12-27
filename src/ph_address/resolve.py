@@ -36,7 +36,7 @@ from rapidfuzz.distance import Levenshtein
 
 from ph_address.extract import extract
 from ph_address.normalize import normalize
-from ph_address.parse import Parsed, parse
+from ph_address.parse import GOES_ON, Parsed, _is_place_name, parse
 from ph_address.reference.gazetteer import Gazetteer, Town, load_gazetteer
 from ph_address.reference.zips import load_zip_index
 from ph_address.text import key, town_key
@@ -126,12 +126,7 @@ def _generic(text: str | None) -> bool:
 
 # words after which a town name is part of a longer name ("SAN PABLO" for Pablo, "NEW
 # WASHINGTON ST"): the project owner's rule for a town written right before its province
-_GOES_ON = {
-    "SAN", "SANTA", "SANTO", "STA", "STO", "DE", "DEL", "LA", "LAS", "LOS", "CALLE", "PASEO",
-    "AVENIDA", "DAANG", "NEW", "OLD", "MT", "MOUNT", "BAGONG", "NG", "NA", "AND", "COR",
-    "CORNER", "UPPER", "LOWER", "NORTH", "SOUTH", "EAST", "WEST", "GREATER", "LITTLE",
-    "CENTRAL", "ESKINA", "SITIO", "GEN", "GOV", "SEN", "PRES", "DR", "ATTY", "KAP", "CAPT",
-}  # fmt: skip
+_GOES_ON = GOES_ON
 # words that label the next name as a barangay ("BRGY SAN NICOLAS"): it is not a town
 _BARANGAY_LABELS = {"BRGY", "BGY", "BRG", "BARANGAY"}
 _LABELED = re.compile(r"^(?:BRGY|BGY|BARANGAY)\b\.?\s*")
@@ -663,6 +658,14 @@ class Resolver:
             for cut in range(1, len(words)):  # "HARMONY ESTATE SAN FRANCISCO"
                 if words[cut - 1] in _SITE_ENDINGS:
                     readings.append((" ".join(words[cut:]), False))
+                elif (
+                    words[cut - 1].isdigit()
+                    and len(words) - cut >= 2
+                    and not _SITE_ENDINGS.intersection(words[cut:])
+                ):
+                    # a name of two or more words after a house or lot number ("COR 2631 STA
+                    # CRUZ"); one word after a number is usually a street ("123 MABINI")
+                    readings.append((" ".join(words[cut:]), False))
         if parsed.town:
             words, base = key(parsed.town).split(), key(town_key(town.name)).split()
             if len(words) > len(base) and words[-len(base) :] == base:  # "ASTURIAS JOLO"
@@ -676,6 +679,8 @@ class Resolver:
         typed = _barangay_key(parsed.barangay) if parsed.barangay else ""
         if len(typed) < MIN_FUZZY_LENGTH or any(char.isdigit() for char in typed):
             return None  # numbered names differ by one digit: never corrected
+        if parsed.barangay and _is_place_name(parsed.barangay):
+            return None  # a province or town name ("PAMPANGA") is never respelled a barangay
         near = process.extract(
             typed,
             list(index),
