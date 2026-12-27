@@ -137,3 +137,136 @@ class TownChecker:
             },
             index=frame.index,
         )
+
+
+# --- every part of a record -------------------------------------------------------------------
+
+PARTS = ("town", "barangay", "province")
+NOT_CHECKED = "not checked"  # basis: the town is unsettled, so a lower part can't be judged
+_PROVINCE_OF = re.compile(r"^PROVINCE OF\s+")
+_METRO = {"METRO MANILA", "NCR", "NATIONAL CAPITAL REGION", "M M", "MM"}
+
+
+@dataclass(frozen=True, slots=True)
+class PartVerdict:
+    verdict: str
+    basis: str
+    value: str | None  # what to write after the verdict: a code, or a province's name
+
+
+class RecordChecker:
+    """Checks the typed town, barangay and province of each row against its address, with one
+    R1 reading per row. The town verdict is `TownChecker`'s. A lower part is judged inside the
+    town that verdict writes, and inherits its basis: a barangay of a town the address settles
+    can be address-backed, one of a town that rests on the typist alone can't.
+
+    - barangay: the address settles it (keep, respell, fill or correct, as for the town); or it
+      settles none, and the typed value is one barangay of the town (keep or respell, not
+      contradicted); a typed barangay with no town to judge it in gets the basis "not checked".
+    - province: the province of the town written. With no town, a province the address writes
+      confirms a typed one but fills and corrects nothing. A Metro Manila town has none: a
+      blank is kept, "METRO MANILA" respelled to blank.
+    """
+
+    def __init__(self, resolver: Resolver | None = None) -> None:
+        self.towns = TownChecker(resolver)
+        self.resolver = self.towns.resolver
+        self.gaz = self.towns.gaz
+        self.provinces = {key(name): name for name in self.gaz.towns_by_province}
+
+    def typed_province(self, typed: str) -> tuple[bool, str | None]:
+        """(known, province): a province's name, "PROVINCE OF X", or Metro Manila (None)."""
+        folded = _PROVINCE_OF.sub("", key(typed))
+        if folded in _METRO:
+            return True, None
+        if folded in self.provinces:
+            return True, self.provinces[folded]
+        return False, None
+
+    def typed_barangays(self, town: Town, typed: str) -> set[str]:
+        from ph_address.resolve import _barangay_keys
+
+        index = self.resolver.barangays.get(town.code, {})
+        return {code for k in _barangay_keys(typed) for code in index.get(k, [])}
+
+    def check(
+        self, address: object, town: object = "", barangay: object = "", province: object = ""
+    ) -> dict[str, PartVerdict]:
+        found = self.resolver.resolve(address)
+        text = {
+            part: value.strip() if isinstance(value, str) else ""
+            for part, value in (("town", town), ("barangay", barangay), ("province", province))
+        }
+        town_verdict = self.towns.judge(found, text["town"])
+        written = self.gaz.towns[town_verdict.town_code] if town_verdict.town_code else None
+        return {
+            "town": PartVerdict(town_verdict.verdict, town_verdict.basis, town_verdict.town_code),
+            "barangay": self._barangay(found, written, town_verdict.basis, text["barangay"]),
+            "province": self._province(found, written, town_verdict.basis, text["province"]),
+        }
+
+    def _barangay(
+        self, found: Resolution, town: Town | None, town_basis: str, typed: str
+    ) -> PartVerdict:
+        if town is None:
+            return PartVerdict("flag", NOT_CHECKED if typed else NO_BASIS, None)
+        settled = found.barangay_code if found.town_code == town.code else None
+        candidates = self.typed_barangays(town, typed) if typed else set()
+        if settled:
+            basis = ADDRESS_BACKED if town_basis == ADDRESS_BACKED else NOT_CONTRADICTED
+            if not typed:
+                return PartVerdict("fill", basis, settled)
+            if settled in candidates:
+                exact = typed.upper() == self.gaz.barangays[settled].name.upper()
+                return PartVerdict("keep" if exact else "respell", basis, settled)
+            return PartVerdict("correct", basis, settled)
+        if typed and len(candidates) == 1:
+            only = next(iter(candidates))
+            exact = typed.upper() == self.gaz.barangays[only].name.upper()
+            return PartVerdict("keep" if exact else "respell", NOT_CONTRADICTED, only)
+        return PartVerdict("flag", NO_BASIS, None)
+
+    def _province(
+        self, found: Resolution, town: Town | None, town_basis: str, typed: str
+    ) -> PartVerdict:
+        known, named = self.typed_province(typed) if typed else (False, None)
+        if town is not None:
+            basis = ADDRESS_BACKED if town_basis == ADDRESS_BACKED else NOT_CONTRADICTED
+            expected = town.province  # None in Metro Manila
+            if not typed:
+                return PartVerdict("fill" if expected else "keep", basis, expected)
+            if known and named == expected:
+                exact = expected is not None and typed == expected
+                return PartVerdict("keep" if exact else "respell", basis, expected)
+            return PartVerdict("correct", basis, expected)
+        if found.province:
+            # no town: a province the address writes confirms a typed one, but alone it fills or
+            # corrects nothing, since a lone province word is often a street or a town's name
+            # ("RIZAL", "QUEZON" beside Metro Manila); on seed 1 such fills were 96% right
+            if typed and known and named == found.province:
+                verdict = "keep" if typed == found.province else "respell"
+                return PartVerdict(verdict, ADDRESS_BACKED, found.province)
+            return PartVerdict("flag", NO_BASIS, None)
+        if typed and known and named is not None:
+            return PartVerdict("keep" if typed == named else "respell", NOT_CONTRADICTED, named)
+        return PartVerdict("flag", NO_BASIS, None)
+
+    def check_frame(
+        self, frame: pd.DataFrame, address: str = "text", **typed: str | None
+    ) -> pd.DataFrame:
+        """Columns `<part> verdict`, `<part> basis` and `<part> value` for each part, in the
+        frame's row order. `typed` maps a part to its column (town="staff_town", ...); a part
+        without a column is judged as typed blank."""
+        rows = []
+        for index in range(len(frame)):
+            values = {
+                part: frame[column].iloc[index] if column else ""
+                for part, column in ((p, typed.get(p)) for p in PARTS)
+            }
+            rows.append(self.check(frame[address].iloc[index], **values))
+        out: dict[str, list[str | None]] = {}
+        for part in PARTS:
+            out[f"{part} verdict"] = [row[part].verdict for row in rows]
+            out[f"{part} basis"] = [row[part].basis for row in rows]
+            out[f"{part} value"] = [row[part].value for row in rows]
+        return pd.DataFrame(out, index=frame.index)

@@ -294,7 +294,7 @@ def baseline(
 
 
 @app.command()
-def check(
+def check(  # noqa: PLR0917
     rows: Annotated[
         Path,
         typer.Argument(help="Parquet or CSV with an address and a typed town.", **EXISTING_FILE),
@@ -302,11 +302,20 @@ def check(
     out: Annotated[Path, typer.Option(help="Verdicts parquet, one row per input row.")],
     address: Annotated[str, typer.Option(help="Column with the address.")] = "text",
     typed: Annotated[str, typer.Option(help="Column with the town typed by hand.")] = "staff_town",
+    typed_barangay: Annotated[
+        str | None, typer.Option(help="Column with the barangay typed by hand, if any.")
+    ] = None,
+    typed_province: Annotated[
+        str | None, typer.Option(help="Column with the province typed by hand, if any.")
+    ] = None,
     audit_file: Annotated[
         Path, typer.Option("--audit", help="Reference audit that decides readiness.")
     ] = AUDIT_FILE_DEFAULT,
 ) -> None:
     """Check a typed town column against the addresses, and triage each row.
+
+    With --typed-barangay or --typed-province, those columns are checked too, each part gets
+    its own verdict and group, and a row takes the group of its worst part.
 
     Each row gets a verdict (keep, respell, fill, correct, flag) and a group (ready, not
     verified, needs checking, missing). Readiness comes from the reference audit, never from
@@ -325,12 +334,30 @@ def check(
             frame = pd.read_csv(rows, dtype=str, keep_default_na=False)
         else:
             frame = _read_parquet(rows, "rows")
-        missing = [column for column in (address, typed) if column not in frame.columns]
+        wanted = [address, typed, *(c for c in (typed_barangay, typed_province) if c)]
+        missing = [column for column in wanted if column not in frame.columns]
         if missing:
             raise InputError(f"{rows} has no column {', '.join(map(repr, missing))}")
         frame = frame.reset_index(drop=True)
-        checked = TownChecker().check_frame(frame, address=address, typed=typed)
-        checked["group"] = triage(checked, frame[address], frame[typed], load_cleared(audit_file))
+        if typed_barangay or typed_province:
+            from ph_address.triage import load_cleared_parts, triage_parts
+            from ph_address.verdicts import RecordChecker
+
+            columns = {"town": typed, "barangay": typed_barangay, "province": typed_province}
+            used = {part: column for part, column in columns.items() if column}
+            checked = RecordChecker().check_frame(frame, address=address, **used)
+            groups = triage_parts(
+                checked,
+                frame[address],
+                {part: frame[column] for part, column in used.items()},
+                load_cleared_parts(audit_file),
+            )
+            checked = checked.join(groups)
+        else:
+            checked = TownChecker().check_frame(frame, address=address, typed=typed)
+            checked["group"] = triage(
+                checked, frame[address], frame[typed], load_cleared(audit_file)
+            )
         if "case_id" in frame.columns:
             checked.insert(0, "case_id", frame["case_id"].to_numpy())
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -338,7 +365,7 @@ def check(
     typer.echo(checked["group"].value_counts().to_string())
     queue = review_queue(checked["group"], frame[address])
     typer.echo(f"review queue: {len(queue):,} distinct addresses")
-    if "truth_city_code" in frame.columns:
+    if "truth_city_code" in frame.columns and "verdict" in checked.columns:
         typer.echo("this file's own audit (a check only; readiness comes from the reference):")
         typer.echo(audit(checked, frame["truth_city_code"]).round(4).to_string())
 
