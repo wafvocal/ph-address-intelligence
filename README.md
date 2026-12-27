@@ -129,6 +129,8 @@ a small JSON API:
 ```bash
 uv run ph-address ingest my_addresses.csv --column address --out data/ingested
 uv run ph-address check data/ingested/records.parquet --address address --typed town --typed-barangay barangay --typed-province province --out data/checked.parquet
+uv run ph-address check data/ingested/records.parquet --address address --typed town --typed-barangay barangay --workbook data/verdicts.xlsx --out data/checked.parquet
+uv run ph-address compare-runs data/checked_old.parquet data/checked.parquet --key case_id --out data/changes.csv
 uv run ph-address serve --port 8000
 curl -s localhost:8000/resolve -d '{"address": "BRGY SAN CARLOS, LIPA CITY, BATANGAS"}'
 ```
@@ -161,6 +163,7 @@ src/ph_address/
   parse.py      parts read from the end: province, town, barangay, site
   street.py     the Street column: the address with its settled places taken out
   consistency.py  rows sharing an address: conflicting typed towns, fills from the same street
+  workbook.py   Excel output, the verdict workbook, a change report between two runs
   validate.py   row checks: the barangay in its town, the province the town's own
   verdicts.py   a verdict on a typed town against the address
   triage.py     routes each row (ready, not verified, needs checking, missing)

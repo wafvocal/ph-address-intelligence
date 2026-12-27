@@ -164,7 +164,7 @@ with these labels only as a guide (section 10).
 
 | Number | Value | Where | Kind | Why |
 |---|---|---|---|---|
-| Cautious mode | on by default | `resolve.py` `Resolver(cautious=True)`, `--permissive` | policy, decided 22 December 2026 | See section 9. On synthetic seed 3 permissive costs less (3,218 against 3,739 realistic, generator 17); real labels favor cautious (5 of 26 withheld towns wrong, gold kit 2). `scripts/measure_switches.py`, [decisions.md](decisions.md), 24 December. |
+| Cautious mode | on by default | `resolve.py` `Resolver(cautious=True)`, `--permissive` | policy, decided 22 December 2026 | See section 9. On synthetic seed 3 permissive costs less (3,045 against 3,574 realistic, generator 17); real labels favor cautious (5 of 26 withheld towns wrong, gold kit 2). `scripts/measure_switches.py`, [decisions.md](decisions.md), 24 December. |
 | Strict ZIP rule | off by default, independent of cautious mode | `resolve.py` `Resolver(strict_zip=False)` | policy, decided by the owner 24 December 2026 | Lowers the cost once more than 1.3% to 3% of a source's ZIPs are another town's (seed 3 sweep, generator 17; 3% to 5% under generator 16); PhilHealth's rate is 1.3% [0.4%, 3.8%] (3 of 228). Stored for the notebook in `data/switch_effects.json`. |
 | Barangay share guard | 0.1 | `resolve.py` `BARANGAY_SHARE` | tuned on the calibration half (21 Dec) | A lone name is held back when barangays elsewhere with that name have at least 10% of the town's population. Mostly superseded by cautious mode; it still decides in permissive mode. |
 | ZIP-town match | fuzz ratio ≥ 85 | `resolve.py` `ZIP_TOWN_MATCH` | assumption | How close a misspelled written town must be to the ZIP's town. |
@@ -295,23 +295,23 @@ Generator 17, oracle 8 (`src/ph_address/data/verdict_audit.json`):
 
 | Part | Verdict, basis | Rows | Right | Cleared |
 |---|---|---|---|---|
-| town | keep, address-backed | 30,901 | 100.0% | yes |
-| town | respell, address-backed | 2,343 | 99.8% | yes |
-| town | correct, address-backed | 7,859 | 99.4% | yes |
-| town | fill, address-backed | 5,665 | 99.8% | yes |
-| town | keep, not contradicted | 6,749 | 85.7% | never (rests on the typist alone) |
-| town | respell, not contradicted | 429 | 95.6% | never |
-| barangay | keep, address-backed | 28,474 | 100.0% | yes |
-| barangay | correct, address-backed | 5,336 | 99.9% | yes |
-| barangay | fill, address-backed | 4,620 | 100.0% | yes |
+| town | keep, address-backed | 31,247 | 100.0% | yes |
+| town | respell, address-backed | 2,358 | 99.8% | yes |
+| town | correct, address-backed | 7,946 | 99.4% | yes |
+| town | fill, address-backed | 5,732 | 99.8% | yes |
+| town | keep, not contradicted | 6,425 | 85.6% | never (rests on the typist alone) |
+| town | respell, not contradicted | 412 | 95.6% | never |
+| barangay | keep, address-backed | 28,780 | 100.0% | yes |
+| barangay | correct, address-backed | 5,400 | 99.9% | yes |
+| barangay | fill, address-backed | 4,676 | 100.0% | yes |
 | barangay | respell, address-backed | 2 | 50.0% | no (too few rows) |
-| barangay | keep, not contradicted | 13,192 | 92.3% | never |
-| province | keep, address-backed | 34,174 | 100.0% | yes |
-| province | respell, address-backed | 4,936 | 100.0% | yes |
-| province | correct, address-backed | 2,883 | 99.7% | yes |
-| province | fill, address-backed | 5,195 | 99.8% | yes |
-| province | keep, not contradicted | 9,126 | 93.3% | never |
-| province | respell, not contradicted | 1,388 | 100.0% | never |
+| barangay | keep, not contradicted | 12,917 | 92.4% | never |
+| province | keep, address-backed | 34,514 | 100.0% | yes |
+| province | respell, address-backed | 4,982 | 100.0% | yes |
+| province | correct, address-backed | 2,916 | 99.7% | yes |
+| province | fill, address-backed | 5,248 | 99.8% | yes |
+| province | keep, not contradicted | 8,794 | 93.2% | never |
+| province | respell, not contradicted | 1,342 | 100.0% | never |
 | province | correct, not contradicted | 18 | 0.0% | never |
 
 A lower part is judged inside the town that the town verdict writes, and its basis is at most the
@@ -359,6 +359,9 @@ They are judgment calls, not tuned; each is a named constant in `dataset.py`.
 | Rows needed to advise on ZIPs | 30 | `MIN_ZIP_ROWS` | assumption | Rows with both a ZIP and a written town. |
 | Informative words for a non-generic address | 2 | `consistency.py` `MIN_INFORMATIVE` | policy (owner's audit) | Fewer words that are not road, hall, purok, school, saint, chain-store, region or placeholder words, numbers or single letters make an address generic: its rows are never a conflict and never fill each other. |
 | Fill from the same street line | off by default | `ph-address check --fill-same-address` | policy | On synthetic seed 3 it was wrong in all 5 rows it filled, because the generator repeats street names across unrelated towns; real repeats can't be measured with the public sources. Its fills are "not verified". |
+| Town misspelling corrected | one letter, single-word names of at least 6 letters, no other town the written province or Metro Manila allows within two letters | `resolve.py` `MIN_TOWN_TYPO`, `_misspelled_town` | measured (seed 3) | With the correction off and on, on identical cases: 520 more right towns, no wrong one, two guesses. A first version that ignored the province added 11 guesses. |
+| Foreign countries | a fixed list (Japan, USA, Hong Kong, Singapore, the Gulf states and others), less any name that is a PSGC town or province | `parse.py` `_FOREIGN` | policy | An address ending with one fills no town; Mexico (Pampanga) and Jordan (Guimaras) stay towns. |
+| Rows on an Excel sheet | 1,048,575 below the header | `workbook.py` `MAX_SHEET_ROWS` | Excel's limit | A longer table goes to a CSV beside the workbook. |
 | Spot-check size | 50 filled rows, simple random sample | `SPOT_CHECK` | policy | 0 wrong of 50 gives a Wilson upper bound of 7.1%; showing 98% precision takes about 190 with none wrong. |
 | Notice threshold | 1% of rows (0.1% for personal data) | `NOTICE` | assumption | A problem enters the advice once it touches this share. |
 | Comparison sample | 5,000 rows | `COMPARE_ROWS` | assumption | Settings and joins are compared on a random sample this large; the dataset check resolves about 750 rows a second (warm, one process, 16-thread laptop). |

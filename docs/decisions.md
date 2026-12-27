@@ -978,3 +978,22 @@ BLDG" from the row that also names Balagtas). It is off by default. On developme
 wrong in all 5 rows it filled, because the generator repeats street names across unrelated
 towns, and no public source here has real repeated addresses to measure it on. When turned on,
 its fills carry the basis "same address", which triage calls not verified.
+
+## 27 December 2026: the audit's remaining items
+
+Adopted, each measured or tested: one-letter town misspellings (item 18; seed 3, correction off
+against on: 520 more right towns, none wrong, two guesses; a version that ignored the written
+province added 11 guesses and was dropped), foreign addresses (items 24 and 25), the owner's
+"consistent is ready" policy as an opt-in switch (item 43), Excel output with a CSV fallback
+(item 40), a change report between runs (item 37), and the verdict workbook (item 41). The
+verdict audit and switch measurements were rebuilt on the new code; the same pairs clear and the
+strict ZIP break-even stays between 1.3% and 3%.
+
+Not adopted: a province hint column (item 23), because notebook 01 already joins a province
+column into the address it reads, and in `ph-address check` it would let the typist's province
+settle a town that the basis then calls address-backed. Waiting on sources the project doesn't
+hold: given names (item 13, a public list such as the PSA's), transferred barangays (item 30,
+the laws), "MANILA, METRO MANILA" as weak (item 21, a public measurement), sourced landmark,
+coordinate and sitio tables (items 27 to 29), map hints (item 32, an online service), and a
+crosswalk with a gaps sheet (items 33 to 35, the user's own reference list). Not needed at this
+size: a persistent cache (item 38) and Spark (item 39).

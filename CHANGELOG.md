@@ -5,6 +5,12 @@ format. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 ### Added
+- Excel output (`workbook.write_xlsx`, `dataset.export(..., xlsx=True)`), the verdict workbook
+  (`ph-address check --workbook`) and a change report between two runs
+  (`ph-address compare-runs`).
+- A town misspelled by one letter is read when no other town the written province allows is
+  close (520 more right towns on seed 3, none wrong); an address ending with a foreign
+  country fills no town and reports the country; `--consistent-ready` (off by default).
 - Same-address consistency (`ph_address.consistency`): `ph-address check` notes rows of one
   address typed with different towns (generic addresses exempt), and `--fill-same-address`
   fills a blank town from rows of the same street line, as "not verified".
